@@ -1,0 +1,28 @@
+{
+  "main": "MainForm",
+  "forms": [
+    {
+      "id": "WelcomeForm",
+      "homePage": "Welcome",
+      "loader": "com.robam.rokipad.ui.view.RokiPadLoader"
+    },
+    {
+      "id": "GuideForm",
+      "homePage": "GuideHome",
+      "loader": "com.robam.rokipad.ui.view.RokiPadLoader"
+    },
+    {
+      "id": "MainForm",
+      "homePage": "Home",
+      "loader": "com.robam.rokipad.ui.view.RokiPadLoader"
+    }
+  ],
+  "menus": [],
+  "pages": [
+    {
+      "id": "Home",
+      "name": "ROBAM",
+      "clazz": "com.robam.rokipad.ui.page.HomePage"
+    }
+  ]
+}

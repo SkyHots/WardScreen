@@ -1,0 +1,5 @@
+def build_versions = [:]
+build_versions.minSdk = 24
+build_versions.targetSdk = 28
+
+ext.build_versions = build_versions

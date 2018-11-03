@@ -1,0 +1,140 @@
+package com.cheerslife.ui;
+
+import android.os.Bundle;
+import android.support.v4.app.Fragment;
+import android.support.v4.app.FragmentActivity;
+import android.support.v4.app.FragmentManager;
+import android.support.v4.app.FragmentManager.OnBackStackChangedListener;
+import android.support.v4.app.FragmentTransaction;
+import android.util.Log;
+
+import com.cheerslife.ui.loader.AbsLoader;
+import com.cheerslife.ui.pojos.FormInfo;
+import com.cheerslife.ui.pojos.ILayoutLoader;
+import com.cheerslife.ui.pojos.IPage;
+import com.cheerslife.ui.service.UIService;
+import com.google.common.base.Objects;
+import com.google.common.base.Strings;
+
+public class FormManager {
+
+    private String formKey, homePageKey, mCurPageKey;
+    private ILayoutLoader loader;
+    private FragmentActivity main;
+    private FragmentManager frmMng;
+    private boolean isShownMenu;
+
+    public FormManager(FormInfo formInfo) {
+        formKey = formInfo.id;
+        homePageKey = formInfo.homePageKey;
+        loader = formInfo.getLoader();
+    }
+
+    public FragmentActivity getActivity() {
+        return main;
+    }
+
+    public ILayoutLoader getLoader() {
+        return loader;
+    }
+
+    public String getFormKey() {
+        return formKey;
+    }
+
+    public String getHomePageKey() {
+        return homePageKey;
+    }
+
+    public String getCurrentPageKey() {
+        return mCurPageKey;
+    }
+
+    public IPage getCurrentPage() {
+        return UIService.getInstance().getPage(mCurPageKey);
+    }
+
+    public boolean isHome() {
+        return isHomePage(mCurPageKey);
+    }
+
+    public boolean isHomePage(String pageKey) {
+        return homePageKey.equals(pageKey);
+    }
+
+
+    public void attachActivity(FragmentActivity main, String firstPageKey) {
+
+        this.main = main;
+        frmMng = this.main.getSupportFragmentManager();
+
+        int backStackCount = frmMng.getBackStackEntryCount();
+        for (int i = 0; i < backStackCount; i++) {
+            frmMng.popBackStackImmediate();
+        }
+
+        frmMng.removeOnBackStackChangedListener(backStackListener);
+        frmMng.addOnBackStackChangedListener(backStackListener);
+
+        Log.i("app", "stack count of page:" + frmMng.getBackStackEntryCount());
+
+        if (loader instanceof AbsLoader) {
+            ((AbsLoader) loader).init(main);
+        }
+
+        loader.layout(main);
+
+        postPage(homePageKey, null);
+        if (!Strings.isNullOrEmpty(firstPageKey)) {
+            postPage(firstPageKey, null);
+        }
+
+    }
+
+    public void detachActivity() {
+
+    }
+
+    synchronized public void postPage(String pageKey) {
+        postPage(pageKey, null);
+    }
+
+    synchronized public void postPage(String pageKey, Bundle args) {
+        loader.switchContent(pageKey, args);
+    }
+
+
+    synchronized public void returnHome() {
+        loader.returnHome(frmMng, mCurPageKey);
+    }
+
+
+    synchronized public void popBack() {
+        loader.popBack(frmMng, mCurPageKey, main);
+    }
+
+
+    private OnBackStackChangedListener backStackListener = new OnBackStackChangedListener() {
+
+        @Override
+        public void onBackStackChanged() {
+            onFragmentChanged();
+        }
+    };
+
+    private void onFragmentChanged() {
+
+        int count = frmMng.getBackStackEntryCount();
+        Log.d("fragment", String.format("page count: %s", count));
+
+        if (count == 0)
+            return;
+
+        String pageKey = frmMng.getBackStackEntryAt(count - 1).getName();
+        Log.d("fragment", String.format("page current: %s", pageKey));
+
+        loader.onPageInActivated(mCurPageKey);
+        mCurPageKey = pageKey;
+        loader.onPageActivated(mCurPageKey);
+    }
+}

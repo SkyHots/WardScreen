@@ -1,0 +1,18 @@
+{
+  "main": "MainForm",
+  "forms": [
+    {
+      "id": "MainForm",
+      "homePage": "Home",
+      "loader": "com.cheerslife.lib_common.loaders.AbsTitleBarLoader"
+    }
+  ],
+  "menus": [],
+  "pages": [
+    {
+      "id": "Home",
+      "name": "cheerslife",
+      "clazz": "com.robam.rokipad.ui.page.HomePage"
+    }
+  ]
+}

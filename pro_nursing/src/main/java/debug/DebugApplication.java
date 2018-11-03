@@ -1,0 +1,26 @@
+package debug;
+
+import android.util.Log;
+
+import com.cheerslife.lib_common.application.BaseApplication;
+import com.cheerslife.tv.pro_nursing.R;
+import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.api.ResourcesUtils;
+
+
+public class DebugApplication extends BaseApplication {
+    private static final String TAG = "DebugApplication";
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        Log.d(TAG, "onCreate: ");
+        startUI();
+//        SkinManager.getInstance().init(this);
+    }
+
+    protected void startUI() {
+        ResourcesUtils.init(this);
+        String uiConfig = ResourcesUtils.raw2String(R.raw.nurse_ui);
+        UIService.getInstance().loadConfig(uiConfig);
+    }
+}

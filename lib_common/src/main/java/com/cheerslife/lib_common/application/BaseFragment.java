@@ -1,0 +1,238 @@
+package com.cheerslife.lib_common.application;
+
+import android.annotation.TargetApi;
+import android.app.Activity;
+import android.content.Context;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.support.annotation.IdRes;
+import android.support.annotation.LayoutRes;
+import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
+import android.support.v4.app.Fragment;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+
+import com.cheerslife.APPTAG;
+import com.cheerslife.LogLevel;
+import com.cheerslife.events.ConnectionModeChangedEvent;
+import com.cheerslife.services.ConnectivtyService;
+import com.cheerslife.ui.pojos.IPage;
+import com.cheerslife.utils.api.MemoryUtils;
+import com.cheerslife.utils.third.EventUtils;
+
+
+import java.lang.ref.WeakReference;
+
+public abstract class BaseFragment extends Fragment implements IPage {
+    protected static final String TAG = APPTAG.ROOTTAG.getTag() + "BaseFragment";
+    protected MyHandler myHandler = new MyHandler(this);
+
+    static class MyHandler extends Handler {
+        WeakReference<Fragment> mWeakReference;
+
+        MyHandler(Fragment fragment) {
+            super(Looper.getMainLooper());
+            mWeakReference = new WeakReference<>(fragment);
+        }
+    }
+
+    String mPageKey;
+
+    @Override
+    public String getPageKey() {
+        return mPageKey;
+    }
+
+    @Override
+    public void setPageKey(String pageKey) {
+        mPageKey = pageKey;
+    }
+
+    String mTitle;
+
+
+    @Override
+    public String getPageName() {
+        return mTitle;
+    }
+
+    @Override
+    public void setPageName(String pageTitle) {
+        this.mTitle = pageTitle;
+    }
+
+    protected Activity mActivity;
+
+    @TargetApi(23)
+    @Override
+    public void onAttach(Context context) {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "attach " + context.getClass().getName());
+        }
+        super.onAttach(context);
+        mActivity = getActivity();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onAttach(Activity activity) {
+        super.onAttach(activity);
+    }
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onCreate " );
+        }
+        super.onCreate(savedInstanceState);
+        EventUtils.regist(this);
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onCreateView " );
+        }
+        return inflater.inflate(getLayoutId(), container, true);
+    }
+
+    protected View mRootView;
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onViewCreated " );
+        }
+        super.onViewCreated(view, savedInstanceState);
+        mRootView = view;
+        initWidget();
+    }
+
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onActivityCreated " );
+        }
+        super.onActivityCreated(savedInstanceState);
+    }
+
+    @Override
+    public void onStart() {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onStart " );
+        }
+        super.onStart();
+    }
+
+    @Override
+    public void onResume() {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onResume " );
+        }
+        super.onResume();
+    }
+
+    @Override
+    public void onPause() {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onPause " );
+        }
+        super.onPause();
+    }
+    @Override
+    public void onStop() {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onStop " );
+        }
+        super.onStop();
+    }
+    @Override
+    public void onDestroyView() {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onDestroyView " );
+        }
+        super.onDestroyView();
+        if (mRootView != null)
+            MemoryUtils.disposeView(mRootView);
+    }
+
+    @Override
+    public void onDestroy() {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onDestroy " );
+        }
+        super.onDestroy();
+        EventUtils.unregist(this);
+        myHandler = null;
+    }
+
+    @Override
+    public void onDetach() {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onDetach " +getActivity());
+        }
+        super.onDetach();
+    }
+
+    protected abstract void initWidget();
+
+    protected @LayoutRes
+    abstract int getLayoutId();
+
+    protected <T extends View> T find(@IdRes int id) {
+        View container = getView();
+        if (container == null) {
+            throw new RuntimeException();
+        }
+        return container.findViewById(id);
+    }
+
+    //    @Subscribe  EVENTBUS_BUG
+    public void onEvent(ConnectionModeChangedEvent event) {
+        int mode = event.connectionMode;
+        switch (mode) {
+
+            case ConnectivtyService.ConnectionMode_Broken:
+                onConnectionBroken();
+                break;
+            case ConnectivtyService.ConnectionMode_Wifi:
+                onConnectedByWifi();
+                break;
+            case ConnectivtyService.ConnectionMode_Mobil:
+                onConnectedByMobil();
+                break;
+
+            default:
+                break;
+        }
+    }
+
+
+    protected void onConnectionBroken() {
+    }
+
+    protected void onConnectedByWifi() {
+    }
+
+    protected void onConnectedByMobil() {
+    }
+
+  /*  public void clearShow(Object key) {
+        FragmentUtil util = FragmentUtilManager.getUtil(key);
+        util.clearFragmentStack();
+        util.showFragment(this);
+    }
+
+    public void pushShow(Object key) {
+        FragmentUtil util = FragmentUtilManager.getUtil(key);
+        util.showFragmentByStack(this);
+    }*/
+
+}

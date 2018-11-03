@@ -1,0 +1,16 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.cheerslife.lib_common">
+
+    <application>
+        <receiver
+            android:name="com.cheerslife.lib_common.viewmodel.DevicePollingReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.cheerslife.lib_common.viewmodel.DevicePollingReceiver" />
+            </intent-filter>
+        </receiver>
+
+
+    </application>
+
+</manifest>
