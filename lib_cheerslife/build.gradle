@@ -19,6 +19,12 @@ android {
 //                arguments = [ eventBusIndex: 'com.cheerslife.MyEventBusIndex'] //eventbus注解特性需要的索引
 //            }
 //        }
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = [ eventBusIndex : 'com.cheerslife.MyOwnCheersLifeEventBusIndex' ]
+            }
+        }
     }
 
     buildTypes {
@@ -50,4 +56,7 @@ dependencies {
     api 'com.fasterxml.jackson.core:jackson-annotations:2.9.7'
     api 'com.fasterxml.jackson.core:jackson-core:2.9.7'
     api 'com.fasterxml.jackson.core:jackson-databind:2.9.7'
+
+    api 'org.greenrobot:eventbus:3.1.1'
+    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
 }

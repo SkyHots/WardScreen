@@ -26,6 +26,8 @@ import com.cheerslife.utils.api.MemoryUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 
+import org.greenrobot.eventbus.Subscribe;
+
 import java.lang.ref.WeakReference;
 
 public abstract class BaseFragment extends Fragment implements IPage {
@@ -194,7 +196,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
         return container.findViewById(id);
     }
 
-    //    @Subscribe  EVENTBUS_BUG
+    @Subscribe
     public void onEvent(ConnectionModeChangedEvent event) {
         int mode = event.connectionMode;
         switch (mode) {

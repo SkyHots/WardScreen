@@ -72,7 +72,7 @@ abstract public class HeadPage extends BaseFragment {
             mBinder = ButterKnife.bind(this, mRootView);
         }
 
-        mContentView =inflater.inflate(getLayoutId(), head_page_pnlmain, true);
+        mContentView = inflater.inflate(getLayoutId(), head_page_pnlmain, true);
         return mRootView;
     }
 
@@ -85,7 +85,8 @@ abstract public class HeadPage extends BaseFragment {
      * 标题栏默认设置
      */
     protected void initDefaultwidget() {
-        setPageCurrentTime();
+        setPageCurrentTime(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES), TimeUtils.getNowWeek(),
+                TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE_2));
         TextView textView = new TextView(mActivity);
         textView.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
         textView.setTextSize(18);
@@ -114,15 +115,19 @@ abstract public class HeadPage extends BaseFragment {
         }
         viewModel.getmYearLD().observe(this, mTimeLD -> {
             if (LogLevel.LOG2) {
-                VLog.i(TAG, "页面 " + this.getClass().getCanonicalName() + " 时间yearLD更新通知");
+                VLog.i(TAG, "页面 " + this.getClass().getCanonicalName() + " 时间yearLD更新通知 " + mTimeLD);
             }
+            String[] split = mTimeLD.split(",");
+            setPageCurrentTime(split[0], split[1],
+                    split[2]);
+
         });
 
     }
 
-    public void setPageCurrentTime() {
-        head_page_titlebar.updateRightFrameDate(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES),
-                TimeUtils.getNowWeek(), TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE_2));
+    public void setPageCurrentTime(String hourmin, String week, String date) {
+        head_page_titlebar.updateRightFrameDate(hourmin,
+                week, date);
     }
 
     public void setRightFrame(View view) {

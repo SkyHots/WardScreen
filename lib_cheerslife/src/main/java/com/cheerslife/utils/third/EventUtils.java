@@ -6,8 +6,9 @@ import android.util.Log;
 
 import com.cheerslife.BuildConfig;
 import com.google.common.eventbus.DeadEvent;
-import com.google.common.eventbus.EventBus;
-import com.google.common.eventbus.Subscribe;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
 
 public class EventUtils {
 
@@ -44,7 +45,7 @@ public class EventUtils {
 
 	static public class DeadEventListener {
 
-		//    @Subscribe  EVENTBUS_BUG
+		@Subscribe
 		public void listen(DeadEvent event) {
 
 			if (BuildConfig.DEBUG && ENABLE_LOG) {
