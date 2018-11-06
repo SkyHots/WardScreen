@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.cheerslife.lib_common">
 
+    <uses-permission android:name="android.permission.INTERNET" />
     <application>
         <receiver
             android:name="com.cheerslife.lib_common.viewmodel.DevicePollingReceiver"

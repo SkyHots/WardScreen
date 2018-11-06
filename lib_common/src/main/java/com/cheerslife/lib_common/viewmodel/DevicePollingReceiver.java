@@ -6,8 +6,8 @@ import android.content.Intent;
 import android.os.Build;
 
 import com.cheerslife.LogLevel;
-import com.cheerslife.Plat;
 import com.cheerslife.lib_common.Event;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AlarmUtils;
 import com.cheerslife.utils.api.TimeUtils;

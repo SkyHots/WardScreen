@@ -1,0 +1,54 @@
+package com.cheerslife.tv.pro_nursing.pojos;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+/**
+ * Author:rent
+ * date:2018/11/5
+ * des:
+ */
+public class NurseSubItem extends NurseItem {
+
+    @JsonProperty
+    public String PeriodName;
+
+    @JsonProperty
+    public String PerfromTimes;
+
+    @JsonProperty
+    public String PeriodID;
+
+    @JsonProperty
+    public String PeriodType;
+
+    @JsonProperty
+    public String ShowContent;
+
+    @JsonProperty
+    public Integer Order;
+
+    @JsonProperty
+    public String ItemSQL;
+
+    @JsonProperty
+    public Integer MaxLine;
+
+    @JsonProperty
+    public String TitleSize;
+
+    @JsonProperty
+    public String BedNoSize;
+
+    @JsonProperty
+    public String BedNoColor;
+
+    @JsonProperty
+    public boolean IsShowLeaveHospital;
+
+    @JsonProperty
+    public boolean IsOrderbyStartTime;
+
+    @JsonProperty
+    public boolean IsOrderbySign;
+
+}

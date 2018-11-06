@@ -2,13 +2,15 @@ package com.cheerslife.utils;
 
 import android.util.Log;
 
+import com.cheerslife.APPTAG;
+
 /**
  * 日志分析工具
  * Created by rent on 2018/10/26.
  */
 
 public class VLog {
-    private static final String NOWLTAG = "LOG_TV";
+    private static final String NOWLTAG = APPTAG.ROOTTAG + "LOG_TV";
     private static boolean isOpenI = true;// Log.isLoggable(NOWLTAG, Log.ERROR);
 
 
