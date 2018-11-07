@@ -15,6 +15,7 @@ public class Plat {
     public static Application app;
     static private ServerOpt serverOpt = new ServerOpt();
     static public RestfulService restfulService;
+    static public String OFFICEID="O000000008";
 
     static public void init(Application app) {
         ContextIniter.init(app);

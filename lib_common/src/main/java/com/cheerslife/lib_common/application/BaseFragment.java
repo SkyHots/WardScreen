@@ -30,6 +30,8 @@ import org.greenrobot.eventbus.Subscribe;
 
 import java.lang.ref.WeakReference;
 
+import butterknife.Unbinder;
+
 public abstract class BaseFragment extends Fragment implements IPage {
     protected static final String TAG = APPTAG.ROOTTAG.getTag() + "BaseFragment";
     protected MyHandler myHandler = new MyHandler(this);
@@ -85,10 +87,11 @@ public abstract class BaseFragment extends Fragment implements IPage {
     public void onAttach(Activity activity) {
         super.onAttach(activity);
     }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onCreate " );
+            Log.i(TAG, "onCreate ");
         }
         super.onCreate(savedInstanceState);
         EventUtils.regist(this);
@@ -100,17 +103,18 @@ public abstract class BaseFragment extends Fragment implements IPage {
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onCreateView " );
+            Log.i(TAG, "onCreateView ");
         }
         return inflater.inflate(getLayoutId(), container, true);
     }
 
     protected View mRootView;
+    protected Unbinder mBinder;
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onViewCreated " );
+            Log.i(TAG, "onViewCreated ");
         }
         super.onViewCreated(view, savedInstanceState);
         mRootView = view;
@@ -120,7 +124,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onActivityCreated " );
+            Log.i(TAG, "onActivityCreated ");
         }
         super.onActivityCreated(savedInstanceState);
     }
@@ -128,7 +132,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onStart() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onStart " );
+            Log.i(TAG, "onStart ");
         }
         super.onStart();
     }
@@ -136,7 +140,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onResume() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onResume " );
+            Log.i(TAG, "onResume ");
         }
         super.onResume();
     }
@@ -144,23 +148,27 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onPause() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onPause " );
+            Log.i(TAG, "onPause ");
         }
         super.onPause();
     }
+
     @Override
     public void onStop() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onStop " );
+            Log.i(TAG, "onStop ");
         }
         super.onStop();
     }
+
     @Override
     public void onDestroyView() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDestroyView " );
+            Log.i(TAG, "onDestroyView ");
         }
         super.onDestroyView();
+        if (mBinder != null)
+            mBinder.unbind();
         if (mRootView != null)
             MemoryUtils.disposeView(mRootView);
     }
@@ -168,17 +176,18 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onDestroy() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDestroy " );
+            Log.i(TAG, "onDestroy ");
         }
         super.onDestroy();
         EventUtils.unregist(this);
+        removeObserves();
         myHandler = null;
     }
 
     @Override
     public void onDetach() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDetach " +getActivity());
+            Log.i(TAG, "onDetach " + getActivity());
         }
         super.onDetach();
     }

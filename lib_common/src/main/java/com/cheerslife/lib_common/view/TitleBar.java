@@ -12,9 +12,6 @@ import android.widget.TextView;
 
 import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.R2;
-import com.cheerslife.lib_common.application.BaseActivity;
-import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
-import com.cheerslife.utils.api.DisplayUtils;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -68,8 +65,6 @@ public class TitleBar extends FrameLayout {
         }
         TextView textView = titlebar_right_frame.findViewById(R.id.titlebar_righttime_hour);
         textView.setText(hour);
-        textView = titlebar_right_frame.findViewById(R.id.titlebar_righttime_week);
-        textView.setText(week);
         textView = titlebar_right_frame.findViewById(R.id.titlebar_righttime_year);
         textView.setText(year);
 
@@ -83,19 +78,12 @@ public class TitleBar extends FrameLayout {
 
     public void setCenterFrame(View view) {
         titlebar_center_frame.removeAllViews();
-        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT);
-        layoutParams.gravity = Gravity.CENTER_VERTICAL;
-        titlebar_center_frame.addView(view,layoutParams);
+        titlebar_center_frame.addView(view);
     }
 
     public void setLeftFrame(View view) {
         titlebar_left_frame.removeAllViews();
-        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT);
-        layoutParams.gravity = Gravity.CENTER_VERTICAL;
-        layoutParams.setMarginStart(DisplayUtils.dip2px(getContext(), 10));
-        titlebar_left_frame.addView(view,layoutParams);
+        titlebar_left_frame.addView(view);
     }
 
     @Override

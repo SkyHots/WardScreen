@@ -45,8 +45,7 @@ abstract public class HeadPage extends BaseFragment {
         return mContentView;
     }
 
-    private View mRootView;
-    private View mContentView;
+    protected View mContentView;
 
 
     @BindView(R2.id.head_page_titlebar)
@@ -60,8 +59,7 @@ abstract public class HeadPage extends BaseFragment {
         return 0;
     }
 
-    Unbinder mBinder;
-    LayoutInflater mInflater;
+    protected LayoutInflater mInflater;
 
     @Override
     public View onCreateView(LayoutInflater inflater,
@@ -71,8 +69,8 @@ abstract public class HeadPage extends BaseFragment {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(this, mRootView);
         }
-
         mContentView = inflater.inflate(getLayoutId(), head_page_pnlmain, true);
+
         return mRootView;
     }
 
@@ -89,17 +87,15 @@ abstract public class HeadPage extends BaseFragment {
                 TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE_2));
         TextView textView = new TextView(mActivity);
         textView.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
-        textView.setTextSize(18);
+        textView.setTextSize(10);
         textView.setIncludeFontPadding(false);
-        TextPaint tp = textView.getPaint();
-        tp.setFakeBoldText(true);
         textView.setText(getPageName());
         setLeftFrame(textView);
 
         TextView textView1 = new TextView(mActivity);
         textView1.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
-        textView1.setTextSize(18);
-        textView1.setText("澈蓝科技医院 心血管三病区");
+        textView1.setTextSize(15);
+        textView1.setText("广州市第一人民医院");
         setCenterFrame(textView1);
 
     }
@@ -122,7 +118,6 @@ abstract public class HeadPage extends BaseFragment {
                     split[2]);
 
         });
-
     }
 
     public void setPageCurrentTime(String hourmin, String week, String date) {
@@ -142,5 +137,10 @@ abstract public class HeadPage extends BaseFragment {
         head_page_titlebar.setCenterFrame(view);
     }
 
-
+    @Override
+    public void removeObserves() {
+        BaseActivity baseActivity = (BaseActivity) getContext();
+        TitleDateViewModel viewModel = baseActivity.getnTitleDateViewModel();
+        viewModel.getmYearLD().removeObservers(this);
+    }
 }

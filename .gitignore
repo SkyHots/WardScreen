@@ -5,10 +5,11 @@
 /.idea/modules.xml
 /.idea/workspace.xml
 .DS_Store
-# /build
+# /buildgit 
 /captures
 .externalNativeBuild
 .gitignore
+
 
 
 # Built application files

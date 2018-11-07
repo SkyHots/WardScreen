@@ -16,5 +16,7 @@ public interface IPage {
 
     void onPageActivated();
 
+    void removeObserves();
+
 
 }

@@ -1,0 +1,65 @@
+package com.cheerslife.lib_common.view;
+
+import android.content.Context;
+import android.content.res.TypedArray;
+import android.graphics.Color;
+import android.support.annotation.Nullable;
+import android.util.AttributeSet;
+import android.view.LayoutInflater;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.cheerslife.lib_common.R;
+import com.cheerslife.utils.api.DisplayUtils;
+
+/**
+ * Author:rent
+ * date:2018/11/6
+ * des: 参考 护理模块 值班医生 换床 便签
+ */
+public class MenuCustomLinear extends LinearLayout {
+    Context mCtx;
+
+    public MenuCustomLinear(Context context) {
+        super(context);
+        mCtx = context;
+    }
+
+    public MenuCustomLinear(Context context, @Nullable AttributeSet attrs) {
+        super(context, attrs);
+        mCtx = context;
+        init(attrs, 0, 0);
+    }
+
+    public MenuCustomLinear(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        mCtx = context;
+        init(attrs, defStyleAttr, 0);
+    }
+
+    public MenuCustomLinear(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
+        super(context, attrs, defStyleAttr, defStyleRes);
+        mCtx = context;
+        init(attrs, defStyleAttr, defStyleRes);
+    }
+
+    private void init(AttributeSet attrs, int defStyleAttr, int defStyleRes) {
+        LayoutInflater layoutInflater = LayoutInflater.from(mCtx);
+        LinearLayout title = (LinearLayout) layoutInflater.inflate(R.layout.libcom_menu_title, null);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, DisplayUtils.dip2px(mCtx, 35));
+        this.addView(title, layoutParams);
+
+        LinearLayout.LayoutParams layoutParams1 = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0);
+        layoutParams1.weight = 1;
+        FrameLayout frameLayout = (FrameLayout) layoutInflater.inflate(R.layout.libcom_menu_content, null);
+        this.addView(frameLayout, layoutParams1);
+
+        TypedArray typedArray = mCtx.getTheme().obtainStyledAttributes(attrs, R.styleable.LibComMenuAttr, defStyleAttr, defStyleRes);
+        int titleBG = typedArray.getResourceId(R.styleable.LibComMenuAttr_libcom_bgcolor,R.drawable.libcom_shape_meue_title);
+        title.setBackgroundResource(titleBG);
+        String text=typedArray.getString(R.styleable.LibComMenuAttr_libcom_text);
+        ((TextView)title.findViewById(R.id.menu_title_text)).setText(text);
+
+    }
+}

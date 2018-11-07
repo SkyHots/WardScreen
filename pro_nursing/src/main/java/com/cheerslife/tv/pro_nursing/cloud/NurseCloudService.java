@@ -21,6 +21,10 @@ import retrofit2.Call;
 public class NurseCloudService extends AbsService {
     static private INurseClouder iNurseClouder;
 
+    static public INurseClouder getInstance() {
+        return iNurseClouder;
+    }
+
     static public INurseClouder initRestfulApi() {
         iNurseClouder = Plat.restfulService.createApi(INurseClouder.class);
         return iNurseClouder;

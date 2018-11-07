@@ -3,16 +3,19 @@
     android:layout_height="match_parent">
 
     <FrameLayout
-        android:id="@+id/titlebar_left_frame"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_alignParentStart="true" />
-
-    <FrameLayout
         android:id="@+id/titlebar_center_frame"
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_centerHorizontal="true" />
+        android:layout_height="wrap_content"
+        android:layout_marginStart="13dp"
+        android:paddingTop="7dp" />
+
+    <FrameLayout
+        android:id="@+id/titlebar_left_frame"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/titlebar_center_frame"
+        android:layout_marginStart="7dp"
+        android:layout_toEndOf="@id/titlebar_center_frame" />
 
     <FrameLayout
         android:id="@+id/titlebar_right_frame"

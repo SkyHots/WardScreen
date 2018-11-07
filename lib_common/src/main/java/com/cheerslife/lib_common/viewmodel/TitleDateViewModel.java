@@ -26,14 +26,12 @@ import org.greenrobot.eventbus.Subscribe;
  * date:2018/10/31
  * des:标题栏时间vm
  */
-public class TitleDateViewModel extends AndroidViewModel implements Initialization, IDispose {
+public class TitleDateViewModel extends AbsAndroidViewModel  {
 
     private MutableLiveData<String> mTimeLD;
 
     protected TitleDateViewModel(Application application) {
         super(application);
-        init(application);
-
         Intent intent = new Intent(application, DevicePollingReceiver.class);
         intent.setAction(DevicePollingReceiver.class.getName());
         AlarmUtils.startPollingWithBroadcast(application, intent, 2000);
@@ -48,7 +46,6 @@ public class TitleDateViewModel extends AndroidViewModel implements Initializati
 
     @Override
     protected void onCleared() {
-        dispose();
         super.onCleared();
         Intent intent = new Intent(getApplication(), DevicePollingReceiver.class);
         intent.setAction(DevicePollingReceiver.class.getName());

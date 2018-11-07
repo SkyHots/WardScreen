@@ -11,7 +11,7 @@
   "pages": [
     {
       "id": "Home",
-      "name": "护理中心",
+      "name": "澈蓝临床信息导航",
       "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
     }
   ]
