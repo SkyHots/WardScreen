@@ -2,6 +2,7 @@ package com.cheerslife.tv.pro_nursing.pojos;
 
 import com.cheerslife.pojos.AbsKeyPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.collect.Lists;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -65,9 +66,13 @@ public class NurseItem extends AbsKeyPojo<String> implements Serializable {
     @JsonProperty
     public boolean IsDeleted;
 
-    @JsonProperty
-    public List<NurseSubItem> PeriodItems;
 
+    @JsonProperty
+    private List<NurseSubItem> PeriodItems;
+
+    public List<NurseSubItem> getPeriodItems() {
+        return PeriodItems != null ? PeriodItems : Lists.newArrayList();
+    }
 
 
 }

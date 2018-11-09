@@ -8,20 +8,15 @@
     android:paddingEnd="7dp"
     android:paddingStart="7dp">
 
-    <View
-        android:layout_width="3px"
-        android:layout_height="3px"
-        android:layout_gravity="center_horizontal"
-        android:background="@android:color/white" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="200dp"
         android:layout_marginBottom="6.5dp"
         android:orientation="horizontal">
 
-
-        <com.cheerslife.lib_common.view.MenuCustomLinear
+        <!--重要数据显示区域-->
+        <com.cheerslife.lib_common.view.MenuTabLayout
+            android:id="@+id/fragment_home_menutab"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -40,6 +35,7 @@
             android:background="@android:color/holo_orange_light">
 
             <com.cheerslife.lib_common.view.MenuCustomLinear
+                android:id="@+id/fragment_home_doc"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -52,6 +48,7 @@
                 android:layout_height="1px" />
 
             <com.cheerslife.lib_common.view.MenuCustomLinear
+                android:id="@+id/fragment_home_bed"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -64,6 +61,7 @@
                 android:layout_height="1px" />
 
             <com.cheerslife.lib_common.view.MenuCustomLinear
+                android:id="@+id/fragment_home_note"
                 android:layout_width="7dp"
                 android:layout_height="match_parent"
                 android:layout_weight="0.975"

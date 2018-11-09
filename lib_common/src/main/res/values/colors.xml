@@ -11,6 +11,10 @@
 
 
     <!--公司颜色-->
+    <!--护理整体字体颜色-->
+    <color name="libcom_theme_main_text002">#ff404040</color>
+    <color name="libcom_theme_main_text003">#ff646464</color>
+    <color name="libcom_theme_main_text004">#ff646464</color>
     <!--护理整体背景颜色-->
     <color name="libcom_theme_main_bg_cheers_skin">#fff0f0f0</color>
     <color name="libcom_theme_main_bg_cheers_skin_2">#ffF0F0F1</color>
@@ -48,5 +52,7 @@
     <color name="libcom_theme_content_cheers_skin_3">@color/libui_White</color>
     <color name="libcom_theme_content_cheers_skin_4">@color/libui_White</color>
 
+    <!--分隔线条颜色-->
+    <color name="libcom_split_linecolor">#ffE4E4E4</color>
     <!--方块面板底色-->
 </resources>

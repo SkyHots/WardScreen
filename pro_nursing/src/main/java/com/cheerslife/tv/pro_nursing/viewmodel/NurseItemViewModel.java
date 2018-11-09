@@ -1,7 +1,7 @@
 package com.cheerslife.tv.pro_nursing.viewmodel;
 
 import android.app.Application;
-import android.arch.lifecycle.AndroidViewModel;
+import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
 import android.support.annotation.NonNull;
 
@@ -11,8 +11,10 @@ import com.cheerslife.tv.pro_nursing.cloud.INurseClouder;
 import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.tv.pro_nursing.cloud.NurseRespone;
 import com.cheerslife.tv.pro_nursing.pojos.NurseItem;
+import com.cheerslife.tv.pro_nursing.pojos.NurseSubItem;
 import com.google.common.collect.Lists;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -31,22 +33,43 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         super(application);
     }
 
+    Call<NurseRespone.NurseItemRes> mNurseItemCall;
+
     @Override
     public void init(Context cx, Object... params) {
         INurseClouder nurseClouder = NurseCloudService.getInstance();
-        Call<NurseRespone.NurseItemRes> call = nurseClouder.findNurseItem(Plat.OFFICEID);
-        call.enqueue(new NurseItemCallBack());
+        mNurseItemCall = nurseClouder.findNurseItem(Plat.OFFICEID);
+        mNurseItemCall.enqueue(new NurseItemCallBack());
     }
 
     @Override
     public void dispose() {
-
+        if (mNurseItemCall != null)
+            mNurseItemCall.cancel();
     }
+
+    MutableLiveData<List<NurseItem>> mainData = null;
+
+    public MutableLiveData<List<NurseItem>> getMainData() {
+        if (mainData == null)
+            mainData = new MutableLiveData<>();
+        return mainData;
+    }
+
+    MutableLiveData<List<NurseSubItem>> unMainData = null;
+
+    public MutableLiveData<List<NurseSubItem>> getUnMainData() {
+        if (unMainData == null)
+            unMainData = new MutableLiveData<>();
+        return unMainData;
+    }
+
 
     class NurseItemCallBack implements Callback<NurseRespone.NurseItemRes> {
 
         @Override
         public void onResponse(Call<NurseRespone.NurseItemRes> call, Response<NurseRespone.NurseItemRes> response) {
+            Thread thread = Thread.currentThread();
             NurseRespone.NurseItemRes itemRes = response.body();
             List<NurseItem> itemList = itemRes.DATA;
             if (itemList == null || itemList.size() == 0)
@@ -68,17 +91,30 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                     }
                 });
             }
+
+            getMainData().setValue(importantShow != null ? importantShow : new ArrayList<>());
+
+
             //副重要菜单栏
-            if (unImportantShow.size() != 0) {
-                Collections.sort(unImportantShow, new Comparator<NurseItem>() {
-                    @Override
-                    public int compare(NurseItem o1, NurseItem o2) {
-                        return o1.DisplayOrder - o2.DisplayOrder;
-                    }
-                });
+//            if (unImportantShow.size() != 0) {
+//                Collections.sort(unImportantShow, new Comparator<NurseItem>() {
+//                    @Override
+//                    public int compare(NurseItem o1, NurseItem o2) {
+//                        return o1.DisplayOrder - o2.DisplayOrder;
+//                    }
+//                });
+//            }
+            List<NurseSubItem> lists = Lists.newArrayList();
+            for (NurseItem item : unImportantShow) {
+                List<NurseSubItem> items = item.getPeriodItems();
+                if (items != null) {
+                    for (NurseSubItem item1 : items)
+                        Collections.addAll(lists, item1);
+                }
+
             }
 
-
+            getUnMainData().setValue(lists != null ? lists : Lists.newArrayList());
 
         }
 

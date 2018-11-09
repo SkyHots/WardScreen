@@ -51,4 +51,23 @@ public class NurseSubItem extends NurseItem {
     @JsonProperty
     public boolean IsOrderbySign;
 
+
+    @Override
+    public String getID() {
+        return PeriodID;
+    }
+
+    public String getParentID() {
+        return super.getID();
+    }
+
+    @Override
+    public String getName() {
+        return PeriodName;
+    }
+
+    public String getParentName() {
+        return super.getName();
+    }
+
 }
