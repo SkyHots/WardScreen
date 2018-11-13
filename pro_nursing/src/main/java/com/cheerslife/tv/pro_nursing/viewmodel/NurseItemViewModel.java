@@ -5,6 +5,7 @@ import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
 import android.support.annotation.NonNull;
 
+import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_nursing.cloud.INurseClouder;
@@ -12,6 +13,10 @@ import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.tv.pro_nursing.cloud.NurseRespone;
 import com.cheerslife.tv.pro_nursing.pojos.NurseItem;
 import com.cheerslife.tv.pro_nursing.pojos.NurseSubItem;
+import com.cheerslife.tv.pro_nursing.pojos.own.ChangeBed;
+import com.cheerslife.tv.pro_nursing.pojos.own.DutyDoctor;
+import com.cheerslife.tv.pro_nursing.pojos.own.Note;
+import com.cheerslife.utils.VLog;
 import com.google.common.collect.Lists;
 
 import java.util.ArrayList;
@@ -40,15 +45,25 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         INurseClouder nurseClouder = NurseCloudService.getInstance();
         mNurseItemCall = nurseClouder.findNurseItem(Plat.OFFICEID);
         mNurseItemCall.enqueue(new NurseItemCallBack());
+        if (LogLevel.LOG3) {
+            VLog.i("20181112", this + " mNurseItemCall.enqueue " + mNurseItemCall);
+        }
+
     }
 
     @Override
     public void dispose() {
         if (mNurseItemCall != null)
             mNurseItemCall.cancel();
+        if (LogLevel.LOG3) {
+            VLog.i("20181112", this + " mNurseItemCall.cancel() " + mNurseItemCall);
+        }
     }
 
-    MutableLiveData<List<NurseItem>> mainData = null;
+    /**
+     * 护理主要项目
+     **/
+    private MutableLiveData<List<NurseItem>> mainData = new MutableLiveData<>();
 
     public MutableLiveData<List<NurseItem>> getMainData() {
         if (mainData == null)
@@ -56,7 +71,10 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         return mainData;
     }
 
-    MutableLiveData<List<NurseSubItem>> unMainData = null;
+    /**
+     * 护理f非主要项目
+     **/
+    private MutableLiveData<List<NurseSubItem>> unMainData = null;
 
     public MutableLiveData<List<NurseSubItem>> getUnMainData() {
         if (unMainData == null)
@@ -64,12 +82,49 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         return unMainData;
     }
 
+    /**
+     * 值班医生
+     **/
+    private MutableLiveData<List<DutyDoctor>> dutyDoctor = new MutableLiveData<>();
+
+    public MutableLiveData<List<DutyDoctor>> getDutyDoctor() {
+        if (dutyDoctor == null) {
+            dutyDoctor = new MutableLiveData<>();
+        }
+        return dutyDoctor;
+    }
+
+    /**
+     * 换床
+     **/
+    private MutableLiveData<List<ChangeBed>> changeBed;
+
+    public MutableLiveData<List<ChangeBed>> getChangeBed() {
+        if (changeBed == null) {
+            changeBed = new MutableLiveData<>();
+        }
+        return changeBed;
+    }
+
+    /**
+     * 便签
+     **/
+    private MutableLiveData<List<Note>> note;
+
+    public MutableLiveData<List<Note>> getNote() {
+        if (note == null) {
+            note = new MutableLiveData<>();
+        }
+        return note;
+    }
 
     class NurseItemCallBack implements Callback<NurseRespone.NurseItemRes> {
 
         @Override
         public void onResponse(Call<NurseRespone.NurseItemRes> call, Response<NurseRespone.NurseItemRes> response) {
-            Thread thread = Thread.currentThread();
+            if (LogLevel.LOG3) {
+                VLog.i("20181112", " onResponse " + NurseItemViewModel.this);
+            }
             NurseRespone.NurseItemRes itemRes = response.body();
             List<NurseItem> itemList = itemRes.DATA;
             if (itemList == null || itemList.size() == 0)
@@ -116,12 +171,22 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
 
             getUnMainData().setValue(lists != null ? lists : Lists.newArrayList());
 
+
+            test();
+
         }
 
         @Override
         public void onFailure(Call<NurseRespone.NurseItemRes> call, Throwable t) {
 
         }
+    }
+
+    void test() {
+        //测试工作
+        dutyDoctor.setValue(DutyDoctor.test());
+        changeBed.setValue(ChangeBed.test());
+        note.setValue(Note.test());
     }
 
 }

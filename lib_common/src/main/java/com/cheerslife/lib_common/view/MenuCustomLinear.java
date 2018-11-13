@@ -3,11 +3,13 @@ package com.cheerslife.lib_common.view;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.support.annotation.Nullable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -60,6 +62,7 @@ public class MenuCustomLinear extends LinearLayout {
 
         LinearLayout.LayoutParams layoutParams1 = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0);
         layoutParams1.weight = 1;
+        layoutParams1.setMargins(0, 0, 0, DisplayUtils.dip2px(getContext(), 2));
         FrameLayout frameLayout = (FrameLayout) layoutInflater.inflate(R.layout.libcom_menu_content, null);
         this.addView(frameLayout, layoutParams1);
         mListView = frameLayout.findViewById(R.id.menu_content_listview);
@@ -69,8 +72,14 @@ public class MenuCustomLinear extends LinearLayout {
         String text = typedArray.getString(R.styleable.LibComMenuAttr_libcom_text);
         ((TextView) title.findViewById(R.id.menu_title_text)).setText(text);
 
-
-
+        int px = DisplayUtils.dip2px(getContext(), 4);
+        frameLayout.setElevation(px);
+        frameLayout.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(px, 0, view.getWidth() - px, view.getHeight() - 10, 5);
+            }
+        });
     }
 
     public ListView mListView;

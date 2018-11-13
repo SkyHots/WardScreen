@@ -9,14 +9,38 @@ android {
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+ //       multiDexEnabled true
     }
+//    dexOptions {
+//        javaMaxHeapSize "4g"
+//    }
+
+    signingConfigs {
+        release{
+            keyAlias 'key0'
+            keyPassword '123456'
+            storeFile file('./nurse.jks')
+            storePassword '123456'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
         }
     }
+
+
+    compileOptions {
+        targetCompatibility 1.8
+        sourceCompatibility 1.8
+    }
 }
+
+
+
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
@@ -25,7 +49,7 @@ dependencies {
     androidTestImplementation 'com.android.support.test:runner:1.0.2'
     implementation project(path: ':lib_common')
 
-    implementation 'com.jakewharton:butterknife:8.8.1'
 //    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
-
+    annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
+    implementation project(path: ':pro_nursing')
 }

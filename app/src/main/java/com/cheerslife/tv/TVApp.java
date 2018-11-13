@@ -1,34 +1,27 @@
 package com.cheerslife.tv;
 
+import android.util.Log;
+
+import com.cheerslife.lib_common.application.BaseApplication;
+import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.ResourcesUtils;
 
-import java.util.Objects;
 
-public class TVApp extends PlatApp {
-    protected static final String SERVICE_HOST = "127.0.0.1";
-    protected static final int ecsPort = 80;
-    protected static final String MQTT_HOST = "192.168.0.1";
-    protected static final int acsHost = 1883;
-
+public class TVApp extends BaseApplication {
+    private static final String TAG = "TVApplication";
 
     @Override
-    protected void init() {
-        super.init();
-
-        initPlatParam();
-        if (Objects.equal(this.getPackageName(),
-                "com.robam.roki")) {
-            AppExtendDic.init(this);
-            StoreService.getInstance().init(this);
-            AdvertManager.getInstance().init(this);
-            NotifyService.getInstance().init(this);
-            startUI();
-        }
+    public void onCreate() {
+        super.onCreate();
+        Log.d(TAG, "onCreate: ");
+        startUI();
+//        SkinManager.getInstance().init(this);
     }
 
-    protected void initPlatParam() {
-
+    @Override
+    public void initModule() {
+        NurseCloudService.initRestfulApi();
     }
 
     protected void startUI() {

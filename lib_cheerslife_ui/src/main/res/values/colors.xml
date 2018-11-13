@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="libui_102">#ff0086cd</color>
+    <color name="libui_103">#ff27ae60</color>
+    <color name="libui_104">#ffe74c3c</color>
+    <color name="libui_105">#ffe67e22</color>
+    <color name="libui_106">#ff91afc0</color>
+    <color name="libui_107">#ff04bda5</color>
+    <color name="libui_108">#ffc682fa</color>
+    <color name="libui_109">#fffda659</color>
+
+
     <!-- 颜色列表 -->
     <color name="libui_Transparent">#00000000</color>
     <color name="libui_AliceBlue">#F0F8FF</color>

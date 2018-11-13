@@ -1,29 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:layout_width="wrap_content"
+    android:layout_height="48dp"
+    android:orientation="horizontal"
     android:paddingBottom="4dp"
-    android:paddingEnd="10dp"
-    android:paddingStart="10dp"
     android:paddingTop="4dp">
 
     <ImageView
         android:id="@+id/item_doc_img"
-        android:layout_width="53dp"
-        android:layout_height="53dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_marginEnd="6dp"
         android:scaleType="centerCrop" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <RelativeLayout
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_gravity="center_vertical">
 
         <TextView
             android:id="@+id/item_doc_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:textColor="@color/libcom_theme_main_text003"
             android:textSize="12sp" />
 
@@ -31,9 +30,9 @@
             android:id="@+id/item_doc_phone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="6dp"
             android:textColor="@color/libcom_theme_main_text004"
             android:textSize="10sp" />
-
-    </LinearLayout>
+    </RelativeLayout>
 </LinearLayout>

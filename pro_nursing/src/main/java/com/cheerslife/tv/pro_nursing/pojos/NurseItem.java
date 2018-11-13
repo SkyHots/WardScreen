@@ -25,13 +25,13 @@ public class NurseItem extends AbsKeyPojo<String> implements Serializable {
     }
 
     @JsonProperty
-    public String ItemID;
+    private String ItemID;
 
     @JsonProperty
     public String OfficeID;
 
     @JsonProperty
-    public String ItemName;
+    private String ItemName;
 
     @JsonProperty
     public boolean IsImportantShow;

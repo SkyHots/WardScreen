@@ -1,3 +1,18 @@
 <resources>
     <string name="libui_app_name">lib_cheerslife_ui</string>
+
+    <!--图标-->
+    <string name="libui_star">\ue971</string>
+    <string name="libui_change">\ue978</string>
+    <string name="libui_nurseitem">\ue917</string>
+    <string name="libui_patient">\ue92d</string>
+    <string name="libui_edu">\ue998</string>
+    <string name="libui_nursedoc">\ue99d</string>
+    <string name="libui_arrangec">\ue99e</string>
+    <string name="libui_link">\ue99c</string>
+    <string name="libui_msg">\ue99f</string>
+    <string name="libui_whiteboard">\ue9a0</string>
+    <string name="libui_setting">\ue9a1</string>
+    <string name="libui_tool">\ue99a</string>
+    <string name="libui_return">\ue957</string>
 </resources>

@@ -6,6 +6,8 @@ import android.os.Bundle;
 import android.support.v4.app.FragmentActivity;
 import android.support.v4.util.Preconditions;
 
+import com.cheerslife.APPTAG;
+import com.cheerslife.LogLevel;
 import com.cheerslife.services.AbsService;
 import com.cheerslife.ui.FormManager;
 import com.cheerslife.ui.pojos.FormInfo;
@@ -14,6 +16,7 @@ import com.cheerslife.ui.pojos.IPage;
 import com.cheerslife.ui.pojos.MenuInfo;
 import com.cheerslife.ui.pojos.PageInfo;
 import com.cheerslife.ui.pojos.UIConfig;
+import com.cheerslife.utils.VLog;
 import com.google.common.base.Objects;
 import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
@@ -27,7 +30,7 @@ import java.util.Map;
  * des:
  */
 public class UIService extends AbsService {
-
+    private static final String TAG = APPTAG.ROOTTAG + UIService.class.getSimpleName();
     private static UIService instance = new UIService();
 
     synchronized public static UIService getInstance() {
@@ -145,6 +148,14 @@ public class UIService extends AbsService {
         try {
             page = pi.getPage();
             pageMap.put(pageKey, page);
+            if (LogLevel.LOG2) {
+                StringBuilder stringBuilder = new StringBuilder("pagemap发生改变添加：" + pageKey + ",当前  ");
+                for (String pa : pageMap.keySet()) {
+                    stringBuilder.append(pa+"  ");
+                }
+                VLog.i(TAG, stringBuilder.toString());
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -160,6 +171,14 @@ public class UIService extends AbsService {
 
     public void removePage(String pageKey) {
         pageMap.remove(pageKey);
+
+        if (LogLevel.LOG2) {
+            StringBuilder stringBuilder = new StringBuilder("pagemap发生改变删除：" + pageKey + ",当前  ");
+            for (String pa : pageMap.keySet()) {
+                stringBuilder.append(pa+"  ");
+            }
+            VLog.i(TAG, stringBuilder.toString());
+        }
     }
 
 

@@ -1,10 +1,8 @@
 package com.cheerslife.lib_common.application;
 
-import android.arch.lifecycle.ViewModel;
 import android.arch.lifecycle.ViewModelProviders;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.support.v4.app.FragmentActivity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
@@ -26,7 +24,6 @@ import static android.view.inputmethod.InputMethodManager.HIDE_NOT_ALWAYS;
  */
 public abstract class BaseActivity extends BaseSkinActivity {
     //    public BaseApplication myApplication;
-
     protected String mFormKey;
 
     public String getFormKey() {

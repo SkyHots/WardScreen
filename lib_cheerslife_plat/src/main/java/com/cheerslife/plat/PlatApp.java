@@ -1,8 +1,7 @@
-package com.cheerslife.tv;
+package com.cheerslife.plat;
 
 import android.app.Activity;
 import android.app.Application;
-import android.util.Log;
 
 import com.cheerslife.interfaces.IDispose;
 import com.cheerslife.utils.VLog;

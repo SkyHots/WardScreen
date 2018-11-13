@@ -2,6 +2,7 @@ package com.cheerslife.tv.ui.form;
 
 
 import android.content.Context;
+import android.content.Intent;
 
 import com.cheerslife.lib_common.application.BasePresenterActivity;
 import com.cheerslife.tv.ui.LauncherPresenter.LauncherPresenter;
@@ -18,14 +19,11 @@ public class WelcomeActivity extends BasePresenterActivity<LauncherPresenter> {
     }
 
     @Override
-    protected int getLayoutId() {
-        return 0;
+    protected void init() {
+        startActivity(new Intent(this, MainActivity.class));
+        finish();
     }
 
-    @Override
-    protected void initView() {
-
-    }
 
     @Override
     public Context getContext() {

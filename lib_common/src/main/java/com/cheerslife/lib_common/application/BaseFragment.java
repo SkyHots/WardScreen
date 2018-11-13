@@ -105,7 +105,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
         if (LogLevel.LOG2) {
             Log.i(TAG, "onCreateView ");
         }
-        return inflater.inflate(getLayoutId(), container, true);
+        return inflater.inflate(getLayoutId(), container, false);
     }
 
     protected View mRootView;

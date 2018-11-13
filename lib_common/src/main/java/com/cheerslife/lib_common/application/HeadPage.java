@@ -47,10 +47,7 @@ abstract public class HeadPage extends BaseFragment {
 
     protected View mContentView;
 
-
-    @BindView(R2.id.head_page_titlebar)
-    TitleBar head_page_titlebar;
-    @BindView(R2.id.head_page_pnlmain)
+    protected TitleBar head_page_titlebar;
     FrameLayout head_page_pnlmain;
 
 
@@ -67,7 +64,8 @@ abstract public class HeadPage extends BaseFragment {
         mInflater = inflater;
         mRootView = inflater.inflate(R.layout.libcom_head_page, container, false);
         if (!mRootView.isInEditMode()) {
-            mBinder = ButterKnife.bind(this, mRootView);
+            head_page_titlebar = mRootView.findViewById(R.id.head_page_titlebar);
+            head_page_pnlmain = mRootView.findViewById(R.id.head_page_pnlmain);
         }
         mContentView = inflater.inflate(getLayoutId(), head_page_pnlmain, true);
 
@@ -142,5 +140,30 @@ abstract public class HeadPage extends BaseFragment {
         BaseActivity baseActivity = (BaseActivity) getContext();
         TitleDateViewModel viewModel = baseActivity.getnTitleDateViewModel();
         viewModel.getmYearLD().removeObservers(this);
+    }
+
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (LogLevel.LOG3) {
+            VLog.i("20181112", this + " onDestroyView ");
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (LogLevel.LOG3) {
+            VLog.i("20181112", this + " onDestroy ");
+        }
+    }
+
+    @Override
+    public void onDetach() {
+        super.onDetach();
+        if (LogLevel.LOG3) {
+            VLog.i("20181112", this + " onDetach ");
+        }
     }
 }
