@@ -15,4 +15,13 @@
     <string name="libui_setting">\ue9a1</string>
     <string name="libui_tool">\ue99a</string>
     <string name="libui_return">\ue957</string>
+
+    <string name="libui_arrow">\ue96a</string><!--箭头-->
+    <string name="libui_doc">\ue98c</string>
+    <string name="libui_ppt">\ue98a</string>
+    <string name="libui_pdf">\ue98b</string>
+    <string name="libui_vide0">\ue98d</string>
+    <string name="libui_view">\ue986</string>
+    <string name="libui_">\ue986</string>
+    <string name="libui_praise">\ue996</string>
 </resources>

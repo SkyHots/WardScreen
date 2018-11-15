@@ -13,7 +13,7 @@
         android:ellipsize="end"
         android:gravity="center_vertical"
         android:lines="1"
-        android:textColor="@color/libcom_theme_main_text003"
+        android:textColor="@color/libui_text003"
         android:textSize="12sp" />
 
 
@@ -22,7 +22,7 @@
         android:layout_height="30dp"
         android:text="@string/libui_change"
         android:gravity="center"
-        android:textColor="@color/libcom_theme_main_bg203"
+        android:textColor="@color/libui_bg203"
         android:textSize="12sp" />
 
     <TextView
@@ -33,7 +33,7 @@
         android:ellipsize="end"
         android:gravity="center_vertical"
         android:lines="1"
-        android:textColor="@color/libcom_theme_main_text003"
+        android:textColor="@color/libui_text003"
         android:textSize="12sp" />
 
 

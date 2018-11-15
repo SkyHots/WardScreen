@@ -10,6 +10,20 @@
     <color name="libui_109">#fffda659</color>
 
 
+    <!--护理整体字体颜色-->
+    <color name="libui_text001">#ff262626</color>
+    <color name="libui_text002">#ff404040</color>
+    <color name="libui_text003">#ff646464</color>
+    <color name="libui_text004">#999999</color>
+    <color name="libui_bg201">#e0e0e0</color>
+    <color name="libui_bg202">#ffcccccc</color>
+    <color name="libui_bg203">#ffa2a2a2</color>
+    <color name="libui_bg204">#ffd8d8d8</color>
+    <color name="libui_bg205">#ffe5e5e5</color>
+    <color name="libui_bg206">#f0f0f0</color>
+
+    <color name="libui_000">@color/libui_Black</color>
+
     <!-- 颜色列表 -->
     <color name="libui_Transparent">#00000000</color>
     <color name="libui_AliceBlue">#F0F8FF</color>

@@ -37,8 +37,8 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                app:libcom_bgcolor="@drawable/nurse_shape_meue_title_green"
-                app:libcom_text="@string/nurse_home_doctoronduty" />
+                app:libcom_text="@string/nurse_home_doctoronduty"
+                app:libcom_titlebgcolor="@drawable/nurse_shape_meue_title_green" />
 
             <View
                 android:layout_width="6dp"
@@ -50,8 +50,8 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                app:libcom_bgcolor="@drawable/nurse_shape_meue_title_purplishred"
-                app:libcom_text="@string/nurse_home_changebed" />
+                app:libcom_text="@string/nurse_home_changebed"
+                app:libcom_titlebgcolor="@drawable/nurse_shape_meue_title_purplishred" />
 
             <View
                 android:layout_width="6dp"
@@ -63,8 +63,8 @@
                 android:layout_height="match_parent"
                 android:layout_weight="0.975"
                 android:orientation="vertical"
-                app:libcom_bgcolor="@drawable/nurse_shape_meue_title_orange"
-                app:libcom_text="@string/nurse_home_note" />
+                app:libcom_text="@string/nurse_home_note"
+                app:libcom_titlebgcolor="@drawable/nurse_shape_meue_title_orange" />
 
 
         </LinearLayout>

@@ -213,7 +213,7 @@ public class NursePage extends HeadPage {
                     LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) img.getLayoutParams();
                     RequestOptions options = RequestOptions.bitmapTransform(roundedCorners).override(DisplayUtils.dip2px(getActivity(), params.width),
                             DisplayUtils.dip2px(getActivity(), params.height));
-                    Glide.with(getActivity()).load(R.mipmap.lib_common_mandoctor_default).apply(options).into(img);
+                    Glide.with(getActivity()).load(R.mipmap.lib_com_mandoctor_default).apply(options).into(img);
                     return layout;
                 }
             };

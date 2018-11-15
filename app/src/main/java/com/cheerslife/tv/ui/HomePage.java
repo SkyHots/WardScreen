@@ -39,7 +39,16 @@ public class HomePage extends BaseFragment {
         home_viewpager.setAdapter(new FragmentPagerAdapter(getChildFragmentManager()) {
             @Override
             public Fragment getItem(int i) {
-                Fragment fragment = (Fragment) UIService.getInstance().createPage("NursePage" + i);
+                Fragment fragment = null;
+                switch (i) {
+                    case 2:
+                        fragment = (Fragment) UIService.getInstance().createPage(PageKey.EduPage);
+                        break;
+                    default:
+                        fragment = (Fragment) UIService.getInstance().createPage(PageKey.NursePage + i);
+                        break;
+                }
+
                 Bundle bundle = new Bundle();
                 bundle.putInt("index", i);
                 fragment.setArguments(bundle);

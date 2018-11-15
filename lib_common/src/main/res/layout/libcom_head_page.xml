@@ -8,13 +8,14 @@
     <com.cheerslife.lib_common.view.TitleBar
         android:id="@+id/head_page_titlebar"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="30dp"
         android:background="@color/libcom_theme_titlebarbg_cheers_skin" />
 
     <FrameLayout
         android:id="@+id/head_page_pnlmain"
         android:layout_width="match_parent"
-        android:layout_marginTop="-30dp"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:layout_marginTop="0dp"
+        android:paddingTop="10dp" />
 
 </LinearLayout>

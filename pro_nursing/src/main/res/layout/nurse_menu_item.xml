@@ -17,7 +17,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
-            android:textColor="@color/libcom_theme_main_text002"
+            android:textColor="@color/libui_text002"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

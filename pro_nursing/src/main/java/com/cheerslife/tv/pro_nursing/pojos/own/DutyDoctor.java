@@ -46,10 +46,6 @@ public class DutyDoctor extends AbsKeyPojo<String> implements Serializable {
 
     static public List<DutyDoctor> test() {
         List<DutyDoctor> list = Lists.newArrayList();
-        list.add(new DutyDoctor("1", "赵玉佩", "13811111111", ""));
-
-        list.add(new DutyDoctor("2", "周雪峰", "13811111111", ""));
-        list.add(new DutyDoctor("3", "彭凌亚", "13811111111", ""));
         list.add(new DutyDoctor("4", "李克强", "13811111111", ""));
         list.add(new DutyDoctor("4", "温家宝", "13811111111", ""));
         return list;

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingEnd="7dp"
+        android:paddingStart="7dp">
+
+        <android.support.v7.widget.RecyclerView
+            android:id="@+id/fragment_education_recyc"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2.6"
+            android:overScrollMode="never" />
+
+        <View
+            android:layout_width="5dp"
+            android:layout_height="5dp" />
+
+        <com.cheerslife.tv.pro_education.view.HotEduLinear
+            android:layout_width="0dp"
+            android:layout_height="460dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            app:libcom_text="@string/edu_hot"
+            app:libcom_textmargintop="4dp"
+            app:libcom_textsize="14sp"
+            app:libcom_titlebgcolor="@drawable/edu_shape_meue_title_orange" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="29dp"
+        android:layout_marginTop="9dp"
+        android:background="@color/libcom_theme_menuecontentbg_cheers_skin"
+        android:gravity="center_vertical">
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="572" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/edu_selector_filter"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/edu_filter_all"
+            android:textColor="#0F8DCF"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="10" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/edu_selector_filter"
+            android:gravity="center"
+            android:text="@string/edu_filter_doc"
+            android:textColor="@color/libui_text004"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="10" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/edu_selector_filter"
+            android:gravity="center"
+            android:text="@string/edu_filter_ppt"
+            android:textColor="@color/libui_text004"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="10" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/edu_selector_filter"
+            android:gravity="center"
+            android:text="@string/edu_filter_pdf"
+            android:textColor="@color/libui_text004"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="10" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/edu_selector_filter"
+            android:gravity="center"
+            android:text="@string/edu_filter_video"
+            android:textColor="@color/libui_text004"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="572" />
+    </LinearLayout>
+</LinearLayout>

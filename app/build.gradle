@@ -52,4 +52,5 @@ dependencies {
 //    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
     implementation project(path: ':pro_nursing')
+    implementation project(path: ':pro_education')
 }

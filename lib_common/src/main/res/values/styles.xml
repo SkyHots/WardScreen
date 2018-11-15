@@ -2,6 +2,6 @@
 <resources>
     <style name="libcom_menutablayout_title" >
         <item name="android:textSize">12sp</item>
-        <item name="android:textColor">@color/libcom_theme_main_text002</item>
+        <item name="android:textColor">@color/libui_text002</item>
     </style>
 </resources>

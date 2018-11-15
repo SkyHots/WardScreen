@@ -3,6 +3,7 @@ package com.cheerslife.utils;
 import android.util.Log;
 
 import com.cheerslife.APPTAG;
+import com.cheerslife.LogLevel;
 
 /**
  * 日志分析工具
@@ -70,6 +71,15 @@ public class VLog {
             }
         }
         return stringBuffer.toString();
+    }
+
+
+    /**
+     * 临时打印
+     */
+    public static void test(String content) {
+        if (LogLevel.LOG3 && StringUtils.isNotBlank(content))
+            Log.i("123456", content);
     }
 
 }

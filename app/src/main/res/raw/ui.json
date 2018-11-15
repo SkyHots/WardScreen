@@ -15,6 +15,11 @@
       "clazz": "com.cheerslife.tv.ui.HomePage"
     },
     {
+      "id": "EduPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduPage"
+    },
+    {
       "id": "NursePage0",
       "name": "澈蓝临床信息导航0",
       "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"

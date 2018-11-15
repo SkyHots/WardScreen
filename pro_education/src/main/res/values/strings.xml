@@ -1,0 +1,11 @@
+<resources>
+    <string name="edu_app_name">pro_education</string>
+
+    <string name="edu_hot">热门</string>
+
+    <string name="edu_filter_all">ALL</string>
+    <string name="edu_filter_doc">DOC</string>
+    <string name="edu_filter_ppt">PPT</string>
+    <string name="edu_filter_pdf">PDF</string>
+    <string name="edu_filter_video">视频</string>
+</resources>

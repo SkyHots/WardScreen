@@ -17,4 +17,4 @@
     app:tabPaddingStart="3dp"
     app:tabTextAppearance="@style/libcom_menutablayout_title"
     app:tabSelectedTextColor="@color/libcom_theme_titlebarbg_cheers_skin"
-    app:tabTextColor="@color/libcom_theme_main_text002" />
+    app:tabTextColor="@color/libui_text002" />

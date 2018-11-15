@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/navigation_frame"
     android:layout_width="match_parent"
     android:layout_height="43dp"
-    android:layout_gravity="bottom"
+    android:layout_marginTop="0dp"
     android:background="@color/libcom_theme_menuecontentbg_cheers_skin"
     android:elevation="9dp">
 
@@ -36,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="护理"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -63,7 +64,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="病患"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -90,7 +91,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="教育"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -117,7 +118,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="护士"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -144,7 +145,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="排班"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -171,7 +172,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="物联"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -198,7 +199,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="消息"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -225,7 +226,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="白板"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -252,7 +253,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="设置"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
@@ -279,12 +280,32 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="工具"
-                android:textColor="@color/libcom_theme_main_text003"
+                android:textColor="@color/libui_text003"
                 android:textSize="8sp" />
         </LinearLayout>
 
 
     </LinearLayout>
 
+    <FrameLayout
+        android:id="@+id/navigation_black_frame"
+        android:layout_width="55dp"
+        android:layout_height="15dp"
+        android:layout_gravity="end"
+        android:layout_marginEnd="8dp"
+        android:layout_marginTop="-15dp"
+        android:alpha="0.6"
+        android:background="@drawable/shape_navigation_arrow">
+
+        <com.cheerslife.ui.IconTextView
+            android:id="@+id/navigation_black_arraw_icontv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="@string/libui_arrow"
+            android:textColor="@color/libui_White"
+            android:textSize="9sp" />
+    </FrameLayout>
 
 </FrameLayout>
