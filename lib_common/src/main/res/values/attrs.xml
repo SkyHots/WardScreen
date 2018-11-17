@@ -11,9 +11,16 @@
 
     <declare-styleable name="LibComRoundImageView">
         <attr name="libcom_type" format="enum">
-            <enum name="circle" value="1"/>
-            <enum name="round" value="2"/>
+            <enum name="circle" value="1" />
+            <enum name="round" value="2" />
         </attr>
-        <attr name="libcom_radius" format="dimension"/>
+        <attr name="libcom_radtype" >
+            <flag name="all" value="0" />
+            <flag name="left_top" value="1" />
+            <flag name="right_top" value="2" />
+            <flag name="left_bottom" value="4" />
+            <flag name="right_bottom" value="8" />
+        </attr>
+        <attr name="libcom_radius" format="dimension" />
     </declare-styleable>
 </resources>

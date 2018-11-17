@@ -205,6 +205,16 @@ public abstract class BaseFragment extends Fragment implements IPage {
         return container.findViewById(id);
     }
 
+    @Nullable
+    @Override
+    public Context getContext() {
+        Context context = super.getContext();
+        if (context == null) {
+            context = mActivity;
+        }
+        return context;
+    }
+
     @Subscribe
     public void onEvent(ConnectionModeChangedEvent event) {
         int mode = event.connectionMode;

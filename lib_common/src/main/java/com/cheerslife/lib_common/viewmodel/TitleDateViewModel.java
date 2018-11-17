@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.SystemClock;
+import android.support.annotation.NonNull;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.IDispose;
@@ -26,16 +27,14 @@ import org.greenrobot.eventbus.Subscribe;
  * date:2018/10/31
  * des:标题栏时间vm
  */
-public class TitleDateViewModel extends AbsAndroidViewModel  {
+public class TitleDateViewModel extends AbsAndroidViewModel {
 
     private MutableLiveData<String> mTimeLD;
 
-    protected TitleDateViewModel(Application application) {
+    public TitleDateViewModel(@NonNull Application application) {
         super(application);
-        Intent intent = new Intent(application, DevicePollingReceiver.class);
-        intent.setAction(DevicePollingReceiver.class.getName());
-        AlarmUtils.startPollingWithBroadcast(application, intent, 2000);
     }
+
 
     public MutableLiveData<String> getmYearLD() {
         if (mTimeLD == null) {
@@ -70,5 +69,8 @@ public class TitleDateViewModel extends AbsAndroidViewModel  {
     @Override
     public void init(Context cx, Object... params) {
         EventUtils.regist(this);
+        Intent intent = new Intent(cx, DevicePollingReceiver.class);
+        intent.setAction(DevicePollingReceiver.class.getName());
+        AlarmUtils.startPollingWithBroadcast(cx, intent, 2000);
     }
 }

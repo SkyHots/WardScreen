@@ -12,7 +12,6 @@ import android.widget.LinearLayout;
 import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.tv.R;
-import com.cheerslife.tv.pro_nursing.page.NursePage;
 import com.cheerslife.ui.service.UIService;
 
 import java.util.Random;

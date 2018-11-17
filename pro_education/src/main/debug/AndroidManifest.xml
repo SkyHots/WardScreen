@@ -2,13 +2,13 @@
     package="com.cheerslife.tv.pro_education">
 
     <application
-        android:name="debug.DebugApplication"
+        android:name="edu_debug.DebugApplication"
         android:allowBackup="true"
         android:label="@string/app_name"
         android:theme="@style/Theme.AppCompat.NoActionBar"
         android:supportsRtl="true">
         <activity
-            android:name="debug.MainActivity"
+            android:name="edu_debug.MainActivity"
             android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

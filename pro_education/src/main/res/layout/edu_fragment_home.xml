@@ -24,6 +24,7 @@
             android:layout_height="5dp" />
 
         <com.cheerslife.tv.pro_education.view.HotEduLinear
+            android:id="@+id/fragment_education_hotlinear"
             android:layout_width="0dp"
             android:layout_height="460dp"
             android:layout_weight="1"

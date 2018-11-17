@@ -130,7 +130,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 VLog.i("20181112", " onResponse " + NurseItemViewModel.this);
             }
             NurseRespone.NurseItemRes itemRes= null;
-            String content = ResourcesUtils.raw2String(R.raw.response_1542245860668);
+            String content = ResourcesUtils.raw2String(R.raw.nurse_response_1542245860668);
             try {
                 itemRes = JsonUtils.json2Pojo(content, NurseRespone.NurseItemRes.class);
             } catch (Exception e) {
@@ -190,7 +190,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
 
         @Override
         public void onFailure(Call<NurseRespone.NurseItemRes> call, Throwable t) {
-            String content = ResourcesUtils.raw2String(R.raw.response_1542245860668);
+            String content = ResourcesUtils.raw2String(R.raw.nurse_response_1542245860668);
             NurseRespone.NurseItemRes itemRes= null;
             try {
                 itemRes = JsonUtils.json2Pojo(content, NurseRespone.NurseItemRes.class);

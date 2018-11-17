@@ -1,9 +1,8 @@
-package debug;
+package nurse_debug;
 
 import android.util.Log;
 
 import com.cheerslife.lib_common.application.BaseApplication;
-import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.ui.service.UIService;

@@ -11,6 +11,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.support.v7.widget.AppCompatImageView;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.widget.ImageView;
@@ -22,7 +23,7 @@ import com.cheerslife.lib_common.R;
  * date:2018/11/15
  * des:
  */
-public class RoundImageView extends ImageView {
+public class RoundImageView extends AppCompatImageView {
     /**
      * 圆形模式
      */
@@ -41,6 +42,8 @@ public class RoundImageView extends ImageView {
      * 圆角半径
      */
     private int currRound = dp2px(10);
+
+    private int radType = 0;
 
     public RoundImageView(Context context) {
         super(context);
@@ -61,6 +64,8 @@ public class RoundImageView extends ImageView {
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.LibComRoundImageView, defStyleAttr, 0);
         currMode = a.hasValue(R.styleable.LibComRoundImageView_libcom_type) ? a.getInt(R.styleable.LibComRoundImageView_libcom_type, MODE_NONE) : MODE_NONE;
         currRound = a.hasValue(R.styleable.LibComRoundImageView_libcom_radius) ? a.getDimensionPixelSize(R.styleable.LibComRoundImageView_libcom_radius, currRound) : currRound;
+        radType = a.hasValue(R.styleable.LibComRoundImageView_libcom_radtype) ? a.getInt(R.styleable.LibComRoundImageView_libcom_radtype, 0) : 0;
+
         a.recycle();
     }
 
@@ -119,9 +124,12 @@ public class RoundImageView extends ImageView {
                 mPaint.setShader(new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
                 canvas.drawRoundRect(new RectF(getPaddingLeft(), getPaddingTop(), getWidth() - getPaddingRight(), getHeight() - getPaddingBottom()),
                         currRound, currRound, mPaint);
-                canvas.drawRect(0, getHeight() - getPaddingBottom() - currRound, currRound, getHeight() - getPaddingBottom(), mPaint);
-                canvas.drawRect(getWidth()-getPaddingRight()-currRound, getHeight() - getPaddingBottom() - currRound,
-                        getWidth()-getPaddingRight(), getHeight() - getPaddingBottom(), mPaint);
+                if (radType == 3) {
+                    canvas.drawRect(0, getHeight() - getPaddingBottom() - currRound, currRound, getHeight() - getPaddingBottom(), mPaint);
+
+                    canvas.drawRect(getWidth() - getPaddingRight() - currRound, getHeight() - getPaddingBottom() - currRound,
+                            getWidth() - getPaddingRight(), getHeight() - getPaddingBottom(), mPaint);
+                }
             } else {
                 if (mDrawMatrix != null) {
                     canvas.concat(mDrawMatrix);

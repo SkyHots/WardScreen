@@ -147,6 +147,24 @@ public class EduFileItem extends AbsKeyPojo<String> implements Serializable {
         list.add(new EduFileItem("内科学笔记整理", 2, "医学知识", "内科",
                 "", "护士长", 64, 30));
 
+        list.add(new EduFileItem("全身麻醉期间严重并发问题处理学科技术全身麻醉期间严重并发问题处理学科技术", 2, "医学知识", "内科",
+                "", "护士长", 64, 30));
+
+        list.add(new EduFileItem("内科学笔记整理", 2, "医学知识", "内科",
+                "", "护士长", 64, 30));
+
+        list.add(new EduFileItem("内科学笔记整理", 2, "医学知识", "内科",
+                "", "护士长", 64, 30));
+
+        list.add(new EduFileItem("内科学笔记整理", 2, "医学知识", "内科",
+                "", "护士长", 64, 30));
+
+        list.add(new EduFileItem("内科学笔记整理", 2, "医学知识", "内科",
+                "", "护士长", 64, 30));
+
+        list.add(new EduFileItem("内科学笔记整理", 2, "医学知识", "内科",
+                "", "护士长", 64, 30));
+
         return list;
     }
 }

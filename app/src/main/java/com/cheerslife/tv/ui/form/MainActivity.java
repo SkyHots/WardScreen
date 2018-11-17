@@ -5,26 +5,15 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
-import android.arch.lifecycle.ViewModelProviders;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MotionEvent;
-import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.Animation;
-import android.view.animation.AnticipateOvershootInterpolator;
-import android.view.animation.TranslateAnimation;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 
 import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.tv.R;
-import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
 import com.cheerslife.ui.IconTextView;
 import com.cheerslife.ui.anim.Rotate3dAnimation;
-import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.DisplayUtils;
-import com.cheerslife.utils.api.NetworkUtils;
 
 /**
  * Author:rent

@@ -1,4 +1,4 @@
-package debug;
+package edu_debug;
 
 import android.util.Log;
 

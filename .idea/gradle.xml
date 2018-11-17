@@ -9,9 +9,9 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
-            <option value="$PROJECT_DIR$/lib_cheerslife" />
-            <option value="$PROJECT_DIR$/lib_cheerslife_plat" />
-            <option value="$PROJECT_DIR$/lib_cheerslife_ui" />
+            <option value="$PROJECT_DIR$/lib_cheerslife/lib_cheerslife" />
+            <option value="$PROJECT_DIR$/lib_cheerslife/lib_cheerslife_plat" />
+            <option value="$PROJECT_DIR$/lib_cheerslife/lib_cheerslife_ui" />
             <option value="$PROJECT_DIR$/lib_common" />
             <option value="$PROJECT_DIR$/pro_education" />
             <option value="$PROJECT_DIR$/pro_nursing" />

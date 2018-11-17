@@ -9,7 +9,7 @@
 /captures
 .externalNativeBuild
 .gitignore
-
+/*.txt
 
 
 # Built application files
