@@ -17,6 +17,9 @@ public class PageInfo extends AbsInfo {
     @JsonProperty
     protected String animOutRes;
 
+    @JsonProperty
+    public boolean cache;//一些常打开的二级页面建议设置true    例如 护理详情页等
+
     public IPage getPage() {
         IPage page = (IPage) getReflectObj();
         Preconditions.checkNotNull(page, "invalid PageInfo:" + clazz);

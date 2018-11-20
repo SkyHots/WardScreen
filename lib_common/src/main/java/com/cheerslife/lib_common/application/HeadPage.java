@@ -61,6 +61,9 @@ abstract public class HeadPage extends BaseFragment {
     @Override
     public View onCreateView(LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
+        if (LogLevel.LOG2) {
+            Log.i(TAG, "onCreateView "+this);
+        }
         mInflater = inflater;
         mRootView = inflater.inflate(R.layout.libcom_head_page, container, false);
         if (!mRootView.isInEditMode()) {

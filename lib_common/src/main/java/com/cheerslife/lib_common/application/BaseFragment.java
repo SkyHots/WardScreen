@@ -76,7 +76,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onAttach(Context context) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "attach " + context.getClass().getName());
+            Log.i(TAG, "attach " +this+" && "+ context.getClass().getName());
         }
         super.onAttach(context);
         mActivity = getActivity();
@@ -91,7 +91,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onCreate ");
+            Log.i(TAG, "onCreate " + this);
         }
         super.onCreate(savedInstanceState);
         EventUtils.regist(this);
@@ -103,7 +103,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onCreateView ");
+            Log.i(TAG, "onCreateView "+this);
         }
         return inflater.inflate(getLayoutId(), container, false);
     }
@@ -114,7 +114,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onViewCreated ");
+            Log.i(TAG, "onViewCreated "+this);
         }
         super.onViewCreated(view, savedInstanceState);
         mRootView = view;
@@ -124,7 +124,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onActivityCreated ");
+            Log.i(TAG, "onActivityCreated "+this);
         }
         super.onActivityCreated(savedInstanceState);
     }
@@ -132,7 +132,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onStart() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onStart ");
+            Log.i(TAG, "onStart "+this);
         }
         super.onStart();
     }
@@ -140,7 +140,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onResume() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onResume ");
+            Log.i(TAG, "onResume "+this);
         }
         super.onResume();
     }
@@ -148,7 +148,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onPause() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onPause ");
+            Log.i(TAG, "onPause "+this);
         }
         super.onPause();
     }
@@ -156,7 +156,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onStop() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onStop ");
+            Log.i(TAG, "onStop "+this);
         }
         super.onStop();
     }
@@ -164,7 +164,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onDestroyView() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDestroyView ");
+            Log.i(TAG, "onDestroyView "+this);
         }
         super.onDestroyView();
         if (mBinder != null)
@@ -176,7 +176,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onDestroy() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDestroy ");
+            Log.i(TAG, "onDestroy "+this);
         }
         super.onDestroy();
         EventUtils.unregist(this);
@@ -187,7 +187,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onDetach() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDetach " + getActivity());
+            Log.i(TAG, "onDetach " +this+" && ");
         }
         super.onDetach();
     }

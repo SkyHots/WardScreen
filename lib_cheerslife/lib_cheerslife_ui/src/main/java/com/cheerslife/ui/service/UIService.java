@@ -16,11 +16,13 @@ import com.cheerslife.ui.pojos.IPage;
 import com.cheerslife.ui.pojos.MenuInfo;
 import com.cheerslife.ui.pojos.PageInfo;
 import com.cheerslife.ui.pojos.UIConfig;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.google.common.base.Objects;
 import com.google.common.base.Strings;
 import com.google.common.collect.Maps;
 
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -119,13 +121,14 @@ public class UIService extends AbsService {
         topFormKey = formKey;
     }
 
-    public UIService postPage(String pageKey) {
-        return postPage(pageKey, null);
+    public void postPage(String pageKey) {
+        postPage(pageKey, null);
     }
 
-    public UIService postPage(String pageKey, Bundle args) {
+    public void postPage(String pageKey, Bundle args) {
+        if (StringUtils.isBlank(pageKey) || pageKey.equalsIgnoreCase(getTop().getCurrentPageKey()))
+            return;
         getTop().postPage(pageKey, args);
-        return this;
     }
 
     public UIService popBack() {
@@ -146,12 +149,16 @@ public class UIService extends AbsService {
 
         IPage page = null;
         try {
-            page = pi.getPage();
-            pageMap.put(pageKey, page);
+            if (pageMap.containsKey(pageKey))
+                page = pageMap.get(pageKey);
+            if (page == null) {
+                page = pi.getPage();
+                pageMap.put(pageKey, page);
+            }
             if (LogLevel.LOG2) {
                 StringBuilder stringBuilder = new StringBuilder("pagemap发生改变添加：" + pageKey + ",当前  ");
                 for (String pa : pageMap.keySet()) {
-                    stringBuilder.append(pa+"  ");
+                    stringBuilder.append(pa + "  ");
                 }
                 VLog.i(TAG, stringBuilder.toString());
             }
@@ -170,14 +177,15 @@ public class UIService extends AbsService {
 
 
     public void removePage(String pageKey) {
-        pageMap.remove(pageKey);
-
-        if (LogLevel.LOG2) {
-            StringBuilder stringBuilder = new StringBuilder("pagemap发生改变删除：" + pageKey + ",当前  ");
-            for (String pa : pageMap.keySet()) {
-                stringBuilder.append(pa+"  ");
+        if (!getPageInfo(pageKey).cache){
+            pageMap.remove(pageKey);
+            if (LogLevel.LOG2) {
+                StringBuilder stringBuilder = new StringBuilder("pagemap发生改变删除：" + pageKey + ",当前  ");
+                for (String pa : pageMap.keySet()) {
+                    stringBuilder.append(pa + "  ");
+                }
+                VLog.i(TAG, stringBuilder.toString());
             }
-            VLog.i(TAG, stringBuilder.toString());
         }
     }
 

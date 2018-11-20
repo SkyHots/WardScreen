@@ -21,6 +21,9 @@ public class FormInfo implements IJsonPojo {
     @JsonProperty("loader")
     protected String loaderImp;
 
+    @JsonProperty("canFinish")
+    public boolean canFinish;
+
     ILayoutLoader loader = null;
 
     public ILayoutLoader getLoader() {

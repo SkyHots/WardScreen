@@ -23,7 +23,7 @@ public interface ILayoutLoader {
 
     void onPageActivated(String pageKey);
 
-    void popBack(FragmentManager frmMng, String currentPage, Activity main);
+    void popBack(FragmentManager frmMng, String currentPage, Activity main,FormInfo info);
 
-    void returnHome(FragmentManager frmMng, String homePageKey);
+    void returnHome(FragmentManager frmMng, String homePageKey,FormInfo info);
 }

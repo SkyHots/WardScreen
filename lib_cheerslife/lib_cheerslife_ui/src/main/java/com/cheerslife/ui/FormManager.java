@@ -18,16 +18,16 @@ import com.google.common.base.Strings;
 
 public class FormManager {
 
-    private String formKey, homePageKey, mCurPageKey;
     private ILayoutLoader loader;
     private FragmentActivity main;
     private FragmentManager frmMng;
     private boolean isShownMenu;
+    private FormInfo formInfo;
+    private String mCurPageKey;
 
-    public FormManager(FormInfo formInfo) {
-        formKey = formInfo.id;
-        homePageKey = formInfo.homePageKey;
-        loader = formInfo.getLoader();
+    public FormManager(FormInfo info) {
+        formInfo = info;
+        loader = info.getLoader();
     }
 
     public FragmentActivity getActivity() {
@@ -39,11 +39,11 @@ public class FormManager {
     }
 
     public String getFormKey() {
-        return formKey;
+        return formInfo.id;
     }
 
     public String getHomePageKey() {
-        return homePageKey;
+        return formInfo.homePageKey;
     }
 
     public String getCurrentPageKey() {
@@ -59,7 +59,7 @@ public class FormManager {
     }
 
     public boolean isHomePage(String pageKey) {
-        return homePageKey.equals(pageKey);
+        return formInfo.homePageKey.equals(pageKey);
     }
 
 
@@ -84,7 +84,7 @@ public class FormManager {
 
         loader.layout(main);
 
-        postPage(homePageKey, null);
+        postPage(formInfo.homePageKey, null);
         if (!Strings.isNullOrEmpty(firstPageKey)) {
             postPage(firstPageKey, null);
         }
@@ -105,12 +105,12 @@ public class FormManager {
 
 
     synchronized public void returnHome() {
-        loader.returnHome(frmMng, mCurPageKey);
+        loader.returnHome(frmMng, mCurPageKey, formInfo);
     }
 
 
     synchronized public void popBack() {
-        loader.popBack(frmMng, mCurPageKey, main);
+        loader.popBack(frmMng, mCurPageKey, main, formInfo);
     }
 
 

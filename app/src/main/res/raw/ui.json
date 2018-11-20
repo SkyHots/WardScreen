@@ -2,8 +2,9 @@
   "main": "MainForm",
   "forms": [
     {
-      "id": "NurseForm",
+      "id": "MainForm",
       "homePage": "HomePage",
+      "canFinish":false,
       "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
     }
   ],

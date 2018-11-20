@@ -10,11 +10,14 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.support.v4.content.ContextCompat;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.RelativeLayout;
 
 import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.tv.R;
+import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.ui.anim.Rotate3dAnimation;
 
@@ -29,8 +32,8 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE,Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.READ_PHONE_STATE,Manifest.permission.INTERNET});
+        initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET});
     }
 
     @Override
@@ -46,10 +49,14 @@ public class MainActivity extends BaseActivity {
         navigation_frame = findViewById(R.id.navigation_frame);
         mBlackLayout = findViewById(R.id.navigation_black_frame);
         iconTextView = findViewById(R.id.navigation_black_arraw_icontv);
+        findViewById(R.id.navigation_return_linear).setOnClickListener(view -> {
+            UIService.getInstance().popBack();
+        });
 
     }
 
-    FrameLayout navigation_frame, mBlackLayout;
+    RelativeLayout navigation_frame;
+    FrameLayout mBlackLayout;
     IconTextView iconTextView;
 
     AnimatorSet animatorIn;

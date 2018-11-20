@@ -12,6 +12,7 @@ import android.util.Log;
 import com.cheerslife.services.AbsService;
 import com.cheerslife.ui.R;
 import com.cheerslife.ui.UI;
+import com.cheerslife.ui.pojos.FormInfo;
 import com.cheerslife.ui.pojos.ILayoutLoader;
 import com.cheerslife.ui.pojos.IPage;
 import com.cheerslife.ui.pojos.PageInfo;
@@ -111,7 +112,8 @@ abstract public class AbsLoader extends AbsService implements ILayoutLoader {
         return page;
     }
 
-    public void returnHome(FragmentManager frmMng, String homePageKey) {
+    @Override
+    public void returnHome(FragmentManager frmMng, String homePageKey, FormInfo info) {
 
         if (UIService.getInstance().isHome())
             return;
@@ -147,8 +149,8 @@ abstract public class AbsLoader extends AbsService implements ILayoutLoader {
 
     }
 
-
-    public void popBack(FragmentManager frmMng, String currentPage, Activity main) {
+    @Override
+    public void popBack(FragmentManager frmMng, String currentPage, Activity main, FormInfo info) {
         int count = frmMng.getBackStackEntryCount();
         if (count > 1) {
             Log.d("fragment", String.format("page removed: %s", currentPage));
@@ -162,7 +164,8 @@ abstract public class AbsLoader extends AbsService implements ILayoutLoader {
             ft.commitAllowingStateLoss();
             frmMng.popBackStack();
         } else {
-            main.finish();
+            if (info.canFinish)
+                main.finish();
         }
     }
 
