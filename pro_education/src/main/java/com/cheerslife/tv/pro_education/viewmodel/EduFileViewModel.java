@@ -11,6 +11,7 @@ import android.support.annotation.NonNull;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.tv.pro_education.pojos.own.EduFileItem;
 
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -34,15 +35,16 @@ public class EduFileViewModel extends AbsAndroidViewModel {
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override
             public void run() {
-                mainData.setValue(EduFileItem.test());
-                hotData.setValue(EduFileItem.test1());
+                mainItems = EduFileItem.test();
+                hotItems = EduFileItem.test1();
+                mainData.setValue(mainItems);
+                hotData.setValue(hotItems);
             }
-        }, 4000);
+        }, 3000);
     }
 
-    /**
-     * 教育资料
-     **/
+
+    /******************教育资料 监听器************w************************/
     private MutableLiveData<List<EduFileItem>> mainData = new MutableLiveData<>();
 
     public MutableLiveData<List<EduFileItem>> getMainData() {
@@ -62,4 +64,32 @@ public class EduFileViewModel extends AbsAndroidViewModel {
     }
 
 
+    private MutableLiveData<EduFileItem> showItms;
+
+    public MutableLiveData<EduFileItem> getCurrentItem(String id) {
+        if (showItms == null) {
+            showItms = new MutableLiveData<>();
+        }
+        showItms.setValue(getById(id));
+        return showItms;
+    }
+
+    /******************数据源获取************w网络+数据库+缓存************************/
+
+    private List<EduFileItem> mainItems, hotItems;
+
+    public EduFileItem getById(String id) {
+        for (EduFileItem item : mainItems) {
+            if (item.getID().equals(id))
+                return item;
+        }
+        return null;
+    }
+    public EduFileItem getById2(String id) {
+        for (EduFileItem item : hotItems) {
+            if (item.getID().equals(id))
+                return item;
+        }
+        return null;
+    }
 }

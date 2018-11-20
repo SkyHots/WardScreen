@@ -1,4 +1,4 @@
-package com.cheerslife.ui;
+package com.cheerslife.ui.view;
 
 import android.content.Context;
 import android.support.v7.widget.AppCompatTextView;

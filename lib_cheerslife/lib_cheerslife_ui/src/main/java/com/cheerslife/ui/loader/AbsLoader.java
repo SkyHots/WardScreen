@@ -68,7 +68,6 @@ abstract public class AbsLoader extends AbsService implements ILayoutLoader {
     }
 
 
-
     protected IPage addFragment(String pagekey, Bundle args) {
         return addFragment(R.id.main_fragment, pagekey, args);
     }
@@ -157,10 +156,8 @@ abstract public class AbsLoader extends AbsService implements ILayoutLoader {
             FragmentTransaction ft = frmMng.beginTransaction();
             IPage page = UIService.getInstance().getPage(currentPage);
             if (page instanceof Fragment) {
-                if (page != null) {
-                    ft.remove((Fragment) page);
-                    UIService.getInstance().removePage(currentPage);
-                }
+                ft.remove((Fragment) page);
+                UIService.getInstance().removePage(currentPage);
             }
             ft.commitAllowingStateLoss();
             frmMng.popBackStack();

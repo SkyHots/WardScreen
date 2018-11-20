@@ -1,18 +1,21 @@
 package com.cheerslife.tv.ui.form;
 
+import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.support.v4.content.ContextCompat;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.tv.R;
-import com.cheerslife.ui.IconTextView;
+import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.ui.anim.Rotate3dAnimation;
 
 /**
@@ -26,6 +29,8 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE,Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.READ_PHONE_STATE,Manifest.permission.INTERNET});
     }
 
     @Override

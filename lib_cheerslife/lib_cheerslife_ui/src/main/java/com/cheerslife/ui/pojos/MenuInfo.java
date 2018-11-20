@@ -1,6 +1,6 @@
 package com.cheerslife.ui.pojos;
 
-import com.cheerslife.ui.DefaultMenuListener;
+import com.cheerslife.ui.interfaces.DefaultMenuListener;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.base.Preconditions;
 

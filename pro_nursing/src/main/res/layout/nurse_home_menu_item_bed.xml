@@ -17,7 +17,7 @@
         android:textSize="12sp" />
 
 
-    <com.cheerslife.ui.IconTextView
+    <com.cheerslife.ui.view.IconTextView
         android:layout_width="wrap_content"
         android:layout_height="30dp"
         android:text="@string/libui_change"

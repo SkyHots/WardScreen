@@ -1,6 +1,5 @@
 package com.cheerslife.ui.pojos;
 
-import android.view.KeyEvent;
 
 public interface IPage {
 

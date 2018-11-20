@@ -22,6 +22,10 @@
     <string name="libui_pdf">\ue98b</string>
     <string name="libui_vide0">\ue98d</string>
     <string name="libui_view">\ue986</string>
-    <string name="libui_">\ue986</string>
+    <string name="libui_right_arrow">\ue98e</string>
+    <string name="libui_left_arrow">\ue98f</string>
     <string name="libui_praise">\ue996</string>
+    <string name="libui_full_screen">\ue988</string>
+    <string name="libui_download">\ue993</string>
+    <string name="libui_upload">\ue992</string>
 </resources>

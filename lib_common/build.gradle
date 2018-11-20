@@ -14,6 +14,10 @@ android {
 
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
 
+        ndk {
+            abiFilters "armeabi", "armeabi-v7a", "x86", "mips"
+        }
+
     }
 
     buildTypes {
@@ -42,5 +46,5 @@ dependencies {
     annotationProcessor "android.arch.lifecycle:compiler:1.1.1"
     api 'com.android.support:recyclerview-v7:28.0.0'
     api 'com.android.support:design:28.0.0'
-
+    api files('libs/libcom_tbs_sdk.jar')
 }

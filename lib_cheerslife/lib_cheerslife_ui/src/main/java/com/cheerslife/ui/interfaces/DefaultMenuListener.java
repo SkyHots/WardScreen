@@ -1,4 +1,4 @@
-package com.cheerslife.ui;
+package com.cheerslife.ui.interfaces;
 
 
 import android.content.Context;

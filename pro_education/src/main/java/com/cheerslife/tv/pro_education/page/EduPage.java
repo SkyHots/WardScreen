@@ -3,6 +3,7 @@ package com.cheerslife.tv.pro_education.page;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v7.widget.GridLayoutManager;
@@ -24,11 +25,13 @@ import com.bumptech.glide.request.target.ImageViewTarget;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.tv.pro_education.EduPageKey;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
 import com.cheerslife.tv.pro_education.pojos.own.EduFileItem;
 import com.cheerslife.tv.pro_education.view.HotEduLinear;
 import com.cheerslife.tv.pro_education.viewmodel.EduFileViewModel;
+import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.fasterxml.jackson.databind.node.POJONode;
 import com.google.common.collect.Lists;
@@ -151,6 +154,11 @@ public class EduPage extends HeadPage {
                 my.docname = view.findViewById(R.id.single_docname);
             }
             setValue(hotEduFileItem.get(position), my, position);
+            view.setOnClickListener(v -> {
+                Bundle bundle = new Bundle();
+                bundle.putString("id", hotEduFileItem.get(position).getID());
+                UIService.getInstance().postPage(EduPageKey.EduOfficeShowPage, bundle);
+            });
             return view;
         }
 
@@ -207,7 +215,17 @@ public class EduPage extends HeadPage {
         if (eduFileItemAdapter == null || fragment_home_recyc.getAdapter() == null) {
             GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 5);
             fragment_home_recyc.setLayoutManager(gridLayoutManager);
-            eduFileItemAdapter = new EduFileItemAdapter();
+            eduFileItemAdapter = new EduFileItemAdapter(new OnItemClickListener() {
+                @Override
+                public void onItemClick(View view, EduFileItem itemData) {
+
+                }
+
+                @Override
+                public void onItemLongClick(View view) {
+
+                }
+            });
             fragment_home_recyc.setAdapter(eduFileItemAdapter);
             fragment_home_recyc.addItemDecoration(new RecyclerView.ItemDecoration() {
                 @Override
@@ -227,10 +245,15 @@ public class EduPage extends HeadPage {
     }
 
     class EduFileItemAdapter extends RecyclerView.Adapter {
+        OnItemClickListener onItemClickListener;
+
+        EduFileItemAdapter(OnItemClickListener listeren) {
+            onItemClickListener = listeren;
+        }
 
         class ViewHolder extends RecyclerView.ViewHolder {
 
-            public ViewHolder(@NonNull View itemView) {
+            ViewHolder(@NonNull View itemView) {
                 super(itemView);
             }
         }
@@ -273,8 +296,11 @@ public class EduPage extends HeadPage {
 
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_viewnum)).setText(eduFileItem.getBrowseTimes() + "");
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_praise)).setText(eduFileItem.getPraiseTimes() + "");
-
-
+            viewHolder.itemView.setOnClickListener(v -> {
+                Bundle bundle = new Bundle();
+                bundle.putString("id", eduFileItem.getID());
+                UIService.getInstance().postPage(EduPageKey.EduOfficeShowPage, bundle);
+            });
         }
 
         @Override
@@ -284,4 +310,12 @@ public class EduPage extends HeadPage {
     }
 
 
+    /**
+     * 点击接口声明
+     */
+    public interface OnItemClickListener {
+        void onItemClick(View view, EduFileItem itemData);
+
+        void onItemLongClick(View view);
+    }
 }

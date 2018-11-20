@@ -12,6 +12,8 @@ import android.widget.LinearLayout;
 import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.tv.R;
+import com.cheerslife.tv.pro_education.EduPageKey;
+import com.cheerslife.tv.pro_nursing.NursePageKey;
 import com.cheerslife.ui.service.UIService;
 
 import java.util.Random;
@@ -41,10 +43,10 @@ public class HomePage extends BaseFragment {
                 Fragment fragment = null;
                 switch (i) {
                     case 2:
-                        fragment = (Fragment) UIService.getInstance().createPage(PageKey.EduPage);
+                        fragment = (Fragment) UIService.getInstance().createPage(EduPageKey.EduPage);
                         break;
                     default:
-                        fragment = (Fragment) UIService.getInstance().createPage(PageKey.NursePage + i);
+                        fragment = (Fragment) UIService.getInstance().createPage(NursePageKey.NursePage + i);
                         break;
                 }
 

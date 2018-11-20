@@ -6,6 +6,7 @@ import android.content.Context;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.api.PreferenceUtils;
 import com.cheerslife.utils.api.ResourcesUtils;
+import com.cheerslife.utils.api.ToastUtils;
 
 /**
  * Author:rent
@@ -21,8 +22,10 @@ public class ContextIniter {
                 return;
             ContextIniter.cx = cx;
         }
+        ToastUtils.init(cx);
         ResourcesUtils.init(cx);
         PreferenceUtils.init(cx);
         RestfulService.getInstance().init(cx);
+
     }
 }

@@ -20,6 +20,11 @@ public class TVApp extends BaseApplication {
     }
 
     @Override
+    public void initThrid() {
+        super.initThrid();
+    }
+
+    @Override
     public void initModule() {
         NurseCloudService.initRestfulApi();
     }

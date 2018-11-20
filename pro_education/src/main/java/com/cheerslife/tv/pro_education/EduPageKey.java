@@ -1,0 +1,8 @@
+package com.cheerslife.tv.pro_education;
+
+import com.cheerslife.ui.IPageKey;
+
+public interface EduPageKey extends IPageKey {
+    String EduPage = "EduPage";
+    String EduOfficeShowPage = "EduOfficeShowPage";
+}
