@@ -85,8 +85,8 @@ public class EduOfficeShowPage extends HeadPage {
         String path = Environment.getExternalStorageDirectory().getPath().concat(File.separator)
                 .concat("File_f8c206fe-a780-4082-8568-50608fc8c03d.pdf");
         File file = new File(path);
-        if (file.exists())
-            updateX5WebView(path);
+//        if (file.exists())
+//            updateX5WebView(path);
     }
 
     private void initViewModel(String id) {

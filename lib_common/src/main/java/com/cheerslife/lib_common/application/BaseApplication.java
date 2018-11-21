@@ -25,7 +25,7 @@ public abstract class BaseApplication extends Application {
 
 
     public void initThrid() {
-        initTbsX5();
+//        initTbsX5();
     }
 
     public void initTbsX5() {

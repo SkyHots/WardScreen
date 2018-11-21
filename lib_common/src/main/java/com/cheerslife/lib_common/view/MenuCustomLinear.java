@@ -56,20 +56,41 @@ public class MenuCustomLinear extends LinearLayout {
         init(attrs, defStyleAttr, defStyleRes);
     }
 
-    protected void init(AttributeSet attrs, int defStyleAttr, int defStyleRes) {
-        LayoutInflater layoutInflater = LayoutInflater.from(mCtx);
-        LinearLayout title = (LinearLayout) layoutInflater.inflate(R.layout.libcom_menu_title, null);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, DisplayUtils.dip2px(mCtx, 29));
-        this.addView(title, layoutParams);
+    protected FrameLayout content;
+    protected LinearLayout title;
 
-        LinearLayout.LayoutParams layoutParams1 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                0);
-        layoutParams1.weight = 1;
-        layoutParams1.setMargins(0, 0, 0, DisplayUtils.dip2px(getContext(), 2));
-        FrameLayout frameLayout = (FrameLayout) layoutInflater.inflate(R.layout.libcom_menu_content, null);
-        this.addView(frameLayout, layoutParams1);
-        mListView = frameLayout.findViewById(R.id.menu_content_listview);
+    protected void init(AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         TypedArray typedArray = mCtx.getTheme().obtainStyledAttributes(attrs, R.styleable.LibComMenuAttr, defStyleAttr, defStyleRes);
+        LayoutInflater layoutInflater = LayoutInflater.from(mCtx);
+        title = (LinearLayout) layoutInflater.inflate(R.layout.libcom_menu_title, null);
+        float height = typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_titleheight, (float) DisplayUtils.sp2px(getContext(), 29));
+        LinearLayout.LayoutParams titleParam = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) height);
+        this.addView(title, titleParam);
+
+        LinearLayout.LayoutParams contenParam = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                0);
+        int margin = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_margin, (float) DisplayUtils.sp2px(getContext(), 0));
+        int marginStart = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_marginStart, (float) DisplayUtils.sp2px(getContext(), 0));
+        int marginEnd = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_marginEnd, (float) DisplayUtils.sp2px(getContext(), 0));
+        int marginTop = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_marginTop, (float) DisplayUtils.sp2px(getContext(), 0));
+        int marginBotm = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_marginBotm, (float) DisplayUtils.sp2px(getContext(), 6));
+        contenParam.setMargins(marginStart == 0 ? margin : marginStart, marginTop == 0 ? margin : marginTop
+                , marginEnd == 0 ? margin : marginEnd
+                , marginBotm == 0 ? margin : marginBotm);
+
+        contenParam.weight = 1;
+        contenParam.setMargins(0, 0, 0, DisplayUtils.dip2px(getContext(), 2));
+        content = (FrameLayout) layoutInflater.inflate(R.layout.libcom_menu_content, null);
+        int pad = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_pad, (float) DisplayUtils.sp2px(getContext(), 0));
+        int padStart = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_padStart, (float) DisplayUtils.sp2px(getContext(), 9));
+        int padEnd = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_padEnd, (float) DisplayUtils.sp2px(getContext(), 9));
+        int padTop = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_padTop, (float) DisplayUtils.sp2px(getContext(), 0));
+        int padBotm = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_padBotm, (float) DisplayUtils.sp2px(getContext(), 0));
+        content.setPadding(padStart == 0 ? pad : padStart, padTop == 0 ? pad : padTop
+                , padEnd == 0 ? pad : padEnd
+                , padBotm == 0 ? pad : padBotm);
+        this.addView(content, contenParam);
+        mListView = content.findViewById(R.id.menu_content_listview);
         int titleBG = typedArray.getResourceId(R.styleable.LibComMenuAttr_libcom_titlebgcolor, R.drawable.libcom_shape_meue_title);
         title.setBackgroundResource(titleBG);
         String text = typedArray.getString(R.styleable.LibComMenuAttr_libcom_text);
@@ -82,14 +103,16 @@ public class MenuCustomLinear extends LinearLayout {
         params.setMargins(params.leftMargin, (int) texttopmargin, params.rightMargin, params.bottomMargin);
         title.findViewById(R.id.menu_title_text).setLayoutParams(params);
 
-        int px = DisplayUtils.dip2px(getContext(), 4);
-        frameLayout.setElevation(px);
-        frameLayout.setOutlineProvider(new ViewOutlineProvider() {
-            @Override
-            public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(px, 0, view.getWidth() - px, view.getHeight() - 10, 5);
-            }
-        });
+        if (typedArray.getBoolean(R.styleable.LibComMenuAttr_libcom_botlevation, true)) {
+            int px = DisplayUtils.dip2px(getContext(), 4);
+            content.setElevation(px);
+            content.setOutlineProvider(new ViewOutlineProvider() {
+                @Override
+                public void getOutline(View view, Outline outline) {
+                    outline.setRoundRect(px, 0, view.getWidth() - px, view.getHeight() - 10, 5);
+                }
+            });
+        }
         typedArray.recycle();
 
     }

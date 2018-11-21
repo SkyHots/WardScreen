@@ -3,10 +3,24 @@
     <declare-styleable name="LibComMenuAttr">
         <attr name="libcom_titlebgcolor" format="reference|color" />
         <attr name="libcom_textcolor" format="color" />
+        <attr name="libcom_titleheight" format="dimension" />
         <attr name="libcom_text" format="string" />
         <attr name="libcom_textsize" format="dimension" />
         <attr name="libcom_textmargintop" format="dimension" />
         <attr name="libcom_textmarginleft" format="dimension" />
+        <attr name="libcom_botlevation" format="boolean" />
+
+        <attr name="libcom_content_pad" format="dimension" />
+        <attr name="libcom_content_padStart" format="dimension" />
+        <attr name="libcom_content_padEnd" format="dimension" />
+        <attr name="libcom_content_padTop" format="dimension" />
+        <attr name="libcom_content_padBotm" format="dimension" />
+
+        <attr name="libcom_content_margin" format="dimension" />
+        <attr name="libcom_content_marginTop" format="dimension" />
+        <attr name="libcom_content_marginBotm" format="dimension" />
+        <attr name="libcom_content_marginStart" format="dimension" />
+        <attr name="libcom_content_marginEnd" format="dimension" />
     </declare-styleable>
 
     <declare-styleable name="LibComRoundImageView">
@@ -14,7 +28,7 @@
             <enum name="circle" value="1" />
             <enum name="round" value="2" />
         </attr>
-        <attr name="libcom_radtype" >
+        <attr name="libcom_radtype">
             <flag name="all" value="0" />
             <flag name="left_top" value="1" />
             <flag name="right_top" value="2" />

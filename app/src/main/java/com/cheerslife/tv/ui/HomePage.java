@@ -13,6 +13,7 @@ import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.tv.R;
 import com.cheerslife.tv.pro_education.EduPageKey;
+import com.cheerslife.tv.pro_nursedoc.NuDocPageKey;
 import com.cheerslife.tv.pro_nursing.NursePageKey;
 import com.cheerslife.ui.service.UIService;
 
@@ -44,6 +45,9 @@ public class HomePage extends BaseFragment {
                 switch (i) {
                     case 2:
                         fragment = (Fragment) UIService.getInstance().createPage(EduPageKey.EduPage);
+                        break;
+                    case 3:
+                        fragment = (Fragment) UIService.getInstance().createPage(NuDocPageKey.NuDocPage);
                         break;
                     default:
                         fragment = (Fragment) UIService.getInstance().createPage(NursePageKey.NursePage + i);

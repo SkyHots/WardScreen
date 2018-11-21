@@ -27,7 +27,7 @@ import com.cheerslife.ui.anim.Rotate3dAnimation;
  * des:
  */
 public class MainActivity extends BaseActivity {
-    static final String FORM_KEY = "NurseForm";
+    static final String FORM_KEY = "MainForm";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

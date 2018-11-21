@@ -26,6 +26,11 @@
       "clazz": "com.cheerslife.tv.pro_education.page.EduOfficeShowPage"
     },
     {
+      "id": "NuDocPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocPage"
+    },
+    {
       "id": "NursePage0",
       "name": "澈蓝临床信息导航0",
       "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"

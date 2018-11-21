@@ -37,8 +37,8 @@ public class EduFileViewModel extends AbsAndroidViewModel {
             public void run() {
                 mainItems = EduFileItem.test();
                 hotItems = EduFileItem.test1();
-                mainData.setValue(mainItems);
-                hotData.setValue(hotItems);
+                getMainData().setValue(mainItems);
+                getHotData().setValue(hotItems);
             }
         }, 3000);
     }

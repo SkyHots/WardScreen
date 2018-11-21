@@ -215,17 +215,7 @@ public class EduPage extends HeadPage {
         if (eduFileItemAdapter == null || fragment_home_recyc.getAdapter() == null) {
             GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 5);
             fragment_home_recyc.setLayoutManager(gridLayoutManager);
-            eduFileItemAdapter = new EduFileItemAdapter(new OnItemClickListener() {
-                @Override
-                public void onItemClick(View view, EduFileItem itemData) {
-
-                }
-
-                @Override
-                public void onItemLongClick(View view) {
-
-                }
-            });
+            eduFileItemAdapter = new EduFileItemAdapter();
             fragment_home_recyc.setAdapter(eduFileItemAdapter);
             fragment_home_recyc.addItemDecoration(new RecyclerView.ItemDecoration() {
                 @Override
@@ -245,11 +235,6 @@ public class EduPage extends HeadPage {
     }
 
     class EduFileItemAdapter extends RecyclerView.Adapter {
-        OnItemClickListener onItemClickListener;
-
-        EduFileItemAdapter(OnItemClickListener listeren) {
-            onItemClickListener = listeren;
-        }
 
         class ViewHolder extends RecyclerView.ViewHolder {
 
@@ -308,7 +293,6 @@ public class EduPage extends HeadPage {
             return recycleEduFileItem.size();
         }
     }
-
 
     /**
      * 点击接口声明
