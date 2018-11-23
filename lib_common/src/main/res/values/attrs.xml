@@ -2,7 +2,7 @@
 <resources>
     <declare-styleable name="LibComMenuAttr">
         <attr name="libcom_titlebgcolor" format="reference|color" />
-        <attr name="libcom_textcolor" format="color" />
+        <attr name="libcom_textcolor" format="reference|color" />
         <attr name="libcom_titleheight" format="dimension" />
         <attr name="libcom_text" format="string" />
         <attr name="libcom_textsize" format="dimension" />
@@ -10,6 +10,8 @@
         <attr name="libcom_textmarginleft" format="dimension" />
         <attr name="libcom_botlevation" format="boolean" />
 
+
+        <attr name="libcom_content_bg" format="color" />
         <attr name="libcom_content_pad" format="dimension" />
         <attr name="libcom_content_padStart" format="dimension" />
         <attr name="libcom_content_padEnd" format="dimension" />

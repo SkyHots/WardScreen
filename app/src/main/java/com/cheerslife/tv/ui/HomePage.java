@@ -92,8 +92,4 @@ public class HomePage extends BaseFragment {
 
     }
 
-    @Override
-    public void removeObserves() {
-
-    }
 }

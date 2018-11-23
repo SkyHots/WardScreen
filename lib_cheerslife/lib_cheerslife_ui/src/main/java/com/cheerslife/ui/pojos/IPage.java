@@ -1,6 +1,10 @@
 package com.cheerslife.ui.pojos;
 
-
+/**
+ * Author:rent
+ * date:2018/10/28
+ * des:
+ */
 public interface IPage {
 
     String getPageKey();
@@ -15,7 +19,6 @@ public interface IPage {
 
     void onPageActivated();
 
-    void removeObserves();
 
 
 }

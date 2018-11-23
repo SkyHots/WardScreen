@@ -76,7 +76,6 @@ public class EduOfficeShowPage extends HeadPage {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(EduOfficeShowPage.this, mRootView);
         }
-        super.initWidget();
         String id = bundle.getString("id");
         initViewModel(id);
         initDefaultwidget();
@@ -158,6 +157,7 @@ public class EduOfficeShowPage extends HeadPage {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        readerView.onStop();
+        if (readerView != null)
+            readerView.onStop();
     }
 }

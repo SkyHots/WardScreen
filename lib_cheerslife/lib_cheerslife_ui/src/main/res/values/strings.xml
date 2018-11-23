@@ -28,4 +28,7 @@
     <string name="libui_full_screen">\ue988</string>
     <string name="libui_download">\ue993</string>
     <string name="libui_upload">\ue992</string>
+
+    <string name="libui_leftbtn">\ue96b</string>
+    <string name="libui_rightbtn">\ue96c</string>
 </resources>

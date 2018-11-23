@@ -4,4 +4,5 @@ import com.cheerslife.ui.IPageKey;
 
 public interface NuDocPageKey extends IPageKey {
     String NuDocPage = "NuDocPage";
+    String NuDocInformationPage = "NuDocInformationPage";
 }

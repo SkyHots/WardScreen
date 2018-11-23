@@ -16,6 +16,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.pojos.NuDoctor;
+import com.cheerslife.tv.pro_nursedoc.NuDocPageKey;
 import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.tv.pro_nursedoc.R2;
 import com.cheerslife.tv.pro_nursedoc.pojos.DutyGroup;
@@ -31,6 +32,11 @@ import java.util.List;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 
+/**
+ * Author:rent
+ * date:2018/11/20
+ * des:
+ */
 public class NuDocPage extends HeadPage {
     @Override
     public void onPageInActivated() {
@@ -57,14 +63,13 @@ public class NuDocPage extends HeadPage {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(NuDocPage.this, mRootView);
         }
-        super.initWidget();
         initViewModel();
         initDefaultwidget();
         updateRecycle();
         updateDutyView();
     }
 
-    private void initViewModel() {
+    protected void initViewModel() {
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
 
         viewModel.getDoctorData().observe(this, data -> {
@@ -158,6 +163,7 @@ public class NuDocPage extends HeadPage {
             viewHolder.itemView.setOnClickListener(v -> {
                 Bundle bundle = new Bundle();
                 bundle.putString("id", nuDoctor.getID());
+                UIService.getInstance().postPage(NuDocPageKey.NuDocInformationPage, bundle);
             });
         }
 

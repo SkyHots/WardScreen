@@ -1,6 +1,8 @@
 package com.cheerslife.tv.pro_nursedoc.view;
 
 import android.content.Context;
+import android.graphics.drawable.shapes.RoundRectShape;
+import android.graphics.drawable.shapes.Shape;
 import android.support.annotation.Nullable;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
@@ -31,6 +33,7 @@ import java.util.List;
  * des:
  */
 public class GroupMenuLinear extends MenuCustomLinear {
+
     public GroupMenuLinear(Context context) {
         super(context);
     }

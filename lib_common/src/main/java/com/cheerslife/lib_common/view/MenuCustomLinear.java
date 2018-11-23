@@ -56,7 +56,7 @@ public class MenuCustomLinear extends LinearLayout {
         init(attrs, defStyleAttr, defStyleRes);
     }
 
-    protected FrameLayout content;
+    protected ViewGroup content;
     protected LinearLayout title;
 
     protected void init(AttributeSet attrs, int defStyleAttr, int defStyleRes) {
@@ -80,7 +80,7 @@ public class MenuCustomLinear extends LinearLayout {
 
         contenParam.weight = 1;
         contenParam.setMargins(0, 0, 0, DisplayUtils.dip2px(getContext(), 2));
-        content = (FrameLayout) layoutInflater.inflate(R.layout.libcom_menu_content, null);
+        content = (ViewGroup) getContentView();
         int pad = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_pad, (float) DisplayUtils.sp2px(getContext(), 0));
         int padStart = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_padStart, (float) DisplayUtils.sp2px(getContext(), 9));
         int padEnd = (int) typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_content_padEnd, (float) DisplayUtils.sp2px(getContext(), 9));
@@ -90,10 +90,16 @@ public class MenuCustomLinear extends LinearLayout {
                 , padEnd == 0 ? pad : padEnd
                 , padBotm == 0 ? pad : padBotm);
         this.addView(content, contenParam);
+        int color = typedArray.getColor(R.styleable.LibComMenuAttr_libcom_content_bg, 0);
+        if (color != 0)
+            content.setBackgroundColor(color);
         mListView = content.findViewById(R.id.menu_content_listview);
         int titleBG = typedArray.getResourceId(R.styleable.LibComMenuAttr_libcom_titlebgcolor, R.drawable.libcom_shape_meue_title);
         title.setBackgroundResource(titleBG);
         String text = typedArray.getString(R.styleable.LibComMenuAttr_libcom_text);
+        int titletextcolor = typedArray.getColor(R.styleable.LibComMenuAttr_libcom_textcolor, 0);
+        if (titletextcolor != 0)
+            ((TextView) title.findViewById(R.id.menu_title_text)).setTextColor(titletextcolor);
         ((TextView) title.findViewById(R.id.menu_title_text)).setText(text);
 
         float fontsize = typedArray.getDimension(R.styleable.LibComMenuAttr_libcom_textsize, (float) DisplayUtils.sp2px(getContext(), 12));
@@ -118,5 +124,10 @@ public class MenuCustomLinear extends LinearLayout {
     }
 
     public ListView mListView;
+
+    protected View getContentView() {
+        LayoutInflater layoutInflater = LayoutInflater.from(mCtx);
+        return layoutInflater.inflate(R.layout.libcom_menu_content, null);
+    }
 
 }

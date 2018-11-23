@@ -76,7 +76,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onAttach(Context context) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "attach " +this+" && "+ context.getClass().getName());
+            Log.i(TAG, "attach " + this + " && " + context.getClass().getName());
         }
         super.onAttach(context);
         mActivity = getActivity();
@@ -97,14 +97,17 @@ public abstract class BaseFragment extends Fragment implements IPage {
         EventUtils.regist(this);
     }
 
+    protected LayoutInflater mInflater;
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onCreateView "+this);
+            Log.i(TAG, "onCreateView " + this);
         }
+        mInflater = inflater;
         return inflater.inflate(getLayoutId(), container, false);
     }
 
@@ -114,7 +117,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onViewCreated "+this);
+            Log.i(TAG, "onViewCreated " + this);
         }
         super.onViewCreated(view, savedInstanceState);
         mRootView = view;
@@ -124,7 +127,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onActivityCreated "+this);
+            Log.i(TAG, "onActivityCreated " + this);
         }
         super.onActivityCreated(savedInstanceState);
     }
@@ -132,7 +135,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onStart() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onStart "+this);
+            Log.i(TAG, "onStart " + this);
         }
         super.onStart();
     }
@@ -140,7 +143,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onResume() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onResume "+this);
+            Log.i(TAG, "onResume " + this);
         }
         super.onResume();
     }
@@ -148,7 +151,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onPause() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onPause "+this);
+            Log.i(TAG, "onPause " + this);
         }
         super.onPause();
     }
@@ -156,7 +159,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onStop() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onStop "+this);
+            Log.i(TAG, "onStop " + this);
         }
         super.onStop();
     }
@@ -164,7 +167,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onDestroyView() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDestroyView "+this);
+            Log.i(TAG, "onDestroyView " + this);
         }
         super.onDestroyView();
         if (mBinder != null)
@@ -176,18 +179,17 @@ public abstract class BaseFragment extends Fragment implements IPage {
     @Override
     public void onDestroy() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDestroy "+this);
+            Log.i(TAG, "onDestroy " + this);
         }
         super.onDestroy();
         EventUtils.unregist(this);
-        removeObserves();
         myHandler = null;
     }
 
     @Override
     public void onDetach() {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onDetach " +this+" && ");
+            Log.i(TAG, "onDetach " + this + " && ");
         }
         super.onDetach();
     }
@@ -245,15 +247,24 @@ public abstract class BaseFragment extends Fragment implements IPage {
     protected void onConnectedByMobil() {
     }
 
-  /*  public void clearShow(Object key) {
-        FragmentUtil util = FragmentUtilManager.getUtil(key);
-        util.clearFragmentStack();
-        util.showFragment(this);
+    /*  public void clearShow(Object key) {
+          FragmentUtil util = FragmentUtilManager.getUtil(key);
+          util.clearFragmentStack();
+          util.showFragment(this);
+      }
+
+      public void pushShow(Object key) {
+          FragmentUtil util = FragmentUtilManager.getUtil(key);
+          util.showFragmentByStack(this);
+      }*/
+    @Override
+    public void onPageInActivated() {
+
     }
 
-    public void pushShow(Object key) {
-        FragmentUtil util = FragmentUtilManager.getUtil(key);
-        util.showFragmentByStack(this);
-    }*/
+    @Override
+    public void onPageActivated() {
+
+    }
 
 }

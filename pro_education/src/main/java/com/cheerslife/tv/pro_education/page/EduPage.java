@@ -78,7 +78,6 @@ public class EduPage extends HeadPage {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(EduPage.this, mRootView);
         }
-        super.initWidget();
         initViewModel();
         initDefaultwidget();
         updateRecycle();

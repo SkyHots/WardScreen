@@ -114,7 +114,6 @@ public class NursePage extends HeadPage {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(NursePage.this, mRootView);
         }
-        super.initWidget();
         initViewModel();
         initDefaultwidget();
         updateRecycle();

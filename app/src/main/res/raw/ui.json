@@ -4,7 +4,7 @@
     {
       "id": "MainForm",
       "homePage": "HomePage",
-      "canFinish":false,
+      "canFinish": false,
       "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
     }
   ],
@@ -27,8 +27,13 @@
     },
     {
       "id": "NuDocPage",
-      "name": "教育中心",
+      "name": "护理中心",
       "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocPage"
+    },
+    {
+      "id": "NuDocInformationPage",
+      "name": "护理中心",
+      "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocInformationPage"
     },
     {
       "id": "NursePage0",

@@ -75,11 +75,6 @@ abstract public class HeadPage extends BaseFragment {
         return mRootView;
     }
 
-    @Override
-    protected void initWidget() {
-
-    }
-
     /**
      * 标题栏默认设置
      */
@@ -139,16 +134,11 @@ abstract public class HeadPage extends BaseFragment {
     }
 
     @Override
-    public void removeObserves() {
+    public void onDestroyView() {
+        super.onDestroyView();
         BaseActivity baseActivity = (BaseActivity) getContext();
         TitleDateViewModel viewModel = baseActivity.getnTitleDateViewModel();
         viewModel.getmYearLD().removeObservers(this);
-    }
-
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
         if (LogLevel.LOG3) {
             VLog.i("20181112", this + " onDestroyView ");
         }

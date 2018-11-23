@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/libcom_theme_main_bg_cheers_skin"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="45dp"
+        android:background="@drawable/nudoc_shape_patient_title_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+
+        <com.cheerslife.ui.view.IconTextView
+            android:id="@+id/patient_fragment_lastday"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="10dp"
+            android:paddingTop="15dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="15dp"
+            android:text="@string/libui_leftbtn"
+            android:textColor="@color/libui_White"
+            android:textSize="8sp" />
+
+        <TextView
+            android:id="@+id/patient_fragment_day"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="center_vertical"
+            android:layout_marginBottom="2dp"
+            android:gravity="center"
+            android:textColor="@color/libui_White"
+            android:textSize="12sp" />
+
+        <com.cheerslife.ui.view.IconTextView
+            android:id="@+id/patient_fragment_nextday"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:alpha="0.2"
+            android:paddingStart="10dp"
+            android:paddingTop="15dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="15dp"
+            android:text="@string/libui_rightbtn"
+            android:textColor="@color/libui_White"
+            android:textSize="8sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="35dp"
+            android:text="@string/nudoc_mygroup"
+            android:textColor="@color/libui_bg204"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/patient_fragment_dutygroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="10dp"
+            android:textColor="@color/libui_White"
+            android:textSize="11sp" />
+
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fadingEdge="none"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/patient_fragment_grouphead"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/patient_fragment_patientsatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="25dp"
+            android:layout_marginEnd="57dp"
+            android:textColor="@color/libui_bg204"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <android.support.v7.widget.RecyclerView
+        android:id="@+id/patient_fragment_recyclevew"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="5dp"
+        android:layout_weight="1"
+        android:overScrollMode="never" />
+</LinearLayout>

@@ -1,5 +1,9 @@
 package com.cheerslife.utils.api;
 
+import android.text.format.DateUtils;
+
+import java.text.DateFormat;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -34,13 +38,43 @@ public final class TimeUtils {
         return format.format(getNowTime());
     }
 
+    public static int getWeekFronDay(String datetime) {
+        Calendar cal = Calendar.getInstance(); // 获得一个日历
+        Date datet = null;
+        try {
+            datet = SDF_DATE.parse(datetime);
+            cal.setTime(datet);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        String week = getWeek(cal);
+        if ("星期一".equalsIgnoreCase(week))
+            return 1;
+        else if ("星期二".equalsIgnoreCase(week))
+            return 2;
+        else if ("星期三".equalsIgnoreCase(week))
+            return 3;
+        else if ("星期四".equalsIgnoreCase(week))
+            return 4;
+        else if ("星期五".equalsIgnoreCase(week))
+            return 5;
+        else if ("星期六".equalsIgnoreCase(week))
+            return 6;
+        else
+            return 7;
+    }
+
     public static String getNowWeek() {
 //        Date date = new Date();
 //        SimpleDateFormat dateFm = new SimpleDateFormat("EEEE", Locale.getDefault());//EEEE代表星期，如“星期四”；MMMM代表中文月份，如“七月”；MM代表月份，如“07”；yyyy代表年份，
 //        return dateFm.format(date);
         Calendar now = Calendar.getInstance();
-        boolean isFirstSunday = (now.getFirstDayOfWeek() == Calendar.SUNDAY);
-        int weekDay = now.get(Calendar.DAY_OF_WEEK);
+        return getWeek(now);
+    }
+
+    private static String getWeek(Calendar calendar) {
+        boolean isFirstSunday = (calendar.getFirstDayOfWeek() == Calendar.SUNDAY);
+        int weekDay = calendar.get(Calendar.DAY_OF_WEEK);
         if (isFirstSunday) {
             weekDay = weekDay - 1;
             if (weekDay == 0) {
@@ -77,6 +111,19 @@ public final class TimeUtils {
                 break;
         }
         return week;
+    }
+
+
+    /**
+     * 判断是不是今天日期
+     */
+    public static boolean isToday(String timeInMillis) throws ParseException {
+        Date date = SDF_DATE.parse(timeInMillis);
+        return DateUtils.isToday(date.getTime());
+    }
+
+    public static boolean isToday(long timeInMillis) {
+        return DateUtils.isToday(timeInMillis);
     }
 
 }
