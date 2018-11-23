@@ -1,6 +1,5 @@
 package com.cheerslife.tv.pro_education.page;
 
-import android.annotation.SuppressLint;
 import android.arch.lifecycle.Observer;
 import android.arch.lifecycle.ViewModelProviders;
 import android.os.Bundle;
@@ -14,13 +13,10 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.view.RoundImageView;
-import com.cheerslife.lib_common.view.X5WebView;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
 import com.cheerslife.tv.pro_education.pojos.own.EduFileItem;
 import com.cheerslife.tv.pro_education.viewmodel.EduFileViewModel;
-import com.cheerslife.utils.api.ToastUtils;
-import com.tencent.smtt.sdk.TbsReaderView;
 
 
 import java.io.File;
@@ -111,32 +107,32 @@ public class EduOfficeShowPage extends HeadPage {
         office_show_phraisenum.setText(String.valueOf(eduFileItem.getPraiseTimes()));
     }
 
-    private void updateX5WebView(String path) {
-        if (new X5WebView(getActivity()).getX5WebViewExtension() != null)
-            ToastUtils.showShort(new String("不为null则支持x5内核"));
-
-        readerView = new TbsReaderView(getActivity(), new TbsReaderView.ReaderCallback() {
-            @Override
-            public void onCallBackAction(Integer integer, Object o, Object o1) {
-
-            }
-        });
-        office_show_webview.addView(readerView, new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT,
-                RelativeLayout.LayoutParams.MATCH_PARENT));
-
-        Bundle bundle = new Bundle();
-        //文件路径
-        bundle.putString("filePath", path);
-        //临时文件的路径，必须设置，否则会报错
-        bundle.putString("tempPath", Environment.getExternalStorageDirectory().getAbsolutePath() + "tencentTBS");
-        //准备
-        boolean result = readerView.preOpen(getFileType(path), false);
-        if (result) {
-            //预览文件
-            readerView.openFile(bundle);
-        }
-
-    }
+//    private void updateX5WebView(String path) {
+//        if (new X5WebView(getActivity()).getX5WebViewExtension() != null)
+//            ToastUtils.showShort(new String("不为null则支持x5内核"));
+//
+//        readerView = new TbsReaderView(getActivity(), new TbsReaderView.ReaderCallback() {
+//            @Override
+//            public void onCallBackAction(Integer integer, Object o, Object o1) {
+//
+//            }
+//        });
+//        office_show_webview.addView(readerView, new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT,
+//                RelativeLayout.LayoutParams.MATCH_PARENT));
+//
+//        Bundle bundle = new Bundle();
+//        //文件路径
+//        bundle.putString("filePath", path);
+//        //临时文件的路径，必须设置，否则会报错
+//        bundle.putString("tempPath", Environment.getExternalStorageDirectory().getAbsolutePath() + "tencentTBS");
+//        //准备
+//        boolean result = readerView.preOpen(getFileType(path), false);
+//        if (result) {
+//            //预览文件
+//            readerView.openFile(bundle);
+//        }
+//
+//    }
 
     private String getFileType(String path) {
         String str = "";
@@ -152,12 +148,12 @@ public class EduOfficeShowPage extends HeadPage {
         return str;
     }
 
-    TbsReaderView readerView;
+//    TbsReaderView readerView;
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (readerView != null)
-            readerView.onStop();
+//        if (readerView != null)
+//            readerView.onStop();
     }
 }
