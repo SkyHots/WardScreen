@@ -184,12 +184,12 @@ public abstract class BaseActivity extends BaseSkinActivity {
                         int grantResult = grantResults[i];
                         switch (grantResult) {
                             case PackageManager.PERMISSION_GRANTED://同意授权0
-                                if (!Settings.System.canWrite(BaseActivity.this)) {
-                                    Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                                    intent.setData(Uri.parse("package:" + BaseActivity.this.getPackageName()));
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                    BaseActivity.this.startActivity(intent);
-                                }
+//                                if (!Settings.System.canWrite(BaseActivity.this)) {
+//                                    Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS);
+//                                    intent.setData(Uri.parse("package:" + BaseActivity.this.getPackageName()));
+//                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+//                                    BaseActivity.this.startActivity(intent);
+//                                }
                                 break;
                             case PackageManager.PERMISSION_DENIED://拒绝授权-1
                                 ToastUtils.showShort(permissions[i] + "权限获取失败");
