@@ -48,4 +48,5 @@ dependencies {
     implementation project(path: ':pro_nursing')
     implementation project(path: ':pro_education')
     implementation project(path: ':pro_nursedoctor')
+    implementation project(path: ':pro_patient')
 }

@@ -31,4 +31,14 @@
 
     <string name="libui_leftbtn">\ue96b</string>
     <string name="libui_rightbtn">\ue96c</string>
+    <string name="libui_drop">\ue901</string>
+    <string name="libui_heart">\ue92a</string>
+    <string name="libui_mattress">\ue95f</string>
+    <string name="libui_temp">\ue912</string>
+
+    <string name="libui_smile">\ue925</string>
+    <string name="libui_tumble">\ue927</string>
+    <string name="libui_fund">\ue91a</string>
+    <string name="libui_critically">\ue95c</string>
+    <string name="libui_palm">\ue961</string>
 </resources>

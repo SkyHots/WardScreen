@@ -15,6 +15,7 @@ import com.cheerslife.tv.R;
 import com.cheerslife.tv.pro_education.EduPageKey;
 import com.cheerslife.tv.pro_nursedoc.NuDocPageKey;
 import com.cheerslife.tv.pro_nursing.NursePageKey;
+import com.cheerslife.tv.pro_patient.PatientPageKey;
 import com.cheerslife.ui.service.UIService;
 
 import java.util.Random;
@@ -43,6 +44,9 @@ public class HomePage extends BaseFragment {
             public Fragment getItem(int i) {
                 Fragment fragment = null;
                 switch (i) {
+                    case 1:
+                        fragment = (Fragment) UIService.getInstance().createPage(PatientPageKey.PatientPageKey);
+                        break;
                     case 2:
                         fragment = (Fragment) UIService.getInstance().createPage(EduPageKey.EduPage);
                         break;

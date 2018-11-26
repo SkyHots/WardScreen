@@ -48,13 +48,8 @@ abstract public class HeadPage extends BaseFragment {
     protected View mContentView;
 
     protected TitleBar head_page_titlebar;
-    FrameLayout head_page_pnlmain;
+    protected FrameLayout head_page_pnlmain;
 
-
-    @Override
-    protected int getLayoutId() {
-        return 0;
-    }
 
     protected LayoutInflater mInflater;
 
