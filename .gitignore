@@ -10,6 +10,7 @@
 .externalNativeBuild
 .gitignore
 /*.txt
+/.svn
 
 
 # Built application files
