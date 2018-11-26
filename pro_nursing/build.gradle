@@ -64,7 +64,7 @@ android {
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
-    api project(path: ':lib_common')
+    api project(path: ':pro_common')
 
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
 //    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
