@@ -1,0 +1,214 @@
+package com.cheerslife.plat.pojos.own.patient;
+
+import android.content.Context;
+
+import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.pojos.IJsonPojo;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import io.realm.RealmModel;
+import io.realm.annotations.PrimaryKey;
+import io.realm.annotations.RealmClass;
+import io.realm.annotations.Required;
+
+/**
+ * Author:rent
+ * date:2018/11/28
+ * des:
+ */
+@RealmClass
+public class P_Patient implements RealmModel, Initialization, IJsonPojo, Serializable {
+    @PrimaryKey
+    private int UUID;
+
+    @Override
+    public void init(Context cx, Object... params) {
+        UUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
+    }
+
+    @JsonProperty
+    private String InHosID;//住院号
+    @JsonProperty
+    private short InHosTimes;//住院次数
+    @JsonProperty
+    private String BedNO;//床号
+    @JsonProperty
+    private String OfficeID;//科室编号
+    @JsonProperty
+    private String PatientName;//姓名
+    @JsonProperty
+    private String Gender;//性别
+    @JsonProperty
+    private Date Birthday;//出生日期
+    @JsonProperty
+    private String Nation;//民族
+    @JsonProperty
+    private String NurseLevel;//护理级别
+    @JsonProperty
+    private String Diagnosis;//诊断
+    @JsonProperty
+    private Date InHosDate;//入科时间
+    @JsonProperty
+    private String Doctor;//主治医生
+    @JsonProperty
+    private String Description;//描述
+    @JsonProperty
+    private Date OperateTime;//操作时间
+    @JsonProperty
+    private String Nurse;//责任护士
+    @JsonProperty
+    private String LeaveHospitalState;//出院状态
+    @JsonProperty
+    private String PatientCondition;//病情
+    @JsonProperty
+    private String PatientFileNO;//病人编号
+    @JsonProperty
+    private Date OutHosDate;//出院时间
+    @JsonProperty
+    private short InHosState;//在院状态
+    @JsonProperty
+    private String LastBedNo;//最终床号
+    @JsonProperty
+    private String EnterHospitalDate;//入院时间
+    @JsonProperty
+    private String PatientState;//病人状态
+    @JsonProperty
+    private Date DoctorAdviceOutHosDate;//医嘱出院时间
+
+    public String getInHosID() {
+        return InHosID;
+    }
+
+    public short getInHosTimes() {
+        return InHosTimes;
+    }
+
+    public String getBedNO() {
+        return BedNO;
+    }
+
+    public String getOfficeID() {
+        return OfficeID;
+    }
+
+    public String getPatientName() {
+        return PatientName;
+    }
+
+    public String getGender() {
+        return Gender;
+    }
+
+    public Date getBirthday() {
+        return Birthday;
+    }
+
+    public String getNation() {
+        return Nation;
+    }
+
+    public String getNurseLevel() {
+        return NurseLevel;
+    }
+
+    public String getDiagnosis() {
+        return Diagnosis;
+    }
+
+    public Date getInHosDate() {
+        return InHosDate;
+    }
+
+    public String getDoctor() {
+        return Doctor;
+    }
+
+    public String getDescription() {
+        return Description;
+    }
+
+    public Date getOperateTime() {
+        return OperateTime;
+    }
+
+    public String getNurse() {
+        return Nurse;
+    }
+
+    public String getLeaveHospitalState() {
+        return LeaveHospitalState;
+    }
+
+    public String getPatientCondition() {
+        return PatientCondition;
+    }
+
+    public String getPatientFileNO() {
+        return PatientFileNO;
+    }
+
+    public Date getOutHosDate() {
+        return OutHosDate;
+    }
+
+    public short getInHosState() {
+        return InHosState;
+    }
+
+    public String getLastBedNo() {
+        return LastBedNo;
+    }
+
+    public String getEnterHospitalDate() {
+        return EnterHospitalDate;
+    }
+
+    public String getPatientState() {
+        return PatientState;
+    }
+
+    public Date getDoctorAdviceOutHosDate() {
+        return DoctorAdviceOutHosDate;
+    }
+
+    @JsonProperty
+    private short DisplayOrder;//显示顺序
+    @JsonProperty
+    private String CreatedBy;//建人
+    @JsonProperty
+    private Date Createtime;//创建时间
+    @JsonProperty
+    private String ModifiedBy;//修改人
+    @JsonProperty
+    private Date ModifyTime;//修改时间2
+    @JsonProperty
+    private boolean IsDeleted;//是否删除
+
+    public short getDisplayOrder() {
+        return DisplayOrder;
+    }
+
+    public String getCreatedBy() {
+        return CreatedBy;
+    }
+
+    public Date getCreatetime() {
+        return Createtime;
+    }
+
+    public String getModifiedBy() {
+        return ModifiedBy;
+    }
+
+    public Date getModifyTime() {
+        return ModifyTime;
+    }
+
+    public boolean isDeleted() {
+        return IsDeleted;
+    }
+
+}

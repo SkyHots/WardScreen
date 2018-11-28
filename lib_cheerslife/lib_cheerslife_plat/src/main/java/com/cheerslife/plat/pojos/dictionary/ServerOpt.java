@@ -12,8 +12,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public class ServerOpt extends AbsPojo {
 
-    private static final String DEFAULT_HOST = "192.168.2.163";
-    private static final String DEFAULT_PORT = "802";
+    private static final String DEFAULT_HOST = "192.168.2.250";
+    private static final String DEFAULT_PORT = "900";
 
     /**
      * restful 服务器
