@@ -5,9 +5,13 @@ import android.util.Log;
 import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.ResourcesUtils;
+
+import java.util.Timer;
+import java.util.TimerTask;
 
 
 public class TVApp extends BaseApplication {
@@ -30,7 +34,8 @@ public class TVApp extends BaseApplication {
     public void initModule() {
         NurseCloudService.initRestfulApi();
         HttpRestCloudService.initRestfulApi();
-        HttpRestCloudService.findNurseItem(new RCRequest("O000000008"), null);
+        HttpRestCloudService.findPatients(new RCRequest(Plat.OFFICEID), null);
+        HttpRestCloudService.findPatientCost(new RCRequest(Plat.OFFICEID), null);
     }
 
     protected void startUI() {

@@ -5,6 +5,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 
@@ -16,24 +17,40 @@ import io.realm.annotations.RealmClass;
  * Author:rent
  * date:2018/11/26
  * des:病人 费用信息表
- */@RealmClass
+ */
+@RealmClass
 
-public class P_PatientCost implements RealmModel, Initialization,IJsonPojo, Serializable {
+public class P_PatientCost implements RealmModel, Initialization, IJsonPojo, Serializable {
+
+    public int getUUID() {
+        return UUID;
+    }
 
     @PrimaryKey
     private int UUID;
 
     @Override
     public void init(Context cx, Object... params) {
-        UUID = String.valueOf(InHosID + InHosTimes ).hashCode();
+        if (params != null) {
+            OfficeID = (String) params[0];
+        }
+        UUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
     }
+    @JsonProperty
     private String InHosID;//住院号
+    @JsonProperty
     private short InHosTimes;//住院次数
+    @JsonProperty
     private String OfficeID;//科室编号
+    @JsonProperty
     private float PrepaymentAmount;//预交款
+    @JsonProperty
     private float TotalConsumeAmount;//总花费
+    @JsonProperty
     private float BalanceAmount;//余额
+    @JsonProperty
     private String MedicalInsuranceType;//医保类型
+    @JsonProperty
     private String ContactPhone;//联系方式
 
 

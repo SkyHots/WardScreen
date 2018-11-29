@@ -24,6 +24,10 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     @PrimaryKey
     private int UUID;
 
+    public int getUUID() {
+        return UUID;
+    }
+
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
@@ -211,4 +215,15 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
         return IsDeleted;
     }
 
+
+
+    private P_PatientCost patientCost;
+
+    public P_PatientCost getPatientCost() {
+        return patientCost;
+    }
+
+    public void setPatientCost(P_PatientCost patientCost) {
+        this.patientCost = patientCost;
+    }
 }

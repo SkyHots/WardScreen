@@ -30,7 +30,7 @@ public interface IRestService {
     /**
      * 获取当前科室病人的花费信息
      */
-    @GET(path + "/Patient/QueryPatientSpend?officeid")
+    @GET(path + "/Patient/QueryPatientSpend")
     Call<PatientRespone.PatientSpendRes> FindAllPatientsSpend(@Query("OfficeID") String officeID);
 
 }

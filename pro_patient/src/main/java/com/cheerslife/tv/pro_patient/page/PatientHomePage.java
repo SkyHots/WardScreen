@@ -21,10 +21,12 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.pojos.NuDoctor;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_patient.PatientPageKey;
 import com.cheerslife.tv.pro_patient.R;
 import com.cheerslife.tv.pro_patient.R2;
 import com.cheerslife.tv.pro_patient.pojos.PatientInfo;
+import com.cheerslife.tv.pro_patient.pojos.PatientListItem;
 import com.cheerslife.tv.pro_patient.viewmodel.PatientViewModel;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.DisplayUtils;
@@ -34,6 +36,7 @@ import java.util.List;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import io.realm.Realm;
 
 /**
  * Author:rent
@@ -59,13 +62,12 @@ public class PatientHomePage extends HeadPage {
 
     protected void initViewModel() {
         PatientViewModel viewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
-        viewModel.getPatients().observe(this, new Observer<List<PatientInfo>>() {
+        viewModel.getPatients().observe(this, new Observer<List<PatientListItem>>() {
             @Override
-            public void onChanged(@Nullable List<PatientInfo> patientInfos) {
-                mPatients = patientInfos;
-                updateRecycle();
+            public void onChanged(@Nullable List<PatientListItem> patientInfos) {
             }
         });
+
     }
 
 

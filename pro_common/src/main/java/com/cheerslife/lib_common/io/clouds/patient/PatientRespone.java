@@ -22,11 +22,11 @@ public interface PatientRespone {
 
     class PatientEventRes extends RCRespone {
         @JsonProperty
-        public List<P_PatientEvent> DATE;
+        public List<P_PatientEvent> DATA;
     }
 
     class PatientSpendRes extends RCRespone {
         @JsonProperty
-        public List<P_PatientCost> DATE;
+        public List<P_PatientCost> DATA;
     }
 }

@@ -24,7 +24,7 @@ import io.realm.RealmResults;
 public abstract class Plat extends RootPlat {
     static private ServerOpt serverOpt = new ServerOpt();
     static public RestfulService restfulService;
-    static public String OFFICEID = "O000000008";
+    static public String OFFICEID = "O000000003";
 
     static public void init(Application app) {
         iconTypeFace = Typeface.createFromAsset(app.getAssets(), "fonts/icomoon.ttf");

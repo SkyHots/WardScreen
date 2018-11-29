@@ -28,6 +28,15 @@ public final class TimeUtils {
     public static final SimpleDateFormat SDF_SECONDS = new SimpleDateFormat(
             "ss", Locale.getDefault());
 
+    public static String format(Date date, SimpleDateFormat format) {
+        try {
+            return format.format(date);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+
     public static long getNowTime() {
         ///return Calendar.getInstance().getTimeInMillis();
         //return new Date().getTime();
@@ -124,6 +133,21 @@ public final class TimeUtils {
 
     public static boolean isToday(long timeInMillis) {
         return DateUtils.isToday(timeInMillis);
+    }
+
+
+    public static short getAge(Date birthDay) {
+        Calendar cal = Calendar.getInstance();
+        if (cal.before(birthDay)) {
+            throw new IllegalArgumentException(
+                    "The birthDay is before Now.It's unbelievable!");
+        }
+        short yearNow = (short) cal.get(Calendar.YEAR);
+        cal.setTime(birthDay);
+
+        short yearBirth = (short) cal.get(Calendar.YEAR);
+        short age = (short) (yearNow - yearBirth);
+        return age > 0 ? age : 0;
     }
 
 }
