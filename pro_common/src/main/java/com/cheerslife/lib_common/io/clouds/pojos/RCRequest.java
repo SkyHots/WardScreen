@@ -12,9 +12,19 @@ public class RCRequest {
     public String officeID;
 
     @JsonProperty
-    private String Token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJMaWZlU2NyZWVuX0FkbWluXzAyNTciLCJqdGkiOiI0MDY3MDVkOC0wNzAyLTQ2OGItOGFkNS03MDhkMzhjY2Q5N2MiLCJpYXQiOjE1MzQ4NDUwNjIsIm5iZiI6MTUzNDg0MTQ2MiwiZXhwIjoxNTM0ODQ1MDYyLCJpc3MiOiJDaGVlcnNMaWZlIiwiYXVkIjoiTGlmZVNjcmVlbiJ9.JeB3BkHI5woDMQcO3mt-Av988sZKkICnHDaXhxPfMH4";
+    private String Token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJMaWZlU2NyZWVuX0FkbWluXzAyNTciLCJqdGkiOiI0MDY3MDVkOC0wNzAyLTQ2OGItOGFkNS03MDhkMzhjY2Q5N2MiLCJpYXQiOjE1MzQ4NDUwNjIsIm5iZiI6MTUzNDg0MTQ2MiwiZXhwIjoxNTM0ODQ1MDYyLCJpc3MiOiJDaGVlcnNMaWZlIiwiYXVkIjoiTGlmZVNjcmVlbiJ9.JeB3BkHI5woDMQcO3mt-Av988sZKkICnHDaXhxPfMH4";
 
     public RCRequest(String officeID) {
         this.officeID = officeID;
+    }
+
+    public static class ConfigRequest extends RCRequest {
+        @JsonProperty
+        public String ScreenCode;
+
+        public ConfigRequest(String ScreenCode) {
+            super("");
+            this.ScreenCode = ScreenCode;
+        }
     }
 }

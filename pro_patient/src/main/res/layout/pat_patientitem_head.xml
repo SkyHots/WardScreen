@@ -239,5 +239,5 @@
         android:ellipsize="end"
         android:lines="1"
         android:textColor="@color/libui_text004"
-        android:textSize="8sp" />
+        android:textSize="7sp" />
 </LinearLayout>

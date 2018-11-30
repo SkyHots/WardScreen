@@ -76,7 +76,7 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     @JsonProperty
     private String LastBedNo;//最终床号
     @JsonProperty
-    private String EnterHospitalDate;//入院时间
+    private Date EnterHospitalDate;//入院时间
     @JsonProperty
     private String PatientState;//病人状态
     @JsonProperty
@@ -103,7 +103,7 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     }
 
     public String getGender() {
-        return Gender;
+        return Gender != null ? Gender : "";
     }
 
     public Date getBirthday() {
@@ -111,11 +111,11 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     }
 
     public String getNation() {
-        return Nation;
+        return Nation != null ? Nation : "";
     }
 
     public String getNurseLevel() {
-        return NurseLevel;
+        return NurseLevel != null ? NurseLevel : "";
     }
 
     public String getDiagnosis() {
@@ -127,7 +127,7 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     }
 
     public String getDoctor() {
-        return Doctor;
+        return Doctor != null ? Doctor : "";
     }
 
     public String getDescription() {
@@ -166,7 +166,7 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
         return LastBedNo;
     }
 
-    public String getEnterHospitalDate() {
+    public Date getEnterHospitalDate() {
         return EnterHospitalDate;
     }
 

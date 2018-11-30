@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 
@@ -26,14 +27,21 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(OfficeID + HISBedNo).hashCode();
     }
-
+    @JsonProperty
     private String OfficeID;//OfficeID
+    @JsonProperty
     private String HISBedNo;//HIS床位编号
+    @JsonProperty
     private String BedNo;//科床号
+    @JsonProperty
     private short BedStatus;//床位状态
+    @JsonProperty
     private String BedType;//床位类型
+    @JsonProperty
     private boolean BedAdded;//是否加床
+    @JsonProperty
     private String Commentary;//注释
+    @JsonProperty
     private short Order;//床位排序
 
     public String getOfficeID() {

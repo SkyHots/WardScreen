@@ -2,6 +2,8 @@ package com.cheerslife.utils.api;
 
 import android.text.format.DateUtils;
 
+import com.cheerslife.utils.StringUtils;
+
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -47,6 +49,21 @@ public final class TimeUtils {
         return format.format(getNowTime());
     }
 
+
+    public static String getFormatTimeString(String date, SimpleDateFormat format) {
+        if (StringUtils.isBlank(date))
+            return "";
+        try {
+            Date time = format.parse(date);
+            return format(time, format);
+        } catch (ParseException e) {
+            return "";
+        }
+    }
+
+    /**
+     * 根据传入的时间转换具体星期
+     */
     public static int getWeekFronDay(String datetime) {
         Calendar cal = Calendar.getInstance(); // 获得一个日历
         Date datet = null;
@@ -73,6 +90,9 @@ public final class TimeUtils {
             return 7;
     }
 
+    /**
+     * 获取现在星期
+     */
     public static String getNowWeek() {
 //        Date date = new Date();
 //        SimpleDateFormat dateFm = new SimpleDateFormat("EEEE", Locale.getDefault());//EEEE代表星期，如“星期四”；MMMM代表中文月份，如“七月”；MM代表月份，如“07”；yyyy代表年份，
@@ -122,6 +142,14 @@ public final class TimeUtils {
         return week;
     }
 
+    /**
+     * 根据传入的时间获取距离现在的天数
+     */
+    public static short getDaysBeforeNow(Date date) {
+        long time = getNowTime() - date.getTime();
+        int days = (int) (time / (1000 * 3600 * 24));
+        return (short) (days > 0 ? days : 0);
+    }
 
     /**
      * 判断是不是今天日期
@@ -135,7 +163,9 @@ public final class TimeUtils {
         return DateUtils.isToday(timeInMillis);
     }
 
-
+    /**
+     * 根据生日获取年龄
+     */
     public static short getAge(Date birthDay) {
         Calendar cal = Calendar.getInstance();
         if (cal.before(birthDay)) {

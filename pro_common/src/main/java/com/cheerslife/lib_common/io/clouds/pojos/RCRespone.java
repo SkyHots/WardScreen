@@ -1,15 +1,23 @@
 package com.cheerslife.lib_common.io.clouds.pojos;
 
 import com.cheerslife.plat.pojos.ResultCodeManager;
+import com.cheerslife.plat.pojos.own.P_ColorConfig;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
+import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * Author:rent
  * date:2018/11/5
  * des:
  */
-public class RCRespone implements IJsonPojo{
+public class RCRespone implements IJsonPojo {
     @JsonProperty
     public Integer CODE;
 
@@ -18,5 +26,31 @@ public class RCRespone implements IJsonPojo{
 
     public boolean isSuccess() {
         return ResultCodeManager.isSuccessRC(CODE);
+    }
+
+
+    public static class PatientsInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_Patient> DATA;
+    }
+
+    public static class PatientEventRes extends RCRespone {
+        @JsonProperty
+        public List<P_PatientEvent> DATA;
+    }
+
+    public static class PatientSpendRes extends RCRespone {
+        @JsonProperty
+        public List<P_PatientCost> DATA;
+    }
+
+    public static class ConfigInfo extends RCRespone {
+        @JsonProperty
+        public Map<String, P_ColorConfig> DATA;
+    }
+
+    public static class BedInfo extends RCRespone {
+        @JsonProperty
+        public List<P_Bed> DATA;
     }
 }

@@ -32,10 +32,15 @@ public class TVApp extends BaseApplication {
 
     @Override
     public void initModule() {
+        RCRequest request = new RCRequest(Plat.OFFICEID);
+        //临时写法 ，后期考虑网络数据分段聚合
         NurseCloudService.initRestfulApi();
         HttpRestCloudService.initRestfulApi();
-        HttpRestCloudService.findPatients(new RCRequest(Plat.OFFICEID), null);
-        HttpRestCloudService.findPatientCost(new RCRequest(Plat.OFFICEID), null);
+        HttpRestCloudService.GetConfigInfo(null);
+        HttpRestCloudService.findBedFileAll(request, null);
+        HttpRestCloudService.findPatients(request, null);
+        HttpRestCloudService.findAllPatientsEvent(request, null);
+        HttpRestCloudService.findPatientCost(request, null);
     }
 
     protected void startUI() {
