@@ -1,6 +1,7 @@
 package com.cheerslife.plat.pojos.dictionary;
 
 import com.cheerslife.LogLevel;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.AbsPojo;
 import com.cheerslife.utils.VLog;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -12,8 +13,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public class ServerOpt extends AbsPojo {
 
-    private static final String DEFAULT_HOST = "192.168.2.250";
-    private static final String DEFAULT_PORT = "900";
+    private static final String DEFAULT_HOST = Plat.DEFAULT_HOST;
+    private static final String DEFAULT_PORT = Plat.DEFAULT_PORT;
 
     /**
      * restful 服务器

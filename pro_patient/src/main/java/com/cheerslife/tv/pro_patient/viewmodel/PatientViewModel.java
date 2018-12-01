@@ -204,20 +204,4 @@ public class PatientViewModel extends AbsAndroidViewModel {
     }
 
 
-    private List<PatientInfo> test1() {
-        List<PatientInfo> list = Lists.newArrayList();
-        for (int i = 1; i < 80; i++) {
-            list.add(new PatientInfo(i, "王明清", 32, "男", "2293548710",
-                    "胃及十二指肠溃疡", "血压高", "农村医疗保险",
-                    "王小峰", "2018-11-24"));
-        }
-
-        return list;
-    }
-
-    private PatientInfo test2() {
-        return new PatientInfo(10, "王明清", 32, "男", "2293548710",
-                "胃及十二指肠溃疡", "血压高", "农村医疗保险",
-                "王小峰", "2018-11-24");
-    }
 }

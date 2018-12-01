@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -16,35 +17,57 @@ import io.realm.annotations.RealmClass;
  * Author:rent
  * date:2018/11/26
  * des:
- */@RealmClass
-public class P_Nurse implements RealmModel,Initialization, IJsonPojo, Serializable {
+ */
+@RealmClass
+public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializable {
 
     @PrimaryKey
     private int UUID;
 
     @Override
     public void init(Context cx, Object... params) {
-        UUID = String.valueOf(UserID+OfficeID).hashCode();
+        UUID = String.valueOf(UserID + OfficeID).hashCode();
     }
+
+    @JsonProperty
     private String UserID;//人员编号
+    @JsonProperty
     private String OfficeID;//科室编号
+    @JsonProperty
     private String Name;//姓名
+    @JsonProperty
     private String Gender;//性别
+    @JsonProperty
     private Date Birthday;//出生日期
+    @JsonProperty
     private String Nation;//民族
+    @JsonProperty
     private String StaffType;//人员类型
+    @JsonProperty
     private String Position;//职称
+    @JsonProperty
     private String Level;//线级
+    @JsonProperty
     private String HISID;//HIS编号
+    @JsonProperty
     private String Phone;//电话
+    @JsonProperty
     private boolean IsWork;//是否在线
+    @JsonProperty
     private Date VocationalTime;//入职时间
+    @JsonProperty
     private String Job;//工作
+    @JsonProperty
     private String SpellNo;//拼音码
+    @JsonProperty
     private boolean Islunar;//是否阴历
+    @JsonProperty
     private Date RegistrationTime;//注册时间
+    @JsonProperty
     private String WorkPhoto;//工作照片
+    @JsonProperty
     private String Thumbnail;//缩略图
+    @JsonProperty
     private String Introduction;//简介
 
 
@@ -122,5 +145,37 @@ public class P_Nurse implements RealmModel,Initialization, IJsonPojo, Serializab
 
     public String getIntroduction() {
         return Introduction;
+    }
+
+
+    @JsonProperty
+    private String CreatedBy;//建人
+    @JsonProperty
+    private Date Createtime;//创建时间
+    @JsonProperty
+    private String ModifiedBy;//修改人
+    @JsonProperty
+    private Date ModifyTime;//修改时间2
+    @JsonProperty
+    private boolean IsDeleted;//是否删除
+
+    public String getCreatedBy() {
+        return CreatedBy;
+    }
+
+    public Date getCreatetime() {
+        return Createtime;
+    }
+
+    public String getModifiedBy() {
+        return ModifiedBy;
+    }
+
+    public Date getModifyTime() {
+        return ModifyTime;
+    }
+
+    public boolean isDeleted() {
+        return IsDeleted;
     }
 }

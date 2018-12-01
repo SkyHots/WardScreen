@@ -29,6 +29,7 @@ import com.cheerslife.tv.pro_education.EduPageKey;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
 import com.cheerslife.tv.pro_education.pojos.own.EduFileItem;
+import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
 import com.cheerslife.tv.pro_education.view.HotEduLinear;
 import com.cheerslife.tv.pro_education.viewmodel.EduFileViewModel;
 import com.cheerslife.ui.service.UIService;
@@ -82,15 +83,17 @@ public class EduPage extends HeadPage {
         initDefaultwidget();
         updateRecycle();
         updateHotListView();
+        hotEduFileItem = EduFileItem.test1();
     }
 
     private void initViewModel() {
         EduFileViewModel eduFileViewModel = ViewModelProviders.of(getActivity()).get(EduFileViewModel.class);
 
-        eduFileViewModel.getMainData().observe(this, eduFileItems -> {
-            recycleEduFileItem = eduFileItems;
+        eduFileViewModel.itemMutableLiveData.observe(this, ites -> {
+            recycleEduFileItem = ites;
             updateRecycle();
         });
+
 
         eduFileViewModel.getHotData().observe(this, eduFileItems -> {
             hotEduFileItem = eduFileItems;
@@ -207,7 +210,7 @@ public class EduPage extends HeadPage {
      * RecycleView
      */
     @NonNull
-    private List<EduFileItem> recycleEduFileItem = Lists.newArrayList();
+    private List<EducationItem> recycleEduFileItem = Lists.newArrayList();
     EduFileItemAdapter eduFileItemAdapter;
 
     private void updateRecycle() {
@@ -253,36 +256,26 @@ public class EduPage extends HeadPage {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
             ImageView img = viewHolder.itemView.findViewById(R.id.edu_recycle_item_img);
             ImageView docHead = viewHolder.itemView.findViewById(R.id.edu_recycle_item_dochead);
-            EduFileItem eduFileItem = recycleEduFileItem.get(i);
-            Glide.with(EduPage.this).load(eduFileItem.getFileImgUrl())
+            EducationItem eduFileItem = recycleEduFileItem.get(i);
+            Glide.with(EduPage.this).load(eduFileItem.getFileImg())
                     .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                     .into(docHead);
-            Glide.with(EduPage.this).load(eduFileItem.getFileImgUrl())
+            Glide.with(EduPage.this).load(eduFileItem.getDocImg())
                     .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                     .into(img);
 
+            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_name)).setText(eduFileItem.getTitle());
 
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_name)).setText(eduFileItem.getName());
-            int iconres = 0;
-            if (eduFileItem.getFileType() == 0) {
-                iconres = com.cheerslife.ui.R.string.libui_doc;
-            } else if (eduFileItem.getFileType() == 1) {
-                iconres = com.cheerslife.ui.R.string.libui_ppt;
-            } else if (eduFileItem.getFileType() == 2) {
-                iconres = com.cheerslife.ui.R.string.libui_pdf;
-            } else if (eduFileItem.getFileType() == 3) {
-                iconres = com.cheerslife.ui.R.string.libui_vide0;
-            }
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_typeicon)).setText(iconres);
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_class)).setText(eduFileItem.getEduClass()
-                    + " " + eduFileItem.getEduSubClass());
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_docname)).setText(eduFileItem.getDoctorName());
+            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_typeicon)).setText(eduFileItem.iconName());
+            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_class)).setText(eduFileItem.getClassification()
+                    + " " + eduFileItem.getEducationScope());
+            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_docname)).setText(eduFileItem.getDocNmae());
 
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_viewnum)).setText(eduFileItem.getBrowseTimes() + "");
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_praise)).setText(eduFileItem.getPraiseTimes() + "");
+            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_viewnum)).setText(eduFileItem.edu.getBrowseTimes() + "");
+            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_praise)).setText(eduFileItem.edu.getPraiseTimes() + "");
             viewHolder.itemView.setOnClickListener(v -> {
                 Bundle bundle = new Bundle();
-                bundle.putString("id", eduFileItem.getID());
+                bundle.putParcelable("eduFileItem", eduFileItem);
                 UIService.getInstance().postPage(EduPageKey.EduOfficeShowPage, bundle);
             });
         }
@@ -300,5 +293,14 @@ public class EduPage extends HeadPage {
         void onItemClick(View view, EduFileItem itemData);
 
         void onItemLongClick(View view);
+    }
+
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        EduFileViewModel eduFileViewModel = ViewModelProviders.of(getActivity()).get(EduFileViewModel.class);
+        if (eduFileViewModel != null)
+            eduFileViewModel.itemMutableLiveData.removeObservers(this);
     }
 }

@@ -12,6 +12,9 @@ import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
+import com.cheerslife.plat.pojos.own.P_Doctor;
+import com.cheerslife.plat.pojos.own.P_Nurse;
+import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
@@ -33,6 +36,11 @@ import retrofit2.Call;
  * des:
  */
 public class HttpRestCloudService extends AbsService {
+    @Override
+    public void dispose() {
+        super.dispose();
+    }
+
     static private IRestService iClouder;
 
     static public IRestService getInstance() {
@@ -50,12 +58,12 @@ public class HttpRestCloudService extends AbsService {
     }
 
 
-    static public Call<RCRespone.BedInfo> findBedFileAll(RCRequest request, Callback<List<P_Bed>> callback) {
+    static public Call<RCRespone.BedInfoRes> findBedFileAll(RCRequest request, Callback<List<P_Bed>> callback) {
 
-        Call<RCRespone.BedInfo> call = iClouder.FindBedFileAll(request.officeID);
-        call.enqueue(new RCRetrofitCallback<RCRespone.BedInfo>(callback) {
+        Call<RCRespone.BedInfoRes> call = iClouder.FindBedFileAll(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.BedInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.BedInfo itemRes) {
+            public void afterSuccess(RCRespone.BedInfoRes itemRes) {
                 // Helper.onSuccess(callback, itemRes.DATA);
                 Plat.getRealm().executeTransactionAsync(realm -> {
                     for (P_Bed bed : itemRes.DATA)
@@ -170,11 +178,11 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    static public Call<RCRespone.ConfigInfo> GetConfigInfo(Callback<List<P_PatientCost>> callback) {
-        Call<RCRespone.ConfigInfo> call = iClouder.GetConfigInfo();
-        call.enqueue(new RCRetrofitCallback<RCRespone.ConfigInfo>(callback) {
+    static public Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_PatientCost>> callback) {
+        Call<RCRespone.ConfigInfoRes> call = iClouder.GetConfigInfo();
+        call.enqueue(new RCRetrofitCallback<RCRespone.ConfigInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.ConfigInfo itemRes) {
+            public void afterSuccess(RCRespone.ConfigInfoRes itemRes) {
                 Map<String, P_ColorConfig> map = itemRes.DATA;
                 List<P_ColorConfig> list = Lists.newArrayList();
                 for (Map.Entry entry : map.entrySet()) {
@@ -198,8 +206,97 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    @Override
-    public void dispose() {
-        super.dispose();
+    static public Call<RCRespone.EduInfoRes> findAllEducation(RCRequest request, Callback<Object> callback) {
+
+        Call<RCRespone.EduInfoRes> call = iClouder.FindAllEducation(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.EduInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.EduInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_NurseEdu edu : itemRes.DATA) {
+                        edu.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Education/FindNursingEducationByOffice 成功数据库更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/Education/FindNursingEducationByOffice 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Education/FindNursingEducationByOffice 失败数据库更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
     }
+
+    static public Call<RCRespone.DoctorInfoRes> findDoctorAll(Callback<Object> callback) {
+
+        Call<RCRespone.DoctorInfoRes> call = iClouder.FindDoctorByAll();
+        call.enqueue(new RCRetrofitCallback<RCRespone.DoctorInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.DoctorInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_Doctor edu : itemRes.DATA) {
+                        edu.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Doctor/FindDoctorByAll 成功数据库更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/Doctor/FindDoctorByAll 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Doctor/FindDoctorByAll 失败数据库更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone.NurseInfoRes> findNurseByOffice(RCRequest request, Callback<Object> callback) {
+
+        Call<RCRespone.NurseInfoRes> call = iClouder.FindNurseByOffice(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.NurseInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.NurseInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_Nurse edu : itemRes.DATA) {
+                        edu.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Nurse/FindStaffAllByStaffType 成功数据库更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/Nurse/FindStaffAllByStaffType 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Nurse/FindStaffAllByStaffType 失败数据库更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
 }

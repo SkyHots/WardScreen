@@ -6,13 +6,28 @@ import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.support.annotation.NonNull;
 
+import com.cheerslife.APPTAG;
+import com.cheerslife.LogLevel;
+import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_Doctor;
+import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.tv.pro_education.pojos.own.EduFileItem;
+import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
+import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.VLog;
+import com.google.common.collect.Lists;
 
 import java.util.LinkedList;
 import java.util.List;
+
+import io.realm.Realm;
+import io.realm.RealmChangeListener;
+import io.realm.RealmResults;
 
 /**
  * Author:rent
@@ -20,6 +35,7 @@ import java.util.List;
  * des:
  */
 public class EduFileViewModel extends AbsAndroidViewModel {
+    private static String TAG = APPTAG.ROOTTAG + "EduFileViewModel";
 
     public EduFileViewModel(@NonNull Application application) {
         super(application);
@@ -43,6 +59,46 @@ public class EduFileViewModel extends AbsAndroidViewModel {
         }, 3000);
     }
 
+    public MutableLiveData<List<EducationItem>> itemMutableLiveData = new MutableLiveData<List<EducationItem>>() {
+        RealmResults<P_NurseEdu> nurseEdusasd;
+
+        @Override
+        protected void onActive() {
+            super.onActive();
+            nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
+            nurseEdusasd.addChangeListener(p_nurseEdus -> {
+                if (p_nurseEdus == null || p_nurseEdus.size() == 0) {
+                    setValue(Lists.newArrayList());
+                } else {
+                    List<EducationItem> list = Lists.newArrayList();
+                    long time = 0;
+                    if (LogLevel.LOG2)
+                        time = SystemClock.uptimeMillis();
+                    for (P_NurseEdu edu : p_nurseEdus) {
+                        EducationItem item = new EducationItem();
+                        item.edu = edu;
+                        String create = edu.getCreatedBy();
+                        if (!StringUtils.isNullOrEmpty(create)) {
+                            P_Doctor doctor = Plat.getRealm().where(P_Doctor.class).equalTo("DoctorID", create)
+                                    .findFirst();
+                            item.doctor = doctor;
+                        }
+                        list.add(item);
+                    }
+                    if (LogLevel.LOG2)
+                        VLog.i(TAG, "数据库查询时间 " + (SystemClock.uptimeMillis() - time));
+                    setValue(list);
+                }
+            });
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            if (nurseEdusasd != null)
+                nurseEdusasd.removeAllChangeListeners();
+        }
+    };
 
     /******************教育资料 监听器************w************************/
     private MutableLiveData<List<EduFileItem>> mainData = new MutableLiveData<>();
@@ -85,6 +141,7 @@ public class EduFileViewModel extends AbsAndroidViewModel {
         }
         return null;
     }
+
     public EduFileItem getById2(String id) {
         for (EduFileItem item : hotItems) {
             if (item.getID().equals(id))

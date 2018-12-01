@@ -2,6 +2,9 @@ package com.cheerslife.lib_common.io.clouds.pojos;
 
 import com.cheerslife.plat.pojos.ResultCodeManager;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
+import com.cheerslife.plat.pojos.own.P_Doctor;
+import com.cheerslife.plat.pojos.own.P_Nurse;
+import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
@@ -44,13 +47,29 @@ public class RCRespone implements IJsonPojo {
         public List<P_PatientCost> DATA;
     }
 
-    public static class ConfigInfo extends RCRespone {
+    public static class ConfigInfoRes extends RCRespone {
         @JsonProperty
         public Map<String, P_ColorConfig> DATA;
     }
 
-    public static class BedInfo extends RCRespone {
+    public static class BedInfoRes extends RCRespone {
         @JsonProperty
         public List<P_Bed> DATA;
     }
+
+    public static class EduInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseEdu> DATA;
+    }
+
+    public static class DoctorInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_Doctor> DATA;
+    }
+
+    public static class NurseInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_Nurse> DATA;
+    }
+
 }

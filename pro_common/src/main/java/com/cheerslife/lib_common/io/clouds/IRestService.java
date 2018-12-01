@@ -20,14 +20,14 @@ public interface IRestService {
      * 获取颜色配置信息
      */
     @GET(api_iotCenter + "/ColorConfig/FindColorConfigAll")
-    Call<RCRespone.ConfigInfo> GetConfigInfo();
+    Call<RCRespone.ConfigInfoRes> GetConfigInfo();
 
 
     /**
      * 获取所有的床位信息
      */
     @GET(api_visualCenter + "/ScreenBase/FindBedFileAll")
-    Call<RCRespone.BedInfo> FindBedFileAll(@Query("OfficeID") String officeID);
+    Call<RCRespone.BedInfoRes> FindBedFileAll(@Query("OfficeID") String officeID);
 
 
     /**
@@ -49,7 +49,24 @@ public interface IRestService {
     @GET(api_visualCenter + "/Patient/QueryPatientSpend")
     Call<RCRespone.PatientSpendRes> FindAllPatientsSpend(@Query("OfficeID") String officeID);
 
+    /**
+     * 获取当前科室教育资源
+     */
+    @GET(api_visualCenter + "/Education/FindNursingEducationByOffice")
+    Call<RCRespone.EduInfoRes> FindAllEducation(@Query("OfficeID") String officeID);
 
 
+    /**
+     * 获取所有医生
+     */
+    @GET(api_visualCenter + "/Doctor/FindDoctorByAll")
+    Call<RCRespone.DoctorInfoRes> FindDoctorByAll();
+
+
+    /**
+     * 查询当前科室所有护士信息
+     */
+    @GET(api_visualCenter + "/Nurse/FindStaffAllByStaffType")
+    Call<RCRespone.NurseInfoRes> FindNurseByOffice(@Query("OfficeID") String officeID);
 
 }

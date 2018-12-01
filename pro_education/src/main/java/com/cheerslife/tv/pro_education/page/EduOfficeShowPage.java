@@ -16,6 +16,7 @@ import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
 import com.cheerslife.tv.pro_education.pojos.own.EduFileItem;
+import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
 import com.cheerslife.tv.pro_education.viewmodel.EduFileViewModel;
 
 
@@ -72,14 +73,14 @@ public class EduOfficeShowPage extends HeadPage {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(EduOfficeShowPage.this, mRootView);
         }
-        String id = bundle.getString("id");
-        initViewModel(id);
+        EducationItem item = bundle.getParcelable("eduFileItem");
+//        initViewModel(id);
         initDefaultwidget();
         EduFileViewModel eduFileViewModel = ViewModelProviders.of(getActivity()).get(EduFileViewModel.class);
-        updateView(eduFileViewModel.getById(id));
-        String path = Environment.getExternalStorageDirectory().getPath().concat(File.separator)
-                .concat("File_f8c206fe-a780-4082-8568-50608fc8c03d.pdf");
-        File file = new File(path);
+        updateView(item);
+//        String path = Environment.getExternalStorageDirectory().getPath().concat(File.separator)
+//                .concat("File_f8c206fe-a780-4082-8568-50608fc8c03d.pdf");
+//        File file = new File(path);
 //        if (file.exists())
 //            updateX5WebView(path);
     }
@@ -89,22 +90,22 @@ public class EduOfficeShowPage extends HeadPage {
         eduFileViewModel.getCurrentItem(id).observe(this, new Observer<EduFileItem>() {
             @Override
             public void onChanged(@Nullable EduFileItem eduFileItem) {
-                updateView(eduFileItem);
+//                updateView(eduFileItem);
             }
         });
 
     }
 
-    private void updateView(EduFileItem eduFileItem) {
-        Glide.with(EduOfficeShowPage.this).load(eduFileItem.getFileImgUrl())
+    private void updateView(EducationItem eduFileItem) {
+        Glide.with(EduOfficeShowPage.this).load(eduFileItem.getFileImg())
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(office_show_fileImg);
-        office_show_title.setText(eduFileItem.getName());
-        office_show_uploader.setText(getResources().getText(R.string.edu_uploader) + eduFileItem.getDoctorName());
-        office_show_clickRate.setText(getResources().getText(R.string.edu_clickrate) + String.valueOf(eduFileItem.getBrowseTimes()));
+        office_show_title.setText(eduFileItem.getTitle());
+        office_show_uploader.setText(getResources().getText(R.string.edu_uploader) + eduFileItem.getDocNmae());
+        office_show_clickRate.setText(getResources().getText(R.string.edu_clickrate) + String.valueOf(eduFileItem.edu.getBrowseTimes()));
         office_show_downRate.setText(getResources().getText(R.string.edu_downrate) + "0");
         office_show_uploadTime.setText(getResources().getText(R.string.edu_uploader_time) + "0");
-        office_show_phraisenum.setText(String.valueOf(eduFileItem.getPraiseTimes()));
+        office_show_phraisenum.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
     }
 
 //    private void updateX5WebView(String path) {
