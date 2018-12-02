@@ -8,13 +8,24 @@ import android.support.annotation.NonNull;
 
 import com.cheerslife.lib_common.pojos.NuDoctor;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_Nurse;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.tv.pro_nursedoc.pojos.ArrangePlan;
 import com.cheerslife.tv.pro_nursedoc.pojos.DutyGroup;
+import com.cheerslife.tv.pro_nursedoc.pojos.NurseDetail;
 import com.cheerslife.tv.pro_nursedoc.pojos.Patient;
 import com.google.common.collect.Lists;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Handler;
+
+import io.realm.RealmChangeListener;
+import io.realm.RealmObject;
+import io.realm.RealmResults;
 
 public class NuDocViewModel extends AbsAndroidViewModel {
     public NuDocViewModel(@NonNull Application application) {
@@ -23,7 +34,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
 
     @Override
     public void dispose() {
-
+        nurseDetailMap.clear();
     }
 
     @Override
@@ -107,6 +118,74 @@ public class NuDocViewModel extends AbsAndroidViewModel {
 
     public void notifyArrangePlans() {
         getArrangePlans().postValue(test6());
+    }
+
+
+    /**
+     * 获取所有护士
+     */
+    public MutableLiveData<List<P_Nurse>> nurseList = new MutableLiveData<List<P_Nurse>>() {
+        RealmResults<P_Nurse> realmResults;
+
+        @Override
+        protected void onActive() {
+            super.onActive();
+            realmResults = Plat.getRealm().where(P_Nurse.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
+            realmResults.addChangeListener(this::setValue);
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            realmResults.removeAllChangeListeners();
+        }
+    };
+
+    /**
+     * 获取当前护士信息
+     * */
+    /**
+     * 获取护理病人详细信息 非同步
+     */
+    private Map<Integer, MutableLiveData<NurseDetail>> nurseDetailMap = new HashMap<>();
+
+    public MutableLiveData<NurseDetail> getDetaildLiveData(int UUID) {
+        if (nurseDetailMap.containsKey(UUID)) {
+            return nurseDetailMap.get(UUID);
+        }
+        MutableLiveData<NurseDetail> livaeData = new MutableLiveData<NurseDetail>() {
+            int ID = UUID;
+
+            P_Nurse nurse;
+            NurseDetail nurseDetail;
+
+            @Override
+            protected void onActive() {
+                super.onActive();
+                nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UUID", ID).findFirstAsync();
+                RealmObject.addChangeListener(nurse, p_nurse -> {
+                    nurseDetail = new NurseDetail();
+                    if (p_nurse == null)
+                        p_nurse = new P_Nurse();
+                    nurseDetail.nurse = p_nurse;
+                    if (nurseDetail.nurse != null) {
+                        P_Office office = Plat.getRealm().where(P_Office.class).equalTo("UUID",
+                                nurseDetail.nurse.getOfficeID().hashCode()).findFirst();
+                        nurseDetail.officeName = office.getOfficeName();
+                    }
+                    setValue(nurseDetail);
+                });
+            }
+
+            @Override
+            protected void onInactive() {
+                super.onInactive();
+                RealmObject.removeAllChangeListeners(nurse);
+                nurseDetailMap.remove(UUID);
+            }
+        };
+        nurseDetailMap.put(UUID, livaeData);
+        return livaeData;
     }
 
     /******************数据源获取************w网络+数据库+缓存************************/

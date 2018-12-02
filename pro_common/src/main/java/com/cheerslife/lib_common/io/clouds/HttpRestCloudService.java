@@ -19,6 +19,7 @@ import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
+import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.services.AbsService;
 import com.cheerslife.utils.VLog;
 import com.google.common.collect.Lists;
@@ -57,6 +58,56 @@ public class HttpRestCloudService extends AbsService {
         return iClouder;
     }
 
+    static public Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_PatientCost>> callback) {
+        Call<RCRespone.ConfigInfoRes> call = iClouder.GetConfigInfo();
+        call.enqueue(new RCRetrofitCallback<RCRespone.ConfigInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.ConfigInfoRes itemRes) {
+                Map<String, P_ColorConfig> map = itemRes.DATA;
+                List<P_ColorConfig> list = Lists.newArrayList();
+                for (Map.Entry entry : map.entrySet()) {
+                    P_ColorConfig p_colorConfig = (P_ColorConfig) entry.getValue();
+                    list.add(p_colorConfig);
+                    p_colorConfig.init(null, entry.getKey());
+                }
+                if (LogLevel.LOG2)
+                    VLog.i("/ColorConfig/FindColorConfigAll 开始插入数据库 " + SystemClock.uptimeMillis());
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG2)
+                        VLog.i("/ColorConfig/FindColorConfigAll 成功插入完数据库 " + SystemClock.uptimeMillis());
+                }, onError -> {
+                    if (LogLevel.LOG2)
+                        VLog.i("/ColorConfig/FindColorConfigAll 失败数据库更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone.OfficeInfoRes> findOfficeAll(Callback<List<P_Office>> callback){
+        Call<RCRespone.OfficeInfoRes> call = iClouder.FindOfficeAll();
+        call.enqueue(new RCRetrofitCallback<RCRespone.OfficeInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.OfficeInfoRes itemRes) {
+                List<P_Office> list = itemRes.DATA;
+                for (P_Office entry : list) {
+                    entry.init(null);
+                }
+                if (LogLevel.LOG2)
+                    VLog.i("/ScreenBase/FindOfficeAll 开始插入数据库 " + SystemClock.uptimeMillis());
+                Plat.getRealm().executeTransactionAsync(realm -> realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET), () -> {
+                    if (LogLevel.LOG2)
+                        VLog.i("/ScreenBase/FindOfficeAll 成功插入完数据库 " + SystemClock.uptimeMillis());
+                }, onError -> {
+                    if (LogLevel.LOG2)
+                        VLog.i("/ScreenBase/FindOfficeAll 失败数据库更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
 
     static public Call<RCRespone.BedInfoRes> findBedFileAll(RCRequest request, Callback<List<P_Bed>> callback) {
 
@@ -178,33 +229,6 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    static public Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_PatientCost>> callback) {
-        Call<RCRespone.ConfigInfoRes> call = iClouder.GetConfigInfo();
-        call.enqueue(new RCRetrofitCallback<RCRespone.ConfigInfoRes>(callback) {
-            @Override
-            public void afterSuccess(RCRespone.ConfigInfoRes itemRes) {
-                Map<String, P_ColorConfig> map = itemRes.DATA;
-                List<P_ColorConfig> list = Lists.newArrayList();
-                for (Map.Entry entry : map.entrySet()) {
-                    P_ColorConfig p_colorConfig = (P_ColorConfig) entry.getValue();
-                    list.add(p_colorConfig);
-                    p_colorConfig.init(null, entry.getKey());
-                }
-                if (LogLevel.LOG2)
-                    VLog.i("/ColorConfig/FindColorConfigAll 开始插入数据库 " + SystemClock.uptimeMillis());
-                Plat.getRealm().executeTransactionAsync(realm -> {
-                    realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                }, () -> {
-                    if (LogLevel.LOG2)
-                        VLog.i("/ColorConfig/FindColorConfigAll 成功插入完数据库 " + SystemClock.uptimeMillis());
-                }, onError -> {
-                    if (LogLevel.LOG2)
-                        VLog.i("/ColorConfig/FindColorConfigAll 失败数据库更新  " + onError.toString());
-                });
-            }
-        });
-        return call;
-    }
 
     static public Call<RCRespone.EduInfoRes> findAllEducation(RCRequest request, Callback<Object> callback) {
 

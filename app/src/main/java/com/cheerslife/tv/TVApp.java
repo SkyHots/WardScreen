@@ -39,6 +39,7 @@ public class TVApp extends BaseApplication {
         HttpRestCloudService.findDoctorAll(null);
         HttpRestCloudService.findNurseByOffice(request, null);
         HttpRestCloudService.GetConfigInfo(null);
+        HttpRestCloudService.findOfficeAll(null);
         HttpRestCloudService.findBedFileAll(request, null);
         HttpRestCloudService.findPatients(request, null);
         HttpRestCloudService.findAllPatientsEvent(request, null);

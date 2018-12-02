@@ -21,6 +21,10 @@ import io.realm.annotations.RealmClass;
 @RealmClass
 public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializable {
 
+    public int getUUID() {
+        return UUID;
+    }
+
     @PrimaryKey
     private int UUID;
 
@@ -33,6 +37,11 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     private String UserID;//人员编号
     @JsonProperty
     private String OfficeID;//科室编号
+
+    public String getName() {
+        return Name != null ? Name : " ";
+    }
+
     @JsonProperty
     private String Name;//姓名
     @JsonProperty
@@ -46,7 +55,7 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     @JsonProperty
     private String Position;//职称
     @JsonProperty
-    private String Level;//线级
+    private String Level;//层级
     @JsonProperty
     private String HISID;//HIS编号
     @JsonProperty
@@ -80,7 +89,7 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     }
 
     public String getGender() {
-        return Gender;
+        return Gender != null ? Gender : " ";
     }
 
     public Date getBirthday() {
@@ -88,23 +97,23 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     }
 
     public String getNation() {
-        return Nation;
+        return Nation != null ? Nation : " ";
     }
 
     public String getStaffType() {
-        return StaffType;
+        return StaffType != null ? StaffType : " ";
     }
 
     public String getPosition() {
-        return Position;
+        return Position != null ? Position : " ";
     }
 
     public String getLevel() {
-        return Level;
+        return Level != null ? Level : " ";
     }
 
     public String getHISID() {
-        return HISID;
+        return HISID != null ? HISID : " ";
     }
 
     public String getPhone() {
@@ -136,7 +145,7 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     }
 
     public String getWorkPhoto() {
-        return WorkPhoto;
+        return WorkPhoto != null ? WorkPhoto : " ";
     }
 
     public String getThumbnail() {

@@ -22,6 +22,11 @@ public interface IRestService {
     @GET(api_iotCenter + "/ColorConfig/FindColorConfigAll")
     Call<RCRespone.ConfigInfoRes> GetConfigInfo();
 
+    /**
+     * 查询所有科室
+     */
+    @GET(api_visualCenter + "/ScreenBase/FindOfficeAll")
+    Call<RCRespone.OfficeInfoRes> FindOfficeAll();
 
     /**
      * 获取所有的床位信息

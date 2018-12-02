@@ -9,6 +9,7 @@ import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
+import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -50,6 +51,11 @@ public class RCRespone implements IJsonPojo {
     public static class ConfigInfoRes extends RCRespone {
         @JsonProperty
         public Map<String, P_ColorConfig> DATA;
+    }
+
+    public static class OfficeInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_Office> DATA;
     }
 
     public static class BedInfoRes extends RCRespone {
