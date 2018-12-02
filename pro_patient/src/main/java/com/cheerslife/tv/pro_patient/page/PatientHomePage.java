@@ -19,7 +19,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.cheerslife.lib_common.application.HeadPage;
-import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.tv.pro_patient.PatientPageKey;
 import com.cheerslife.tv.pro_patient.R;
@@ -32,10 +31,7 @@ import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
-import java.text.ParseException;
-import java.util.Date;
 import java.util.List;
-import java.util.logging.Handler;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -234,7 +230,7 @@ public class PatientHomePage extends HeadPage {
                     TextView textView = (TextView) v;
                     if (textView.getTag() != null)
                         return;
-                    textView.setBackground(getResources().getDrawable(R.drawable.pat_home_filter, null));
+                    textView.setBackground(getResources().getDrawable(R.drawable.libcom_home_filter, null));
                     textView.setTextColor(getResources().getColor(R.color.libui_102, null));
                     textView.setTag(1);
                     for (int in = 0; in < count; in++) {
@@ -265,7 +261,6 @@ public class PatientHomePage extends HeadPage {
 //    <string name="">手术</string>
     private void updateFiltData(TextView textView) {
         Resources resources = getResources();
-        List<BedPatientListItem> listItems = null;
         if (resources.getString(R.string.pat_filter_all).equalsIgnoreCase((String) textView.getText())) {
             mPatientsFilter = mPatients;
         } else if (resources.getString(R.string.pat_newlive).equalsIgnoreCase((String) textView.getText())) {

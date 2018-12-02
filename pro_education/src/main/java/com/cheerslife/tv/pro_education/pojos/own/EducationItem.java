@@ -12,7 +12,7 @@ import com.cheerslife.utils.StringUtils;
 /**
  * Author:rent
  * date:2018/12/1
- * des:
+ * des: 前端数据加工类
  */
 public class EducationItem implements Parcelable {
     public P_NurseEdu edu;
@@ -77,6 +77,60 @@ public class EducationItem implements Parcelable {
         if (doctor == null)
             return " ";
         return doctor.getName() != null ? doctor.getName() : " ";
+    }
+
+
+    public boolean isDoc() {
+        int iconres = 0;
+        if (edu == null || StringUtils.isBlank(edu.getUrl()))
+            return false;
+        String[] str = edu.getUrl().split("\\.");
+        if (str[1] == null)
+            return false;
+        if (str[1].contains("doc")) {
+            return true;
+        }
+        return false;
+    }
+
+
+    public boolean isPPT() {
+        int iconres = 0;
+        if (edu == null || StringUtils.isBlank(edu.getUrl()))
+            return false;
+        String[] str = edu.getUrl().split("\\.");
+        if (str[1] == null)
+            return false;
+        if (str[1].contains("ppt")) {
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isPdf() {
+        int iconres = 0;
+        if (edu == null || StringUtils.isBlank(edu.getUrl()))
+            return false;
+        String[] str = edu.getUrl().split("\\.");
+        if (str[1] == null)
+            return false;
+        if (str[1].contains("pdf")) {
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isMp4() {
+        int iconres = 0;
+        if (edu == null || StringUtils.isBlank(edu.getUrl()))
+            return false;
+        String[] str = edu.getUrl().split("\\.");
+        if (str[1] == null)
+            return false;
+        if (str[1].contains("mp4")) {
+            return true;
+        }
+        return false;
     }
 
     @Override
