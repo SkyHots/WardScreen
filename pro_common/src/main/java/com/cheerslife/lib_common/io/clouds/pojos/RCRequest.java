@@ -27,4 +27,14 @@ public class RCRequest {
             this.ScreenCode = ScreenCode;
         }
     }
+
+    public static class NurseGroupRequest extends RCRequest{
+        @JsonProperty
+        public String currentDate;
+
+        public NurseGroupRequest(String officeID, String currentDate) {
+            super(officeID);
+            this.currentDate = currentDate;
+        }
+    }
 }

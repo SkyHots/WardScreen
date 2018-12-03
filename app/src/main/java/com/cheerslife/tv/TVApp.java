@@ -38,6 +38,8 @@ public class TVApp extends BaseApplication {
         HttpRestCloudService.initRestfulApi();
         HttpRestCloudService.findDoctorAll(null);
         HttpRestCloudService.findNurseByOffice(request, null);
+        HttpRestCloudService.findUserGroupByOfficeId(new RCRequest.NurseGroupRequest(Plat.OFFICEID, "2018-12-01"), null);
+        HttpRestCloudService.findGroupBedRelationByOfficeID(request, null);
         HttpRestCloudService.GetConfigInfo(null);
         HttpRestCloudService.findOfficeAll(null);
         HttpRestCloudService.findBedFileAll(request, null);

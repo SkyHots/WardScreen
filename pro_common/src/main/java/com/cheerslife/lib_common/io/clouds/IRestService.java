@@ -74,4 +74,19 @@ public interface IRestService {
     @GET(api_visualCenter + "/Nurse/FindStaffAllByStaffType")
     Call<RCRespone.NurseInfoRes> FindNurseByOffice(@Query("OfficeID") String officeID);
 
+
+    /**
+     * 查询当前科室所有护士分组信息
+     */
+    @GET(api_visualCenter + "/OrderClass/FindUserGroupByOfficeId")
+    Call<RCRespone.NurseGroupInfoRes> FindUserGroupByOfficeId(@Query("OfficeID") String officeID, @Query("currentDate") String format);
+
+
+    /**
+     * 获取护士分组管床信息
+     */
+    @GET(api_visualCenter + "/OrderClass/FindScheduling_GroupBedRelationByOfficeID")
+    Call<RCRespone.NurseBedGroupInfoRes> FindGroupBedRelationByOfficeID(@Query("OfficeID") String officeID);
+
+
 }

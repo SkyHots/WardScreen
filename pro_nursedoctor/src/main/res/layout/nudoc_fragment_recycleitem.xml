@@ -31,6 +31,6 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="8dp"
-        android:textColor="@color/libui_text003"
+        android:textColor="@color/libui_102"
         android:textSize="9sp" />
 </LinearLayout>

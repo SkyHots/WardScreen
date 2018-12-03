@@ -15,6 +15,9 @@ import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.P_NurseEdu;
+import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
+import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
+import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
@@ -86,7 +89,7 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    static public Call<RCRespone.OfficeInfoRes> findOfficeAll(Callback<List<P_Office>> callback){
+    static public Call<RCRespone.OfficeInfoRes> findOfficeAll(Callback<List<P_Office>> callback) {
         Call<RCRespone.OfficeInfoRes> call = iClouder.FindOfficeAll();
         call.enqueue(new RCRetrofitCallback<RCRespone.OfficeInfoRes>(callback) {
             @Override
@@ -323,4 +326,76 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+
+    static public Call<RCRespone.NurseGroupInfoRes> findUserGroupByOfficeId(RCRequest.NurseGroupRequest request, Callback<Object> callback) {
+
+        Call<RCRespone.NurseGroupInfoRes> call = iClouder.FindUserGroupByOfficeId(request.officeID, request.currentDate);
+        call.enqueue(new RCRetrofitCallback<RCRespone.NurseGroupInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.NurseGroupInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_UserGroup group : itemRes.DATA) {
+                        group.init(null);
+                        P_UserGroup userGroup= realm.copyToRealmOrUpdate(group, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                        if (group.getGroupMembersList() != null) {
+                            for (P_GroupMembers members : group.getGroupMembersList()) {
+                                members.init(null);
+                                P_GroupMembers members1= realm.copyToRealmOrUpdate(members, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                                if(members1!=null)
+                                    userGroup.getMembers().add(members1);
+                            }
+                        }
+                    }
+//                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindUserGroupByOfficeId 成功数据库更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/OrderClass/FindUserGroupByOfficeId 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindUserGroupByOfficeId 失败数据库更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+
+    static public Call<RCRespone.NurseBedGroupInfoRes> findGroupBedRelationByOfficeID(RCRequest request, Callback<Object> callback) {
+
+        Call<RCRespone.NurseBedGroupInfoRes> call = iClouder.FindGroupBedRelationByOfficeID(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.NurseBedGroupInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.NurseBedGroupInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_GroupBedRelation group : itemRes.DATA) {
+                        group.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindScheduling_GroupBedRelationByOfficeID 成功数据库更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/OrderClass/FindScheduling_GroupBedRelationByOfficeID 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindScheduling_GroupBedRelationByOfficeID 失败数据库更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
 }

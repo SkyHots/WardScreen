@@ -8,24 +8,39 @@ import android.support.annotation.NonNull;
 
 import com.cheerslife.lib_common.pojos.NuDoctor;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
+import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_Nurse;
+import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
+import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
+import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.tv.pro_nursedoc.pojos.ArrangePlan;
 import com.cheerslife.tv.pro_nursedoc.pojos.DutyGroup;
+import com.cheerslife.tv.pro_nursedoc.pojos.Group;
 import com.cheerslife.tv.pro_nursedoc.pojos.NurseDetail;
 import com.cheerslife.tv.pro_nursedoc.pojos.Patient;
+import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 
+import java.text.ParseException;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Handler;
 
+import io.realm.Realm;
 import io.realm.RealmChangeListener;
 import io.realm.RealmObject;
 import io.realm.RealmResults;
+import io.realm.Sort;
 
 public class NuDocViewModel extends AbsAndroidViewModel {
     public NuDocViewModel(@NonNull Application application) {
@@ -35,6 +50,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
     @Override
     public void dispose() {
         nurseDetailMap.clear();
+        groupMap.clear();
     }
 
     @Override
@@ -124,20 +140,33 @@ public class NuDocViewModel extends AbsAndroidViewModel {
     /**
      * 获取所有护士
      */
-    public MutableLiveData<List<P_Nurse>> nurseList = new MutableLiveData<List<P_Nurse>>() {
-        RealmResults<P_Nurse> realmResults;
+    public AbsMutableLiveData<List<P_Nurse>> nurseList = new AbsMutableLiveData<List<P_Nurse>>() {
+        RealmResults<P_Nurse> realmResults1;
+        RealmResults<P_Nurse> realmResults2;
+        List<P_Nurse> list = Lists.newLinkedList();
 
         @Override
         protected void onActive() {
             super.onActive();
-            realmResults = Plat.getRealm().where(P_Nurse.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
-            realmResults.addChangeListener(this::setValue);
+            realmResults1 = Plat.getRealm().where(P_Nurse.class).equalTo("OfficeID", Plat.OFFICEID)
+                    .equalTo("Position", "护士长").findAllAsync();
+            realmResults1.addChangeListener(nurseList1 -> {
+                list.addAll(0, nurseList1);
+                postValue(list);
+            });
+            realmResults2 = Plat.getRealm().where(P_Nurse.class).equalTo("OfficeID", Plat.OFFICEID)
+                    .not().equalTo("Position", "护士长").findAllAsync();
+            realmResults2.addChangeListener(nurseList1 -> {
+                list.addAll(nurseList1);
+                postValue(list);
+            });
         }
 
         @Override
         protected void onInactive() {
             super.onInactive();
-            realmResults.removeAllChangeListeners();
+            realmResults1.removeAllChangeListeners();
+            realmResults2.removeAllChangeListeners();
         }
     };
 
@@ -147,7 +176,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
     /**
      * 获取护理病人详细信息 非同步
      */
-    private Map<Integer, MutableLiveData<NurseDetail>> nurseDetailMap = new HashMap<>();
+    private Map<Integer, MutableLiveData<NurseDetail>> nurseDetailMap = Maps.newLinkedHashMap();
 
     public MutableLiveData<NurseDetail> getDetaildLiveData(int UUID) {
         if (nurseDetailMap.containsKey(UUID)) {
@@ -187,6 +216,82 @@ public class NuDocViewModel extends AbsAndroidViewModel {
         nurseDetailMap.put(UUID, livaeData);
         return livaeData;
     }
+
+    /**
+     * 获取当天责任组
+     */
+    public Map<String, AbsMutableLiveData<List<Group>>> groupMap = Maps.newLinkedHashMap();
+
+    // format yyyy--MM-dd  日期
+    public AbsMutableLiveData<List<Group>> getGroupLiveData(String format) {
+        if (groupMap.containsKey(format)) {
+            return groupMap.get(format);
+        }
+        AbsMutableLiveData<List<Group>> livaeData = new AbsMutableLiveData<List<Group>>() {
+            String dateStr = format;
+            RealmResults<P_UserGroup> userGroups;
+            List<Group> groups = Lists.newArrayList();
+
+            @Override
+            protected void onActive() {
+                super.onActive();
+                Date date_Start;
+                Date date_End;
+                try {
+                    date_Start = TimeUtils.SDF_DATE.parse("2018-12-02");
+                    date_End = TimeUtils.SDF_DATE.parse("2018-11-26");
+                } catch (ParseException e) {
+                    return;
+                }
+                userGroups = Plat.getRealm().where(P_UserGroup.class)
+                        .greaterThanOrEqualTo("StartDateTime", date_End)
+                        .lessThanOrEqualTo("StartDateTime", date_Start)
+                        .sort("Order", Sort.ASCENDING).findAllAsync();
+                userGroups.addChangeListener(p_userGroups -> {
+                    groups.clear();
+                    for (P_UserGroup userGroup : p_userGroups) {
+                        Group group = new Group();
+                        groups.add(group);
+                        group.userGroup = userGroup;
+                        Set<P_Nurse> lists = Sets.newHashSet();
+                        group.nurses = lists;
+                        if (userGroup.getMembers() != null)
+                            for (P_GroupMembers members : userGroup.getMembers()) {
+                                P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", members.getUserID())
+                                        .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                                lists.add(nurse);
+                            }
+                        LinkedHashMap<String, P_Patient> map = Maps.newLinkedHashMap();
+                        group.beds = map;
+                        RealmResults<P_GroupBedRelation> bedRelations = Plat.getRealm().where(P_GroupBedRelation.class).equalTo("UserGroupID",
+                                userGroup.getUserGroupID())
+                                .equalTo("OfficeID", Plat.OFFICEID).findAll();
+                        if (bedRelations != null) {
+                            for (P_GroupBedRelation bedRelation : bedRelations) {
+                                P_Bed bed = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", bedRelation.getHISBedNo())
+                                        .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                                if (bed != null) {
+                                    P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bed.getBedNo()).equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                                    map.put(bed.getBedNo(), patient);
+                                }
+                            }
+                        }
+                    }
+                    postValue(groups);
+                });
+            }
+
+            @Override
+            protected void onInactive() {
+                super.onInactive();
+                if (userGroups != null)
+                    userGroups.removeAllChangeListeners();
+            }
+        };
+        groupMap.put(format, livaeData);
+        return livaeData;
+    }
+
 
     /******************数据源获取************w网络+数据库+缓存************************/
     private static List<NuDoctor> testDocs = Lists.newArrayList();

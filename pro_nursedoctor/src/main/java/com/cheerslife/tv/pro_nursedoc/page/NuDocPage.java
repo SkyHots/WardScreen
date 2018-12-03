@@ -29,11 +29,13 @@ import com.cheerslife.tv.pro_nursedoc.NuDocPageKey;
 import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.tv.pro_nursedoc.R2;
 import com.cheerslife.tv.pro_nursedoc.pojos.DutyGroup;
+import com.cheerslife.tv.pro_nursedoc.pojos.Group;
 import com.cheerslife.tv.pro_nursedoc.view.GroupMenuLinear;
 import com.cheerslife.tv.pro_nursedoc.viewmodel.NuDocViewModel;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.collect.Lists;
 
@@ -54,6 +56,8 @@ public class NuDocPage extends HeadPage {
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
         if (viewModel.nurseList != null)
             viewModel.nurseList.removeObservers(this);
+        if (viewModel.getGroupLiveData(TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)) != null)
+            viewModel.getGroupLiveData(TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)).removeObservers(this);
     }
 
     @BindView(R2.id.fragment_nudoc_recyc)
@@ -101,16 +105,16 @@ public class NuDocPage extends HeadPage {
                 }
             }
         });
-
-        viewModel.getDutyGroups().observe(this, data -> {
-            dutyGroups = data;
+        viewModel.getGroupLiveData(TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)).observe(this, group -> {
+            dutyGroups.clear();
+            dutyGroups.addAll(group);
             updateDutyView();
         });
     }
 
     /****责任组数据***/
     @NonNull
-    private List<DutyGroup> dutyGroups = Lists.newArrayList();
+    private List<Group> dutyGroups = Lists.newArrayList();
 
     private void updateDutyView() {
         if (dutyGroups.isEmpty()) {
@@ -180,14 +184,35 @@ public class NuDocPage extends HeadPage {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
             ImageView img = viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_img);
             P_Nurse nuDoctor = mNurseList_Filter.get(i);
-            Glide.with(NuDocPage.this).load(String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
-                    + nuDoctor.getWorkPhoto())
+            Glide.with(NuDocPage.this).load(nuDoctor.getWorkPhoto())
                     .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                     .into(img);
 
             ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_name)).setText(nuDoctor.getName());
             ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(nuDoctor.getPosition() + " " +
                     "" + nuDoctor.getLevel());
+            if ("护士长".equalsIgnoreCase(nuDoctor.getName())) {
+                viewHolder.itemView.setBackground(getResources().getDrawable(R.drawable.nudoc_shape_mainitem_bg_orrange,
+                        null));
+                ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_name)).
+                        setTextColor(getResources().getColor(R.color.libui_White, null));
+                ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).
+                        setTextColor(getResources().getColor(R.color.libui_White, null));
+            } else if ("实习护士".equalsIgnoreCase(nuDoctor.getName())) {
+                int end = nuDoctor.getPosition().length();
+                SpannableString spannableString = new SpannableString(nuDoctor.getPosition() + " " +
+                        "" + nuDoctor.getLevel());
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_White, null))
+                        , 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(spannableString);
+            }
+            int end = nuDoctor.getPosition().length();
+            SpannableString spannableString = new SpannableString(nuDoctor.getPosition() + " " +
+                    "" + nuDoctor.getLevel());
+            spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text003, null))
+                    , 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(spannableString);
+
             viewHolder.itemView.setOnClickListener(v -> {
                 Bundle bundle = new Bundle();
                 bundle.putInt("uuid", nuDoctor.getUUID());
