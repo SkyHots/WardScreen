@@ -119,7 +119,12 @@ public class NuDocPage extends HeadPage {
     private void updateDutyView() {
         if (dutyGroups.isEmpty()) {
             fragment_nudoc_dutycontainer.removeAllViews();
-            ((ViewGroup) fragment_nudoc_dutycontainer.getParent()).setVisibility(View.GONE);
+//            ((ViewGroup) fragment_nudoc_dutycontainer.getParent()).setVisibility(View.INVISIBLE);
+            TextView textView = new TextView(getContext());
+            textView.setText("暂无分组信息");
+            textView.setTextSize(16);
+            textView.setTextColor(getResources().getColor(R.color.libui_Black, null));
+            fragment_nudoc_dutycontainer.addView(textView);
         } else {
             fragment_nudoc_dutycontainer.removeAllViews();
             ((ViewGroup) fragment_nudoc_dutycontainer.getParent()).setVisibility(View.VISIBLE);
@@ -144,23 +149,9 @@ public class NuDocPage extends HeadPage {
 
     private void updateRecycle() {
         if (eduFileItemAdapter == null || fragment_nudoc_recyc.getAdapter() == null) {
-            GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 9);
-            fragment_nudoc_recyc.setLayoutManager(gridLayoutManager);
             eduFileItemAdapter = new RecycleItemAdapter();
             fragment_nudoc_recyc.setAdapter(eduFileItemAdapter);
-            fragment_nudoc_recyc.addItemDecoration(new RecyclerView.ItemDecoration() {
-                @Override
-                public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                    super.getItemOffsets(outRect, view, parent, state);
-                    outRect.bottom = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 5);
-                    int index = parent.getChildAdapterPosition(view);
-                    if (index % 9 != 0)
-                        outRect.left = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 3);
-                    if (index % 9 != 8)
-                        outRect.right = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 3);
-
-                }
-            });
+            setRecycleColumn();
         } else {
             eduFileItemAdapter.notifyDataSetChanged();
         }
@@ -342,4 +333,38 @@ public class NuDocPage extends HeadPage {
         return shorts;
     }
 
+
+    private void setRecycleColumn() {
+        if (dutyGroups.isEmpty()) {
+            GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 9);
+            fragment_nudoc_recyc.setLayoutManager(gridLayoutManager);
+            fragment_nudoc_recyc.addItemDecoration(new RecyclerView.ItemDecoration() {
+                @Override
+                public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                    super.getItemOffsets(outRect, view, parent, state);
+                    outRect.bottom = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 5);
+                    int index = parent.getChildAdapterPosition(view);
+                    if (index % 9 != 0)
+                        outRect.left = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 3);
+                    if (index % 9 != 8)
+                        outRect.right = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 3);
+                }
+            });
+        } else {
+            GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 9);
+            fragment_nudoc_recyc.setLayoutManager(gridLayoutManager);
+            fragment_nudoc_recyc.addItemDecoration(new RecyclerView.ItemDecoration() {
+                @Override
+                public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                    super.getItemOffsets(outRect, view, parent, state);
+                    outRect.bottom = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 5);
+                    int index = parent.getChildAdapterPosition(view);
+                    if (index % 9 != 0)
+                        outRect.left = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 3);
+                    if (index % 9 != 8)
+                        outRect.right = DisplayUtils.dip2px(NuDocPage.this.getActivity(), 3);
+                }
+            });
+        }
+    }
 }

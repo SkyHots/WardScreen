@@ -5,6 +5,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 
@@ -19,7 +20,7 @@ import io.realm.annotations.Required;
  * des:护士-护理项目
  */
 @RealmClass
-public class P_NurseItem implements RealmModel, Initialization,IJsonPojo, Serializable {
+public class P_NurseItem implements RealmModel, Initialization, IJsonPojo, Serializable {
     @PrimaryKey
     private int UUID;
 
@@ -28,13 +29,21 @@ public class P_NurseItem implements RealmModel, Initialization,IJsonPojo, Serial
         UUID = String.valueOf(OfficeID + ItemID).hashCode();
     }
 
+    @JsonProperty
     private String OfficeID;//科室编号
+    @JsonProperty
     private String ItemID;//项目编号
+    @JsonProperty
     private String ItemName;//项目内容
+    @JsonProperty
     private boolean IsImportantShow;//重点显示
+    @JsonProperty
     private short TitleColor;//标题颜色
+    @JsonProperty
     private String ColumnNames;//列名称
+    @JsonProperty
     private String ItemType;//项目类别
+    @JsonProperty
     private boolean SuccessionFlag;//交接班
 
     public String getOfficeID() {
