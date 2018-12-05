@@ -2,6 +2,7 @@ package com.cheerslife.tv.pro_nursedoc.page;
 
 import android.arch.lifecycle.ViewModelProviders;
 import android.content.Context;
+import android.content.res.Resources;
 import android.database.DataSetObserver;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -13,6 +14,7 @@ import android.support.v7.widget.RecyclerView;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -49,7 +51,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -157,11 +161,45 @@ public class NurseArrangeFragment extends BaseFragment {
         } else
             adapter.notifyDataSetChanged();
 
-//        for (ArrangePlan plans : arrangePlans) {
-//            for (ArrangePlan.DayPlan day : plans.dayPlans) {
-//                setDayValue(day);
-//            }
-//        }
+//        arrange_fragment_statistical
+        ArrangePlan plan = arrangePlans.get(arrangePlans.size() - 1);
+        List<ArrangePlan.DayPlan> dayPlans = plan.dayPlans;
+        if (dayPlans == null)
+            arrange_fragment_statistical.setText(plan.month + "月");
+        else {
+            TreeMap<String, Double> treeMap = Maps.newTreeMap();
+            for (ArrangePlan.DayPlan dayPlan : dayPlans) {
+                Set<String> keySet = dayPlan.plans.keySet();
+                for (String string : keySet) {
+                    if (!treeMap.containsKey(string))
+                        treeMap.put(string, (double) 0);
+                    double value = treeMap.get(string);
+                    treeMap.put(string, keySet.size() > 1 ? 0.5 + value : 1 + value);
+                }
+            }
+            StringBuilder stringBuilder = new StringBuilder();
+            int start1 = stringBuilder.append(plan.month + "月  ").length();
+            int[] item = new int[treeMap.keySet().size() * 2];
+            int j = 0;
+            for (Map.Entry<String, Double> entry : treeMap.entrySet()) {
+                item[j] = stringBuilder.append(entry.getKey() + ": ").length();
+                item[j + 1] = stringBuilder.append(entry.getValue()).length();
+                stringBuilder.append("天       ");
+                j = j + 2;
+            }
+            Resources resources = getResources();
+            SpannableString spannableString = new SpannableString(stringBuilder.toString());
+            spannableString.setSpan(new RelativeSizeSpan(1.4f), 0, start1, SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+            spannableString.setSpan(new ForegroundColorSpan(resources.getColor(R.color.libui_text003, null)),
+                    0, start1, SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+            for (int i = 0; i < item.length; i = i + 2) {
+                spannableString.setSpan(new RelativeSizeSpan(1.5f), item[i], item[i + 1], SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+                spannableString.setSpan(new ForegroundColorSpan(resources.getColor(R.color.libui_102, null)),
+                        item[i], item[i + 1], SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+            arrange_fragment_statistical.setText(spannableString);
+        }
+
     }
 
     BaseAdapter adapter = new BaseAdapter() {
@@ -211,9 +249,14 @@ public class NurseArrangeFragment extends BaseFragment {
 
     private void setDayValue(ArrangePlan.DayPlan day, LinearLayout linearLayout, int pos) {
         TextView dayText = (TextView) linearLayout.getChildAt(1);
+        int month = Integer.parseInt(TimeUtils.SDF_MM.format(TimeUtils.getNowTime()));
+        int dayTime = Integer.parseInt(TimeUtils.SDF_dd.format(TimeUtils.getNowTime()));
+        if (month == day.month && dayTime == day.day) {
+            dayText.setTextColor(getResources().getColor(R.color.libui_White, null));
+            dayText.setBackground(getResources().getDrawable(R.drawable.nudoc_shape_circle_red, null));
+        }
         dayText.setText(String.valueOf(day.day));
         TextView arrange = (TextView) linearLayout.getChildAt(2);
-        StringBuilder strBuilder = new StringBuilder();
         String[] colors = new String[2];
         StringBuffer stringBuffer = new StringBuffer();
         short end = 0;
