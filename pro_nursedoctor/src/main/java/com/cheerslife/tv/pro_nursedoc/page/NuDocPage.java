@@ -119,7 +119,7 @@ public class NuDocPage extends HeadPage {
     private void updateDutyView() {
         if (dutyGroups.isEmpty()) {
             fragment_nudoc_dutycontainer.removeAllViews();
-            ((ViewGroup) fragment_nudoc_dutycontainer.getParent()).setVisibility(View.INVISIBLE);
+            ((ViewGroup) fragment_nudoc_dutycontainer.getParent()).setVisibility(View.GONE);
         } else {
             fragment_nudoc_dutycontainer.removeAllViews();
             ((ViewGroup) fragment_nudoc_dutycontainer.getParent()).setVisibility(View.VISIBLE);

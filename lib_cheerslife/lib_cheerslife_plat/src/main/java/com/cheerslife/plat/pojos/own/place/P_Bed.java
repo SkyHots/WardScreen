@@ -53,7 +53,7 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     }
 
     public String getBedNo() {
-        return BedNo;
+        return BedNo != null ? BedNo : " ";
     }
 
     public short getBedStatus() {

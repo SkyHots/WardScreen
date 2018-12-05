@@ -2,6 +2,8 @@ package com.cheerslife.lib_common.io.clouds.pojos;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.Date;
+
 /**
  * Author:rent
  * date:2018/11/5
@@ -28,13 +30,30 @@ public class RCRequest {
         }
     }
 
-    public static class NurseGroupRequest extends RCRequest{
+    public static class NurseGroupRequest extends RCRequest {
         @JsonProperty
         public String currentDate;
 
         public NurseGroupRequest(String officeID, String currentDate) {
             super(officeID);
             this.currentDate = currentDate;
+        }
+    }
+
+
+    public static class NurseThreePlanRequest extends RCRequest {
+        @JsonProperty
+        public String userid;
+        @JsonProperty
+        public Date startTime;
+        @JsonProperty
+        public Date endTime;
+
+        public NurseThreePlanRequest(String officeID, String userid, Date startTime, Date endTime) {
+            super(officeID);
+            this.userid = userid;
+            this.startTime = startTime;
+            this.endTime = endTime;
         }
     }
 }

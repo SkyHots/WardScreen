@@ -155,6 +155,9 @@ public class NuDocInformationPage extends BaseFragment {
 //        bundle2.putInt("docid", id);
         fra2.setArguments(bundle2);
         NurseArrangeFragment fra3 = new NurseArrangeFragment();
+        Bundle bundle3 = new Bundle();
+        bundle3.putInt("UUID", UUID);
+        fra3.setArguments(bundle3);
         page[2] = fra3;
 
         transaction.add(R.id.fragment_nudoc, fra3);

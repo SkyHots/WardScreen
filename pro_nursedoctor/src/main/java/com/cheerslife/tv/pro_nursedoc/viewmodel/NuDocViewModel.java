@@ -5,7 +5,12 @@ import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
 import android.os.Looper;
 import android.support.annotation.NonNull;
+import android.widget.Button;
+import android.widget.ImageButton;
 
+import com.cheerslife.interfaces.Callback;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.pojos.NuDoctor;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
@@ -13,6 +18,8 @@ import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
+import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
+import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
@@ -22,6 +29,8 @@ import com.cheerslife.tv.pro_nursedoc.pojos.DutyGroup;
 import com.cheerslife.tv.pro_nursedoc.pojos.Group;
 import com.cheerslife.tv.pro_nursedoc.pojos.NurseDetail;
 import com.cheerslife.tv.pro_nursedoc.pojos.Patient;
+import com.cheerslife.tv.pro_nursedoc.pojos.PatientPlan;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -33,14 +42,18 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Observable;
 import java.util.Set;
 import java.util.logging.Handler;
+
+import javax.xml.transform.stream.StreamResult;
 
 import io.realm.Realm;
 import io.realm.RealmChangeListener;
 import io.realm.RealmObject;
 import io.realm.RealmResults;
 import io.realm.Sort;
+import io.realm.rx.CollectionChange;
 
 public class NuDocViewModel extends AbsAndroidViewModel {
     public NuDocViewModel(@NonNull Application application) {
@@ -55,87 +68,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
 
     @Override
     public void init(Context cx, Object... params) {
-        new android.os.Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                getDoctorData().postValue(NuDocViewModel.test());
-                getDutyGroups().postValue(NuDocViewModel.test1());
-            }
-        }, 3000);
     }
-
-
-    private MutableLiveData<List<NuDoctor>> nuDoctors;
-
-    public MutableLiveData<List<NuDoctor>> getDoctorData() {
-        if (nuDoctors == null) {
-            nuDoctors = new MutableLiveData<>();
-        }
-        return nuDoctors;
-    }
-
-    private MutableLiveData<List<DutyGroup>> dutyGroups;
-
-    public MutableLiveData<List<DutyGroup>> getDutyGroups() {
-        if (dutyGroups == null) {
-            dutyGroups = new MutableLiveData<>();
-        }
-        return dutyGroups;
-    }
-
-    private MutableLiveData<NuDoctor> nuDoctor;
-
-    public MutableLiveData<NuDoctor> getNuDoctor() {
-        if (nuDoctor == null) {
-            nuDoctor = new MutableLiveData<>();
-        }
-        return nuDoctor;
-    }
-
-    public void notifyNuDoctor(String id) {
-        getNuDoctor().postValue(test3());
-    }
-
-    private MutableLiveData<DutyGroup> dutyGroup;
-
-    public MutableLiveData<DutyGroup> getDutyGroup() {
-        if (dutyGroup == null) {
-            dutyGroup = new MutableLiveData<>();
-        }
-        return dutyGroup;
-    }
-
-    public void notifyGroup(String groupID, String date) {
-        getDutyGroup().postValue(test4(date));
-    }
-
-    private MutableLiveData<List<Patient>> patient;
-
-    public MutableLiveData<List<Patient>> getPatient() {
-        if (patient == null) {
-            patient = new MutableLiveData<>();
-        }
-        return patient;
-    }
-
-    public void notifyPatient() {
-        getPatient().postValue(test5());
-    }
-
-
-    private MutableLiveData<List<ArrangePlan>> arrangePlans;
-
-    public MutableLiveData<List<ArrangePlan>> getArrangePlans() {
-        if (arrangePlans == null) {
-            arrangePlans = new MutableLiveData<>();
-        }
-        return arrangePlans;
-    }
-
-    public void notifyArrangePlans() {
-        getArrangePlans().postValue(test6());
-    }
-
 
     /**
      * 获取所有护士
@@ -220,7 +153,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
     /**
      * 获取当天责任组
      */
-    public Map<String, AbsMutableLiveData<List<Group>>> groupMap = Maps.newLinkedHashMap();
+    private Map<String, AbsMutableLiveData<List<Group>>> groupMap = Maps.newLinkedHashMap();
 
     // format yyyy--MM-dd  日期
     public AbsMutableLiveData<List<Group>> getGroupLiveData(String format) {
@@ -235,17 +168,8 @@ public class NuDocViewModel extends AbsAndroidViewModel {
             @Override
             protected void onActive() {
                 super.onActive();
-                Date date_Start;
-                Date date_End;
-                try {
-                    date_Start = TimeUtils.SDF_DATE.parse("2018-12-02");
-                    date_End = TimeUtils.SDF_DATE.parse("2018-11-26");
-                } catch (ParseException e) {
-                    return;
-                }
                 userGroups = Plat.getRealm().where(P_UserGroup.class)
-                        .greaterThanOrEqualTo("StartDateTime", date_End)
-                        .lessThanOrEqualTo("StartDateTime", date_Start)
+                        .equalTo("queryDate", dateStr)
                         .sort("Order", Sort.ASCENDING).findAllAsync();
                 userGroups.addChangeListener(p_userGroups -> {
                     groups.clear();
@@ -253,29 +177,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                         Group group = new Group();
                         groups.add(group);
                         group.userGroup = userGroup;
-                        Set<P_Nurse> lists = Sets.newHashSet();
-                        group.nurses = lists;
-                        if (userGroup.getMembers() != null)
-                            for (P_GroupMembers members : userGroup.getMembers()) {
-                                P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", members.getUserID())
-                                        .equalTo("OfficeID", Plat.OFFICEID).findFirst();
-                                lists.add(nurse);
-                            }
-                        LinkedHashMap<String, P_Patient> map = Maps.newLinkedHashMap();
-                        group.beds = map;
-                        RealmResults<P_GroupBedRelation> bedRelations = Plat.getRealm().where(P_GroupBedRelation.class).equalTo("UserGroupID",
-                                userGroup.getUserGroupID())
-                                .equalTo("OfficeID", Plat.OFFICEID).findAll();
-                        if (bedRelations != null) {
-                            for (P_GroupBedRelation bedRelation : bedRelations) {
-                                P_Bed bed = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", bedRelation.getHISBedNo())
-                                        .equalTo("OfficeID", Plat.OFFICEID).findFirst();
-                                if (bed != null) {
-                                    P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bed.getBedNo()).equalTo("OfficeID", Plat.OFFICEID).findFirst();
-                                    map.put(bed.getBedNo(), patient);
-                                }
-                            }
-                        }
+                        produce(group);
                     }
                     postValue(groups);
                 });
@@ -287,125 +189,101 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                 if (userGroups != null)
                     userGroups.removeAllChangeListeners();
             }
+
+            private void produce(Group group) {
+                P_UserGroup userGroup = group.userGroup;
+                Set<P_Nurse> lists = Sets.newHashSet();
+                group.nurses = lists;
+                LinkedHashMap<String, P_Patient> map = Maps.newLinkedHashMap();
+                group.beds = map;
+                if (userGroup == null)
+                    return;
+
+                if (userGroup.getMembers() != null)
+                    for (P_GroupMembers members : userGroup.getMembers()) {
+                        P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", members.getUserID())
+                                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                        lists.add(nurse);
+                    }
+
+                RealmResults<P_GroupBedRelation> bedRelations = Plat.getRealm().where(P_GroupBedRelation.class).equalTo("UserGroupID",
+                        userGroup.getUserGroupID())
+                        .equalTo("OfficeID", Plat.OFFICEID).findAll();
+                if (bedRelations != null) {
+                    for (P_GroupBedRelation bedRelation : bedRelations) {
+                        P_Bed bed = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", bedRelation.getHISBedNo())
+                                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                        if (bed != null) {
+                            P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bed.getBedNo()).equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            map.put(bed.getBedNo(), patient);
+                        }
+                    }
+                }
+            }
         };
         groupMap.put(format, livaeData);
         return livaeData;
     }
 
+    /**
+     * 根据护理人员userid获取病人和护理项目集合  未完成 响应式背包问题有待解决
+     */
+    private Map<String, AbsMutableLiveData<List<PatientPlan>>> patientPlanMap = Maps.newLinkedHashMap();
+
+    public AbsMutableLiveData<List<PatientPlan>> getPatientPlanDate(String userID) {
+        if (patientPlanMap.containsKey(userID)) {
+            return patientPlanMap.get(userID);
+        }
+        AbsMutableLiveData liveData = new AbsMutableLiveData() {
+            List<PatientPlan> planList = Lists.newLinkedList();
+            RealmResults<P_NurseBedInfo> bedInfos;
+            RealmChangeListener<RealmResults<P_NurseBedInfo>> realmChangeListener = new RealmChangeListener<RealmResults<P_NurseBedInfo>>() {
+                @Override
+                public void onChange(RealmResults<P_NurseBedInfo> p_nurseBedInfos) {
+                    if (p_nurseBedInfos != null && p_nurseBedInfos.size() > 0) {
+                        for (P_NurseBedInfo bedInfo : p_nurseBedInfos) {
+                            PatientPlan plan = new PatientPlan();
+                            P_Bed p_bed = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo",
+                                    bedInfo.getHISBedNo()).findFirst();
+                            P_Patient p_patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNo", p_bed.getBedNo())
+                                    .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            plan.patient = p_patient;
+                        }
+                    }
+                }
+            };
+
+            @Override
+            protected void onActive() {
+                super.onActive();
+                planList.clear();
+                bedInfos = Plat.getRealm().where(P_NurseBedInfo.class).equalTo("UserID", userID)
+                        .findAllAsync();
+                bedInfos.removeAllChangeListeners();
+                bedInfos.addChangeListener(realmChangeListener);
+            }
+
+            @Override
+            protected void onInactive() {
+                super.onInactive();
+                if (bedInfos != null)
+                    bedInfos.removeAllChangeListeners();
+            }
+        };
+        patientPlanMap.put(userID, liveData);
+        return liveData;
+    }
+
+    /**
+     * 获取该护士最近3个月排版信息数据
+     */
+    public void getThreeMonthPlan(int UUID, Callback<List<P_ThreePlanSchedule>> callback) {
+        P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UUID", UUID).findFirst();
+        RCRequest.NurseThreePlanRequest request = new RCRequest.NurseThreePlanRequest(
+                Plat.OFFICEID, nurse.getUserID(),TimeUtils.getBeforMonth(3), new Date());
+        HttpRestCloudService.findNurseBedByOffice(request, callback);
+    }
 
     /******************数据源获取************w网络+数据库+缓存************************/
-    private static List<NuDoctor> testDocs = Lists.newArrayList();
 
-    private static List<NuDoctor> test() {
-        testDocs.add(new NuDoctor("1", "张青青", "主管护师", "N5", ""));
-        testDocs.add(new NuDoctor("2", "周小忠", "副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("3", "张青青", "主管护师", "N2", ""));
-        testDocs.add(new NuDoctor("4", "张青青", "副主任护师", "N3", ""));
-        testDocs.add(new NuDoctor("5", "郑慧", "主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("6", "张青青", "副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("7", "陈冬银", "主管护师", "N2", ""));
-        testDocs.add(new NuDoctor("8", "张青青", "主管护师", "N5", ""));
-        testDocs.add(new NuDoctor("9", "张青青", "", "N5", ""));
-        testDocs.add(new NuDoctor("10", "朱秀琼", "主管护师", "N1", ""));
-        testDocs.add(new NuDoctor("11", "任籽言", "新副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("12", "张青青", "主管护师", "N3", ""));
-        testDocs.add(new NuDoctor("13", "张晓迪", "护师", "N5", ""));
-
-        testDocs.add(new NuDoctor("1", "张青青", "主管护师", "N5", ""));
-        testDocs.add(new NuDoctor("2", "周小忠", "副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("3", "张青青", "主管护师", "N2", ""));
-        testDocs.add(new NuDoctor("4", "张青青", "副主任护师", "N3", ""));
-        testDocs.add(new NuDoctor("5", "郑慧", "主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("6", "张青青", "副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("7", "陈冬银", "主管护师", "N2", ""));
-        testDocs.add(new NuDoctor("8", "张青青", "主管护师", "N5", ""));
-        testDocs.add(new NuDoctor("9", "张青青", "", "N5", ""));
-        testDocs.add(new NuDoctor("10", "朱秀琼", "主管护师", "N1", ""));
-        testDocs.add(new NuDoctor("11", "任籽言", "新副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("12", "张青青", "主管护师", "N3", ""));
-        testDocs.add(new NuDoctor("13", "张晓迪", "护师", "N5", ""));
-        testDocs.add(new NuDoctor("1", "张青青", "主管护师", "N5", ""));
-        testDocs.add(new NuDoctor("2", "周小忠", "副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("3", "张青青", "主管护师", "N2", ""));
-        testDocs.add(new NuDoctor("4", "张青青", "副主任护师", "N3", ""));
-        testDocs.add(new NuDoctor("5", "郑慧", "主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("6", "张青青", "副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("7", "陈冬银", "主管护师", "N2", ""));
-        testDocs.add(new NuDoctor("8", "张青青", "主管护师", "N5", ""));
-        testDocs.add(new NuDoctor("9", "张青青", "", "N5", ""));
-        testDocs.add(new NuDoctor("10", "朱秀琼", "主管护师", "N1", ""));
-        testDocs.add(new NuDoctor("11", "任籽言", "新副主任护师", "N5", ""));
-        testDocs.add(new NuDoctor("12", "张青青", "主管护师", "N3", ""));
-        testDocs.add(new NuDoctor("13", "张晓迪", "护师", "N5", ""));
-        return testDocs;
-    }
-
-
-    private static List<DutyGroup> test1() {
-        List<DutyGroup> groups = Lists.newArrayList();
-        groups.add(new DutyGroup("1", "责任一组",
-                testDocs.subList(0, 5), new String[]{"+1", "1", "2", "+2", "13",
-                "14", "+15", "1", "2", "+2", "13",
-                "14", "+15", "1", "2", "+2", "13",
-                "+24", "+17", "25", "+15", "+24", "+17", "25"}));
-        groups.add(new DutyGroup("2", "责任二组",
-                testDocs.subList(3, 8), new String[]{"+1", "1", "2", "+2", "13",
-                "14", "+15", "1", "2", "+2", "13",
-                "14", "+15", "1", "2", "+2", "13",
-                "+24", "+17", "25", "+15", "+24", "+17", "25"}));
-        groups.add(new DutyGroup("3", "责任三组",
-                testDocs.subList(3, 8), new String[]{"+1", "1", "2", "+2", "13",
-                "+24", "+17", "25", "+15", "+24", "+17", "25"}));
-        groups.add(new DutyGroup("4", "责任四组",
-                testDocs.subList(3, 8), new String[]{"+1", "1", "2", "+2", "13",
-                "+24", "+17", "25", "+15", "+24", "+17", "25"}));
-        return groups;
-
-    }
-
-    private static NuDoctor test3() {
-        NuDoctor doctor = new NuDoctor("1", "张青青", "主管护师", "N5", ""
-                , "内一科病区", "女", "护士", "1989年2月9日",
-                "2018年12月12日", "汉族", "本科");
-        return doctor;
-    }
-
-    private static DutyGroup test4(String date) {
-        DutyGroup dutyGroup = new DutyGroup("1", "责任一组",
-                testDocs.subList(0, 8), null);
-        dutyGroup.date = date;
-        return dutyGroup;
-    }
-
-
-    private static List<Patient> test5() {
-        List<Patient> patients = Lists.newArrayList();
-        patients.add(new Patient(1, "向国祥", "男", "36岁", "李晓丽"));
-        patients.add(new Patient(2, "梁家顺", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(3, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(4, "王子红", "女", "50岁", "王志超"));
-        patients.add(new Patient(5, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(6, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(7, "王子红", "女", "50岁", "王志超"));
-        patients.add(new Patient(8, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(9, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(7, "王子红", "女", "50岁", "王志超"));
-        patients.add(new Patient(8, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(9, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(7, "王子红", "女", "50岁", "王志超"));
-        patients.add(new Patient(8, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(9, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(7, "王子红", "女", "50岁", "王志超"));
-        patients.add(new Patient(8, "张长宇", "男", "50岁", "李晓丽"));
-        patients.add(new Patient(9, "张长宇", "男", "50岁", "李晓丽"));
-        return patients;
-    }
-
-    private static List<ArrangePlan> test6() {
-        List<ArrangePlan> list = Lists.newArrayList();
-        list.add(new ArrangePlan("10"));
-        list.add(new ArrangePlan("11"));
-        list.add(new ArrangePlan("12"));
-        return list;
-    }
 }

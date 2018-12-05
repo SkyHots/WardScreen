@@ -6,6 +6,8 @@ import com.cheerslife.plat.pojos.own.P_Doctor;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
+import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
+import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
@@ -85,9 +87,19 @@ public class RCRespone implements IJsonPojo {
         public List<P_UserGroup> DATA;
     }
 
-    public static class NurseBedGroupInfoRes extends RCRespone{
+    public static class NurseBedGroupInfoRes extends RCRespone {
         @JsonProperty
         public List<P_GroupBedRelation> DATA;
+    }
+
+    public static class NurseBedInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseBedInfo> DATA;
+    }
+
+    public static class NursePlanThreeSchedule extends RCRespone {
+        @JsonProperty
+        public List<P_ThreePlanSchedule> DATA;
     }
 
 }

@@ -3,6 +3,8 @@ package com.cheerslife.lib_common.io.clouds;
 import com.cheerslife.lib_common.io.clouds.patient.PatientRespone;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 
+import java.util.Date;
+
 import retrofit2.Call;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
@@ -88,5 +90,16 @@ public interface IRestService {
     @GET(api_visualCenter + "/OrderClass/FindScheduling_GroupBedRelationByOfficeID")
     Call<RCRespone.NurseBedGroupInfoRes> FindGroupBedRelationByOfficeID(@Query("OfficeID") String officeID);
 
+    /**
+     * 获取当前科室的护士管床信息
+     */
+    @GET(api_visualCenter + "/Nurse/FindBedFileByUserBedOffice")
+    Call<RCRespone.NurseBedInfoRes> FindNurseBedByOffice(@Query("OfficeID") String officeID);
 
+    /**
+     * 根据护士ID和起止时间 获取近期排版
+     */
+    @GET(api_visualCenter + "/Nurse/FindSchdulingByDate")
+    Call<RCRespone.NursePlanThreeSchedule> FindSchdulingByDate(@Query("OfficeID") String officeID, @Query("UserID") String userID,
+                                                               @Query("start") String start, @Query("end") String end);
 }

@@ -139,7 +139,8 @@ public class PatientViewModel extends AbsAndroidViewModel {
 
                 P_PatientCost p_patientCost = Plat.getRealm().where(P_PatientCost.class).
                         equalTo("UUID", patient.getUUID()).findFirst();
-                bedPatientListItem.cloneFromPatient(p_patientCost);
+                if (p_patientCost != null)
+                    bedPatientListItem.cloneFromPatient(p_patientCost);
                 RealmResults<P_PatientEvent> patientEvents = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", patient.getInHosID())
                         .equalTo("InHosTimes", patient.getInHosTimes())
                         .equalTo("OfficeID", patient.getOfficeID()).equalTo("IsStop", false).findAll();

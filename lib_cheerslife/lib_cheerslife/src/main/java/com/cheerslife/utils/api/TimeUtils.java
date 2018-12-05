@@ -29,6 +29,10 @@ public final class TimeUtils {
             "HH:mm", Locale.getDefault());
     public static final SimpleDateFormat SDF_SECONDS = new SimpleDateFormat(
             "ss", Locale.getDefault());
+    public static final SimpleDateFormat SDF_MM = new SimpleDateFormat(
+            "MM", Locale.getDefault());
+    public static final SimpleDateFormat SDF_dd = new SimpleDateFormat(
+            "dd", Locale.getDefault());
 
     public static String format(Date date, SimpleDateFormat format) {
         try {
@@ -61,18 +65,25 @@ public final class TimeUtils {
         }
     }
 
+
+    /**
+     * 获取指定月份时间
+     */
+    public static Date getBeforMonth(int n) {
+        Date dNow = new Date();   //当前时间
+        Calendar calendar = Calendar.getInstance(); //得到日历
+        calendar.setTime(dNow);//把当前时间赋给日历
+        calendar.add(Calendar.MONTH, -n);  //设置为前n月
+        return calendar.getTime();
+    }
+
     /**
      * 根据传入的时间转换具体星期
      */
-    public static int getWeekFronDay(String datetime) {
+    public static int getWeekFronDay(Date date) {
+        if (date == null) return 0;
         Calendar cal = Calendar.getInstance(); // 获得一个日历
-        Date datet = null;
-        try {
-            datet = SDF_DATE.parse(datetime);
-            cal.setTime(datet);
-        } catch (ParseException e) {
-            e.printStackTrace();
-        }
+        cal.setTime(date);
         String week = getWeek(cal);
         if ("星期一".equalsIgnoreCase(week))
             return 1;
@@ -88,6 +99,20 @@ public final class TimeUtils {
             return 6;
         else
             return 7;
+    }
+    /**
+     * 根据传入的时间转换具体星期
+     */
+    public static int getWeekFronDay(String datetime) {
+        Calendar cal = Calendar.getInstance(); // 获得一个日历
+        Date datet = null;
+        try {
+            datet = SDF_DATE.parse(datetime);
+            cal.setTime(datet);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return getWeekFronDay(datet);
     }
 
     /**

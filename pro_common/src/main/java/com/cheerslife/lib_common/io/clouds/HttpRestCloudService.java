@@ -17,6 +17,8 @@ import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
+import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
+import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
@@ -25,6 +27,7 @@ import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.services.AbsService;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
 import java.util.List;
@@ -339,13 +342,12 @@ public class HttpRestCloudService extends AbsService {
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
                     for (P_UserGroup group : itemRes.DATA) {
-                        group.init(null);
-                        P_UserGroup userGroup= realm.copyToRealmOrUpdate(group, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                        group.init(null, request.currentDate);
+                        P_UserGroup userGroup = realm.copyToRealmOrUpdate(group, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                         if (group.getGroupMembersList() != null) {
                             for (P_GroupMembers members : group.getGroupMembersList()) {
-                                members.init(null);
-                                P_GroupMembers members1= realm.copyToRealmOrUpdate(members, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                                if(members1!=null)
+                                P_GroupMembers members1 = realm.copyToRealmOrUpdate(members, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                                if (members1 != null)
                                     userGroup.getMembers().add(members1);
                             }
                         }
@@ -398,4 +400,55 @@ public class HttpRestCloudService extends AbsService {
         });
         return call;
     }
+
+
+    static public Call<RCRespone.NurseBedInfoRes> findNurseBedByOffice(RCRequest request, Callback<Object> callback) {
+
+        Call<RCRespone.NurseBedInfoRes> call = iClouder.FindNurseBedByOffice(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.NurseBedInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.NurseBedInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_NurseBedInfo bedInfoRes : itemRes.DATA) {
+                        bedInfoRes.init(null, Plat.OFFICEID);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Nurse/FindBedFileByUserBedOffice 成功数据库更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/Nurse/FindBedFileByUserBedOffice 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Nurse/FindBedFileByUserBedOffice 失败数据库更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+
+    static public Call<RCRespone.NursePlanThreeSchedule> findNurseBedByOffice(RCRequest.NurseThreePlanRequest request,
+                                                                              Callback<List<P_ThreePlanSchedule>> callback) {
+
+        Call<RCRespone.NursePlanThreeSchedule> call = iClouder.FindSchdulingByDate(request.officeID,
+                request.userid, TimeUtils.SDF_DATE.format(request.startTime), TimeUtils.SDF_DATE.format(request.endTime));
+        call.enqueue(new RCRetrofitCallback<RCRespone.NursePlanThreeSchedule>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.NursePlanThreeSchedule itemRes) {
+                if (itemRes.DATA != null && itemRes.DATA.size() > 0) {
+                    callback.onSuccess(itemRes.DATA);
+                } else
+                    callback.onFailure(new Throwable("数据为空"));
+            }
+        });
+        return call;
+    }
+
 }

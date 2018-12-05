@@ -37,6 +37,7 @@ public class P_UserGroup implements RealmModel, Initialization, IJsonPojo, Seria
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(UserGroupID).hashCode();
+        queryDate = (String) params[0];
         if (GroupMembersList != null) {
             for (P_GroupMembers members : GroupMembersList) {
                 members.init(null);
@@ -58,6 +59,8 @@ public class P_UserGroup implements RealmModel, Initialization, IJsonPojo, Seria
     private String GroupName;//分组名称
     @JsonProperty
     private short Order;//排序编号
+
+    private String queryDate;//网络查询的时间
 
     @JsonProperty
     @Ignore
