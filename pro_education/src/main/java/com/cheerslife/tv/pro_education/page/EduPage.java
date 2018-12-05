@@ -269,10 +269,10 @@ public class EduPage extends HeadPage {
             EducationItem eduFileItem = recycleEduFileItem_Filter.get(i);
             Glide.with(EduPage.this).load(eduFileItem.getFileImg())
                     .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
-                    .into(docHead);
+                    .into(img);
             Glide.with(EduPage.this).load(eduFileItem.getDocImg())
                     .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
-                    .into(img);
+                    .into(docHead);
 
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_name)).setText(eduFileItem.getTitle());
 

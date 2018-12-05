@@ -23,7 +23,7 @@ public class EducationItem implements Parcelable {
             return " ";
         if (StringUtils.isBlank(edu.getImg()))
             return " ";
-        return String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT) + edu.getImg();
+        return edu.getImg();
     }
 
     public String getDocImg() {
@@ -31,7 +31,7 @@ public class EducationItem implements Parcelable {
             return " ";
         if (StringUtils.isBlank(doctor.getWorkPhoto()))
             return " ";
-        return String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT) + doctor.getWorkPhoto();
+        return doctor.getWorkPhoto();
     }
 
     public String getTitle() {

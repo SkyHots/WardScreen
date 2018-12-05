@@ -3,6 +3,7 @@ package com.cheerslife.plat.pojos.own;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -125,7 +126,8 @@ public class P_Doctor implements RealmModel, Initialization,IJsonPojo, Serializa
     }
 
     public String getWorkPhoto() {
-        return WorkPhoto;
+        return WorkPhoto != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
+                + WorkPhoto) : " ";
     }
 
     public String getIntroduction() {

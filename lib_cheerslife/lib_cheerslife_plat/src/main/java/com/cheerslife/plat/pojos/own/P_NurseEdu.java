@@ -3,6 +3,7 @@ package com.cheerslife.plat.pojos.own;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -106,7 +107,8 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     }
 
     public String getImg() {
-        return Img;
+        return Img != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
+                + Img) : " ";
     }
 
     public String getEducationScope() {
