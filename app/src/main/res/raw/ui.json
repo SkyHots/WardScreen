@@ -89,6 +89,16 @@
       "id": "NursePage9",
       "name": "澈蓝临床信息导航9",
       "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    },
+    {
+      "id": "InternetThingsPage",
+      "name": "物联",
+      "clazz": "com.cheerslife.tv.pro_internet_things.page.InternetThingsPage"
+    },
+    {
+      "id": "MessagePage",
+      "name": "消息",
+      "clazz": "com.cheerslife.tv.pro_message.page.MessagePage"
     }
   ]
 }

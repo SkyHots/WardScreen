@@ -14,9 +14,12 @@
             <option value="$PROJECT_DIR$/lib_cheerslife/lib_cheerslife_ui" />
             <option value="$PROJECT_DIR$/pro_common" />
             <option value="$PROJECT_DIR$/pro_education" />
+            <option value="$PROJECT_DIR$/pro_internet_things" />
+            <option value="$PROJECT_DIR$/pro_message" />
             <option value="$PROJECT_DIR$/pro_nursedoctor" />
             <option value="$PROJECT_DIR$/pro_nursing" />
             <option value="$PROJECT_DIR$/pro_patient" />
+            <option value="$PROJECT_DIR$/pro_setting" />
           </set>
         </option>
         <option name="resolveModulePerSourceSet" value="false" />
