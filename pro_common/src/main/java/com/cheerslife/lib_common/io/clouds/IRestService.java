@@ -1,0 +1,131 @@
+package com.cheerslife.lib_common.io.clouds;
+
+import com.cheerslife.lib_common.io.clouds.patient.PatientRespone;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+
+import java.util.Date;
+
+import retrofit2.Call;
+import retrofit2.http.GET;
+import retrofit2.http.Query;
+
+/**
+ * Author:rent
+ * date:2018/11/27
+ * des:
+ */
+public interface IRestService {
+    String api_visualCenter = "/api/visualCenter";
+    String api_iotCenter = "/api/centerManager";
+
+    /**
+     * 获取颜色配置信息
+     */
+    @GET(api_iotCenter + "/ColorConfig/FindColorConfigAll")
+    Call<RCRespone.ConfigInfoRes> GetConfigInfo();
+
+
+    /**
+     * 获取当前科室所有的护理项目信息
+     */
+    @GET(api_visualCenter + "/NurseItem/FindNurseItem")
+    Call<RCRespone.NurseItemInfoRes> FindNurseItem(@Query("officeID") String officeID);
+
+    /**
+     * 获取护理项目记录信息
+     */
+    @GET(api_visualCenter + "/NurseItem/FindNurseRecordByOfficeID")
+    Call<RCRespone.NurseItemRecordInfoRes> FindNurseRecordByOfficeID(@Query("officeID") String officeID);
+
+    /**
+     * 获取护理项目记录明细信息
+     */
+    @GET(api_visualCenter + "/NurseItem/FindNursingDetailByOfficeID")
+    Call<RCRespone.NurseItemRecordDetailInfoRes> FindNursingDetailByOfficeID(@Query("officeID") String officeID);
+
+
+    @GET(api_visualCenter + "/NurseItem/FindConditionsItemSetByItemId")
+    Call<RCRespone.NurseTempItemInfoRes> FindConditionsItemSetByItemId(@Query("officeID") String officeID,@Query("itemID") String itemID);
+
+    @GET(api_visualCenter + "/NurseItem/FindRecordsByConditionId")
+    Call<RCRespone.NurseTempItemConditionInfoRes> FindRecordsByConditionId(@Query("officeID") String officeID,@Query("conditionId") String FrequencyID);
+
+    /**
+     * 查询所有科室
+     */
+    @GET(api_visualCenter + "/ScreenBase/FindOfficeAll")
+    Call<RCRespone.OfficeInfoRes> FindOfficeAll();
+
+    /**
+     * 获取所有的床位信息
+     */
+    @GET(api_visualCenter + "/ScreenBase/FindBedFileAll")
+    Call<RCRespone.BedInfoRes> FindBedFileAll(@Query("OfficeID") String officeID);
+
+
+    /**
+     * 获取当前科室的病人信息
+     */
+    @GET(api_visualCenter + "/Patient/FindPatientInfoByOffice")
+    Call<RCRespone.PatientsInfoRes> FindAllPatientsInfo(@Query("OfficeID") String officeID);
+
+    /**
+     * 获取当前科室的所有的病人事件
+     */
+    @GET(api_visualCenter + "/Patient/FindPatientEventRecordByOffice")
+    Call<RCRespone.PatientEventRes> FindAllPatientsEvent(@Query("OfficeID") String officeID);
+
+
+    /**
+     * 获取当前科室病人的花费信息
+     */
+    @GET(api_visualCenter + "/Patient/QueryPatientSpend")
+    Call<RCRespone.PatientSpendRes> FindAllPatientsSpend(@Query("OfficeID") String officeID);
+
+    /**
+     * 获取当前科室教育资源
+     */
+    @GET(api_visualCenter + "/Education/FindNursingEducationByOffice")
+    Call<RCRespone.EduInfoRes> FindAllEducation(@Query("OfficeID") String officeID);
+
+
+    /**
+     * 获取所有医生
+     */
+    @GET(api_visualCenter + "/Doctor/FindDoctorByAll")
+    Call<RCRespone.DoctorInfoRes> FindDoctorByAll();
+
+
+    /**
+     * 查询当前科室所有护士信息
+     */
+    @GET(api_visualCenter + "/Nurse/FindStaffAllByStaffType")
+    Call<RCRespone.NurseInfoRes> FindNurseByOffice(@Query("OfficeID") String officeID);
+
+
+    /**
+     * 查询当前科室所有护士分组信息
+     */
+    @GET(api_visualCenter + "/OrderClass/FindUserGroupByOfficeId")
+    Call<RCRespone.NurseGroupInfoRes> FindUserGroupByOfficeId(@Query("OfficeID") String officeID, @Query("currentDate") String format);
+
+
+    /**
+     * 获取护士分组管床信息
+     */
+    @GET(api_visualCenter + "/OrderClass/FindScheduling_GroupBedRelationByOfficeID")
+    Call<RCRespone.NurseBedGroupInfoRes> FindGroupBedRelationByOfficeID(@Query("OfficeID") String officeID);
+
+    /**
+     * 获取当前科室的护士管床信息
+     */
+    @GET(api_visualCenter + "/Nurse/FindBedFileByUserBedOffice")
+    Call<RCRespone.NurseBedInfoRes> FindNurseBedByOffice(@Query("OfficeID") String officeID);
+
+    /**
+     * 根据护士ID和起止时间 获取近期排版
+     */
+    @GET(api_visualCenter + "/Nurse/FindSchdulingByDate")
+    Call<RCRespone.NursePlanThreeSchedule> FindSchdulingByDate(@Query("OfficeID") String officeID, @Query("UserID") String userID,
+                                                               @Query("start") String start, @Query("end") String end);
+}

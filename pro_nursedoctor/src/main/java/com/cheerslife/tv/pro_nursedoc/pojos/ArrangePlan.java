@@ -1,9 +1,17 @@
 package com.cheerslife.tv.pro_nursedoc.pojos;
 
+import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
+import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.TreeMap;
 
 /**
  * Author:rent
@@ -12,57 +20,82 @@ import java.util.Random;
  */
 public class ArrangePlan {
     public class DayPlan {
-        public String format;
         public int day;
         public int month;
-        public List<String> plans = Lists.newArrayList();
+        public Map<String, String> plans = Maps.newHashMap();
         public int pos = 0;
+        public P_ThreePlanSchedule schedule;
 
-        public DayPlan(int m) {
-            month = m;
+        public DayPlan(P_ThreePlanSchedule schedule) {
+            this.schedule = schedule;
+            this.month = Integer.parseInt(TimeUtils.SDF_MM.format(schedule.getAppDate()));
+            this.day = Integer.parseInt(TimeUtils.SDF_dd.format(schedule.getAppDate()));
+            plans.put(schedule.getScheduling(), schedule.getScheColor());
         }
-
-        DayPlan(int day, int month) {
+        public DayPlan(int month) {
             this.month = month;
-            this.format = "2018-" + month + "-" + day;
-            this.day = day;
-            Random random = new Random();
-            switch (random.nextInt(6)) {
-                case 1:
-                    plans.add("A2");
-                    break;
-                case 2:
-                    plans.add("休息");
-                    break;
-                case 3:
-                    plans.add("进修");
-                    break;
-                case 4:
-                    plans.add("A1");
-                    break;
-                case 5:
-                    plans.add("主班");
-                    break;
-                case 0:
-                    plans.add("P 主班");
-                    break;
-                default:
-                    break;
-            }
         }
+
+        void add(P_ThreePlanSchedule schedule) {
+            plans.put(schedule.getScheduling(), schedule.getScheColor());
+        }
+
     }
 
     public String month;
     public List<DayPlan> dayPlans = Lists.newArrayList();
 
-    public ArrangePlan(String month) {
+    public ArrangePlan(String month, List<P_ThreePlanSchedule> schedule) {
         this.month = month;
-        int size = 31;
-        if ("11".equalsIgnoreCase(month))
-            size = 30;
-        for (int i = 1; i <= size; i++) {
-            dayPlans.add(new DayPlan(i, Integer.parseInt(month)));
+        for (int i = 0; i < schedule.size(); i++) {
+            if (i != 0) {
+                if (schedule.get(i - 1).getAppDate().getTime() == schedule.get(i).getAppDate().getTime()) {
+                    DayPlan dayPlan = dayPlans.get(dayPlans.size() - 1);
+                    dayPlan.add(schedule.get(i));
+                    return;
+                }
+            }
+            dayPlans.add(new DayPlan(schedule.get(i)));
         }
+
+    }
+
+    public ArrangePlan(){
+
+    }
+
+    public static List<ArrangePlan> setPatientPlan(List<P_ThreePlanSchedule> data) {
+        data.sort((o1, o2) -> {
+            if (o1 == null || o2 == null)
+                return 0;
+            if (o1.getAppDate().getTime() > o2.getAppDate().getTime())
+                return 1;
+            else if (o1.getAppDate().getTime() < o2.getAppDate().getTime())
+                return -1;
+            else {
+                if (o1.getOrderIndex() > o2.getOrderIndex())
+                    return 1;
+                else
+                    return -1;
+            }
+        });
+        TreeMap<String, List<P_ThreePlanSchedule>> map = Maps.newTreeMap();
+        for (P_ThreePlanSchedule schedule : data) {
+            String date = TimeUtils.SDF_MM.format(schedule.getAppDate());
+            if (!map.containsKey(date)) {
+                List<P_ThreePlanSchedule> list = Lists.newLinkedList();
+                map.put(date, list);
+            }
+            List<P_ThreePlanSchedule> list = map.get(date);
+            list.add(schedule);
+        }
+        List<ArrangePlan> list = Lists.newLinkedList();
+        for (String key : map.keySet()) {
+            List<P_ThreePlanSchedule> schedules = map.get(key);
+            ArrangePlan plan = new ArrangePlan(key, schedules);
+            list.add(plan);
+        }
+        return list;
     }
 
     public String getFormat(int index) {

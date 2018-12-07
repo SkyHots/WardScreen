@@ -3,9 +3,15 @@ package com.cheerslife.tv;
 import android.util.Log;
 
 import com.cheerslife.lib_common.application.BaseApplication;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.ResourcesUtils;
+
+import java.util.Timer;
+import java.util.TimerTask;
 
 
 public class TVApp extends BaseApplication {
@@ -26,7 +32,24 @@ public class TVApp extends BaseApplication {
 
     @Override
     public void initModule() {
+        RCRequest request = new RCRequest(Plat.OFFICEID);
+        //临时写法 ，后期考虑网络数据分段聚合
         NurseCloudService.initRestfulApi();
+        HttpRestCloudService.initRestfulApi();
+        HttpRestCloudService.GetConfigInfo(null);
+        HttpRestCloudService.findNurseItem(request, null);
+        HttpRestCloudService.findNurseRecordByOfficeID(request, null);
+        HttpRestCloudService.findDoctorAll(null);
+        HttpRestCloudService.findNurseByOffice(request, null);
+        HttpRestCloudService.findUserGroupByOfficeId(new RCRequest.NurseGroupRequest(Plat.OFFICEID, "2018-12-01"), null);
+        HttpRestCloudService.findGroupBedRelationByOfficeID(request, null);
+        HttpRestCloudService.findNurseBedByOffice(request, null);
+        HttpRestCloudService.findOfficeAll(null);
+        HttpRestCloudService.findBedFileAll(request, null);
+        HttpRestCloudService.findPatients(request, null);
+        HttpRestCloudService.findAllPatientsEvent(request, null);
+        HttpRestCloudService.findPatientCost(request, null);
+        HttpRestCloudService.findAllEducation(request, null);
     }
 
     protected void startUI() {

@@ -12,12 +12,13 @@
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/patientdetail_bed"
             android:layout_width="match_parent"
             android:layout_height="43dp"
             android:background="@color/libui_102"
             android:gravity="center"
             android:textColor="@color/libui_White"
-            android:textSize="14sp" />
+            android:textSize="9sp" />
 
         <View
             android:layout_width="match_parent"
@@ -25,13 +26,15 @@
             android:background="#2396D2" />
 
         <TextView
+            android:id="@+id/patientdetail_name"
             android:layout_width="match_parent"
             android:layout_height="43dp"
             android:background="@color/libui_102"
+            android:gravity="center"
             android:lineSpacingExtra="3dp"
             android:orientation="vertical"
             android:textColor="@color/libui_White"
-            android:textSize="11sp" />
+            android:textSize="9sp" />
     </LinearLayout>
 
     <View
@@ -50,8 +53,130 @@
             android:layout_width="match_parent"
             android:layout_height="37dp"
             android:layout_marginBottom="4dp"
-            android:background="@drawable/pat_patientdetail_head_bg">
+            android:background="@drawable/pat_patientdetail_head_bg"
+            android:gravity="center_vertical">
 
+            <View
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/pat_patienthead_circle_yellow" />
+
+            <TextView
+                android:id="@+id/patientdetail_head_ruzhi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:textColor="@color/libui_White"
+                android:textSize="9sp" />
+
+
+            <View
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginStart="23dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/pat_patienthead_circle_brown" />
+
+            <TextView
+                android:id="@+id/patientdetail_head_level"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:textColor="@color/libui_White"
+                android:textSize="9sp" />
+
+            <View
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginStart="23dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/pat_patienthead_circle_blue" />
+
+            <TextView
+                android:id="@+id/patientdetail_head_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/libui_White"
+                android:textSize="9sp" />
+
+            <View
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginStart="23dp"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/pat_patienthead_circle_red" />
+
+            <TextView
+                android:id="@+id/patientdetail_head_diet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/libui_White"
+                android:textSize="9sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="5dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/pat_bedburse"
+                android:textColor="@color/libui_White"
+                android:textSize="9sp" />
+
+            <ImageView
+                android:id="@+id/patientdetail_head_bedNurse_head"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="3dp"
+                android:scaleType="centerCrop" />
+
+            <TextView
+                android:id="@+id/patientdetail_head_bedNurse_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/pat_bedburse"
+                android:textColor="@color/libui_White"
+                android:textSize="9sp" />
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="26dp"
+                android:layout_marginTop="2dp"
+                android:text="@string/pat_bedDoc"
+                android:textColor="@color/libui_White"
+                android:textSize="9sp" />
+
+            <ImageView
+                android:id="@+id/patientdetail_head_beddoc_head"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="3dp"
+                android:scaleType="centerCrop" />
+
+            <TextView
+                android:id="@+id/patientdetail_head_beddoc_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:layout_marginEnd="15dp"
+                android:text="@string/pat_bedburse"
+                android:textColor="@color/libui_White"
+                android:textSize="9sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

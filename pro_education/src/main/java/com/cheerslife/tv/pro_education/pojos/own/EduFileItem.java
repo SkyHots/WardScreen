@@ -1,5 +1,6 @@
 package com.cheerslife.tv.pro_education.pojos.own;
 
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.AbsKeyPojo;
 import com.google.common.collect.Lists;
 
@@ -52,7 +53,8 @@ public class EduFileItem extends AbsKeyPojo<String> implements Serializable {
     }
 
     public String getFileImgUrl() {
-        return fileImgUrl;
+        return fileImgUrl != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
+                + fileImgUrl) : " ";
     }
 
     public int getFileType() {

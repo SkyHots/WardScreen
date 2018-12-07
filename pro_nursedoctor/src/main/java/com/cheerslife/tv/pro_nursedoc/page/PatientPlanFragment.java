@@ -77,10 +77,10 @@ public class PatientPlanFragment extends BaseFragment {
 
     protected void initViewModel(String nuDocID) {
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
-        viewModel.getDutyGroup().observe(this, this::updateHeadView);
-        viewModel.getPatient().observe(this, this::updateRecycel);
-        viewModel.notifyGroup(nuDocID, "2018-11-22");
-        viewModel.notifyPatient();
+//        viewModel.getDutyGroup().observe(this, this::updateHeadView);
+//        viewModel.getPatient().observe(this, this::updateRecycel);
+//        viewModel.notifyGroup(nuDocID, "2018-11-22");
+//        viewModel.notifyPatient();
     }
 
 

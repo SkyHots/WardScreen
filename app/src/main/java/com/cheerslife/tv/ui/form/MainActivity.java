@@ -116,28 +116,40 @@ public class MainActivity extends BaseActivity {
                     0, -navigation_frame.getHeight());
 //            moveIn.setInterpolator(new AnticipateOvershootInterpolator());
             ObjectAnimator fadeIn = ObjectAnimator.ofFloat(navigation_frame, "alpha", 0f, 1f);
-            fadeIn.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            fadeIn.addListener(new Animator.AnimatorListener() {
                 @Override
-                public void onAnimationUpdate(ValueAnimator animation) {
-                    float value = (float) animation.getAnimatedValue("alpha");
-                    if (value > 0.5) {
-                        if (rotateIn == null) {
-                            float centerX = mBlackLayout.getWidth() / 2.0f;
-                            float centerY = mBlackLayout.getHeight();
-                            rotateIn = new Rotate3dAnimation(-90, -180,
-                                    centerX, centerY, 0, Rotate3dAnimation.ROTATE_X_AXIS, false);
-                            rotateIn.setFillAfter(true);
-                            rotateIn.setDuration(50);
-                        }
-                        mBlackLayout.startAnimation(rotateIn);
+                public void onAnimationStart(Animator animation) {
 
+                }
+
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    if (rotateIn == null) {
+                        float centerX = mBlackLayout.getWidth() / 2.0f;
+                        float centerY = mBlackLayout.getHeight();
+                        rotateIn = new Rotate3dAnimation(-90, -180,
+                                centerX, centerY, 0, Rotate3dAnimation.ROTATE_X_AXIS, false);
+                        rotateIn.setFillAfter(true);
+                        rotateIn.setDuration(50);
                     }
+                    mBlackLayout.startAnimation(rotateIn);
+
+                }
+
+                @Override
+                public void onAnimationCancel(Animator animation) {
+
+                }
+
+                @Override
+                public void onAnimationRepeat(Animator animation) {
+
                 }
             });
 
             animatorIn = new AnimatorSet();
             animatorIn.play(moveIn).with(fadeIn);
-            animatorIn.setDuration(600);
+            animatorIn.setDuration(450);
             animatorIn.addListener(new AnimatorListenerAdapter() {
 
                 @Override

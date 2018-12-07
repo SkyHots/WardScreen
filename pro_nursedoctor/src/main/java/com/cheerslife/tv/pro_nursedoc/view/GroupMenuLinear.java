@@ -1,6 +1,7 @@
 package com.cheerslife.tv.pro_nursedoc.view;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.drawable.shapes.RoundRectShape;
 import android.graphics.drawable.shapes.Shape;
 import android.support.annotation.Nullable;
@@ -20,12 +21,16 @@ import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.pojos.NuDoctor;
 import com.cheerslife.lib_common.view.MenuCustomLinear;
 import com.cheerslife.lib_common.view.RoundImageView;
+import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.tv.pro_nursedoc.page.NuDocPage;
 import com.cheerslife.tv.pro_nursedoc.pojos.DutyGroup;
+import com.cheerslife.tv.pro_nursedoc.pojos.Group;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Author:rent
@@ -58,22 +63,25 @@ public class GroupMenuLinear extends MenuCustomLinear {
 
     public void setTitleText(String text) {
         ((TextView) findViewById(R.id.menu_title_text)).setText(text);
+        ((TextView) findViewById(R.id.menu_title_text)).setTextSize(10);
     }
 
-    public void setDuty(DutyGroup group) {
+    public void setDuty(Group group) {
+        setTitleText(group.userGroup.getGroupName());
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT);
         params.setMargins(0, 0, 0, dtp(5));
         LinearLayout container = new LinearLayout(getContext());
         container.setOrientation(VERTICAL);
         container.setLayoutParams(params);
-        List<NuDoctor> list = group.getNuDoctors();
+        Set<P_Nurse> list = group.getNurses();
         if (list != null) {
             GridLayout gridLayout = new GridLayout(getContext());
             gridLayout.setPadding(dtp(2), 0, dtp(2), 0);
             gridLayout.setColumnCount(3);
-            for (NuDoctor doctor : list) {
-                gridLayout.addView(getDoc(doctor));
+            for (P_Nurse doctor : list) {
+                if (doctor != null)
+                    gridLayout.addView(getDoc(doctor));
             }
             container.addView(gridLayout);
         }
@@ -90,14 +98,15 @@ public class GroupMenuLinear extends MenuCustomLinear {
             gridLayout.setPadding(dtp(2), 0, dtp(2), 0);
             gridLayout.setColumnCount(6);
             for (String bed : beds) {
-                gridLayout.addView(setBed(bed));
+                if (bed != null)
+                    gridLayout.addView(setBed(bed, group.getLevelColor(bed)));
             }
             container.addView(gridLayout);
         }
         content.addView(container, params);
     }
 
-    public LinearLayout getDoc(NuDoctor doc) {
+    public LinearLayout getDoc(P_Nurse doc) {
         ViewGroup.LayoutParams params = new ViewGroup.LayoutParams(dtp(48)
                 , ViewGroup.LayoutParams.WRAP_CONTENT);
         LinearLayout linearLayout = new LinearLayout(getContext());
@@ -105,10 +114,12 @@ public class GroupMenuLinear extends MenuCustomLinear {
         linearLayout.setLayoutParams(params);
         linearLayout.setPadding(dtp(4), dtp(5), dtp(4), 0);
         RoundImageView imageView = new RoundImageView(getContext());
+        imageView.setCurrMode(RoundImageView.MODE_ROUND);
+        imageView.setCurrRound(10);
         imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         LinearLayout.LayoutParams layoutParam = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dtp(40));
         imageView.setLayoutParams(layoutParam);
-        Glide.with(getContext()).load(doc.getHeadUrl())
+        Glide.with(getContext()).load(doc.getWorkPhoto())
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                 .into(imageView);
 
@@ -118,6 +129,7 @@ public class GroupMenuLinear extends MenuCustomLinear {
         LinearLayout.LayoutParams params1 = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT,
                 LayoutParams.WRAP_CONTENT);
         params1.setMargins(0, dtp(3), 0, dtp(3));
+        params1.gravity=Gravity.CENTER_HORIZONTAL;
         nameTV.setLayoutParams(params1);
         nameTV.setText(doc.getName());
         nameTV.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -128,7 +140,7 @@ public class GroupMenuLinear extends MenuCustomLinear {
         return linearLayout;
     }
 
-    public TextView setBed(String bed) {
+    public TextView setBed(String bed, String color) {
         LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         GridLayout.LayoutParams gl = new GridLayout.LayoutParams(ll);
@@ -140,6 +152,8 @@ public class GroupMenuLinear extends MenuCustomLinear {
         textView.setMinWidth(dtp(21));
         textView.setPadding(0, dtp(2), 0, dtp(2));
         textView.setLines(1);
+        if (StringUtils.isNotBlank(color))
+            textView.setBackgroundColor(Color.parseColor(color));
         textView.setBackground(getResources().getDrawable(R.drawable.nudoc_shape_bed_bg, null));
         textView.setText(bed);
         textView.setGravity(Gravity.CENTER);
@@ -154,6 +168,10 @@ public class GroupMenuLinear extends MenuCustomLinear {
 
     public void setTitleBg(int res) {
         title.setBackgroundResource(res);
+    }
+
+    public void setTitle(String title) {
+
     }
 
     private int dtp(int dp) {

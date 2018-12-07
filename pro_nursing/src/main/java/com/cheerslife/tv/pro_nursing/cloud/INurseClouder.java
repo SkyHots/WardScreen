@@ -12,10 +12,6 @@ import retrofit2.http.Query;
  */
 public interface INurseClouder {
 
-    /**
-     * 获取当前科室所有的护理项目信息
-     */
-    @GET("/NurseItem/FindNurseItem")
-    Call<NurseRespone.NurseItemRes> findNurseItem(@Query("officeID") String officeID);
+
 
 }

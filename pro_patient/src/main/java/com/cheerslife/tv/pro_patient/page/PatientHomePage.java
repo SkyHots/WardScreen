@@ -1,11 +1,12 @@
 package com.cheerslife.tv.pro_patient.page;
 
-import android.arch.lifecycle.Observer;
 import android.arch.lifecycle.ViewModelProviders;
+import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
 import android.support.v7.widget.GridLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.text.Spannable;
@@ -14,20 +15,20 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.HeadPage;
-import com.cheerslife.lib_common.pojos.NuDoctor;
+import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.tv.pro_patient.PatientPageKey;
 import com.cheerslife.tv.pro_patient.R;
 import com.cheerslife.tv.pro_patient.R2;
-import com.cheerslife.tv.pro_patient.pojos.PatientInfo;
+import com.cheerslife.tv.pro_patient.pojos.BedPatientListItem;
 import com.cheerslife.tv.pro_patient.viewmodel.PatientViewModel;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
 import java.util.List;
@@ -54,18 +55,25 @@ public class PatientHomePage extends HeadPage {
         }
         head_page_pnlmain.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_White, null));
         initViewModel();
+        updateRecycle();
+        updateFilter();
     }
 
 
     protected void initViewModel() {
         PatientViewModel viewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
-        viewModel.getPatients().observe(this, new Observer<List<PatientInfo>>() {
-            @Override
-            public void onChanged(@Nullable List<PatientInfo> patientInfos) {
-                mPatients = patientInfos;
-                updateRecycle();
+        viewModel.getPatients().observe(this, patientInfos -> {
+            mPatients = patientInfos;
+            int count = home_recycle_filter.getChildCount();
+            for (int in = 0; in < count; in++) {
+                View view1 = home_recycle_filter.getChildAt(in);
+                if (view1 instanceof TextView && view1.getTag() != null) {
+                    updateFiltData((TextView) view1);
+                    break;
+                }
             }
         });
+
     }
 
 
@@ -73,7 +81,8 @@ public class PatientHomePage extends HeadPage {
     @BindView(R2.id.home_recycle)
     RecyclerView home_recycle;
     @NonNull
-    private List<PatientInfo> mPatients = Lists.newArrayList();
+    private List<BedPatientListItem> mPatients = Lists.newArrayList();
+    private List<BedPatientListItem> mPatientsFilter = Lists.newArrayList();
     RecycleItemAdapter recycleItemAdapter;
 
     private void updateRecycle() {
@@ -129,24 +138,32 @@ public class PatientHomePage extends HeadPage {
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
-            PatientInfo info = mPatients.get(i);
+            BedPatientListItem info = mPatientsFilter.get(i);
             ViewHolder holder = (ViewHolder) viewHolder;
-            holder.patientitem_num.setText(String.valueOf(info.NO));
-            holder.patientitem_name.setText(info.name);
+            if (info.bedNo != null && StringUtils.isContainChinese(info.bedNo)) {
+                holder.patientitem_num.setTextSize(11);
+            }
+            holder.patientitem_num.setText(info.bedNo);
+            if (StringUtils.isNotBlank(info.bgColor)) {
+                GradientDrawable gradientDrawable = new GradientDrawable();
+                gradientDrawable.setCornerRadii(new float[]{DisplayUtils.dip2px(getContext(), 3),
+                        DisplayUtils.dip2px(getContext(), 3), 0, 0, 0, 0, 0, 0});
+                gradientDrawable.setColor(Color.parseColor(info.bgColor));
+                holder.patientitem_num.setBackground(gradientDrawable);
+            }
+
+            holder.patientitem_name.setText(info.patName);
             holder.patientitem_desc.setText(info.desc);
-            holder.patientitem_iot.setText(info.LOT_Risk);
-            holder.patientitem_type.setText(info.MedicalType);
+            holder.patientitem_iot.setText("IOT");
+            holder.patientitem_type.setText(info.costDes);
 
             StringBuilder buidler = new StringBuilder();
             buidler.append(String.valueOf(info.age));
-            int ageEnd = buidler.length();
             buidler.append(" ");
-            int sexStart = buidler.length();
             buidler.append(info.sex);
-            int sexEnd = buidler.length();
             buidler.append("    ");
             int idStart = buidler.length();
-            buidler.append(info.patID);
+            buidler.append(info.inHosID);
             int idEnd = buidler.length();
 
             SpannableString spannableString = new SpannableString(buidler.toString());
@@ -155,25 +172,218 @@ public class PatientHomePage extends HeadPage {
             spannableString.setSpan(new RelativeSizeSpan(0.9f),
                     idStart, idEnd, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             holder.patientitem_age.setText(spannableString);
-            StringBuilder builder1 = new StringBuilder(info.docNmae);
+            StringBuilder builder1 = new StringBuilder(StringUtils.isNullOrEmpty(info.docName) ? "" : info.docName);
             int end = builder1.length();
-            builder1.append(" ").append(info.docTime);
+            builder1.append("   ").append(info.docTime);
             SpannableString spannableString1 = new SpannableString(builder1.toString());
-            spannableString1.setSpan(new RelativeSizeSpan(1.3f), 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            spannableString1.setSpan(new RelativeSizeSpan(1.4f), 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             holder.patientitem_doc.setText(spannableString1);
 
-            holder.itemView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    UIService.getInstance().postPage(PatientPageKey.PatientDetailPage);
-                }
-            });
+            holder.itemView.setOnClickListener(
+                    v -> {
+                        Bundle bundle = new Bundle();
+                        bundle.putString("patientID", String.valueOf(info.UUID));
+                        UIService.getInstance().postPage(PatientPageKey.PatientDetailPage, bundle);
+                    }
+            );
         }
 
         @Override
         public int getItemCount() {
-            return mPatients.size();
+            return mPatientsFilter.size();
         }
+    }
+
+
+    /***过滤***/
+    @BindView(R2.id.home_recycle_filter_all)
+    TextView home_recycle_filter_all;
+    @BindView(R2.id.home_recycle_filter_new)
+    TextView home_recycle_filter_new;
+    @BindView(R2.id.home_recycle_filter_nowlive)
+    TextView home_recycle_filter_nowlive;
+    @BindView(R2.id.home_recycle_filter_heary)
+    TextView home_recycle_filter_heary;
+    @BindView(R2.id.home_recycle_filter_dang)
+    TextView home_recycle_filter_dang;
+    @BindView(R2.id.home_recycle_filter_onelevele)
+    TextView home_recycle_filter_onelevele;
+    @BindView(R2.id.home_recycle_filter_twolevel)
+    TextView home_recycle_filter_twolevel;
+    @BindView(R2.id.home_recycle_filter_threelevel)
+    TextView home_recycle_filter_threelevel;
+    @BindView(R2.id.home_recycle_filter_partlevel)
+    TextView home_recycle_filter_partlevel;
+    @BindView(R2.id.home_recycle_filter_empty)
+    TextView home_recycle_filter_empty;
+    @BindView(R2.id.home_recycle_filter_opt)
+    TextView home_recycle_filter_opt;
+    @BindView(R2.id.home_recycle_filter)
+    LinearLayout home_recycle_filter;
+
+    private void updateFilter() {
+        int count = home_recycle_filter.getChildCount();
+        for (int index = 0; index < count; index++) {
+            View view = home_recycle_filter.getChildAt(index);
+            if (view instanceof TextView) {
+                view.setOnClickListener(v -> {
+                    TextView textView = (TextView) v;
+                    if (textView.getTag() != null)
+                        return;
+                    textView.setBackground(getResources().getDrawable(R.drawable.libcom_home_filter, null));
+                    textView.setTextColor(getResources().getColor(R.color.libui_102, null));
+                    textView.setTag(1);
+                    for (int in = 0; in < count; in++) {
+                        View view1 = home_recycle_filter.getChildAt(in);
+                        if (view1 instanceof TextView && view1 != textView) {
+                            TextView textView1 = (TextView) view1;
+                            textView1.setBackground(null);
+                            textView1.setTextColor(getResources().getColor(R.color.libui_text003, null));
+                            textView1.setTag(null);
+                        }
+                    }
+                    updateFiltData(textView);
+                });
+            }
+        }
+    }
+
+    //    <string name="">全部</string>
+//    <string name="">新入</string>
+//    <string name="">现住</string>
+//    <string name="">病重</string>
+//    <string name="">病危</string>
+//    <string name="">一级护理</string>
+//    <string name="">二级护理</string>
+//    <string name="">三级护理</string>
+//    <string name="">特级护理</string>
+//    <string name="">空床</string>
+//    <string name="">手术</string>
+    private void updateFiltData(TextView textView) {
+        Resources resources = getResources();
+        if (resources.getString(R.string.pat_filter_all).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = mPatients;
+        } else if (resources.getString(R.string.pat_newlive).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filterNew();
+        } else if (resources.getString(R.string.pat_nowlive).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filternow();
+        } else if (resources.getString(R.string.pat_patlevelheavy).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filterHeavy();
+        } else if (resources.getString(R.string.pat_patleveldang).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filterDange();
+        } else if (resources.getString(R.string.pat_onelevel).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filterone();
+        } else if (resources.getString(R.string.pat_twolevel).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filtertwo();
+        } else if (resources.getString(R.string.pat_threelevel).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filterThree();
+        } else if (resources.getString(R.string.pat_partlevel).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filterPart();
+        } else if (resources.getString(R.string.pat_emptybed).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filterEmpty();
+        } else if (resources.getString(R.string.pat_opt).equalsIgnoreCase((String) textView.getText())) {
+            mPatientsFilter = filterOpt();
+        }
+        updateRecycle();
+    }
+
+    private List<BedPatientListItem> filterNew() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if (TimeUtils.getFormatTimeString(item.docTime, TimeUtils.SDF_DATE).equalsIgnoreCase(TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE))) {
+                listItems.add(item);
+            }
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filternow() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if (StringUtils.isNotBlank(item.patName))
+                listItems.add(item);
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filterHeavy() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if (getResources().getString(R.string.pat_patlevelheavy).equalsIgnoreCase(item.level))
+                listItems.add(item);
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filterDange() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if (getResources().getString(R.string.pat_patleveldang).equalsIgnoreCase(item.level))
+                listItems.add(item);
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filterone() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if ("Ⅰ级护理".equalsIgnoreCase(item.level))
+                listItems.add(item);
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filtertwo() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if ("Ⅱ级护理".equalsIgnoreCase(item.level))
+                listItems.add(item);
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filterThree() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if ("Ⅲ级护理".equalsIgnoreCase(item.level))
+                listItems.add(item);
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filterPart() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if ("特级护理".equalsIgnoreCase(item.level))
+                listItems.add(item);
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filterEmpty() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            if (StringUtils.isNullOrEmpty(item.patName))
+                listItems.add(item);
+        }
+        return listItems;
+    }
+
+    private List<BedPatientListItem> filterOpt() {
+        List<BedPatientListItem> listItems = Lists.newArrayList();
+        for (BedPatientListItem item : mPatients) {
+            List<P_PatientEvent> events = item.eventList;
+            if (events != null) {
+                for (P_PatientEvent event : events) {
+                    if (getResources().getString(R.string.pat_opt).equalsIgnoreCase(event.getEventName())) {
+                        listItems.add(item);
+                        break;
+                    }
+
+                }
+            }
+        }
+        return listItems;
     }
 
 }

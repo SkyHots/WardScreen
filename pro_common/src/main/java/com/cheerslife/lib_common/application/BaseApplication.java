@@ -2,7 +2,9 @@ package com.cheerslife.lib_common.application;
 
 import android.app.Application;
 
+import com.cheerslife.LogLevel;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.VLog;
 
 
 /**
@@ -20,6 +22,13 @@ public abstract class BaseApplication extends Application {
         initModule();
     }
 
+    @Override
+    public void onTerminate() {
+        super.onTerminate();
+        if (LogLevel.LOG1)
+            VLog.i("onTerminate ");
+        Plat.dispose();
+    }
 
     public void initThrid() {
 //        initTbsX5();

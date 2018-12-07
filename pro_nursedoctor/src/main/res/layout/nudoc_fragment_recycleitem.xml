@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="wrap_content"
+    android:layout_width="80dp"
     android:layout_height="wrap_content"
     android:background="@drawable/nudoc_shape_mainitem_bg"
     android:orientation="vertical">
 
     <com.cheerslife.lib_common.view.RoundImageView
         android:id="@+id/nudoc_recycle_item_img"
-        android:layout_width="82dp"
+        android:layout_width="80dp"
         android:layout_height="80dp"
         android:scaleType="centerCrop"
         app:libcom_radius="5dp"
@@ -31,6 +31,6 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="8dp"
-        android:textColor="@color/libui_text003"
+        android:textColor="@color/libui_102"
         android:textSize="9sp" />
 </LinearLayout>
