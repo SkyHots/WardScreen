@@ -1,6 +1,7 @@
 package com.cheerslife.plat.pojos.dictionary;
 
 import com.cheerslife.LogLevel;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.AbsPojo;
 import com.cheerslife.utils.VLog;
 import com.fasterxml.jackson.annotation.JsonProperty;

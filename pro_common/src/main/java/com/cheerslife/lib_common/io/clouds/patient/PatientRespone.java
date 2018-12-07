@@ -29,4 +29,5 @@ public interface PatientRespone {
         @JsonProperty
         public List<P_PatientCost> DATA;
     }
+
 }

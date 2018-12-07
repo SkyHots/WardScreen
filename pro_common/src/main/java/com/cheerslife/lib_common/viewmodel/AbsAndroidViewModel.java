@@ -2,7 +2,11 @@ package com.cheerslife.lib_common.viewmodel;
 
 import android.app.Application;
 import android.arch.lifecycle.AndroidViewModel;
+import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Message;
 import android.support.annotation.NonNull;
 
 import com.cheerslife.interfaces.IDispose;
@@ -24,6 +28,4 @@ public abstract class AbsAndroidViewModel extends AndroidViewModel implements In
         dispose();
         super.onCleared();
     }
-
-
 }

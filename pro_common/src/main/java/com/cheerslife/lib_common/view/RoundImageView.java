@@ -27,15 +27,15 @@ public class RoundImageView extends AppCompatImageView {
     /**
      * 圆形模式
      */
-    private static final int MODE_CIRCLE = 1;
+    public static final int MODE_CIRCLE = 1;
     /**
      * 普通模式
      */
-    private static final int MODE_NONE = 0;
+    public static final int MODE_NONE = 0;
     /**
      * 圆角模式
      */
-    private static final int MODE_ROUND = 2;
+    public static final int MODE_ROUND = 2;
     private Paint mPaint;
     private int currMode = 0;
     /**
@@ -44,6 +44,18 @@ public class RoundImageView extends AppCompatImageView {
     private int currRound = dp2px(10);
 
     private int radType = 0;
+
+    public void setCurrMode(int currMode) {
+        this.currMode = currMode;
+    }
+
+    public void setCurrRound(int currRound) {
+        this.currRound = currRound;
+    }
+
+    public void setRadType(int radType) {
+        this.radType = radType;
+    }
 
     public RoundImageView(Context context) {
         super(context);

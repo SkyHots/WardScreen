@@ -1,4 +1,20 @@
 <resources>
     <string name="pat_app_name">pro_patient</string>
     <string name="pat_lot_risk">IOT/Risk</string>
+
+
+    <string name="pat_filter_all">全部</string>
+    <string name="pat_newlive">新入</string>
+    <string name="pat_nowlive">现住</string>
+    <string name="pat_patlevelheavy">病重</string>
+    <string name="pat_patleveldang">病危</string>
+    <string name="pat_onelevel">一级护理</string>
+    <string name="pat_twolevel">二级护理</string>
+    <string name="pat_threelevel">三级护理</string>
+    <string name="pat_partlevel">特级护理</string>
+    <string name="pat_emptybed">空床</string>
+    <string name="pat_opt">手术</string>
+
+    <string name="pat_bedburse">管床护士:</string>
+    <string name="pat_bedDoc">管床医生:</string>
 </resources>

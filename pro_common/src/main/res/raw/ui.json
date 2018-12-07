@@ -15,11 +15,6 @@
       "id": "MainForm",
       "homePage": "Home",
       "loader": "com.robam.rokipad.ui.view.RokiPadLoader"
-    },
-    {
-      "id": "ScreenForm",
-      "homePage": "Screen",
-      "loader": "com.robam.rokipad.ui.view.RokiPadLoader"
     }
   ],
   "menus": [],

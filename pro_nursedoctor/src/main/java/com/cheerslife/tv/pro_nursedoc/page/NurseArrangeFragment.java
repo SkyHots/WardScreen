@@ -2,13 +2,19 @@ package com.cheerslife.tv.pro_nursedoc.page;
 
 import android.arch.lifecycle.ViewModelProviders;
 import android.content.Context;
+import android.content.res.Resources;
 import android.database.DataSetObserver;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v7.widget.GridLayoutManager;
 import android.support.v7.widget.RecyclerView;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,14 +30,17 @@ import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
+import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.pojos.NuDoctor;
+import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.tv.pro_nursedoc.NuDocPageKey;
 import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.tv.pro_nursedoc.R2;
 import com.cheerslife.tv.pro_nursedoc.pojos.ArrangePlan;
 import com.cheerslife.tv.pro_nursedoc.viewmodel.NuDocViewModel;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
@@ -42,7 +51,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -71,13 +82,25 @@ public class NurseArrangeFragment extends BaseFragment {
         initViewModel();
     }
 
+    int UUID;
+
     protected void initViewModel() {
+        Bundle bundle = getArguments();
+        UUID = bundle.getInt("UUID");
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
-        viewModel.getArrangePlans().observe(this, data -> {
-            arrangePlans = data;
-            updateRecycle();
+        viewModel.getThreeMonthPlan(UUID, new Callback<List<P_ThreePlanSchedule>>() {
+            @Override
+            public void onSuccess(List<P_ThreePlanSchedule> p_threePlanSchedules) {
+                arrangePlans = ArrangePlan.setPatientPlan(p_threePlanSchedules);
+                updateRecycle();
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                arrangePlans = Lists.newArrayList();
+                updateRecycle();
+            }
         });
-        viewModel.notifyArrangePlans();
     }
 
     @Override
@@ -91,10 +114,6 @@ public class NurseArrangeFragment extends BaseFragment {
     @BindView(R2.id.arrange_fragment_recycleview)
     GridView arrange_fragment_recycleview;
 
-    protected void initViewModel(String nuDocID) {
-        NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
-    }
-
     /****排版数据***/
     @NonNull
     private List<ArrangePlan> arrangePlans = Lists.newArrayList();
@@ -105,29 +124,36 @@ public class NurseArrangeFragment extends BaseFragment {
 
     private void updateRecycle() {
         dayMap.clear();
+        if (arrangePlans.isEmpty())
+            return;
         int row = 0;
         for (int i = 0; i < arrangePlans.size(); i++) {
+            int start = 0;
+            int j = 0;
             for (ArrangePlan.DayPlan day : arrangePlans.get(i).dayPlans) {
-                int start = 0;
-                if (i == 0) {
-                    start = 5 + TimeUtils.getWeekFronDay("2018-" + day.month + "-01");
-                } else {
-                    int totalRow = 0;
-                    for (int index = 0; index < i; index++)
-                        totalRow += getRowByMonth(arrangePlans.get(index));
-                    start = 5 + TimeUtils.getWeekFronDay("2018-" + day.month + "-01") + totalRow * 7;
-                    row = totalRow;
+                if (start == 0) {
+                    if (i == 0) {
+                        int week = TimeUtils.getWeekFronDay(day.schedule.getAppDate());
+                        start = 7 + week - 1 - 1;
+                    } else {
+                        int totalRow = 0;
+                        for (int index = 0; index < i; index++)
+                            totalRow += getRowByMonth(arrangePlans.get(index));
+                        start = 7 + TimeUtils.getWeekFronDay(day.schedule.getAppDate()) + totalRow * 7 - 1 - 1;
+                        row = totalRow;
+                    }
                 }
-                int current = day.day + start;
-                if (day.day == 1) {
+
+                int current = ++j + start;
+                if (j == 1) {
                     month_pos.add(current - 7);
-                    dayMap.put(current - 7, new ArrangePlan(day.month + "").new DayPlan(day.month));
+                    dayMap.put(current - 7, new ArrangePlan().new DayPlan(day.month));
                 }
                 day.pos = current;
                 dayMap.put(current, day);
             }
         }
-        row += getRowByMonth(arrangePlans.get(0));
+        row += getRowByMonth(arrangePlans.get(arrangePlans.size() - 1));
         size = row * 7;
         arrange_fragment_recycleview.setNumColumns(7);
         if (adapter == null || arrange_fragment_recycleview.getAdapter() == null) {
@@ -135,11 +161,45 @@ public class NurseArrangeFragment extends BaseFragment {
         } else
             adapter.notifyDataSetChanged();
 
-//        for (ArrangePlan plans : arrangePlans) {
-//            for (ArrangePlan.DayPlan day : plans.dayPlans) {
-//                setDayValue(day);
-//            }
-//        }
+//        arrange_fragment_statistical
+        ArrangePlan plan = arrangePlans.get(arrangePlans.size() - 1);
+        List<ArrangePlan.DayPlan> dayPlans = plan.dayPlans;
+        if (dayPlans == null)
+            arrange_fragment_statistical.setText(plan.month + "月");
+        else {
+            TreeMap<String, Double> treeMap = Maps.newTreeMap();
+            for (ArrangePlan.DayPlan dayPlan : dayPlans) {
+                Set<String> keySet = dayPlan.plans.keySet();
+                for (String string : keySet) {
+                    if (!treeMap.containsKey(string))
+                        treeMap.put(string, (double) 0);
+                    double value = treeMap.get(string);
+                    treeMap.put(string, keySet.size() > 1 ? 0.5 + value : 1 + value);
+                }
+            }
+            StringBuilder stringBuilder = new StringBuilder();
+            int start1 = stringBuilder.append(plan.month + "月  ").length();
+            int[] item = new int[treeMap.keySet().size() * 2];
+            int j = 0;
+            for (Map.Entry<String, Double> entry : treeMap.entrySet()) {
+                item[j] = stringBuilder.append(entry.getKey() + ": ").length();
+                item[j + 1] = stringBuilder.append(entry.getValue()).length();
+                stringBuilder.append("天       ");
+                j = j + 2;
+            }
+            Resources resources = getResources();
+            SpannableString spannableString = new SpannableString(stringBuilder.toString());
+            spannableString.setSpan(new RelativeSizeSpan(1.4f), 0, start1, SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+            spannableString.setSpan(new ForegroundColorSpan(resources.getColor(R.color.libui_text003, null)),
+                    0, start1, SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+            for (int i = 0; i < item.length; i = i + 2) {
+                spannableString.setSpan(new RelativeSizeSpan(1.5f), item[i], item[i + 1], SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+                spannableString.setSpan(new ForegroundColorSpan(resources.getColor(R.color.libui_102, null)),
+                        item[i], item[i + 1], SpannableString.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+            arrange_fragment_statistical.setText(spannableString);
+        }
+
     }
 
     BaseAdapter adapter = new BaseAdapter() {
@@ -189,13 +249,32 @@ public class NurseArrangeFragment extends BaseFragment {
 
     private void setDayValue(ArrangePlan.DayPlan day, LinearLayout linearLayout, int pos) {
         TextView dayText = (TextView) linearLayout.getChildAt(1);
+        int month = Integer.parseInt(TimeUtils.SDF_MM.format(TimeUtils.getNowTime()));
+        int dayTime = Integer.parseInt(TimeUtils.SDF_dd.format(TimeUtils.getNowTime()));
+        if (month == day.month && dayTime == day.day) {
+            dayText.setTextColor(getResources().getColor(R.color.libui_White, null));
+            dayText.setBackground(getResources().getDrawable(R.drawable.nudoc_shape_circle_red, null));
+        }
         dayText.setText(String.valueOf(day.day));
         TextView arrange = (TextView) linearLayout.getChildAt(2);
-        StringBuilder strBuilder = new StringBuilder();
-        for (String str : day.plans) {
-            strBuilder.append(" " + str + " ");
+        String[] colors = new String[2];
+        StringBuffer stringBuffer = new StringBuffer();
+        short end = 0;
+        int i = 0;
+        for (String key : day.plans.keySet()) {
+            colors[i] = day.plans.get(key);
+            i++;
+            stringBuffer.append(" " + key + " ");
+            if (end == 0)
+                end = (short) stringBuffer.length();
         }
-        arrange.setText(strBuilder.toString());
+        SpannableString spannableString = new SpannableString(stringBuffer.toString());
+        spannableString.setSpan(new ForegroundColorSpan(Color.parseColor(colors[0])),
+                0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        if (StringUtils.isNotBlank(colors[1]))
+            spannableString.setSpan(new ForegroundColorSpan(Color.parseColor(colors[1])),
+                    end, stringBuffer.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        arrange.setText(spannableString);
         View line = linearLayout.getChildAt(0);
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) line.getLayoutParams();
         if (pos % 7 == 0 || day.day == 1) {
@@ -207,19 +286,11 @@ public class NurseArrangeFragment extends BaseFragment {
     }
 
     private int getRowByMonth(ArrangePlan plan) {
-        int pos = 0;
-        int row = 0;
-        while (pos <= plan.dayPlans.size()) {
-            row++;
-            if (pos == 0) {
-                int week = 0;
-                week = TimeUtils.getWeekFronDay("2018-" + plan.month + "-01");
-                pos = pos + 8 - week;
-            } else {
-                pos += 7;
-            }
-        }
-        return row + 1;
+        int total = plan.dayPlans.size();
+        int week = TimeUtils.getWeekFronDay(plan.dayPlans.get(0).schedule.getAppDate());
+        int offset = total - 7 + week - 1;
+        int row = (offset - 1) / 7 + 1 + 1 + 1;
+        return row;
     }
 
     public int dtp(float dpValue) {

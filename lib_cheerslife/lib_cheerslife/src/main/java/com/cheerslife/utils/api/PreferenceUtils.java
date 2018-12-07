@@ -83,10 +83,10 @@ public class PreferenceUtils {
         edit.commit();
     }
 
-    public static boolean setStrings(String key, Set<String> value) {
+    public static void setStrings(String key, Set<String> value) {
         Editor edit = prefs.edit();
         edit.putStringSet(key, value);
-        return edit.commit();
+        edit.commit();
     }
 
     public static void remove(String key) {

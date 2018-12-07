@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 
@@ -27,14 +28,23 @@ public class P_NurseItemRecordDetail implements RealmModel,Initialization, IJson
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(RecordDetailID).hashCode();
     }
+    @JsonProperty
     private String RecordDetailID;//明细编号
+    @JsonProperty
     private String OfficeID;//科室编号
+    @JsonProperty
     private String DetailId;//记录编号
+    @JsonProperty
     private String DetailContent;//医嘱内容
+    @JsonProperty
     private String ExcuteTime;//执行时间
+    @JsonProperty
     private short OrderIndex;//序号
+    @JsonProperty
     private boolean IsEdited;//是否可编辑
+    @JsonProperty
     private String DoctorAdviceNo;//主医嘱号
+    @JsonProperty
     private String SubDoctorAdviceNo;//字医嘱号
 
     public String getRecordDetailID() {

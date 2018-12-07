@@ -39,13 +39,13 @@ public class DevicePollingReceiver extends BroadcastReceiver {
         int seconds = Integer.parseInt(TimeUtils.getNowFormatTime(TimeUtils.SDF_SECONDS));
 //        mTimeLD.setValue(stringBuffer.toString());
         EventUtils.postEvent(new Event.DateTimeEvent(stringBuffer.toString()));
-        if (LogLevel.LOG2)
-            VLog.i("下一个轮训剩余seconds:" + seconds);
+        if (LogLevel.LOG3)
+            VLog.i("下一个轮训剩余seconds:" + (61 - seconds));
 
         if (Build.VERSION.SDK_INT >= 19) {
             AlarmUtils.startPollingWithBroadcast(Plat.app,
                     DevicePollingReceiver.this.getIntent(Plat.app),
-                    1000);
+                    1000 * (61 - seconds));
             if (LogLevel.LOG2)
                 VLog.i("polling", "polling-------------once");
         }

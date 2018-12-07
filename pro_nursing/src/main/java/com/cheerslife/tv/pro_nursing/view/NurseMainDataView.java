@@ -1,19 +1,20 @@
 package com.cheerslife.tv.pro_nursing.view;
 
 import android.content.Context;
-import android.graphics.Color;
-import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.cheerslife.lib_common.view.CircleTextView;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.tv.pro_nursing.R;
-import com.cheerslife.tv.pro_nursing.pojos.NurseItem;
-import com.cheerslife.tv.pro_nursing.pojos.NurseSubItem;
+import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
 import com.cheerslife.utils.api.DisplayUtils;
 
 import java.util.List;
@@ -24,13 +25,14 @@ import java.util.List;
  * des:
  */
 public class NurseMainDataView extends ScrollView {
-    private List<NurseSubItem> mList;
-
     private LayoutInflater layoutInflater;
     private LinearLayout mLayout;
 
     public NurseMainDataView(Context context) {
         super(context);
+        setVerticalFadingEdgeEnabled(false);
+        setOverScrollMode(OVER_SCROLL_NEVER);
+        setFadingEdgeLength(0);
         layoutInflater = LayoutInflater.from(context);
         mLayout = new LinearLayout(context);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
@@ -39,11 +41,6 @@ public class NurseMainDataView extends ScrollView {
         addView(mLayout, layoutParams);
     }
 
-    public NurseMainDataView(Context context, @NonNull List<NurseSubItem> nurseItemList) {
-        super(context);
-        this.mList = nurseItemList;
-        setDataShow(mList);
-    }
 
     public NurseMainDataView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -57,11 +54,15 @@ public class NurseMainDataView extends ScrollView {
         super(context, attrs, defStyleAttr, defStyleRes);
     }
 
-    public void setDataShow(@NonNull List<NurseSubItem> nurseItemList) {
-        this.mList = nurseItemList;
+    List<NurseItem.NurseItemInterface> itemContentList;
+
+    public void setDataShow(List<NurseItem.NurseItemInterface> nurseItemList) {
+        if (nurseItemList == null)
+            return;
+        this.itemContentList = nurseItemList;
         mLayout.removeAllViews();
         boolean isFirst = true;
-        for (NurseSubItem item : mList) {
+        for (NurseItem.NurseItemInterface item : itemContentList) {
             if (!isFirst) {
                 LinearLayout.LayoutParams param = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                         1);
@@ -69,22 +70,73 @@ public class NurseMainDataView extends ScrollView {
                 gb.setBackgroundColor(getResources().getColor(R.color.libcom_split_linecolor, null));
                 mLayout.addView(gb, param);
             }
-            createRow(item.getName());
+            createRow(item);
             isFirst = false;
 
         }
     }
 
-    private void createRow(String name) {
+    private void createRow(NurseItem.NurseItemInterface item) {
         LinearLayout layout = (LinearLayout) layoutInflater.inflate(R.layout.nurse_home_maindata_item, null, false);
         TextView maindata_item_name = layout.findViewById(R.id.maindata_item_name);
-        maindata_item_name.setText(name);
+        maindata_item_name.setText(item.getName());
+        maindata_item_name.setTextColor(item.getTitleColor());
+        CircleTextView total = layout.findViewById(R.id.maindata_item_total);
+
+        total.setText(String.valueOf(item.getTotalNum()));
+        total.setBackgroundColor(item.getTitleColor());
+        short lines = item.getRowLines() > 0 ? item.getRowLines() : 1;
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                DisplayUtils.dip2px(getContext(), 29));
+                DisplayUtils.dip2px(getContext(), 29 * lines));
         mLayout.addView(layout, layoutParams);
 
-        layoutInflater.inflate(R.layout.nurse_home_maindata_item_single, null, false);
-
+        GridLayout maindata_item_layout = layout.findViewById(R.id.maindata_item_layout);
+        maindata_item_layout.setRowCount(lines);
+        pdateBedContent(item, lines, (short) 0, maindata_item_layout);
+        short size = (short) item.getPatients().size();
+        if (size > 0) {
+            TextView textView = layout.findViewById(R.id.maindata_item_circletv);
+            String sum = String.valueOf((int) Math.ceil((float) size / (lines * 6)));
+            textView.setText("1/" + sum);
+            textView.setBackgroundColor(getResources().getColor(R.color.libcom_theme_menuetitlebg_cheers_skin, null));
+            textView.setTextColor(item.getTitleColor());
+            textView.setVisibility(VISIBLE);
+            textView.setTag(0);
+            textView.setOnClickListener(v -> {
+                Integer index = (Integer) v.getTag();
+                short next_pos = (short) (index + lines * 6);
+                if (next_pos > size)
+                    next_pos = 0;
+                textView.setTag((int) next_pos);
+                pdateBedContent(item, lines, next_pos, maindata_item_layout);
+                int molecule = next_pos / (lines * 6) + 1;
+                textView.setText(molecule + "/" + sum);
+            });
+        }
     }
 
+
+    private void pdateBedContent(NurseItem.NurseItemInterface item, short lines, short start, GridLayout maindata_item_layout) {
+        maindata_item_layout.removeAllViews();
+        for (short j = start; j < item.getPatients().size() && j < (start + lines * 6); j++) {
+            P_Patient patient = item.getPatients().get(j);
+            short index = (short) item.getPatients().indexOf(patient);
+            TextView textView = (TextView) layoutInflater.inflate(R.layout.nurse_maindata_content_gridlayout, maindata_item_layout, false);
+            if ((index + 1) % 6 == 0) {
+                GridLayout.LayoutParams params1 = (GridLayout.LayoutParams) textView.getLayoutParams();
+                params1.width = DisplayUtils.dip2px(getContext(), 55);
+                textView.setLayoutParams(params1);
+            }
+            maindata_item_layout.addView(textView);
+            textView.setText(patient.getBedNO());
+            textView.setTextColor(item.getBedColor());
+        }
+    }
+//<TextView
+//    android:layout_width="0dp"
+//    android:layout_height="0dp"
+//    android:background="@color/libui_Gray"
+//    android:layout_rowWeight="1"
+//    android:layout_columnWeight="1"
+//    android:text="设置" />
 }

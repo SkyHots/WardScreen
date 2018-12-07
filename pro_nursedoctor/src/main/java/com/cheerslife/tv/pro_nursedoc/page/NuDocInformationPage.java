@@ -48,6 +48,8 @@ public class NuDocInformationPage extends BaseFragment {
         return R.layout.nudoc_fragment_doctor;
     }
 
+    private Integer UUID;
+
     @Override
     protected void initWidget() {
         Bundle bundle = getArguments();
@@ -56,20 +58,17 @@ public class NuDocInformationPage extends BaseFragment {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(NuDocInformationPage.this, mRootView);
         }
-        String nuDocID = bundle.getString("id");
-        initViewModel(nuDocID);
-        updateLeftPannel();
+        UUID = bundle.getInt("uuid");
+
+        initViewModel();
+        updateLeftPannel(bundle.getString("head"), bundle.getString("name"),
+                bundle.getString("pos"));
         initClickListeren();
-        updateRightPannel(nuDocID);
+        updateRightPannel();
     }
 
-    protected void initViewModel(String nuDocID) {
-        NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
-        viewModel.getNuDoctor().observe(this, data -> {
-            doctor = data;
-            updateLeftPannel();
-        });
-        viewModel.notifyNuDoctor(nuDocID);
+    protected void initViewModel() {
+
     }
 
     private void initClickListeren() {
@@ -127,16 +126,14 @@ public class NuDocInformationPage extends BaseFragment {
         });
     }
 
-    private NuDoctor doctor;
 
-    private void updateLeftPannel() {
-        if (doctor == null)
-            return;
-        Glide.with(NuDocInformationPage.this).load(doctor.getHeadUrl() != null ? doctor.getHeadUrl() : "")
+
+    private void updateLeftPannel(String head, String name, String pos) {
+        Glide.with(NuDocInformationPage.this).load(head)
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                 .into(doctor_headurl);
-        doctor_name.setText(doctor.getName() != null ? doctor.getName() : "");
-        doctor_position.setText(doctor.getPosition() != null ? doctor.getPosition() : "");
+        doctor_name.setText(name);
+        doctor_position.setText(pos);
     }
 
 
@@ -144,21 +141,24 @@ public class NuDocInformationPage extends BaseFragment {
     FrameLayout fragment_nudoc;
     Object[] page = new Object[3];
 
-    private void updateRightPannel(String id) {
+    private void updateRightPannel() {
         FragmentManager frm = getChildFragmentManager();
         FragmentTransaction transaction = frm.beginTransaction();
         DoctorInfoFragment fra1 = new DoctorInfoFragment();
         page[0] = fra1;
         Bundle bundle = new Bundle();
-        bundle.putString("id", id);
+        bundle.putInt("UUID", UUID);
         fra1.setArguments(bundle);
         PatientPlanFragment fra2 = new PatientPlanFragment();
         page[1] = fra2;
         Bundle bundle2 = new Bundle();
-        bundle2.putString("dutygroupid", id);
-        bundle2.putString("docid", id);
+//        bundle2.putInt("dutygroupid", id);
+//        bundle2.putInt("docid", id);
         fra2.setArguments(bundle2);
         NurseArrangeFragment fra3 = new NurseArrangeFragment();
+        Bundle bundle3 = new Bundle();
+        bundle3.putInt("UUID", UUID);
+        fra3.setArguments(bundle3);
         page[2] = fra3;
 
         transaction.add(R.id.fragment_nudoc, fra3);

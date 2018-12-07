@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -24,21 +25,34 @@ public class P_NurseItemRecord implements RealmModel, Initialization, IJsonPojo,
 
     @Override
     public void init(Context cx, Object... params) {
-        UUID = String.valueOf(DetailID+OfficeID).hashCode();
+        UUID = String.valueOf(DetailID + OfficeID).hashCode();
     }
 
+    @JsonProperty
     private String DetailID;//明细编号
+    @JsonProperty
     private String OfficeID;//科室编号
+    @JsonProperty
     private String PeriodID;//频率编号
+    @JsonProperty
     private String ItemContent;//项目内容
+    @JsonProperty
     private short PerfromTimes;//执行次数
+    @JsonProperty
     private short PerformedTimes;//已执行次数
+    @JsonProperty
     private Date CollectDate;//记录时间
+    @JsonProperty
     private String ItemID;//项目编号
+    @JsonProperty
     private String ItemType;//项目类别
-    private String InHosId;//住院号
+    @JsonProperty
+    private String InHosID;//住院号
+    @JsonProperty
     private short InHosTimes;//住院次数
+    @JsonProperty
     private String CheckState;//状态
+    @JsonProperty
     private Date StartTime;//医嘱开始时间
 
     public String getDetailID() {
@@ -46,7 +60,7 @@ public class P_NurseItemRecord implements RealmModel, Initialization, IJsonPojo,
     }
 
     public String getOfficeID() {
-        return OfficeID;
+        return OfficeID != null ? OfficeID : " ";
     }
 
     public String getPeriodID() {
@@ -78,7 +92,7 @@ public class P_NurseItemRecord implements RealmModel, Initialization, IJsonPojo,
     }
 
     public String getInHosId() {
-        return InHosId;
+        return InHosID != null ? InHosID : " ";
     }
 
     public short getInHosTimes() {

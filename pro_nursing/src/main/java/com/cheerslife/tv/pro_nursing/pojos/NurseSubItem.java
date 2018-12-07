@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * date:2018/11/5
  * des:
  */
-public class NurseSubItem extends NurseItem {
+public class NurseSubItem extends NurseItem123 {
 
     @JsonProperty
     public String PeriodName;

@@ -34,6 +34,11 @@ import butterknife.Unbinder;
 
 public abstract class BaseFragment extends Fragment implements IPage {
     protected static final String TAG = APPTAG.ROOTTAG.getTag() + "BaseFragment";
+
+    public MyHandler getMyHandler() {
+        return myHandler;
+    }
+
     protected MyHandler myHandler = new MyHandler(this);
 
     static class MyHandler extends Handler {

@@ -9,23 +9,17 @@ import android.animation.ValueAnimator;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.support.v4.content.ContextCompat;
-import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 
-import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.tv.R;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.ui.anim.Rotate3dAnimation;
-import com.cheerslife.utils.StringUtils;
-
-import org.greenrobot.eventbus.Subscribe;
 
 /**
  * Author:rent
@@ -51,7 +45,7 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void init() {
-        frame = findViewById(R.id.main_fragment);
+        FrameLayout frame = findViewById(R.id.main_fragment);
         getLayoutInflater().inflate(R.layout.bottom_navigation_layout, (ViewGroup) frame.getParent(), true);
         navigation_frame = findViewById(R.id.navigation_frame);
         mBlackLayout = findViewById(R.id.navigation_black_frame);
@@ -69,29 +63,9 @@ public class MainActivity extends BaseActivity {
     AnimatorSet animatorIn;
 
     float[] XY = null;
-    private static final short TIMES = 60;
-
-    @Subscribe()
-    public void onEvent(Event.DateTimeEvent event) {
-        if (++upTimes >= TIMES) {
-//            View view =LayoutInflater.from(getBaseContext()).inflate();
-//            LinearLayout layout= (LinearLayout) frame.getParent();
-//
-//            layout.addView(view);
-        }
-    }
-
-    short upTimes = 0;
 
     @Override
-
     public boolean dispatchTouchEvent(MotionEvent event) {
-//        if (当前不是屏保朱姑娘太) {
-//            upTimes = 0;
-//        } else {
-//            return onTouchEvent(event);
-//        }
-
         float x = event.getX();
         float y = event.getY();
 
@@ -143,28 +117,40 @@ public class MainActivity extends BaseActivity {
                     0, -navigation_frame.getHeight());
 //            moveIn.setInterpolator(new AnticipateOvershootInterpolator());
             ObjectAnimator fadeIn = ObjectAnimator.ofFloat(navigation_frame, "alpha", 0f, 1f);
-            fadeIn.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            fadeIn.addListener(new Animator.AnimatorListener() {
                 @Override
-                public void onAnimationUpdate(ValueAnimator animation) {
-                    float value = (float) animation.getAnimatedValue("alpha");
-                    if (value > 0.5) {
-                        if (rotateIn == null) {
-                            float centerX = mBlackLayout.getWidth() / 2.0f;
-                            float centerY = mBlackLayout.getHeight();
-                            rotateIn = new Rotate3dAnimation(-90, -180,
-                                    centerX, centerY, 0, Rotate3dAnimation.ROTATE_X_AXIS, false);
-                            rotateIn.setFillAfter(true);
-                            rotateIn.setDuration(50);
-                        }
-                        mBlackLayout.startAnimation(rotateIn);
+                public void onAnimationStart(Animator animation) {
 
+                }
+
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    if (rotateIn == null) {
+                        float centerX = mBlackLayout.getWidth() / 2.0f;
+                        float centerY = mBlackLayout.getHeight();
+                        rotateIn = new Rotate3dAnimation(-90, -180,
+                                centerX, centerY, 0, Rotate3dAnimation.ROTATE_X_AXIS, false);
+                        rotateIn.setFillAfter(true);
+                        rotateIn.setDuration(50);
                     }
+                    mBlackLayout.startAnimation(rotateIn);
+
+                }
+
+                @Override
+                public void onAnimationCancel(Animator animation) {
+
+                }
+
+                @Override
+                public void onAnimationRepeat(Animator animation) {
+
                 }
             });
 
             animatorIn = new AnimatorSet();
             animatorIn.play(moveIn).with(fadeIn);
-            animatorIn.setDuration(600);
+            animatorIn.setDuration(450);
             animatorIn.addListener(new AnimatorListenerAdapter() {
 
                 @Override

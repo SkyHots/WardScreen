@@ -1,7 +1,9 @@
 package com.cheerslife.tv.pro_nursedoc.page;
 
+import android.arch.lifecycle.Observer;
 import android.arch.lifecycle.ViewModelProviders;
 import android.os.Bundle;
+import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,8 +12,10 @@ import android.widget.TextView;
 
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.pojos.NuDoctor;
+import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.tv.pro_nursedoc.R2;
+import com.cheerslife.tv.pro_nursedoc.pojos.NurseDetail;
 import com.cheerslife.tv.pro_nursedoc.viewmodel.NuDocViewModel;
 
 import butterknife.BindView;
@@ -26,15 +30,16 @@ import butterknife.Unbinder;
 public class DoctorInfoFragment extends Fragment {
     View mRoot;
     Unbinder mBinder;
+    private int UUID;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         mRoot = inflater.inflate(R.layout.nudoc_docinfor_fragment, container, false);
         Bundle bundle = getArguments();
-        String id = bundle.getString("id");
+        UUID = bundle.getInt("UUID");
         mBinder = ButterKnife.bind(this, mRoot);
-        initViewModel(id);
+        initViewModel();
         return mRoot;
     }
 
@@ -45,10 +50,10 @@ public class DoctorInfoFragment extends Fragment {
             mBinder.unbind();
     }
 
-    protected void initViewModel(String nuDocID) {
+
+    protected void initViewModel() {
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
-        viewModel.getNuDoctor().observe(this, this::updateView);
-        viewModel.notifyNuDoctor(nuDocID);
+        viewModel.getDetaildLiveData(UUID).observe(this, this::updateView);
     }
 
     @BindView(R2.id.docinfo_content_name)
@@ -72,19 +77,18 @@ public class DoctorInfoFragment extends Fragment {
     @BindView(R2.id.docinfo_content_level)
     TextView docinfo_content_level;
 
-    private void updateView(NuDoctor nuDoctor) {
-        docinfo_content_name.setText(nuDoctor.getName());
-        docinfo_content_office.setText(nuDoctor.getOfficeName());
-        docinfo_content_sex.setText(nuDoctor.getSex());
-        docinfo_content_pos.setText(nuDoctor.getPosition());
-        docinfo_content_borth.setText(nuDoctor.getBorth());
-        docinfo_content_worktime.setText(nuDoctor.getJobDate());
+    private void updateView(NurseDetail nuDoctor) {
+        docinfo_content_name.setText(nuDoctor.nurse.getName());
+        docinfo_content_office.setText(nuDoctor.officeName);
+        docinfo_content_sex.setText(nuDoctor.nurse.getGender());
+        docinfo_content_pos.setText(nuDoctor.nurse.getPosition());
+        docinfo_content_borth.setText(nuDoctor.getBirthday());
+        docinfo_content_worktime.setText(nuDoctor.getVocationalTime());
 
-        docinfo_content_work.setText(nuDoctor.getWork());
-        docinfo_content_nation.setText(nuDoctor.getNation());
-        docinfo_content_edu.setText(nuDoctor.getEducation());
-        docinfo_content_level.setText(nuDoctor.getLevel());
-
+        docinfo_content_work.setText(nuDoctor.nurse.getStaffType());
+        docinfo_content_nation.setText(nuDoctor.nurse.getNation());
+        docinfo_content_edu.setText(" ");
+        docinfo_content_level.setText(nuDoctor.nurse.getLevel());
     }
 
 }

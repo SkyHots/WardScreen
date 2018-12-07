@@ -3,7 +3,6 @@
     android:id="@+id/navigation_frame"
     android:layout_width="match_parent"
     android:layout_height="43dp"
-    android:layout_gravity="bottom"
     android:layout_marginTop="0dp"
     android:background="@color/libcom_theme_menuecontentbg_cheers_skin"
     android:elevation="9dp">

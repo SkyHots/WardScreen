@@ -71,6 +71,6 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
         EventUtils.regist(this);
         Intent intent = new Intent(cx, DevicePollingReceiver.class);
         intent.setAction(DevicePollingReceiver.class.getName());
-        AlarmUtils.startPollingWithBroadcast(cx, intent, 1000);
+        AlarmUtils.startPollingWithBroadcast(cx, intent, 2000);
     }
 }
