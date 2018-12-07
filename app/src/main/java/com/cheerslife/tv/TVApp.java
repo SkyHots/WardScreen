@@ -36,12 +36,14 @@ public class TVApp extends BaseApplication {
         //临时写法 ，后期考虑网络数据分段聚合
         NurseCloudService.initRestfulApi();
         HttpRestCloudService.initRestfulApi();
+        HttpRestCloudService.GetConfigInfo(null);
+        HttpRestCloudService.findNurseItem(request, null);
+        HttpRestCloudService.findNurseRecordByOfficeID(request, null);
         HttpRestCloudService.findDoctorAll(null);
         HttpRestCloudService.findNurseByOffice(request, null);
         HttpRestCloudService.findUserGroupByOfficeId(new RCRequest.NurseGroupRequest(Plat.OFFICEID, "2018-12-01"), null);
         HttpRestCloudService.findGroupBedRelationByOfficeID(request, null);
         HttpRestCloudService.findNurseBedByOffice(request, null);
-        HttpRestCloudService.GetConfigInfo(null);
         HttpRestCloudService.findOfficeAll(null);
         HttpRestCloudService.findBedFileAll(request, null);
         HttpRestCloudService.findPatients(request, null);

@@ -24,6 +24,32 @@ public interface IRestService {
     @GET(api_iotCenter + "/ColorConfig/FindColorConfigAll")
     Call<RCRespone.ConfigInfoRes> GetConfigInfo();
 
+
+    /**
+     * 获取当前科室所有的护理项目信息
+     */
+    @GET(api_visualCenter + "/NurseItem/FindNurseItem")
+    Call<RCRespone.NurseItemInfoRes> FindNurseItem(@Query("officeID") String officeID);
+
+    /**
+     * 获取护理项目记录信息
+     */
+    @GET(api_visualCenter + "/NurseItem/FindNurseRecordByOfficeID")
+    Call<RCRespone.NurseItemRecordInfoRes> FindNurseRecordByOfficeID(@Query("officeID") String officeID);
+
+    /**
+     * 获取护理项目记录明细信息
+     */
+    @GET(api_visualCenter + "/NurseItem/FindNursingDetailByOfficeID")
+    Call<RCRespone.NurseItemRecordDetailInfoRes> FindNursingDetailByOfficeID(@Query("officeID") String officeID);
+
+
+    @GET(api_visualCenter + "/NurseItem/FindConditionsItemSetByItemId")
+    Call<RCRespone.NurseTempItemInfoRes> FindConditionsItemSetByItemId(@Query("officeID") String officeID,@Query("itemID") String itemID);
+
+    @GET(api_visualCenter + "/NurseItem/FindRecordsByConditionId")
+    Call<RCRespone.NurseTempItemConditionInfoRes> FindRecordsByConditionId(@Query("officeID") String officeID,@Query("conditionId") String FrequencyID);
+
     /**
      * 查询所有科室
      */

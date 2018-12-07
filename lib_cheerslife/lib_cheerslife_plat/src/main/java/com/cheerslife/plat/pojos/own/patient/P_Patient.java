@@ -91,7 +91,7 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     }
 
     public String getBedNO() {
-        return BedNO;
+        return BedNO != null ? BedNO : " ";
     }
 
     public String getOfficeID() {
@@ -214,7 +214,6 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     public boolean isDeleted() {
         return IsDeleted;
     }
-
 
 
     private P_PatientCost patientCost;

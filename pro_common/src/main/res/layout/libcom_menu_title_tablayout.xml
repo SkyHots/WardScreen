@@ -8,6 +8,7 @@
     android:background="@drawable/libcom_shape_meue_title"
     android:paddingEnd="9dp"
     android:paddingStart="9dp"
+    android:fadingEdge="none"
     app:tabIndicatorColor="@color/libcom_theme_titlebarbg_cheers_skin"
     app:tabIndicatorHeight="4dp"
     app:tabMaxWidth="58dp"

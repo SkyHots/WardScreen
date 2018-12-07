@@ -9,6 +9,12 @@ import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
 import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
@@ -55,6 +61,31 @@ public class RCRespone implements IJsonPojo {
     public static class ConfigInfoRes extends RCRespone {
         @JsonProperty
         public Map<String, P_ColorConfig> DATA;
+    }
+
+    public static class NurseItemInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseItem> DATA;
+    }
+
+    public static class NurseItemRecordInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseItemRecord> DATA;
+    }
+
+    public static class NurseItemRecordDetailInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseItemRecordDetail> DATA;
+    }
+
+    public static class NurseTempItemInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseTempItem> DATA;
+    }
+
+    public static class NurseTempItemConditionInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseTempItemSub> DATA;
     }
 
     public static class OfficeInfoRes extends RCRespone {

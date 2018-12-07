@@ -1,11 +1,13 @@
 package com.cheerslife.tv.pro_nursing.page;
 
+import android.arch.lifecycle.Observer;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.v4.view.PagerAdapter;
 import android.support.v7.widget.GridLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -26,21 +28,27 @@ import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.view.MenuTabLayout;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.R2;
-import com.cheerslife.tv.pro_nursing.pojos.NurseItem;
+import com.cheerslife.tv.pro_nursing.pojos.NurseItem123;
 import com.cheerslife.tv.pro_nursing.pojos.NurseSubItem;
 import com.cheerslife.tv.pro_nursing.pojos.own.ChangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.DutyDoctor;
 import com.cheerslife.tv.pro_nursing.pojos.own.Note;
+import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
 import com.cheerslife.tv.pro_nursing.view.NurseMainDataView;
 import com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear;
 import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.google.common.collect.Maps;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeMap;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -126,52 +134,33 @@ public class NursePage extends HeadPage {
 
 
     private void initViewModel() {
-        if (LogLevel.LOG3) {
-            VLog.i("20181112", this + " initViewModel ");
-        }
-        NurseItemViewModel  nurseItemViewModel  = ViewModelProviders.of(getActivity()).get(NurseItemViewModel.class);
+        NurseItemViewModel nurseItemViewModel = ViewModelProviders.of(getActivity()).get(NurseItemViewModel.class);
+        nurseItemViewModel.getMainLiveData().observe(this, new Observer<NurseItem>() {
+            @Override
+            public void onChanged(@Nullable NurseItem nurseItem) {
+                important.clear();
+                important.putAll(nurseItem.important_data);
+                updateFirstData();
+            }
+        });
+//        nurseItemViewModel.getUnMainData().observe(this, nurseItems -> {
+//            secNurseItems = nurseItems;
+//            updateRecycle();
+//        });
 
-        if (LogLevel.LOG3) {
-            VLog.i("20181112", this + "----------- nurseItemViewModel " + nurseItemViewModel);
-        }
-        nurseItemViewModel.getMainData().observe(this, nurseItems -> {
-            if (LogLevel.LOG3) {
-                VLog.i("20181112", this + " getMainData ");
-            }
-            mNurseItems = nurseItems;
-            updateFirstData();
-        });
-        nurseItemViewModel.getUnMainData().observe(this, nurseItems -> {
-
-            if (LogLevel.LOG3) {
-                VLog.i("20181112", this + " getUnMainData ");
-            }
-            secNurseItems = nurseItems;
-            updateRecycle();
-        });
-
-        nurseItemViewModel.getDutyDoctor().observe(NursePage.this, dutyDoc -> {
-            if (LogLevel.LOG3) {
-                VLog.i("20181112", this + " getDutyDoctor ");
-            }
-            mDutyDoc = dutyDoc;
-            updateDutyDoc();
-        });
-        nurseItemViewModel.getChangeBed().observe(this, changeBeds -> {
-            if (LogLevel.LOG3) {
-                VLog.i("20181112", this + " getChangeBed ");
-            }
-            mBed = changeBeds;
-            updateChangeBed();
-        });
-
-        nurseItemViewModel.getNote().observe(this, notes -> {
-            if (LogLevel.LOG3) {
-                VLog.i("20181112", this + " getNote ");
-            }
-            mNote = notes;
-            updateNote();
-        });
+//        nurseItemViewModel.getDutyDoctor().observe(NursePage.this, dutyDoc -> {
+//            mDutyDoc = dutyDoc;
+//            updateDutyDoc();
+//        });
+//        nurseItemViewModel.getChangeBed().observe(this, changeBeds -> {
+//            mBed = changeBeds;
+//            updateChangeBed();
+//        });
+//
+//        nurseItemViewModel.getNote().observe(this, notes -> {
+//            mNote = notes;
+//            updateNote();
+//        });
     }
 
 
@@ -315,24 +304,28 @@ public class NursePage extends HeadPage {
      * viewpager 初始化第一项数据区域（重要数据区域）
      */
     @NonNull
-    private List<NurseItem> mNurseItems = new ArrayList<>();
+    TreeMap<P_NurseItem, LinkedList<NurseItem.NurseItemInterface>> important = Maps.newTreeMap();
+    //    private List<NurseItem123> mNurseItem123s = new ArrayList<>();
     PagerAdapter mPagerAdapter;
     List<NurseMainDataView> mNurseMainDataView = new ArrayList<>();
 
     private void updateFirstData() {
         MenuTabLayout menuTabLayout = mRootView.findViewById(R.id.fragment_home_menutab);
         if (mPagerAdapter == null || menuTabLayout.viewPager.getAdapter() == null) {
+            for (int i = 0; i < important.size(); i++) {
+                mNurseMainDataView.add(new NurseMainDataView(getActivity()));
+            }
             mPagerAdapter = new ViewPageAdapter();
             menuTabLayout.viewPager.setAdapter(mPagerAdapter);
             menuTabLayout.tablayout.setupWithViewPager(menuTabLayout.viewPager);
         } else {
-            int rest = Math.abs(mNurseMainDataView.size() - mNurseItems.size());
-            if (mNurseMainDataView.size() > mNurseItems.size()) {
-                for (int i = 0; i < rest; i++) {
+            int rest = mNurseMainDataView.size() - important.size();
+            if (rest > 0) {
+                for (int i = 0; i < Math.abs(rest); i++) {
                     mNurseMainDataView.remove(i);
                 }
-            } else if (mNurseMainDataView.size() < mNurseItems.size()) {
-                for (int i = 0; i < rest; i++) {
+            } else if (rest < 0) {
+                for (int i = 0; i < Math.abs(rest); i++) {
                     mNurseMainDataView.add(new NurseMainDataView(getActivity()));
                 }
             }
@@ -352,7 +345,7 @@ public class NursePage extends HeadPage {
         @NonNull
         @Override
         public Object instantiateItem(@NonNull ViewGroup view, int position) {
-            mNurseMainDataView.get(position).setDataShow(mNurseItems.get(position).getPeriodItems());
+            mNurseMainDataView.get(position).setDataShow(getTreeMap(position, important));
             view.addView(mNurseMainDataView.get(position));
             return mNurseMainDataView.get(position);
         }
@@ -369,7 +362,13 @@ public class NursePage extends HeadPage {
 
         @Override
         public CharSequence getPageTitle(int position) {
-            return mNurseItems.get(position).getName();
+            int pos = 0;
+            for (P_NurseItem key : important.keySet()) {
+                if (pos == position)
+                    return key.getItemName();
+                pos++;
+            }
+            return "标题无";
         }
     }
 
@@ -418,7 +417,7 @@ public class NursePage extends HeadPage {
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
             View view = NursePage.this.mInflater.inflate(R.layout.nurse_menu_item, viewGroup, false);
-            FrameLayout frameLayout= view.findViewById(R.id.menu_item_content);
+            FrameLayout frameLayout = view.findViewById(R.id.menu_item_content);
             frameLayout.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
@@ -441,5 +440,16 @@ public class NursePage extends HeadPage {
         public int getItemCount() {
             return secNurseItems.size();
         }
+    }
+
+
+    private List getTreeMap(int position, TreeMap<P_NurseItem, LinkedList<NurseItem.NurseItemInterface>> treeMap) {
+        int pos = 0;
+        for (LinkedList<NurseItem.NurseItemInterface> value : treeMap.values()) {
+            if (pos == position)
+                return value;
+            pos++;
+        }
+        return null;
     }
 }

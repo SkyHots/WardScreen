@@ -13,7 +13,7 @@ import java.util.List;
  * date:2018/11/5
  * des:
  */
-public class NurseItem extends AbsKeyPojo<String> implements Serializable {
+public class NurseItem123 extends AbsKeyPojo<String> implements Serializable {
     @Override
     public String getID() {
         return ItemID;

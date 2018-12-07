@@ -9,6 +9,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
 
 import io.realm.RealmModel;
+import io.realm.RealmResults;
+import io.realm.annotations.LinkingObjects;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 
@@ -59,6 +61,9 @@ public class P_NurseItemSub implements RealmModel, Initialization, IJsonPojo, Se
     @JsonProperty
     private boolean IsOrderbySign;//按有标记的排序标识
 
+    @LinkingObjects("itemSubs")
+    private final RealmResults<P_NurseItem> owners = null;
+
 
     public String getOfficeID() {
         return OfficeID;
@@ -73,7 +78,7 @@ public class P_NurseItemSub implements RealmModel, Initialization, IJsonPojo, Se
     }
 
     public String getPeriodName() {
-        return PeriodName;
+        return PeriodName != null ? PeriodName : " ";
     }
 
     public String getPeriodType() {

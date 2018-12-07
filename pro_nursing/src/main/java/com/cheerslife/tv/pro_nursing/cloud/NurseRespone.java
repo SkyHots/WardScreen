@@ -1,7 +1,7 @@
 package com.cheerslife.tv.pro_nursing.cloud;
 
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.tv.pro_nursing.pojos.NurseItem;
+import com.cheerslife.tv.pro_nursing.pojos.NurseItem123;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
@@ -14,6 +14,6 @@ public interface NurseRespone {
 
     class NurseItemRes extends RCRespone {
         @JsonProperty
-        public List<NurseItem> DATA;
+        public List<NurseItem123> DATA;
     }
 }

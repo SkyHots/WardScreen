@@ -3,32 +3,50 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingEnd="9dp"
-    android:paddingStart="9dp">
+    android:paddingStart="2dp"
+    android:paddingEnd="3dp">
 
     <RelativeLayout
-        android:layout_width="65dp"
+        android:layout_width="55dp"
         android:layout_height="match_parent"
         android:layout_gravity="center_vertical|start"
-        android:layout_marginEnd="19dp">
+        android:layout_marginEnd="9dp">
 
         <TextView
             android:id="@+id/maindata_item_name"
-            android:layout_width="wrap_content"
+            android:layout_width="45dp"
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
             android:textColor="@color/libcom_theme_titlebarbg_cheers_skin"
-            android:textSize="12sp" />
+            android:textSize="10sp" />
+
+        <com.cheerslife.lib_common.view.CircleTextView
+            android:id="@+id/maindata_item_total"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:gravity="center"
+            android:textColor="@color/libui_White"
+            android:textSize="8sp" />
     </RelativeLayout>
 
-    <LinearLayout
+    <GridLayout
         android:id="@+id/maindata_item_layout"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_weight="1"
+        android:columnCount="6" />
 
-        <!--<include layout="@layout/nurse_home_maindata_item_single"></include>-->
-    </LinearLayout>
-
+    <com.cheerslife.lib_common.view.CircleTextView
+        android:id="@+id/maindata_item_circletv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:gravity="center"
+        android:padding="2dp"
+        android:textColor="@color/libcom_theme_titlebarbg_cheers_skin"
+        android:textSize="6sp"
+        android:visibility="gone" />
 </LinearLayout>

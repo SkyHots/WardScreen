@@ -26,7 +26,15 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(OfficeID + HISBedNo).hashCode();
+        orderindex = (short) params[0];
     }
+
+    private short orderindex;//服务端返回集合默认顺序
+
+    public short getOrderindex() {
+        return orderindex;
+    }
+
     @JsonProperty
     private String OfficeID;//OfficeID
     @JsonProperty
