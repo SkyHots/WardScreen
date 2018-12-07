@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="460dp"
+        android:orientation="horizontal"
+        android:paddingStart="7dp"
+        android:paddingEnd="7dp">
+
+        <android.support.v7.widget.RecyclerView
+            android:id="@+id/fragment_nudoc_recyc"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="5.345"
+            android:overScrollMode="never" />
+
+        <View
+            android:layout_width="7dp"
+            android:layout_height="5dp" />
+
+        <ScrollView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fadingEdge="none"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/fragment_nudoc_dutycontainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+
+
+    </LinearLayout>
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="29dp"
+        android:layout_marginTop="9dp"
+        android:background="@color/libcom_theme_menuecontentbg_cheers_skin"
+        android:gravity="center_vertical">
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="572" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/nudoc_selector_filter"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="#0F8DCF"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="10" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/nudoc_selector_filter"
+            android:gravity="center"
+            android:textColor="@color/libui_text004"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="10" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/nudoc_selector_filter"
+            android:gravity="center"
+            android:textColor="@color/libui_text004"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="10" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/nudoc_selector_filter"
+            android:gravity="center"
+            android:textColor="@color/libui_text004"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="10" />
+
+        <TextView
+            android:layout_width="34dp"
+            android:layout_height="17dp"
+            android:background="@drawable/nudoc_selector_filter"
+            android:gravity="center"
+            android:textColor="@color/libui_text004"
+            android:textSize="9sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="572" />
+    </LinearLayout>
+</LinearLayout>

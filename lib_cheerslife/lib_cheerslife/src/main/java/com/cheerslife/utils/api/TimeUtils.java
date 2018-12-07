@@ -1,0 +1,153 @@
+package com.cheerslife.utils.api;
+
+import android.text.format.DateUtils;
+
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * Author:rent
+ * date:2018/10/31
+ * des:
+ */
+public final class TimeUtils {
+    public static final SimpleDateFormat SDF_DEFAULT = new SimpleDateFormat(
+            "yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+    public static final SimpleDateFormat SDF_DATE = new SimpleDateFormat(
+            "yyyy-MM-dd", Locale.getDefault());
+    public static final SimpleDateFormat SDF_DATE_2 = new SimpleDateFormat(
+            "yyyy/MM/dd", Locale.getDefault());
+    public static final SimpleDateFormat SDF_TIME = new SimpleDateFormat(
+            "HH:mm:ss", Locale.getDefault());
+    public static final SimpleDateFormat SDF_HOUR_MINITES = new SimpleDateFormat(
+            "HH:mm", Locale.getDefault());
+    public static final SimpleDateFormat SDF_SECONDS = new SimpleDateFormat(
+            "ss", Locale.getDefault());
+
+    public static String format(Date date, SimpleDateFormat format) {
+        try {
+            return format.format(date);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+
+    public static long getNowTime() {
+        ///return Calendar.getInstance().getTimeInMillis();
+        //return new Date().getTime();
+        return System.currentTimeMillis();//速度最快
+    }
+
+    public static String getNowFormatTime(SimpleDateFormat format) {
+        return format.format(getNowTime());
+    }
+
+    public static int getWeekFronDay(String datetime) {
+        Calendar cal = Calendar.getInstance(); // 获得一个日历
+        Date datet = null;
+        try {
+            datet = SDF_DATE.parse(datetime);
+            cal.setTime(datet);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        String week = getWeek(cal);
+        if ("星期一".equalsIgnoreCase(week))
+            return 1;
+        else if ("星期二".equalsIgnoreCase(week))
+            return 2;
+        else if ("星期三".equalsIgnoreCase(week))
+            return 3;
+        else if ("星期四".equalsIgnoreCase(week))
+            return 4;
+        else if ("星期五".equalsIgnoreCase(week))
+            return 5;
+        else if ("星期六".equalsIgnoreCase(week))
+            return 6;
+        else
+            return 7;
+    }
+
+    public static String getNowWeek() {
+//        Date date = new Date();
+//        SimpleDateFormat dateFm = new SimpleDateFormat("EEEE", Locale.getDefault());//EEEE代表星期，如“星期四”；MMMM代表中文月份，如“七月”；MM代表月份，如“07”；yyyy代表年份，
+//        return dateFm.format(date);
+        Calendar now = Calendar.getInstance();
+        return getWeek(now);
+    }
+
+    private static String getWeek(Calendar calendar) {
+        boolean isFirstSunday = (calendar.getFirstDayOfWeek() == Calendar.SUNDAY);
+        int weekDay = calendar.get(Calendar.DAY_OF_WEEK);
+        if (isFirstSunday) {
+            weekDay = weekDay - 1;
+            if (weekDay == 0) {
+                weekDay = 7;
+            }
+        }
+        String week = null;
+        switch (weekDay) {
+            case 1:
+                week = new String("星期一");
+                break;
+            case 2:
+                week = new String("星期二");
+                break;
+            case 3:
+                week = new String("星期三");
+                break;
+            case 4:
+                week = new String("星期四");
+                break;
+            case 5:
+                week = new String("星期五");
+                break;
+            case 6:
+                week = new String("星期六");
+                break;
+            case 7:
+                week = new String("星期日");
+                break;
+            default:
+                Date date = new Date();
+                SimpleDateFormat dateFm = new SimpleDateFormat("EEEE", Locale.getDefault());//EEEE代表星期，如“星期四”；MMMM代表中文月份，如“七月”；MM代表月份，如“07”；yyyy代表年份，
+                week = dateFm.format(date);
+                break;
+        }
+        return week;
+    }
+
+
+    /**
+     * 判断是不是今天日期
+     */
+    public static boolean isToday(String timeInMillis) throws ParseException {
+        Date date = SDF_DATE.parse(timeInMillis);
+        return DateUtils.isToday(date.getTime());
+    }
+
+    public static boolean isToday(long timeInMillis) {
+        return DateUtils.isToday(timeInMillis);
+    }
+
+
+    public static short getAge(Date birthDay) {
+        Calendar cal = Calendar.getInstance();
+        if (cal.before(birthDay)) {
+            throw new IllegalArgumentException(
+                    "The birthDay is before Now.It's unbelievable!");
+        }
+        short yearNow = (short) cal.get(Calendar.YEAR);
+        cal.setTime(birthDay);
+
+        short yearBirth = (short) cal.get(Calendar.YEAR);
+        short age = (short) (yearNow - yearBirth);
+        return age > 0 ? age : 0;
+    }
+
+}

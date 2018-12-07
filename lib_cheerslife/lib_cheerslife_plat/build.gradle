@@ -1,0 +1,40 @@
+apply plugin: 'com.android.library'
+apply plugin: 'realm-android'
+android {
+    compileSdkVersion build_versions.targetSdk
+
+
+
+    defaultConfig {
+        minSdkVersion 19
+        targetSdkVersion build_versions.targetSdk
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility 1.8
+        targetCompatibility 1.8
+    }
+
+    resourcePrefix 'libplat_'
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+
+
+    api 'com.squareup.retrofit2:retrofit:2.4.0'
+    implementation project(path: ':lib_cheerslife')
+    implementation 'com.squareup.retrofit2:converter-jackson:2.4.0'
+}

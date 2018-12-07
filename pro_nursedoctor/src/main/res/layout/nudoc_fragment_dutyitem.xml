@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.cheerslife.tv.pro_nursedoc.view.GroupMenuLinear xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fragment_nudoc_hotlinear"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    app:libcom_botlevation="false"
+    app:libcom_content_margin="0dp"
+    app:libcom_content_padStart="0dp"
+    app:libcom_content_padEnd="0dp"
+    app:libcom_textmargintop="4dp"
+    app:libcom_textsize="13sp"
+    app:libcom_titlebgcolor="@drawable/nudoc_shape_meue_title_lightgray"
+    app:libcom_titleheight="22dp" />

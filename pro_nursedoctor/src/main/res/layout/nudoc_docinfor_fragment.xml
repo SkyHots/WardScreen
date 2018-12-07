@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/libcom_theme_main_bg_cheers_skin"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginBottom="15dp"
+        android:text="@string/nudoc_docinfor"
+        android:textColor="@color/libui_text001"
+        android:textSize="11sp" />
+
+    <com.cheerslife.tv.pro_nursedoc.view.DoctorInforationMenu
+        android:id="@+id/fragment_nudoc_docinfor"
+        android:layout_width="195dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_marginBottom="15dp"
+        android:orientation="vertical"
+        app:libcom_botlevation="false"
+        app:libcom_content_bg="@color/libui_White"
+        app:libcom_text="@string/nudoc_basicinfo"
+        app:libcom_textcolor="@color/libui_102"
+        app:libcom_textmarginleft="10dp"
+        app:libcom_textmargintop="8dp"
+        app:libcom_textsize="9sp"
+        app:libcom_titlebgcolor="@drawable/nudoc_shape_meue_title"
+        app:libcom_titleheight="25dp" />
+</LinearLayout>
+

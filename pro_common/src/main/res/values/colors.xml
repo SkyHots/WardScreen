@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- divider -->
+    <color name="libcom_common_divide_background">#d2d2d2</color>
+
+    <!-- divider -->
+    <color name="libcom_common_setting_divide_background">#fdf6e7</color>
+    <color name="libcom_common_view_background_pressed">#1A000000</color>
+    <color name="libcom_common_view_background">@color/libui_Transparent</color>
+
+
+
+    <!--护理整体背景颜色-->
+    <color name="libcom_theme_main_bg_cheers_skin">#fff0f0f0</color>
+    <color name="libcom_theme_main_bg_cheers_skin_2">#ffF0F0F1</color>
+    <color name="libcom_theme_main_bg_cheers_skin_3">#ffF0F0F1</color>
+    <color name="libcom_theme_main_bg_cheers_skin_4">#ffF0F0F1</color>
+
+    <!--护理标题栏背景色颜色-->
+    <color name="libcom_theme_titlebarbg_cheers_skin">#ff0086cd</color>
+    <color name="libcom_theme_titlebarbg_cheers_skin_2">#ff5287D5</color>
+    <color name="libcom_theme_titlebarbg_cheers_skin_3">#ffEC6EA3</color>
+    <color name="libcom_theme_titlebarbg_cheers_skin_4">#ff36AB70</color>
+
+    <!--护理标题栏文字背景色颜色-->
+    <color name="libcom_theme_titlebartxt_cheers_skin">#ffffffff</color>
+    <color name="libcom_theme_titlebartxt_cheers_skin_2">@color/libui_White</color>
+    <color name="libcom_theme_titlebartxt_cheers_skin_3">@color/libui_White</color>
+    <color name="libcom_theme_titlebartxt_cheers_skin_4">@color/libui_White</color>
+
+
+    <!--护理标签菜单标题栏背景-->
+    <color name="libcom_theme_menuetitlebg_cheers_skin">#ffE5E5E5</color>
+    <color name="libcom_theme_menuetitlebg_cheers_skin_2">#ffE5E5E5</color>
+    <color name="libcom_theme_menuetitlebg_cheers_skin_3">#ffE5E5E5</color>
+    <color name="libcom_theme_menuetitlebg_cheers_skin_4">#ffE5E5E5</color>
+
+    <!--护理标签菜单标题栏内容颜色-->
+    <color name="libcom_theme_menuecontentbg_cheers_skin">#ffF8F8F8</color>
+    <color name="libcom_theme_menuecontentbg_cheers_skin_2">#ffF8F8F8</color>
+    <color name="libcom_theme_menuecontentbg_cheers_skin_3">#ffF8F8F8</color>
+    <color name="libcom_theme_menuecontentbg_cheers_skin_4">#ffF8F8F8</color>
+
+    <!--护理内容面板颜色-->
+    <color name="libcom_theme_content_cheers_skin">#ff232D48</color>
+    <color name="libcom_theme_content_cheers_skin_2">@color/libui_White</color>
+    <color name="libcom_theme_content_cheers_skin_3">@color/libui_White</color>
+    <color name="libcom_theme_content_cheers_skin_4">@color/libui_White</color>
+
+    <!--分隔线条颜色-->
+    <color name="libcom_split_linecolor">#ffE4E4E4</color>
+    <!--方块面板底色-->
+</resources>

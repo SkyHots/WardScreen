@@ -1,0 +1,16 @@
+<resources>
+    <string name="edu_app_name">pro_education</string>
+
+    <string name="edu_hot">热门</string>
+
+    <string name="edu_filter_all">ALL</string>
+    <string name="edu_filter_doc">DOC</string>
+    <string name="edu_filter_ppt">PPT</string>
+    <string name="edu_filter_pdf">PDF</string>
+    <string name="edu_filter_video">视频</string>
+
+    <string name="edu_uploader">上传者: &#160;</string>
+    <string name="edu_clickrate">点击量: &#160;</string>
+    <string name="edu_downrate">下载量: &#160;</string>
+    <string name="edu_uploader_time">上传时间: &#160;</string>
+</resources>

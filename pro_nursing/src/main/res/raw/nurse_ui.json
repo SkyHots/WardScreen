@@ -1,0 +1,18 @@
+{
+  "main": "MainForm",
+  "forms": [
+    {
+      "id": "NurseForm",
+      "homePage": "Home",
+      "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
+    }
+  ],
+  "menus": [],
+  "pages": [
+    {
+      "id": "Home",
+      "name": "澈蓝临床信息导航",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    }
+  ]
+}

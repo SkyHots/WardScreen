@@ -1,0 +1,20 @@
+package com.cheerslife.lib_common.io.clouds.pojos;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+/**
+ * Author:rent
+ * date:2018/11/5
+ * des:
+ */
+public class RCRequest {
+    @JsonProperty
+    public String officeID;
+
+    @JsonProperty
+    private String Token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJMaWZlU2NyZWVuX0FkbWluXzAyNTciLCJqdGkiOiI0MDY3MDVkOC0wNzAyLTQ2OGItOGFkNS03MDhkMzhjY2Q5N2MiLCJpYXQiOjE1MzQ4NDUwNjIsIm5iZiI6MTUzNDg0MTQ2MiwiZXhwIjoxNTM0ODQ1MDYyLCJpc3MiOiJDaGVlcnNMaWZlIiwiYXVkIjoiTGlmZVNjcmVlbiJ9.JeB3BkHI5woDMQcO3mt-Av988sZKkICnHDaXhxPfMH4";
+
+    public RCRequest(String officeID) {
+        this.officeID = officeID;
+    }
+}

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingEnd="7dp"
+    android:paddingStart="7dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginBottom="6.5dp"
+        android:orientation="horizontal">
+
+        <!--重要数据显示区域-->
+        <com.cheerslife.lib_common.view.MenuTabLayout
+            android:id="@+id/fragment_home_menutab"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical" />
+
+
+        <View
+            android:layout_width="6dp"
+            android:layout_height="1px" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear
+                android:id="@+id/fragment_home_doc"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                app:libcom_text="@string/nurse_home_doctoronduty"
+                app:libcom_titlebgcolor="@drawable/nurse_shape_meue_title_green" />
+
+            <View
+                android:layout_width="6dp"
+                android:layout_height="1px" />
+
+            <com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear
+                android:id="@+id/fragment_home_bed"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                app:libcom_text="@string/nurse_home_changebed"
+                app:libcom_titlebgcolor="@drawable/nurse_shape_meue_title_purplishred" />
+
+            <View
+                android:layout_width="6dp"
+                android:layout_height="1px" />
+
+            <com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear
+                android:id="@+id/fragment_home_note"
+                android:layout_width="7dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.975"
+                android:orientation="vertical"
+                app:libcom_text="@string/nurse_home_note"
+                app:libcom_titlebgcolor="@drawable/nurse_shape_meue_title_orange" />
+
+
+        </LinearLayout>
+
+
+    </LinearLayout>
+
+    <android.support.v7.widget.RecyclerView
+        android:id="@+id/fragment_home_recyc"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:overScrollMode="never" />
+</LinearLayout>

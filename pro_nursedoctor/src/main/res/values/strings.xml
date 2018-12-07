@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nudoc_app_name">pro_nursedoctor</string>
+    <string name="nudoc_docinfor">个人信息</string>
+    <string name="nudoc_patient_plan">病患/计划</string>
+    <string name="nudoc_arrange">排班</string>
+
+    <string name="nudoc_docname">姓名:</string>
+    <string name="nudoc_docoffice">科室:</string>
+    <string name="nudoc_sex">性别:</string>
+    <string name="nudoc_pos">职称:</string>
+    <string name="nudoc_borth">出生年月:</string>
+    <string name="nudoc_worktime">入职时间:</string>
+    <string name="nudoc_work">职务:</string>
+    <string name="nudoc_nation">民族:</string>
+    <string name="nudoc_edu">学厉:</string>
+    <string name="nudoc_level">层级:</string>
+
+    <string name="nudoc_basicinfo">基本信息</string>
+
+    <string name="nudoc_mygroup">我的分组:</string>
+    <string name="nudoc_bendtotal">管床病人总数:</string>
+    <string name="nudoc_todayin">今日入院:</string>
+    <string name="nudoc_todayout">今日出院:</string>
+    <string name="nudoc_todayopt">今日手术:</string>
+
+    <string name="nudoc_beddoctor">管床医生: </string>
+    <string name="nudoc_week1">星期一</string>
+    <string name="nudoc_week2">星期二</string>
+    <string name="nudoc_week3">星期三</string>
+    <string name="nudoc_week4">星期四</string>
+    <string name="nudoc_week5">星期五</string>
+    <string name="nudoc_week6">星期六</string>
+    <string name="nudoc_week7">星期天</string>
+
+</resources>

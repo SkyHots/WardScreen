@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingStart="1dp">
+
+    <TextView
+        android:id="@+id/item_bed_oldbed"
+        android:layout_width="50dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="11dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:lines="1"
+        android:textColor="@color/libui_text003"
+        android:textSize="12sp" />
+
+
+    <com.cheerslife.ui.view.IconTextView
+        android:layout_width="wrap_content"
+        android:layout_height="30dp"
+        android:text="@string/libui_change"
+        android:gravity="center"
+        android:textColor="@color/libui_bg203"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/item_bed_newbed"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginStart="15dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:lines="1"
+        android:textColor="@color/libui_text003"
+        android:textSize="12sp" />
+
+
+</LinearLayout>

@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/pat_patientmenu_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="21dp">
+
+        <TextView
+            android:id="@+id/patientitem_num"
+            android:layout_width="35dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/pat_patientmenu_bg_headtxt"
+            android:gravity="center"
+            android:textColor="@color/libui_White"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/patientitem_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:textColor="@color/libui_text003"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="#E6E5E5" />
+
+    <TextView
+        android:id="@+id/patientitem_age"
+        android:layout_width="wrap_content"
+        android:layout_height="17dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="4dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:lines="1"
+        android:textColor="@color/libui_text004"
+        android:textSize="8sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="#E6E5E5" />
+
+    <TextView
+        android:id="@+id/patientitem_desc"
+        android:layout_width="wrap_content"
+        android:layout_height="19dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="4dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:lines="1"
+        android:textColor="@color/libui_text004"
+        android:textSize="8sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="#E6E5E5" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:layout_marginBottom="2dp"
+            android:text="@string/pat_lot_risk"
+            android:textColor="@color/libui_text004"
+            android:textSize="7sp" />
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:columnCount="5"
+            android:rowCount="2">
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:text="@string/libui_drop"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:text="@string/libui_drop"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:text="@string/libui_heart"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:text="@string/libui_mattress"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:text="@string/libui_temp"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_marginTop="3dp"
+                android:text="@string/libui_palm"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_marginTop="3dp"
+                android:text="@string/libui_smile"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_marginTop="3dp"
+                android:text="@string/libui_tumble"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_marginTop="3dp"
+                android:text="@string/libui_fund"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_marginTop="3dp"
+                android:text="@string/libui_critically"
+                android:textColor="#636363"
+                android:textSize="12sp" />
+
+        </GridLayout>
+    </LinearLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="13dp"
+        android:layout_marginStart="2dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginEnd="2dp"
+        android:layout_marginBottom="5dp"
+        android:background="@color/libui_bg205"
+        android:paddingStart="2dp">
+
+        <TextView
+            android:id="@+id/patientitem_iot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:ellipsize="end"
+            android:lines="1"
+            android:textColor="@color/libui_text002"
+            android:textSize="7sp" />
+
+        <com.cheerslife.ui.view.IconTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="3dp"
+            android:text="@string/libui_rightbtn"
+            android:textColor="@color/libui_White"
+            android:textSize="6sp" />
+    </RelativeLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="#E6E5E5" />
+
+    <TextView
+        android:id="@+id/patientitem_type"
+        android:layout_width="wrap_content"
+        android:layout_height="17dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="4dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:lines="1"
+        android:textColor="@color/libui_text003"
+        android:textSize="8sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1px"
+        android:background="#E6E5E5" />
+
+    <TextView
+        android:id="@+id/patientitem_doc"
+        android:layout_width="wrap_content"
+        android:layout_height="19dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="4dp"
+        android:gravity="center_vertical"
+        android:ellipsize="end"
+        android:lines="1"
+        android:textColor="@color/libui_text004"
+        android:textSize="8sp" />
+</LinearLayout>

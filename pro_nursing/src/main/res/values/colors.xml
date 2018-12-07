@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--菜单栏按钮默认背景1色-->
+    <color name="nurse_menue_bg_nopress_cheers_skin">#ff182237</color>
+    <color name="nurse_menue_bg_nopress_cheers_skin_2">#ffDCE3EC</color>
+    <color name="nurse_menue_bg_nopress_cheers_skin_3">#ffFCF0F4</color>
+    <color name="nurse_menue_bg_nopress_cheers_skin_4">#ffE9F3EE</color>
+    <!--菜单栏按钮默认文字色-->
+    <color name="nurse_menue_txt_nopress_cheers_skin">#ff525CB2</color>
+    <color name="nurse_menue_txt_nopress_cheers_skin_2">#ff2B5AA0</color>
+    <color name="nurse_menue_txt_nopress_cheers_skin_3">#ffC3505D</color>
+    <color name="nurse_menue_txt_nopress_cheers_skin_4">#ff626C4D</color>
+
+    <!--菜单栏按钮按压背景色-->
+    <color name="nurse_menue_bg_pressing_cheers_skin">#ff3A4784</color>
+    <color name="nurse_menue_bg_pressing_cheers_skin_2">#ff3E68A8</color>
+    <color name="nurse_menue_bg_pressing_cheers_skin_3">#ffEC6EA3</color>
+    <color name="nurse_menue_bg_pressing_cheers_skin_4">#ff36AB70</color>
+    <!--菜单栏按钮按压文字色-->
+    <color name="nurse_menue_txt_pressing_cheers_skin">#ffFFFFFF</color>
+    <color name="nurse_menue_txt_pressing_cheers_skin_2">#ffFFFFFF</color>
+    <color name="nurse_menue_txt_pressing_cheers_skin_3">#ffFFFFFF</color>
+    <color name="nurse_menue_txt_pressing_cheers_skin_4">#ffFFFFFF</color>
+</resources>

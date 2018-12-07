@@ -1,0 +1,94 @@
+{
+  "main": "MainForm",
+  "forms": [
+    {
+      "id": "MainForm",
+      "homePage": "HomePage",
+      "canFinish": false,
+      "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
+    }
+  ],
+  "menus": [],
+  "pages": [
+    {
+      "id": "HomePage",
+      "name": "澈蓝临床信息导航0",
+      "clazz": "com.cheerslife.tv.ui.HomePage"
+    },
+    {
+      "id": "NursePage0",
+      "name": "澈蓝临床信息导航0",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    },
+    {
+      "id": "EduPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduPage"
+    },
+    {
+      "id": "EduOfficeShowPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduOfficeShowPage"
+    },
+    {
+      "id": "NuDocPage",
+      "name": "护理中心",
+      "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocPage"
+    },
+    {
+      "id": "NuDocInformationPage",
+      "name": "护理中心",
+      "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocInformationPage"
+    },
+    {
+      "id": "PatientPage",
+      "name": "病患一览",
+      "clazz": "com.cheerslife.tv.pro_patient.page.PatientHomePage"
+    },
+    {
+      "id": "PatientDetailPage",
+      "name": "病患详情页",
+      "clazz": "com.cheerslife.tv.pro_patient.page.PatientDetailPage"
+    },
+    {
+      "id": "NursePage2",
+      "name": "澈蓝临床信息导航2",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    },
+    {
+      "id": "NursePage3",
+      "name": "澈蓝临床信息导航3",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    },
+    {
+      "id": "SettingMainPage",
+      "name": "屏保设置",
+      "clazz": "com.cheerslife.tv.pro_setting.page.SettingMainPage"
+    },
+    {
+      "id": "NursePage5",
+      "name": "澈蓝临床信息导航5",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    },
+    {
+      "id": "NursePage6",
+      "name": "澈蓝临床信息导航6",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    },
+    {
+      "id": "NursePage7",
+      "name": "澈蓝临床信息导航7",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    },
+    {
+      "id": "NursePage4",
+      "name": "澈蓝临床信息导航8",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    },
+    {
+      "id": "NursePage9",
+      "name": "澈蓝临床信息导航9",
+      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
+    }
+  ]
+}

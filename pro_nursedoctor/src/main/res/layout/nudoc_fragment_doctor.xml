@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/libcom_theme_main_bg_cheers_skin"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="105dp"
+        android:layout_height="match_parent"
+        android:background="#fff8f8f8"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="147dp"
+            android:background="@color/libui_102"
+            android:orientation="vertical">
+
+            <com.cheerslife.lib_common.view.RoundImageView
+                android:id="@+id/doctor_headurl"
+                android:layout_width="81dp"
+                android:layout_height="81dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="11dp"
+                android:scaleType="centerCrop"
+                app:libcom_radius="5dp"
+                app:libcom_type="round" />
+
+            <TextView
+                android:id="@+id/doctor_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/doctor_position"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="2dp"
+                android:textColor="#c9d1dc"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/doctor_index1"
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:gravity="center"
+            android:text="@string/nudoc_docinfor"
+            android:textColor="@color/libui_text002"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/doctor_index2"
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:text="@string/nudoc_patient_plan"
+            android:textColor="@color/libui_text002"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/doctor_index3"
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:text="@string/nudoc_arrange"
+            android:textColor="@color/libui_text002"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/fragment_nudoc"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp" />
+</LinearLayout>

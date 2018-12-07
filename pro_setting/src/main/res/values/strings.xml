@@ -1,0 +1,19 @@
+<resources>
+    <string name="set_LockScreen">锁屏设置</string>
+    <string name="set_ScreenProtect">屏保设置</string>
+    <string name="set_ScreenProtect_Text">大屏在30分钟内无任何操作，将在12:00与24:00开启15分钟屏幕保护</string>
+    <string name="set_LockScreen_Text">大屏在30分钟内无任何操作后开启锁屏</string>
+    <string name="set_LockScreen_SetPass_Text">设置密码:</string>
+    <string name="set_LockScreen_SaveSuccess">保存成功</string>
+    <string name="set_LockScreen_SaveFile">保存失败</string>
+
+    <string name="set_LockScreen_Delete">\ue96f</string><!--删除-->
+    <string name="set_LockScreen_Notarize">\ue940</string><!--保存-->
+    <string name="set_LockScreen_Eye">\ue97c</string><!--不显示密码-->
+    <string name="set_LockScreen_Eye_Show">\ue986</string><!--显示密码-->
+    <string name="set_ScreenSave_Preview">\ue947</string><!--预览-->
+    <string name="set_ScreenSave_Preview_Left">\ue98e</string><!--一个图片-->
+    <string name="set_ScreenSave_Preview_Right">\ue98f</string><!--一个图片-->
+    <string name="set_ScreenSave_Preview_Cancel">\ue995</string><!--取消-->
+    <string name="set_ScreenSave_Preview_Choose">\ue9a3</string><!--选中-->
+</resources>
