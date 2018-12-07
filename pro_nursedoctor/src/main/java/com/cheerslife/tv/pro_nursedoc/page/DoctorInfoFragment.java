@@ -89,6 +89,7 @@ public class DoctorInfoFragment extends Fragment {
         docinfo_content_nation.setText(nuDoctor.nurse.getNation());
         docinfo_content_edu.setText(" ");
         docinfo_content_level.setText(nuDoctor.nurse.getLevel());
+
     }
 
 }

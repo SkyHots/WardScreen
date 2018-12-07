@@ -1,10 +1,7 @@
 package com.cheerslife.tv.pro_nursedoc.view;
 
 import android.content.Context;
-<<<<<<< HEAD
-=======
 import android.graphics.Color;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 import android.graphics.drawable.shapes.RoundRectShape;
 import android.graphics.drawable.shapes.Shape;
 import android.support.annotation.Nullable;
@@ -24,14 +21,6 @@ import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.pojos.NuDoctor;
 import com.cheerslife.lib_common.view.MenuCustomLinear;
 import com.cheerslife.lib_common.view.RoundImageView;
-<<<<<<< HEAD
-import com.cheerslife.tv.pro_nursedoc.R;
-import com.cheerslife.tv.pro_nursedoc.page.NuDocPage;
-import com.cheerslife.tv.pro_nursedoc.pojos.DutyGroup;
-import com.cheerslife.utils.api.DisplayUtils;
-
-import java.util.List;
-=======
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.tv.pro_nursedoc.page.NuDocPage;
@@ -42,7 +31,6 @@ import com.cheerslife.utils.api.DisplayUtils;
 
 import java.util.List;
 import java.util.Set;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 
 /**
  * Author:rent

@@ -4,10 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
-<<<<<<< HEAD
-=======
 import com.fasterxml.jackson.annotation.JsonProperty;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 
 import java.io.Serializable;
 
@@ -29,17 +26,6 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(OfficeID + HISBedNo).hashCode();
-<<<<<<< HEAD
-    }
-
-    private String OfficeID;//OfficeID
-    private String HISBedNo;//HIS床位编号
-    private String BedNo;//科床号
-    private short BedStatus;//床位状态
-    private String BedType;//床位类型
-    private boolean BedAdded;//是否加床
-    private String Commentary;//注释
-=======
         orderindex = (short) params[0];
     }
 
@@ -64,7 +50,6 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     @JsonProperty
     private String Commentary;//注释
     @JsonProperty
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
     private short Order;//床位排序
 
     public String getOfficeID() {
@@ -76,11 +61,7 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     }
 
     public String getBedNo() {
-<<<<<<< HEAD
-        return BedNo;
-=======
         return BedNo != null ? BedNo : " ";
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
     }
 
     public short getBedStatus() {

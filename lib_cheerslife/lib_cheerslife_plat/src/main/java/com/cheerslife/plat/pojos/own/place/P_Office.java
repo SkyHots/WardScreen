@@ -4,32 +4,14 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
-<<<<<<< HEAD
-
-import java.io.Serializable;
-=======
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 
 import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
-<<<<<<< HEAD
-
-/**
- * Author:rent
- * date:2018/11/26
- * des:
- */@RealmClass
-public class P_Office implements RealmModel,Initialization, IJsonPojo, Serializable {
-
-    @PrimaryKey
-    private int UUID;
-
-=======
 import io.realm.annotations.RealmModule;
 
 /**
@@ -46,25 +28,11 @@ public class P_Office implements RealmModel, Initialization, IJsonPojo, Serializ
         return UUID;
     }
 
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(OfficeID).hashCode();
     }
 
-<<<<<<< HEAD
-    private
-    String OfficeID;//科室编号
-    private String OfficeName;//科室名称
-    private String SpellNo;//拼音码
-    private String HISID;//HIS编号
-    private String HISOffice;//HIS名称
-    private short BedAmount;//床位数
-    private String OfficeType;//科室类别
-    private String DepartmentType;//部门类型
-    private boolean IsSpecial;//是否特殊科室
-    private String OperatorID;//操作员编号
-=======
     @JsonProperty
     private String OfficeID;
     @JsonProperty
@@ -85,7 +53,6 @@ public class P_Office implements RealmModel, Initialization, IJsonPojo, Serializ
     private boolean IsSpecial;
     @JsonProperty
     private String OperatorID;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 
 
     public String getOfficeID() {
@@ -93,11 +60,7 @@ public class P_Office implements RealmModel, Initialization, IJsonPojo, Serializ
     }
 
     public String getOfficeName() {
-<<<<<<< HEAD
-        return OfficeName;
-=======
         return OfficeName != null ? OfficeName : " ";
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
     }
 
     public String getSpellNo() {
@@ -131,8 +94,6 @@ public class P_Office implements RealmModel, Initialization, IJsonPojo, Serializ
     public String getOperatorID() {
         return OperatorID;
     }
-<<<<<<< HEAD
-=======
 
     @JsonProperty
     private String CreatedBy;//建人
@@ -166,5 +127,4 @@ public class P_Office implements RealmModel, Initialization, IJsonPojo, Serializ
     }
 
 
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 }

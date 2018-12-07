@@ -42,9 +42,6 @@ import com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear;
 import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
-
-import java.util.ArrayList;
-import java.util.List;
 import com.google.common.collect.Maps;
 
 import java.util.ArrayList;
@@ -322,13 +319,6 @@ public class NursePage extends HeadPage {
             menuTabLayout.viewPager.setAdapter(mPagerAdapter);
             menuTabLayout.tablayout.setupWithViewPager(menuTabLayout.viewPager);
         } else {
-            int rest = Math.abs(mNurseMainDataView.size() - mNurseItems.size());
-            if (mNurseMainDataView.size() > mNurseItems.size()) {
-                for (int i = 0; i < rest; i++) {
-                    mNurseMainDataView.remove(i);
-                }
-            } else if (mNurseMainDataView.size() < mNurseItems.size()) {
-                for (int i = 0; i < rest; i++) {
             int rest = mNurseMainDataView.size() - important.size();
             if (rest > 0) {
                 for (int i = 0; i < Math.abs(rest); i++) {

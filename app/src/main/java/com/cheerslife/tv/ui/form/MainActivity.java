@@ -41,7 +41,6 @@ public class MainActivity extends BaseActivity {
         return FORM_KEY;
     }
 
-    FrameLayout frame;
 
     @Override
     protected void init() {

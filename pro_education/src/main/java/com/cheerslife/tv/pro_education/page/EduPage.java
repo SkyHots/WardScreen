@@ -292,7 +292,6 @@ public class EduPage extends HeadPage {
 
         @Override
         public int getItemCount() {
-
             return recycleEduFileItem_Filter.size();
         }
     }

@@ -1,11 +1,6 @@
 package com.cheerslife.lib_common.io.clouds.pojos;
 
 import com.cheerslife.plat.pojos.ResultCodeManager;
-<<<<<<< HEAD
-import com.cheerslife.pojos.IJsonPojo;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
-=======
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
 import com.cheerslife.plat.pojos.own.P_Nurse;
@@ -31,17 +26,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
 
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 /**
  * Author:rent
  * date:2018/11/5
  * des:
  */
-<<<<<<< HEAD
-public class RCRespone implements IJsonPojo{
-=======
 public class RCRespone implements IJsonPojo {
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
     @JsonProperty
     public Integer CODE;
 
@@ -51,8 +41,6 @@ public class RCRespone implements IJsonPojo {
     public boolean isSuccess() {
         return ResultCodeManager.isSuccessRC(CODE);
     }
-<<<<<<< HEAD
-=======
 
 
     public static class PatientsInfoRes extends RCRespone {
@@ -145,5 +133,4 @@ public class RCRespone implements IJsonPojo {
         public List<P_ThreePlanSchedule> DATA;
     }
 
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 }

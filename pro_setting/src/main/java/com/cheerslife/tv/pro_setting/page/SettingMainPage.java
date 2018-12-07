@@ -250,7 +250,8 @@ public class SettingMainPage extends HeadPage {
             CreateImage(image12, "set_image12.jpg");
             image12.setTag("12");
         }
-
+        if(ChooseScreenSaveImage==null)//2018/12/7 报空指针 rent添加
+            return;
         GetSaveScreenSaveImage(image1, ChooseScreenSaveImage.contains(image1.getTag().toString()));
 
         GetSaveScreenSaveImage(image2, ChooseScreenSaveImage.contains(image2.getTag().toString()));

@@ -1,9 +1,5 @@
 package com.cheerslife.tv.pro_patient.page;
 
-<<<<<<< HEAD
-import com.cheerslife.lib_common.application.BaseFragment;
-import com.cheerslife.tv.pro_patient.R;
-=======
 import android.arch.lifecycle.ViewModelProviders;
 import android.os.Bundle;
 import android.widget.TextView;
@@ -23,7 +19,6 @@ import java.util.TimerTask;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 
 /**
  * Author:rent

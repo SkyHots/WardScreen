@@ -330,8 +330,6 @@ public abstract class StringUtils {
         }
         return new String(source);
     }
-<<<<<<< HEAD
-=======
 
 
     /**
@@ -349,5 +347,4 @@ public abstract class StringUtils {
         }
         return false;
     }
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 }

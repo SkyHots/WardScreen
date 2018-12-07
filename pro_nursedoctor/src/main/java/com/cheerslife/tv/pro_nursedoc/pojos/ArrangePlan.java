@@ -1,11 +1,5 @@
 package com.cheerslife.tv.pro_nursedoc.pojos;
 
-<<<<<<< HEAD
-import com.google.common.collect.Lists;
-
-import java.util.List;
-import java.util.Random;
-=======
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
@@ -18,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 
 /**
  * Author:rent

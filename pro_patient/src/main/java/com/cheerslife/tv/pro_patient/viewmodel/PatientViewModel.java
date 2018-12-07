@@ -8,23 +8,6 @@ import android.support.annotation.NonNull;
 
 import com.cheerslife.APPTAG;
 import com.cheerslife.LogLevel;
-import com.cheerslife.lib_common.pojos.NuDoctor;
-import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
-import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
-import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
-import com.cheerslife.tv.pro_patient.pojos.PatientInfo;
-import com.cheerslife.tv.pro_patient.pojos.PatientListItem;
-import com.cheerslife.utils.VLog;
-import com.google.common.collect.Lists;
-
-import java.util.List;
-
-import io.realm.OrderedCollectionChangeSet;
-import io.realm.OrderedRealmCollectionChangeListener;
-import io.realm.Realm;
-import io.realm.RealmChangeListener;
-import io.realm.RealmModel;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
@@ -220,4 +203,6 @@ public class PatientViewModel extends AbsAndroidViewModel {
         patientDetailMap.put(UUID, livaeData);
         return livaeData;
     }
+
+
 }

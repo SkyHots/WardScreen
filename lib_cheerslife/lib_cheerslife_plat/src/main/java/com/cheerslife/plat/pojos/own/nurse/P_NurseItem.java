@@ -52,7 +52,7 @@ public class P_NurseItem implements RealmModel, Initialization, IJsonPojo, Seria
     @JsonProperty
     private String ColumnNames;//列名称
     @JsonProperty
-    private short ItemType;//项目类别
+    private String ItemType;//项目类别
     @JsonProperty
     private boolean SuccessionFlag;//交接班
     @JsonProperty
@@ -103,7 +103,7 @@ public class P_NurseItem implements RealmModel, Initialization, IJsonPojo, Seria
         return ColumnNames;
     }
 
-    public short getItemType() {
+    public String getItemType() {
         return ItemType;
     }
 

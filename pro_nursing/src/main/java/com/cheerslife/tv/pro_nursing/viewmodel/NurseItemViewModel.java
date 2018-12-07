@@ -6,10 +6,6 @@ import android.content.Context;
 import android.support.annotation.NonNull;
 
 import com.cheerslife.LogLevel;
-<<<<<<< HEAD
-import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
-import com.cheerslife.plat.Plat;
-=======
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
@@ -24,28 +20,18 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.cloud.INurseClouder;
 import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.tv.pro_nursing.cloud.NurseRespone;
-<<<<<<< HEAD
-import com.cheerslife.tv.pro_nursing.pojos.NurseItem;
-=======
 import com.cheerslife.tv.pro_nursing.pojos.NurseItem123;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 import com.cheerslife.tv.pro_nursing.pojos.NurseSubItem;
 import com.cheerslife.tv.pro_nursing.pojos.own.ChangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.DutyDoctor;
 import com.cheerslife.tv.pro_nursing.pojos.own.Note;
-<<<<<<< HEAD
-import com.cheerslife.ui.pojos.UIConfig;
-import com.cheerslife.utils.JsonUtils;
-=======
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
 import com.cheerslife.utils.JsonUtils;
 import com.cheerslife.utils.StringUtils;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.ResourcesUtils;
 import com.google.common.collect.Lists;
@@ -53,17 +39,12 @@ import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-<<<<<<< HEAD
-import java.util.List;
-
-=======
 import java.util.LinkedList;
 import java.util.List;
 
 import io.realm.RealmObject;
 import io.realm.RealmResults;
 import io.realm.Sort;
->>>>>>> 632b6609a0ece89372a566dd64fc726bf5f406d7
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -116,42 +97,42 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 nurseItems = new NurseItem();
                 if (p_nurseItems != null)
                     for (P_NurseItem item : p_nurseItems) {
-//                        if (item != null && StringUtils.isNotBlank(item.getItemType())) {
-//                            if ("体温提示".equals(item.getItemType())) {
-//                                LinkedList<NurseItem.NurseItemInterface> list = Lists.newLinkedList();
-//                                nurseItems.important_data.put(item, list);
-//                                HttpRestCloudService.findConditionsItemSetByItemId(Plat.OFFICEID,
-//                                        item.getItemID(), new com.cheerslife.interfaces.Callback<List<P_NurseTempItem>>() {
-//                                            @Override
-//                                            public void onSuccess(List<P_NurseTempItem> p_nurseTempItems) {
-//                                                if (p_nurseTempItems != null)
-//                                                    for (P_NurseTempItem tempItem : p_nurseTempItems) {
-//                                                        HttpRestCloudService.findRecordsByConditionId(Plat.OFFICEID, tempItem.getFrequencyID(),
-//                                                                new com.cheerslife.interfaces.Callback<List<P_NurseTempItemSub>>() {
-//                                                                    @Override
-//                                                                    public void onSuccess(List<P_NurseTempItemSub> p_nurseItems) {
-//                                                                        tempItem.setNurseTempItemSubs(p_nurseItems);
-//                                                                        produceTemp(tempItem, list);
-//                                                                        postValue(nurseItems);
-//                                                                    }
-//
-//                                                                    @Override
-//                                                                    public void onFailure(Throwable t) {
-//                                                                        if (LogLevel.LOG2)
-//                                                                            VLog.i(t.getLocalizedMessage());
-//                                                                    }
-//                                                                });
-//                                                    }
-//                                            }
-//
-//                                            @Override
-//                                            public void onFailure(Throwable t) {
-//                                            }
-//                                        });
-//                            } else {
-//                                produceGeneral(item);
-//                            }
-//                        }
+                        if (item != null && StringUtils.isNotBlank(item.getItemType())) {
+                            if ("体温提示".equals(item.getItemType())) {
+                                LinkedList<NurseItem.NurseItemInterface> list = Lists.newLinkedList();
+                                nurseItems.important_data.put(item, list);
+                                HttpRestCloudService.findConditionsItemSetByItemId(Plat.OFFICEID,
+                                        item.getItemID(), new com.cheerslife.interfaces.Callback<List<P_NurseTempItem>>() {
+                                            @Override
+                                            public void onSuccess(List<P_NurseTempItem> p_nurseTempItems) {
+                                                if (p_nurseTempItems != null)
+                                                    for (P_NurseTempItem tempItem : p_nurseTempItems) {
+                                                        HttpRestCloudService.findRecordsByConditionId(Plat.OFFICEID, tempItem.getFrequencyID(),
+                                                                new com.cheerslife.interfaces.Callback<List<P_NurseTempItemSub>>() {
+                                                                    @Override
+                                                                    public void onSuccess(List<P_NurseTempItemSub> p_nurseItems) {
+                                                                        tempItem.setNurseTempItemSubs(p_nurseItems);
+                                                                        produceTemp(tempItem, list);
+                                                                        postValue(nurseItems);
+                                                                    }
+
+                                                                    @Override
+                                                                    public void onFailure(Throwable t) {
+                                                                        if (LogLevel.LOG2)
+                                                                            VLog.i(t.getLocalizedMessage());
+                                                                    }
+                                                                });
+                                                    }
+                                            }
+
+                                            @Override
+                                            public void onFailure(Throwable t) {
+                                            }
+                                        });
+                            } else {
+                                produceGeneral(item);
+                            }
+                        }
                     }
                 postValue(nurseItems);
             });

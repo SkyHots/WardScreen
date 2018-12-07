@@ -14,7 +14,4 @@
         android:clipToPadding="true"
         android:fitsSystemWindows="true" />
 
-
-
-
 </LinearLayout>

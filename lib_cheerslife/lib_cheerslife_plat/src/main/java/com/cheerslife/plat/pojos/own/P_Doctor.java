@@ -134,6 +134,10 @@ public class P_Doctor implements RealmModel, Initialization,IJsonPojo, Serializa
         return Introduction;
     }
 
+
+
+
+
     @JsonProperty
     private String CreatedBy;//建人
     @JsonProperty

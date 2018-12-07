@@ -127,7 +127,6 @@ public class NuDocInformationPage extends BaseFragment {
     }
 
 
-
     private void updateLeftPannel(String head, String name, String pos) {
         Glide.with(NuDocInformationPage.this).load(head)
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
