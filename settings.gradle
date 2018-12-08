@@ -1,10 +1,8 @@
-include ':app', ':pro_common', ':pro_nursing', ':pro_education', ':pro_nursedoctor', ':pro_patient', ':pro_setting'
-
-include ':lib_cheerslife_plat'
-project(':lib_cheerslife_plat').projectDir = new File('/lib_cheerslife/lib_cheerslife_plat')
+include ':app', ':pro_common', ':pro_nursing', ':pro_education', ':pro_nursedoctor', ':pro_patient', ':pro_setting', ':pro_internet_things', ':pro_message'include ':lib_cheerslife_plat'
+project(':lib_cheerslife_plat').projectDir = new File('lib_cheerslife/lib_cheerslife_plat')
 
 include ':lib_cheerslife_ui'
-project(':lib_cheerslife_ui').projectDir = new File('/lib_cheerslife/lib_cheerslife_ui')
+project(':lib_cheerslife_ui').projectDir = new File('lib_cheerslife/lib_cheerslife_ui')
 
 include ':lib_cheerslife'
-project(':lib_cheerslife').projectDir = new File('/lib_cheerslife/lib_cheerslife')
+project(':lib_cheerslife').projectDir = new File('lib_cheerslife/lib_cheerslife')
