@@ -25,12 +25,16 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
+import com.cheerslife.plat.pojos.own.other.P_BedExchange;
+import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
+import com.cheerslife.plat.pojos.own.other.P_Note;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.services.AbsService;
+import com.cheerslife.utils.JsonUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
@@ -38,7 +42,10 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Map;
 
+import io.reactivex.schedulers.Schedulers;
 import io.realm.ImportFlag;
+import okhttp3.MediaType;
+import okhttp3.RequestBody;
 import retrofit2.Call;
 
 /**
@@ -238,7 +245,7 @@ public class HttpRestCloudService extends AbsService {
                 // Helper.onSuccess(callback, itemRes.DATA);
                 Plat.getRealm().executeTransactionAsync(realm -> {
                     for (P_Bed bed : itemRes.DATA)
-                        bed.init(null, itemRes.DATA.indexOf(bed));
+                        bed.init(null, (short) itemRes.DATA.indexOf(bed));
                     realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                 }, () -> {
                     if (LogLevel.LOG1)
@@ -564,6 +571,130 @@ public class HttpRestCloudService extends AbsService {
             }
         });
         return call;
+    }
+
+
+    static public Call<RCRespone.DutyDoctorInfoRes> findAllDutyDoctor(RCRequest request,
+                                                                      Callback<List<P_DoctorDuty>> callback) {
+        Call<RCRespone.DutyDoctorInfoRes> call = iClouder.FindAllDutyDoctor(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.DutyDoctorInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.DutyDoctorInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    realm.delete(P_DoctorDuty.class);
+                    for (P_DoctorDuty doctorDuty : itemRes.DATA) {
+                        doctorDuty.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindDoctorDutyRelativeByOfficeID 成功数据快照更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/OrderClass/FindDoctorDutyRelativeByOfficeID 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindDoctorDutyRelativeByOfficeID 失败数据快照更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+
+    static public Call<RCRespone.BedExchangeInfoRes> findTransBedRecordByToDay(RCRequest request, Callback<List<P_BedExchange>> callback) {
+        Call<RCRespone.BedExchangeInfoRes> call = iClouder.FindTransBedRecordByToDay(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.BedExchangeInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.BedExchangeInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    realm.delete(P_BedExchange.class);
+                    for (P_BedExchange exchange : itemRes.DATA) {
+                        exchange.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/TransBed/FindTransBedRecordByToDay 成功数据快照更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/TransBed/FindTransBedRecordByToDay 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/TransBed/FindTransBedRecordByToDay 失败数据快照更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone.NoteInfoRes> findMemorandumByTime(RCRequest.NoteRequest request, Callback<List<P_Note>> callback) {
+        Call<RCRespone.NoteInfoRes> call = iClouder.FindMemorandumByTime(request.officeID, request.time);
+        call.enqueue(new RCRetrofitCallback<RCRespone.NoteInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.NoteInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    realm.delete(P_Note.class);
+                    for (P_Note note : itemRes.DATA) {
+                        note.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Memorandum/FindMemorandumByTime 成功数据快照更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/Memorandum/FindMemorandumByTime 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Memorandum/FindMemorandumByTime 失败数据快照更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone> updateMemorandum(P_Note note, Callback callback) {
+        try {
+            String json = JsonUtils.pojo2Json(note);
+            RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
+            Call<RCRespone> call = iClouder.UpdateMemorandum(body);
+            call.enqueue(new RCRetrofitCallback<>(callback));
+            return call;
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            return null;
+        }
+    }
+
+    static public Call<RCRespone> deleteMemorandum(String entityId,Callback callback){
+        try {
+            String json = JsonUtils.pojo2Json(entityId);
+            RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
+            Call<RCRespone> call = iClouder.DeleteMemorandum(body);
+            call.enqueue(new RCRetrofitCallback<>(callback));
+            return call;
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            return null;
+        }
     }
 
 }

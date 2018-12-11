@@ -1,4 +1,4 @@
-ommon', ':pro_nursing', ':pro_education', ':pro_nursedoctor', ':pro_patient', ':pro_setting', ':pro_internet_things', ':pro_message'
+include ':app', ':pro_common',':pro_nursing', ':pro_education', ':pro_nursedoctor', ':pro_patient', ':pro_setting', ':pro_internet_things', ':pro_message'
 include ':lib_cheerslife_plat'
 project(':lib_cheerslife_plat').projectDir = new File('lib_cheerslife/lib_cheerslife_plat')
 

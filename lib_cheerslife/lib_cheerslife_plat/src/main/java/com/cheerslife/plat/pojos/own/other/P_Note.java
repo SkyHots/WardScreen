@@ -1,0 +1,80 @@
+package com.cheerslife.plat.pojos.own.other;
+
+import android.content.Context;
+
+import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.pojos.IJsonPojo;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import io.realm.RealmModel;
+import io.realm.annotations.PrimaryKey;
+import io.realm.annotations.RealmClass;
+
+/**
+ * Author:rent
+ * date:2018/12/8
+ * des:
+ */
+@RealmClass
+public class P_Note implements RealmModel, Initialization, IJsonPojo, Serializable {
+    @PrimaryKey
+    private int UUID = hashCode();
+
+    @Override
+    public void init(Context cx, Object... params) {
+
+    }
+
+    @JsonProperty
+    private String MemoID;
+
+    @JsonProperty
+    private String MemoType;
+
+    @JsonProperty
+    private String MemoContent;
+
+    @JsonProperty
+    private String OfficeID;
+
+    @JsonProperty
+    private short FontSize;
+
+    @JsonProperty
+    private Date StartTime;
+
+    @JsonProperty
+    private Date EndTime;
+
+
+    public String getMemoID() {
+        return MemoID;
+    }
+
+    public String getMemoType() {
+        return MemoType;
+    }
+
+    public String getMemoContent() {
+        return MemoContent;
+    }
+
+    public String getOfficeID() {
+        return OfficeID;
+    }
+
+    public short getFontSize() {
+        return FontSize;
+    }
+
+    public Date getStartTime() {
+        return StartTime;
+    }
+
+    public Date getEndTime() {
+        return EndTime;
+    }
+}

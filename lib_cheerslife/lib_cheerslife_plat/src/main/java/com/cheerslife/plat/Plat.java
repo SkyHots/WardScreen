@@ -25,6 +25,7 @@ public abstract class Plat extends RootPlat {
     static private ServerOpt serverOpt = new ServerOpt();
     static public RestfulService restfulService;
     static public String OFFICEID = "O000000003";
+    //    public static final String DEFAULT_HOST = "192.168.200.144";
     public static final String DEFAULT_HOST = "192.168.2.250";
     public static final String DEFAULT_PORT = "900";
 

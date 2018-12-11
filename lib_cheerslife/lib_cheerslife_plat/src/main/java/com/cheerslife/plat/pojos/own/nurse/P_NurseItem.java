@@ -62,6 +62,8 @@ public class P_NurseItem implements RealmModel, Initialization, IJsonPojo, Seria
     @JsonProperty
     private short RowNumber;//行号
     @JsonProperty
+    private short CombineSpanCount;//跨行
+    @JsonProperty
     private short CombineColumnCount;//跨列
 
 

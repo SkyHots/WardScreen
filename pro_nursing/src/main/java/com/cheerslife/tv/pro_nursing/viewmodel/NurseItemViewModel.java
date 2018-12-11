@@ -11,6 +11,7 @@ import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_Doctor;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
@@ -18,6 +19,9 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
+import com.cheerslife.plat.pojos.own.other.P_BedExchange;
+import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
+import com.cheerslife.plat.pojos.own.other.P_Note;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_nursing.R;
@@ -28,6 +32,7 @@ import com.cheerslife.tv.pro_nursing.pojos.NurseItem123;
 import com.cheerslife.tv.pro_nursing.pojos.NurseSubItem;
 import com.cheerslife.tv.pro_nursing.pojos.own.ChangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.DutyDoctor;
+import com.cheerslife.tv.pro_nursing.pojos.own.ExchangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.Note;
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
 import com.cheerslife.utils.JsonUtils;
@@ -42,6 +47,10 @@ import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
+import javax.xml.transform.stream.StreamResult;
+
+import io.reactivex.Observable;
+import io.realm.RealmChangeListener;
 import io.realm.RealmObject;
 import io.realm.RealmResults;
 import io.realm.Sort;
@@ -80,6 +89,9 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         }
     }
 
+    /**
+     * 护理主要项目
+     **/
     public MutableLiveData<NurseItem> getMainLiveData() {
         return MainLiveData;
     }
@@ -185,7 +197,6 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                             .equalTo("OfficeID", Plat.OFFICEID).findFirst();
                     itemContent.p_patients.add(patient);
                 }
-                P_BedSort.sortByPBed(itemContent.p_patients);
                 list.add(itemContent);
             }
 
@@ -209,7 +220,6 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                         if (patient != null)
                             itemContent.p_patients.add(patient);
                     }
-                    P_BedSort.sortByPBed(itemContent.p_patients);
                 }
 //                nurseItem.unimportant_data.add(itemContent);
                 return itemContent;
@@ -232,191 +242,79 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
 
 
     /**
-     * 护理主要项目
-     **/
-    private MutableLiveData<List<NurseItem123>> mainData = new MutableLiveData<>();
-
-    public MutableLiveData<List<NurseItem123>> getMainData() {
-        if (mainData == null)
-            mainData = new MutableLiveData<>();
-        return mainData;
-    }
-
-    /**
-     * 护理f非主要项目
-     **/
-    private MutableLiveData<List<NurseSubItem>> unMainData = null;
-
-    public MutableLiveData<List<NurseSubItem>> getUnMainData() {
-        if (unMainData == null)
-            unMainData = new MutableLiveData<>();
-        return unMainData;
-    }
-
-    /**
      * 值班医生
      **/
-    private MutableLiveData<List<DutyDoctor>> dutyDoctor = new MutableLiveData<>();
+    public AbsMutableLiveData<List<P_DoctorDuty>> dutyDoctor = new AbsMutableLiveData<List<P_DoctorDuty>>() {
+        RealmResults<P_DoctorDuty> doctorDuties;
 
-    public MutableLiveData<List<DutyDoctor>> getDutyDoctor() {
-        if (dutyDoctor == null) {
-            dutyDoctor = new MutableLiveData<>();
+        @Override
+        protected void onActive() {
+            super.onActive();
+            doctorDuties = Plat.getRealm().where(P_DoctorDuty.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
+            doctorDuties.addChangeListener(this::postValue);
         }
-        return dutyDoctor;
-    }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            if (doctorDuties != null)
+                doctorDuties.removeAllChangeListeners();
+        }
+    };
 
     /**
      * 换床
      **/
-    private MutableLiveData<List<ChangeBed>> changeBed;
-
-    public MutableLiveData<List<ChangeBed>> getChangeBed() {
-        if (changeBed == null) {
-            changeBed = new MutableLiveData<>();
-        }
-        return changeBed;
-    }
-
-    /**
-     * 便签
-     **/
-    private MutableLiveData<List<Note>> note;
-
-    public MutableLiveData<List<Note>> getNote() {
-        if (note == null) {
-            note = new MutableLiveData<>();
-        }
-        return note;
-    }
-
-    class NurseItemCallBack implements Callback<NurseRespone.NurseItemRes> {
+    public AbsMutableLiveData<List<ExchangeBed>> changeBed = new AbsMutableLiveData<List<ExchangeBed>>() {
+        RealmResults<P_BedExchange> exchanges;
 
         @Override
-        public void onResponse(Call<NurseRespone.NurseItemRes> call, Response<NurseRespone.NurseItemRes> response) {
-            if (LogLevel.LOG3) {
-                VLog.i("20181112", " onResponse " + NurseItemViewModel.this);
-            }
-            NurseRespone.NurseItemRes itemRes = null;
-            String content = ResourcesUtils.raw2String(R.raw.nurse_response_1542245860668);
-            try {
-                itemRes = JsonUtils.json2Pojo(content, NurseRespone.NurseItemRes.class);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
-//            NurseRespone.NurseItemRes itemRes = response.body();
-            List<NurseItem123> itemList = itemRes.DATA;
-            if (itemList == null || itemList.size() == 0)
-                return;
-            List<NurseItem123> importantShow = Lists.newArrayList();
-            List<NurseItem123> unImportantShow = Lists.newArrayList();
-            for (NurseItem123 item : itemList) {
-                if (item.IsImportantShow)
-                    importantShow.add(item);
-                else
-                    unImportantShow.add(item);
-            }
-            //主菜单标题栏
-            if (importantShow.size() != 0) {
-                Collections.sort(importantShow, new Comparator<NurseItem123>() {
-                    @Override
-                    public int compare(NurseItem123 o1, NurseItem123 o2) {
-                        return o1.DisplayOrder - o2.DisplayOrder;
+        protected void onActive() {
+            super.onActive();
+            exchanges = Plat.getRealm().where(P_BedExchange.class).findAllAsync();
+            exchanges.addChangeListener(p_bedExchanges -> {
+                List<ExchangeBed> list = Lists.newLinkedList();
+                if (p_bedExchanges != null) {
+                    for (P_BedExchange bedExchange : p_bedExchanges) {
+                        ExchangeBed exchange = new ExchangeBed();
+                        exchange.bedExchange = bedExchange;
+                        P_Bed bed_Old = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", bedExchange.getOldBedID())
+                                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                        P_Bed bed_New = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", bedExchange.getNewBedID())
+                                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                        exchange.newBed = bed_New;
+                        exchange.oldBed = bed_Old;
+                        list.add(exchange);
                     }
-                });
-            }
-
-            getMainData().setValue(importantShow != null ? importantShow : new ArrayList<>());
-
-
-            //副重要菜单栏
-//            if (unImportantShow.size() != 0) {
-//                Collections.sort(unImportantShow, new Comparator<NurseItem>() {
-//                    @Override
-//                    public int compare(NurseItem o1, NurseItem o2) {
-//                        return o1.DisplayOrder - o2.DisplayOrder;
-//                    }
-//                });
-//            }
-            List<NurseSubItem> lists = Lists.newArrayList();
-            for (NurseItem123 item : unImportantShow) {
-                List<NurseSubItem> items = item.getPeriodItems();
-                if (items != null) {
-                    for (NurseSubItem item1 : items)
-                        Collections.addAll(lists, item1);
                 }
-
-            }
-
-            getUnMainData().setValue(lists != null ? lists : Lists.newArrayList());
-
-
-            test();
-
+                postValue(list);
+            });
         }
 
         @Override
-        public void onFailure(Call<NurseRespone.NurseItemRes> call, Throwable t) {
-            String content = ResourcesUtils.raw2String(R.raw.nurse_response_1542245860668);
-            NurseRespone.NurseItemRes itemRes = null;
-            try {
-                itemRes = JsonUtils.json2Pojo(content, NurseRespone.NurseItemRes.class);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            List<NurseItem123> itemList = itemRes.DATA;
-            if (itemList == null || itemList.size() == 0)
-                return;
-            List<NurseItem123> importantShow = Lists.newArrayList();
-            List<NurseItem123> unImportantShow = Lists.newArrayList();
-            for (NurseItem123 item : itemList) {
-                if (item.IsImportantShow)
-                    importantShow.add(item);
-                else
-                    unImportantShow.add(item);
-            }
-            //主菜单标题栏
-            if (importantShow.size() != 0) {
-                Collections.sort(importantShow, new Comparator<NurseItem123>() {
-                    @Override
-                    public int compare(NurseItem123 o1, NurseItem123 o2) {
-                        return o1.DisplayOrder - o2.DisplayOrder;
-                    }
-                });
-            }
-
-            getMainData().setValue(importantShow != null ? importantShow : new ArrayList<>());
-
-
-            //副重要菜单栏
-//            if (unImportantShow.size() != 0) {
-//                Collections.sort(unImportantShow, new Comparator<NurseItem>() {
-//                    @Override
-//                    public int compare(NurseItem o1, NurseItem o2) {
-//                        return o1.DisplayOrder - o2.DisplayOrder;
-//                    }
-//                });
-//            }
-            List<NurseSubItem> lists = Lists.newArrayList();
-            for (NurseItem123 item : unImportantShow) {
-                List<NurseSubItem> items = item.getPeriodItems();
-                if (items != null) {
-                    for (NurseSubItem item1 : items)
-                        Collections.addAll(lists, item1);
-                }
-
-            }
-
-            getUnMainData().setValue(lists != null ? lists : Lists.newArrayList());
-            test();
+        protected void onInactive() {
+            super.onInactive();
+            if (exchanges != null)
+                exchanges.removeAllChangeListeners();
         }
-    }
+    };
 
-    void test() {
-        //测试工作
-        dutyDoctor.setValue(DutyDoctor.test());
-        changeBed.setValue(ChangeBed.test());
-        note.setValue(Note.test());
-    }
+    public AbsMutableLiveData<List<P_Note>> noteLiveData = new AbsMutableLiveData<List<P_Note>>() {
+        RealmResults<P_Note> p_notes;
+
+        @Override
+        protected void onActive() {
+            super.onActive();
+            p_notes = Plat.getRealm().where(P_Note.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
+            p_notes.addChangeListener(this::postValue);
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            if (p_notes != null)
+                p_notes.removeAllChangeListeners();
+        }
+    };
 
 }

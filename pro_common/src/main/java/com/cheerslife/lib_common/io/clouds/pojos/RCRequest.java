@@ -56,4 +56,15 @@ public class RCRequest {
             this.endTime = endTime;
         }
     }
+
+    public static class NoteRequest extends RCRequest{
+        @JsonProperty
+        public String time;
+
+        public NoteRequest(String officeID, String time) {
+            super(officeID);
+            this.time = time;
+        }
+    }
+
 }

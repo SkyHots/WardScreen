@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
+import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -27,21 +28,32 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.lib_common.utils.P_BedSort;
+import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.lib_common.view.MenuTabLayout;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
+import com.cheerslife.plat.pojos.own.other.P_BedExchange;
+import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
+import com.cheerslife.plat.pojos.own.other.P_Note;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.R2;
 import com.cheerslife.tv.pro_nursing.pojos.NurseItem123;
 import com.cheerslife.tv.pro_nursing.pojos.NurseSubItem;
 import com.cheerslife.tv.pro_nursing.pojos.own.ChangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.DutyDoctor;
+import com.cheerslife.tv.pro_nursing.pojos.own.ExchangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.Note;
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
 import com.cheerslife.tv.pro_nursing.view.NurseMainDataView;
 import com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear;
+import com.cheerslife.tv.pro_nursing.view.NurseUnMainRecycleView;
 import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 
 import java.util.ArrayList;
@@ -52,6 +64,8 @@ import java.util.TreeMap;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import io.realm.Realm;
+import io.realm.RealmResults;
 
 /**
  * Author:rent
@@ -59,7 +73,7 @@ import butterknife.ButterKnife;
  * des:
  */
 public class NursePage extends HeadPage {
-
+    boolean debug = false;
     @BindView(R2.id.fragment_home_recyc)
     RecyclerView fragment_home_recyc;
 
@@ -85,40 +99,6 @@ public class NursePage extends HeadPage {
 
     @Override
     protected void initWidget() {
-        Bundle bundle = getArguments();
-        int index = bundle.getInt("index");
-
-        switch (index) {
-            case 1:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_PowderBlue));
-                break;
-            case 2:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_Purple));
-                break;
-            case 3:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_Red));
-                break;
-            case 4:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_RosyBrown));
-                break;
-            case 5:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_RoyalBlue));
-                break;
-            case 6:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_SaddleBrown));
-                break;
-            case 7:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_Salmon));
-                break;
-            case 8:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_SandyBrown));
-                break;
-            case 9:
-                head_page_titlebar.setBackgroundColor(getResources().getColor(com.cheerslife.ui.R.color.libui_SeaGreen));
-                break;
-            default:
-                break;
-        }
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(NursePage.this, mRootView);
         }
@@ -135,45 +115,54 @@ public class NursePage extends HeadPage {
 
     private void initViewModel() {
         NurseItemViewModel nurseItemViewModel = ViewModelProviders.of(getActivity()).get(NurseItemViewModel.class);
-        nurseItemViewModel.getMainLiveData().observe(this, new Observer<NurseItem>() {
-            @Override
-            public void onChanged(@Nullable NurseItem nurseItem) {
-                important.clear();
-                important.putAll(nurseItem.important_data);
-                updateFirstData();
+        nurseItemViewModel.getMainLiveData().observe(this, nurseItem -> {
+            for (LinkedList<NurseItem.NurseItemInterface> list : nurseItem.important_data.values()) {
+                for (NurseItem.NurseItemInterface item : list) {
+                    P_BedSort.sortByPBed(item.getPatients());
+                }
             }
+            important.clear();
+            important.putAll(nurseItem.important_data);
+            umImportantContents.clear();
+            for (NurseItem.NurseItemInterface item : nurseItem.unimportant_data) {
+                P_BedSort.sortByPBed(item.getPatients());
+            }
+            umImportantContents.addAll(NurseItem.sortUnImportantData(nurseItem.unimportant_data));
+            updateFirstData();
+            updateRecycle();
         });
-//        nurseItemViewModel.getUnMainData().observe(this, nurseItems -> {
-//            secNurseItems = nurseItems;
-//            updateRecycle();
-//        });
+        nurseItemViewModel.dutyDoctor.observe(this, p_doctorDuties -> {
+            mDutyDoc.clear();
+            mDutyDoc.addAll(p_doctorDuties);
+            updateDutyDoc();
+        });
 
-//        nurseItemViewModel.getDutyDoctor().observe(NursePage.this, dutyDoc -> {
-//            mDutyDoc = dutyDoc;
-//            updateDutyDoc();
-//        });
-//        nurseItemViewModel.getChangeBed().observe(this, changeBeds -> {
-//            mBed = changeBeds;
-//            updateChangeBed();
-//        });
-//
-//        nurseItemViewModel.getNote().observe(this, notes -> {
-//            mNote = notes;
-//            updateNote();
-//        });
+        nurseItemViewModel.changeBed.observe(this, bedList -> {
+            mBed.clear();
+            mBed.addAll(bedList);
+            updateChangeBed();
+        });
+
+        nurseItemViewModel.noteLiveData.observe(this, p_notes -> {
+            mNote.clear();
+            mNote.addAll(p_notes);
+            updateNote();
+        });
+
     }
 
 
     /**
      * 值班医生
      */
-    private List<DutyDoctor> mDutyDoc = new ArrayList<>();
+    private List<P_DoctorDuty> mDutyDoc = new ArrayList<>();
     private BaseAdapter docBaseAdapter;
 
     private void updateDutyDoc() {
         NurseMenuCustomLinear nurseMenuCustomLinear = mRootView.findViewById(R.id.fragment_home_doc);
         ListView listView = nurseMenuCustomLinear.findViewById(R.id.menu_content_listview);
         if (docBaseAdapter == null || listView.getAdapter() == null) {
+//            nurseMenuCustomLinear.setEditView();
             docBaseAdapter = new BaseAdapter() {
                 @Override
                 public int getCount() {
@@ -201,7 +190,8 @@ public class NursePage extends HeadPage {
                     LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) img.getLayoutParams();
                     RequestOptions options = RequestOptions.bitmapTransform(roundedCorners).override(DisplayUtils.dip2px(getActivity(), params.width),
                             DisplayUtils.dip2px(getActivity(), params.height));
-                    Glide.with(getActivity()).load(R.mipmap.lib_com_mandoctor_default).apply(options).into(img);
+                    options.error(R.mipmap.lib_com_mandoctor_default);
+                    Glide.with(getActivity()).load("").apply(options).into(img);
                     return layout;
                 }
             };
@@ -215,16 +205,22 @@ public class NursePage extends HeadPage {
     /**
      * 换床
      */
-    private List<ChangeBed> mBed = new ArrayList<>();
+    private List<ExchangeBed> mBed = new ArrayList<>();
     private BaseAdapter bedBaseAdapter;
+    private short[] opt = new short[1];
 
     private void updateChangeBed() {
-        NurseMenuCustomLinear nurseMenuCustomLinear = mRootView.findViewById(R.id.fragment_home_bed);
+        NurseMenuCustomLinear<ExchangeBed> nurseMenuCustomLinear = mRootView.findViewById(R.id.fragment_home_bed);
         ListView listView = nurseMenuCustomLinear.findViewById(R.id.menu_content_listview);
         if (bedBaseAdapter == null || listView.getAdapter() == null) {
+            listView.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
             bedBaseAdapter = new BaseAdapter() {
+
                 @Override
                 public int getCount() {
+                    if (opt[0] == 1) {
+                        return mBed.size() + 1;
+                    }
                     return mBed.size();
                 }
 
@@ -238,16 +234,36 @@ public class NursePage extends HeadPage {
                     return position;
                 }
 
+                //
                 @Override
                 public View getView(int position, View convertView, ViewGroup parent) {
                     //暂时不用Viewholder
                     LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_bed, null, false);
-                    ((TextView) layout.findViewById(R.id.item_bed_oldbed)).setText(mBed.get(position).getOldBed());
-                    ((TextView) layout.findViewById(R.id.item_bed_newbed)).setText(mBed.get(position).getNewBed());
+                    if (mBed.size() == position) {
+                        layout.findViewById(R.id.item_bed_oldbed_edit).setVisibility(View.VISIBLE);
+                        layout.findViewById(R.id.item_bed_newbed_edit).setVisibility(View.VISIBLE);
+                    } else {
+                        try {
+                            ((TextView) layout.findViewById(R.id.item_bed_oldbed)).setText(mBed.get(position).oldBed.getBedNo());
+                        } catch (Exception e) {
+                        }
+                        try {
+                            ((TextView) layout.findViewById(R.id.item_bed_newbed)).setText(mBed.get(position).newBed.getBedNo());
+                        } catch (Exception e) {
+                        }
+                    }
+                    if (opt[0] == 2 || opt[0] == 3) {
+                        layout.findViewById(R.id.item_bed_pigeon).setVisibility(View.VISIBLE);
+                        if (opt[0] == 2) {
+                            layout.setOnClickListener(view -> {
+                                VLog.i("20181210");
+                            });
+                        }
+                    }
                     return layout;
                 }
             };
-
+            nurseMenuCustomLinear.setEditView(bedBaseAdapter, mBed, opt);
             ((View) listView.getParent()).setPadding(0, 0, 0, 0);
             listView.setDivider(getResources().getDrawable(R.drawable.nurse_listview_divider, null));
             listView.setDividerHeight(DisplayUtils.dip2px(getActivity(), 1));
@@ -261,7 +277,7 @@ public class NursePage extends HeadPage {
     /**
      * 便签
      */
-    private List<Note> mNote = new ArrayList<>();
+    private List<P_Note> mNote = new ArrayList<>();
 
     private BaseAdapter noteBaseAdapter;
 
@@ -289,7 +305,10 @@ public class NursePage extends HeadPage {
                 public View getView(int position, View convertView, ViewGroup parent) {
                     //暂时不用Viewholder
                     LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_note, null, false);
-                    ((TextView) layout.findViewById(R.id.item_bed_newbed)).setText(mNote.get(position).getName());
+                    try {
+                        ((TextView) layout.findViewById(R.id.item_bed_newbed)).setText(mNote.get(position).getMemoContent());
+                    } catch (Exception e) {
+                    }
                     return layout;
                 }
             };
@@ -377,12 +396,25 @@ public class NursePage extends HeadPage {
      * RecycleView
      */
     @NonNull
-    private List<NurseSubItem> secNurseItems = new ArrayList<>();
+//    private List<NurseSubItem> secNurseItems = new ArrayList<>();
+    private LinkedList<NurseItem.UmImportantContent> umImportantContents = Lists.newLinkedList();
     NurseItemAdapter nurseItemAdapter;
 
     private void updateRecycle() {
         if (nurseItemAdapter == null || fragment_home_recyc.getAdapter() == null) {
             GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 6);
+            if (debug) {
+                gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+                    @Override
+                    public int getSpanSize(int pos) {
+                        NurseItem.UmImportantContent umImportantContent = umImportantContents.get(pos);
+                        if (umImportantContent.isMultiple)
+                            return umImportantContent.maxColmSpan;
+                        else
+                            return 1;
+                    }
+                });
+            }
             fragment_home_recyc.setLayoutManager(gridLayoutManager);
             nurseItemAdapter = new NurseItemAdapter();
             fragment_home_recyc.setAdapter(nurseItemAdapter);
@@ -392,11 +424,12 @@ public class NursePage extends HeadPage {
                     super.getItemOffsets(outRect, view, parent, state);
                     outRect.bottom = DisplayUtils.dip2px(NursePage.this.getActivity(), 6);
                     int index = parent.getChildAdapterPosition(view);
-                    if (index % 6 != 0)
-                        outRect.left = DisplayUtils.dip2px(NursePage.this.getActivity(), 3);
-                    if (index % 6 != 5)
-                        outRect.right = DisplayUtils.dip2px(NursePage.this.getActivity(), 3);
-
+                    outRect.left = DisplayUtils.dip2px(NursePage.this.getActivity(), 3);
+                    outRect.right = DisplayUtils.dip2px(NursePage.this.getActivity(), 3);
+//                    if (index % 6 != 0)
+//                        outRect.left = DisplayUtils.dip2px(NursePage.this.getActivity(), 3);
+//                    if (index % 6 != 5)
+//                        outRect.right = DisplayUtils.dip2px(NursePage.this.getActivity(), 3);
                 }
             });
         } else {
@@ -413,32 +446,84 @@ public class NursePage extends HeadPage {
             }
         }
 
+        @Override
+        public int getItemViewType(int position) {
+            NurseItem.UmImportantContent umImportantContent = umImportantContents.get(position);
+            if (!umImportantContent.isMultiple) {
+                return 0;
+            } else {
+                return 1;
+            }
+
+        }
+
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
-            View view = NursePage.this.mInflater.inflate(R.layout.nurse_menu_item, viewGroup, false);
-            FrameLayout frameLayout = view.findViewById(R.id.menu_item_content);
-            frameLayout.setOutlineProvider(new ViewOutlineProvider() {
-                @Override
-                public void getOutline(View view, Outline outline) {
-                    int px = DisplayUtils.dip2px(getContext(), 4);
-                    outline.setRoundRect(px, px, view.getWidth() - px, view.getHeight() - 12, 5);
-                }
-            });
-            return new ViewHolder(view);
+            if (i == 0) {
+                View view = NursePage.this.mInflater.inflate(R.layout.nurse_menu_item, viewGroup, false);
+                GridLayout frameLayout = view.findViewById(R.id.menu_item_content);
+                frameLayout.setOutlineProvider(new ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View view, Outline outline) {
+                        int px = DisplayUtils.dip2px(getContext(), 4);
+                        outline.setRoundRect(px, px, view.getWidth() - px, view.getHeight() - 12, 5);
+                    }
+                });
+                return new ViewHolder(view);
+            } else {
+                return new ViewHolder(new NurseUnMainRecycleView(getContext()));
+            }
         }
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
-            LinearLayout layout = (LinearLayout) viewHolder.itemView;
-            TextView textView = layout.findViewById(R.id.menu_title_text);
-            textView.setText(secNurseItems.get(i).getName());
-            textView.setTextColor(Color.parseColor(secNurseItems.get(i).TitleColor));
+            NurseItem.UmImportantContent umImportantContent = umImportantContents.get(i);
+            if (!umImportantContent.isMultiple) {
+                LinearLayout layout = (LinearLayout) viewHolder.itemView;
+                TextView textView = layout.findViewById(R.id.menu_title_text);
+                try {
+                    textView.setText(umImportantContent.unimportant_data.get(0).getName());
+                    textView.setTextColor(umImportantContent.unimportant_data.get(0).getTitleColor());
+
+                } finally {
+                }
+                if (!debug)
+                    return;
+                try {
+                    LinkedList<P_Patient> patients = umImportantContent.unimportant_data.get(0).p_patients;
+                    CircleTextView circle = viewHolder.itemView.findViewById(R.id.maindata_item_circletv);
+                    circle.setBackgroundColor(Color.parseColor("#829DA7"));
+                    circle.setText(String.valueOf(patients.size()));
+                    GridLayout grdview = viewHolder.itemView.findViewById(R.id.menu_item_content);
+                    for (P_Patient patient : patients) {
+                        if (patients.indexOf(patient) >= 12)
+                            break;
+                        GridLayout.LayoutParams mLayoutParams = new GridLayout.LayoutParams();
+                        mLayoutParams.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1.0f);
+//                        mLayoutParams.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1.0f);
+                        mLayoutParams.height = dtp(26);
+                        TextView textView1 = new TextView(getContext());
+                        textView1.setLayoutParams(mLayoutParams);
+//                        textView1.setBackgroundColor(Color.LTGRAY);
+                        textView1.setTextColor(Color.parseColor("#636363"));
+                        textView1.setTextSize(12);
+                        textView1.setPadding(dtp(3), dtp(5), 0, dtp(5));
+                        textView1.setText(patient.getBedNO());
+                        grdview.addView(textView1);
+                    }
+                } catch (Exception e) {
+
+                }
+            } else {
+                NurseUnMainRecycleView recycleView = (NurseUnMainRecycleView) viewHolder.itemView;
+                recycleView.setDataShow(umImportantContent.unimportant_data);
+            }
         }
 
         @Override
         public int getItemCount() {
-            return secNurseItems.size();
+            return umImportantContents.size();
         }
     }
 
@@ -451,5 +536,10 @@ public class NursePage extends HeadPage {
             pos++;
         }
         return null;
+    }
+
+
+    public int dtp(float dpValue) {
+        return DisplayUtils.dip2px(getContext(), dpValue);
     }
 }

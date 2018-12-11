@@ -6,6 +6,7 @@
     android:paddingBottom="8dp"
     android:paddingTop="5dp">
 
+
     <com.cheerslife.ui.view.IconTextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

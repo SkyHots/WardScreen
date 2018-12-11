@@ -41,6 +41,9 @@ public class HomePage extends BaseFragment {
             public Fragment getItem(int i) {
                 Fragment fragment = null;
                 switch (i) {
+                    case 0:
+                        fragment = (Fragment) UIService.getInstance().createPage(NursePageKey.NursePage);
+                        break;
                     case 1:
                         fragment = (Fragment) UIService.getInstance().createPage(PatientPageKey.PatientPageKey);
                         break;
@@ -50,17 +53,17 @@ public class HomePage extends BaseFragment {
                     case 3:
                         fragment = (Fragment) UIService.getInstance().createPage(NuDocPageKey.NuDocPage);
                         break;
-						case 5:
+                    case 5:
                         fragment = (Fragment) UIService.getInstance().createPage(InternetThingsPageKey.InternetThingsPage);
                         break;
-                        case 6:
+                    case 6:
                         fragment = (Fragment) UIService.getInstance().createPage(MessagePageKey.MessagePage);
                         break;
-                        case 8:
+                    case 8:
                         fragment = (Fragment) UIService.getInstance().createPage(SettingPageKey.SettingMainPage);
                         break;
                     default:
-                        fragment = (Fragment) UIService.getInstance().createPage(NursePageKey.NursePage + i);
+                        fragment = new Fragment();
                         break;
                 }
 

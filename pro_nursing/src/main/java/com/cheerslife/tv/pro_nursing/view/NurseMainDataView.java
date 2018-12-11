@@ -115,7 +115,6 @@ public class NurseMainDataView extends ScrollView {
         }
     }
 
-
     private void pdateBedContent(NurseItem.NurseItemInterface item, short lines, short start, GridLayout maindata_item_layout) {
         maindata_item_layout.removeAllViews();
         for (short j = start; j < item.getPatients().size() && j < (start + lines * 6); j++) {
@@ -132,11 +131,6 @@ public class NurseMainDataView extends ScrollView {
             textView.setTextColor(item.getBedColor());
         }
     }
-//<TextView
-//    android:layout_width="0dp"
-//    android:layout_height="0dp"
-//    android:background="@color/libui_Gray"
-//    android:layout_rowWeight="1"
-//    android:layout_columnWeight="1"
-//    android:text="设置" />
+
+
 }

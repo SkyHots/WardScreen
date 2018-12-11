@@ -9,8 +9,8 @@
         android:layout_height="26dp"
         android:background="@drawable/libcom_shape_meue_title"
         android:orientation="horizontal"
-        android:paddingEnd="9dp"
-        android:paddingStart="9dp">
+        android:paddingStart="9dp"
+        android:paddingEnd="9dp">
 
         <TextView
             android:id="@+id/menu_title_text"
@@ -20,18 +20,36 @@
             android:textColor="@color/libui_text002"
             android:textSize="12sp"
             android:textStyle="bold" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="10px"
+            android:layout_weight="1" />
+
+        <com.cheerslife.lib_common.view.CircleTextView
+            android:id="@+id/maindata_item_circletv"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_gravity="center_vertical"
+            android:gravity="center"
+            android:padding="2dp"
+            android:textColor="@color/libui_White"
+            android:textSize="7sp"
+            android:textStyle="bold" />
+
     </LinearLayout>
 
-    <FrameLayout
+    <GridLayout
         android:id="@+id/menu_item_content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginBottom="2dp"
         android:layout_weight="1"
         android:background="@drawable/libcom_shape_meue_content"
+        android:columnCount="2"
         android:elevation="4dp"
-        android:paddingEnd="9dp"
-        android:paddingStart="9dp">
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
 
-    </FrameLayout>
+    </GridLayout>
 </LinearLayout>

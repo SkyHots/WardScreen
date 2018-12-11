@@ -41,6 +41,16 @@ public final class TimeUtils {
         }
     }
 
+    public static String getNowTimeToString(SimpleDateFormat simpleDateFormat) {
+        if (simpleDateFormat == null)
+            return "";
+        try {
+            Date date = new Date(getNowTime());
+            return simpleDateFormat.format(date);
+        } catch (Exception e) {
+            return "";
+        }
+    }
 
     public static long getNowTime() {
         ///return Calendar.getInstance().getTimeInMillis();

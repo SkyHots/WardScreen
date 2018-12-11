@@ -16,8 +16,8 @@
       "clazz": "com.cheerslife.tv.ui.HomePage"
     },
     {
-      "id": "NursePage0",
-      "name": "澈蓝临床信息导航0",
+      "id": "NursePage",
+      "name": "澈蓝临床信息导航",
       "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
     },
     {
@@ -51,44 +51,9 @@
       "clazz": "com.cheerslife.tv.pro_patient.page.PatientDetailPage"
     },
     {
-      "id": "NursePage2",
-      "name": "澈蓝临床信息导航2",
-      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
-    },
-    {
-      "id": "NursePage3",
-      "name": "澈蓝临床信息导航3",
-      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
-    },
-    {
       "id": "SettingMainPage",
       "name": "屏保设置",
       "clazz": "com.cheerslife.tv.pro_setting.page.SettingMainPage"
-    },
-    {
-      "id": "NursePage5",
-      "name": "澈蓝临床信息导航5",
-      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
-    },
-    {
-      "id": "NursePage6",
-      "name": "澈蓝临床信息导航6",
-      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
-    },
-    {
-      "id": "NursePage7",
-      "name": "澈蓝临床信息导航7",
-      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
-    },
-    {
-      "id": "NursePage4",
-      "name": "澈蓝临床信息导航8",
-      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
-    },
-    {
-      "id": "NursePage9",
-      "name": "澈蓝临床信息导航9",
-      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
     },
     {
       "id": "InternetThingsPage",

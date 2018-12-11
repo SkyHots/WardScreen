@@ -1,12 +1,16 @@
 package com.cheerslife.lib_common.io.clouds;
 
-import com.cheerslife.lib_common.io.clouds.patient.PatientRespone;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 
-import java.util.Date;
 
+import io.reactivex.Observable;
+import okhttp3.RequestBody;
 import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.HTTP;
+import retrofit2.http.PUT;
 import retrofit2.http.Query;
 
 /**
@@ -128,4 +132,38 @@ public interface IRestService {
     @GET(api_visualCenter + "/Nurse/FindSchdulingByDate")
     Call<RCRespone.NursePlanThreeSchedule> FindSchdulingByDate(@Query("OfficeID") String officeID, @Query("UserID") String userID,
                                                                @Query("start") String start, @Query("end") String end);
+
+    /**
+     * 获取所有的值班医生
+     */
+    @GET(api_visualCenter + "/OrderClass/FindDoctorDutyRelativeByOfficeID")
+    Call<RCRespone.DutyDoctorInfoRes> FindAllDutyDoctor(@Query("OfficeID") String officeID);
+
+    @GET(api_visualCenter + "/OrderClass/FindDoctorDutyRelativeByOfficeID")
+    Observable<RCRespone.DutyDoctorInfoRes> FindAllDutyDoctorObser(@Query("OfficeID") String officeID);
+
+    /**
+     * 获取转床信息
+     */
+    @GET(api_visualCenter+"/TransBed/FindTransBedRecordByToDay")
+    Call<RCRespone.BedExchangeInfoRes> FindTransBedRecordByToDay(@Query("OfficeID") String officeID);
+
+    /**
+     * 获取便签信息
+     */
+    @GET(api_visualCenter+"/Memorandum/FindMemorandumByTime")
+    Call<RCRespone.NoteInfoRes> FindMemorandumByTime(@Query("OfficeID") String officeID,@Query("time") String time);
+
+
+    /**
+     * 更新便签信息
+     * */
+    @PUT(api_visualCenter+"/Memorandum/UpdateMemorandum")
+    Call<RCRespone> UpdateMemorandum(@Body RequestBody bodu);
+
+    /**
+     * 删除便签信息
+     * */
+    @HTTP(method = "DELETE",path = api_visualCenter+"/Memorandum/DeleteMemorandum",hasBody = true)
+    Call<RCRespone> DeleteMemorandum(@Body RequestBody bodu);
 }

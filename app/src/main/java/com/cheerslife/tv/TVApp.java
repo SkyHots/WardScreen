@@ -9,6 +9,7 @@ import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.ResourcesUtils;
+import com.cheerslife.utils.api.TimeUtils;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -41,7 +42,8 @@ public class TVApp extends BaseApplication {
         HttpRestCloudService.findNurseRecordByOfficeID(request, null);
         HttpRestCloudService.findDoctorAll(null);
         HttpRestCloudService.findNurseByOffice(request, null);
-        HttpRestCloudService.findUserGroupByOfficeId(new RCRequest.NurseGroupRequest(Plat.OFFICEID, "2018-12-01"), null);
+        HttpRestCloudService.findUserGroupByOfficeId(new RCRequest.NurseGroupRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
+                null);
         HttpRestCloudService.findGroupBedRelationByOfficeID(request, null);
         HttpRestCloudService.findNurseBedByOffice(request, null);
         HttpRestCloudService.findOfficeAll(null);
@@ -50,6 +52,10 @@ public class TVApp extends BaseApplication {
         HttpRestCloudService.findAllPatientsEvent(request, null);
         HttpRestCloudService.findPatientCost(request, null);
         HttpRestCloudService.findAllEducation(request, null);
+        HttpRestCloudService.findAllDutyDoctor(request, null);
+        HttpRestCloudService.findTransBedRecordByToDay(request, null);
+        HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, "2018-12-01"),
+                null);
     }
 
     protected void startUI() {

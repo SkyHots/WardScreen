@@ -35,6 +35,7 @@
     <color name="libui_Beige">#F5F5DC</color>
     <color name="libui_Bisque">#FFE4C4</color>
     <color name="libui_Black">#000</color>
+    <color name="libui_Black_7">#7000</color>
     <color name="libui_BlanchedAlmond">#FFEBCD</color>
     <color name="libui_Blue">#0000FF</color>
     <color name="libui_BlueViolet">#8A2BE2</color>
