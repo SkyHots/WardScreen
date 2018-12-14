@@ -15,11 +15,17 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.R;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.ui.anim.Rotate3dAnimation;
+import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.third.EventUtils;
+
+import org.greenrobot.eventbus.Subscribe;
 
 /**
  * Author:rent
@@ -52,7 +58,7 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.navigation_return_linear).setOnClickListener(view -> {
             UIService.getInstance().popBack();
         });
-
+        EventUtils.regist(this);
     }
 
     RelativeLayout navigation_frame;
@@ -62,6 +68,16 @@ public class MainActivity extends BaseActivity {
     AnimatorSet animatorIn;
 
     float[] XY = null;
+
+    public static short times;//锁屏计时值
+
+    @Subscribe()
+    public void onEvent(Event.DateTimeEvent event) {
+        times++;
+        if (times >= Plat.LOCK_TIME) {
+
+        }
+    }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {

@@ -5,22 +5,37 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.support.annotation.Nullable;
+import android.text.format.DateUtils;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.cheerslife.lib_common.view.CircleTextView;
+import com.cheerslife.lib_common.view.LineCircleView;
 import com.cheerslife.lib_common.view.MenuCustomLinear;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
 import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.tv.pro_nursedoc.pojos.Patient;
+import com.cheerslife.tv.pro_nursedoc.pojos.Plan;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.TimeUtils;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 
 import org.w3c.dom.Text;
+
+import java.util.List;
+import java.util.TreeSet;
 
 /**
  * Author:rent
@@ -53,7 +68,7 @@ public class PatientMenuLinear extends LinearLayout {
     private void init() {
         GradientDrawable gradientDrawable = new GradientDrawable();
         gradientDrawable.setCornerRadii(new float[]{dtp(3), dtp(3), 0, 0, 0, 0, 0, 0});
-        gradientDrawable.setColor(getResources().getColor(com.cheerslife.ui.R.color.libui_105, null));
+        gradientDrawable.setColor(getResources().getColor(com.cheerslife.ui.R.color.libui_102, null));
         mInflate = LayoutInflater.from(getContext());
         mInflate.inflate(R.layout.nudoc_menu_patient_header, this, true);
         TextView bedNum = findViewById(R.id.menu_patient_bednum);
@@ -73,9 +88,9 @@ public class PatientMenuLinear extends LinearLayout {
         mListAdapter = new BaseAdapter() {
             @Override
             public int getCount() {
-                if (mPatient == null || mPatient.items == null)
+                if (mPatient == null)
                     return 0;
-                return mPatient.items.size();
+                return mPatient.items.size() + mPatient.itemTemp.size();
             }
 
             @Override
@@ -90,72 +105,144 @@ public class PatientMenuLinear extends LinearLayout {
 
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
-                Patient.Item item = mPatient.items.get(position);
+//                Patient.Item item = mPatient.items.get(position);
                 if (position == 0) {
                     View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item1, mListView, false);
-                    ((TextView) view.findViewById(R.id.item1_itemname)).setText(getResources().getString(R.string.nudoc_beddoctor) + " " + mPatient.doctor);
+                    ((TextView) view.findViewById(R.id.item1_itemname)).setText(getResources().getString(R.string.nudoc_beddoctor) + " " + mPatient.p_patient.getPatientName());
                     return view;
                 }
-                if (item.category == 0) {
-                    return getView3(item);
-                } else if (item.category == 1) {
-                    return getView2(item);
+
+                if (position < mPatient.items.size()) {
+                    return getView1(mPatient.items.get(position));
                 } else {
-                    return getView1(item);
+                    return getView2(mPatient.itemTemp.get(position - mPatient.items.size()));
                 }
             }
-
         };
         mListView.setAdapter(mListAdapter);
     }
 
     MyListView mListView;
     BaseAdapter mListAdapter;
-    Patient mPatient;
+    Plan.PlanPatient mPatient;
 
-    public void setValue(Patient patient) {
+    public void setValue(Plan.PlanPatient patient) {
         if (patient == null)
             return;
         mPatient = patient;
-        ((TextView) findViewById(R.id.menu_patient_bednum)).setText(patient.bed + "");
-        ((TextView) findViewById(R.id.menu_patient_nam)).setText(patient.patientName);
-        ((TextView) findViewById(R.id.menu_patient_sexage)).setText(patient.sex + " " + patient.age);
+        if (mPatient.p_patient != null) {
+            ((TextView) findViewById(R.id.menu_patient_bednum)).setText(mPatient.p_patient.getBedNO() + "");
+            if (StringUtils.containsChinese(mPatient.p_patient.getBedNO()))
+                ((TextView) findViewById(R.id.menu_patient_bednum)).setTextSize(10);
+            ((TextView) findViewById(R.id.menu_patient_nam)).setText(mPatient.p_patient.getPatientName());
+            ((TextView) findViewById(R.id.menu_patient_sexage)).setText(mPatient.p_patient.getGender() + " "
+                    + TimeUtils.getAge(mPatient.p_patient.getBirthday()));
+
+            String color = mPatient.p_patient.getLevelColor();
+            if (color != null) {
+                int col = 0;
+                try {
+                    col = Color.parseColor(color);
+                    GradientDrawable gradientDrawable = new GradientDrawable();
+                    gradientDrawable.setCornerRadii(new float[]{dtp(3), dtp(3), 0, 0, 0, 0, 0, 0});
+                    gradientDrawable.setColor(col);
+                    ((TextView) findViewById(R.id.menu_patient_bednum)).setBackground(gradientDrawable);
+                } catch (Exception e) {
+                }
+            }
+        }
 
         mListAdapter.notifyDataSetChanged();
         mListView.setListViewHeightBasedOnChildren();
     }
 
 
-    private View getView1(Patient.Item item) {
+    private View getView1(Plan.PlanPatientItem item) {
         View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item1, mListView, false);
-        ((TextView) view.findViewById(R.id.item1_itemname)).setText(item.itemname);
-        ((TextView) view.findViewById(R.id.item1_itmcontent)).setText(item.contents[0]);
-        ((TextView) view.findViewById(R.id.item1_itemname)).setTextColor(getResources().getColor(com.cheerslife.ui.R.color.libui_text002));
+        boolean isImportant = item.itemSub.getOwners().get(0).isImportantShow();
+        String itemname = "";
+        if (isImportant)
+            itemname = item.itemSub.getOwners().get(0).getItemName() + "(" + item.itemSub.getPeriodName() + ")";
+        else
+            itemname = item.itemSub.getPeriodName();
+        ((TextView) view.findViewById(R.id.item1_itemname)).setText(itemname);
+//        ((TextView) view.findViewById(R.id.item1_itmcontent)).setText(item.contents[0]);
+        ((TextView) view.findViewById(R.id.item1_itemname)).setTextColor(getResources().getColor(com.cheerslife.ui.R.color.libui_text002, null));
+
+        TextView detail = view.findViewById(R.id.item1_itmcontent);
+        if (item.itemRecordDetail != null) {
+            String detailContent = item.itemRecordDetail.getDetailContent();
+            detail.setText(detailContent);
+//            mInflate.inflate(R.layout.nudoc_patient_lilstview_item3, )
+        }
+        LinearLayout layout = view.findViewById(R.id.item1_itmcontent_linear);
+//        View view1 = mInflate.inflate(R.layout.nudoc_patient_lilstview_item3, null, false);
+//        layout.addView(view1, 1);
+        if (item.itemExeRecord != null && item.itemExeRecord.size() > 0) {
+            List<String> array = Lists.newArrayList();
+            for (P_NurseItemExeRecord itemExeRecord : item.itemExeRecord) {
+                if (itemExeRecord.getTimeRecord() != null)
+                    if (DateUtils.isToday(itemExeRecord.getTimeRecord().getTime()))
+                        array.add(TimeUtils.SDF_HOUR_MINITES.format(itemExeRecord.getTimeRecord()));
+            }
+            String[] strings = (String[]) array.toArray();
+            if (strings != null && strings.length > 0) {
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(strings.length * 60, 50);
+                LineCircleView circleTextView = new LineCircleView(getContext(), strings);
+                params.setMargins(0, 10, 0, 10);
+                params.gravity = Gravity.END;
+                circleTextView.setLayoutParams(params);
+                layout.addView(circleTextView, 0);
+            }
+        }
+
+
         return view;
     }
 
-    private View getView2(Patient.Item item) {
+    private View getView2(Plan.PlanPatietTempItem item) {
         View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item2, mListView, false);
-        ((TextView) view.findViewById(R.id.item2_itemname)).setText(item.itemname);
-        if (item.contents != null) {
-            StringBuilder stringBuilder = new StringBuilder();
-            for (String content : item.contents) {
-                stringBuilder.append(content + " ");
+        String name = item.tempItemSub.getOwners().get(0).getFrequencyName();
+        ((TextView) view.findViewById(R.id.item2_itemname)).setText(name != null ? name : " ");
+
+        if (item.tempItemCondition != null) {
+            String eventStatus = item.tempItemCondition.getEventStatus();
+            if (eventStatus != null) {
+                String[] strings = eventStatus.split("|");
+                TreeSet<String> set = Sets.newTreeSet();
+                for (String status : strings) {
+                    if (status != null) {
+                        if (status.contains("入科") || status.contains("入院")) {
+                            set.add("入");
+                        } else if (status.contains("手术")) {
+                            set.add("术");
+                        } else if (status.contains("高温")) {
+                            set.add("温");
+                        } else {
+                            set.add("医");
+                        }
+                    }
+                }
+                LinearLayout layout = view.findViewById(R.id.item2_linear);
+                for (String key : set) {
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT);
+                    params.setMargins(dtp(5), 0, dtp(10), 0);
+                    CircleTextView circleTextView = new CircleTextView(getContext());
+                    circleTextView.setTextSize(9);
+                    circleTextView.setTextColor(Color.WHITE);
+                    circleTextView.setText(key);
+                    circleTextView.setBackgroundColor(Color.parseColor("#8A8D9E"));
+                    layout.addView(circleTextView, params);
+                }
             }
-            ((TextView) view.findViewById(R.id.item2_content)).setText(stringBuilder);
         }
 
         return view;
     }
 
-    private View getView3(Patient.Item item) {
-        View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item3, mListView, false);
-        ((TextView) view.findViewById(R.id.item3_itemname)).setText(item.itemname);
-        return view;
-    }
 
-
-    float dtp(int dp) {
+    int dtp(int dp) {
         return DisplayUtils.dip2px(getContext(), dp);
     }
 

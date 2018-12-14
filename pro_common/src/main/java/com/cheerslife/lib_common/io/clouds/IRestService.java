@@ -49,10 +49,14 @@ public interface IRestService {
 
 
     @GET(api_visualCenter + "/NurseItem/FindConditionsItemSetByItemId")
-    Call<RCRespone.NurseTempItemInfoRes> FindConditionsItemSetByItemId(@Query("officeID") String officeID,@Query("itemID") String itemID);
+    Call<RCRespone.NurseTempItemInfoRes> FindConditionsItemSetByItemId(@Query("officeID") String officeID, @Query("itemID") String itemID);
 
+    /**
+     * 查获取体温项目的明细信息
+     **/
     @GET(api_visualCenter + "/NurseItem/FindRecordsByConditionId")
-    Call<RCRespone.NurseTempItemConditionInfoRes> FindRecordsByConditionId(@Query("officeID") String officeID,@Query("conditionId") String FrequencyID);
+    Call<RCRespone.NurseTempItemConditionInfoRes> FindRecordsByConditionId(@Query("officeID") String officeID, @Query("conditionId") String FrequencyID);
+
 
     /**
      * 查询所有科室
@@ -120,11 +124,12 @@ public interface IRestService {
     @GET(api_visualCenter + "/OrderClass/FindScheduling_GroupBedRelationByOfficeID")
     Call<RCRespone.NurseBedGroupInfoRes> FindGroupBedRelationByOfficeID(@Query("OfficeID") String officeID);
 
+
     /**
      * 获取当前科室的护士管床信息
      */
     @GET(api_visualCenter + "/Nurse/FindBedFileByUserBedOffice")
-    Call<RCRespone.NurseBedInfoRes> FindNurseBedByOffice(@Query("OfficeID") String officeID);
+    Call<RCRespone.BedFileByUserInfoRes> FindBedFileByUserBedOffice(@Query("officeid") String officeID, @Query("appDate") String appDate);
 
     /**
      * 根据护士ID和起止时间 获取近期排版
@@ -145,25 +150,56 @@ public interface IRestService {
     /**
      * 获取转床信息
      */
-    @GET(api_visualCenter+"/TransBed/FindTransBedRecordByToDay")
+    @GET(api_visualCenter + "/TransBed/FindTransBedRecordByToDay")
     Call<RCRespone.BedExchangeInfoRes> FindTransBedRecordByToDay(@Query("OfficeID") String officeID);
 
     /**
      * 获取便签信息
      */
-    @GET(api_visualCenter+"/Memorandum/FindMemorandumByTime")
-    Call<RCRespone.NoteInfoRes> FindMemorandumByTime(@Query("OfficeID") String officeID,@Query("time") String time);
+    @GET(api_visualCenter + "/Memorandum/FindMemorandumByTime")
+    Call<RCRespone.NoteInfoRes> FindMemorandumByTime(@Query("OfficeID") String officeID, @Query("time") String time);
 
 
     /**
      * 更新便签信息
-     * */
-    @PUT(api_visualCenter+"/Memorandum/UpdateMemorandum")
+     */
+    @PUT(api_visualCenter + "/Memorandum/UpdateMemorandum")
     Call<RCRespone> UpdateMemorandum(@Body RequestBody bodu);
 
     /**
      * 删除便签信息
-     * */
-    @HTTP(method = "DELETE",path = api_visualCenter+"/Memorandum/DeleteMemorandum",hasBody = true)
+     */
+    @HTTP(method = "DELETE", path = api_visualCenter + "/Memorandum/DeleteMemorandum", hasBody = true)
     Call<RCRespone> DeleteMemorandum(@Body RequestBody bodu);
+
+
+    /***
+     *  按科室查询所有班次
+     * */
+    @GET(api_visualCenter + "/OrderClass/FindAllScheTypeByOfficeIDAllHaving")
+    Call<RCRespone.ScheduleTypeInfoRes> FindAllScheTypeByOfficeIDAllHaving(@Query("OfficeID") String officeID);
+
+
+    /**
+     * 查询一天的排班信息
+     **/
+    @GET(api_visualCenter + "/OrderClass/FindSchedilingInfoRecordByDateOfficeID")
+    Call<RCRespone.SchedulingInfoRes> FindSchedilingInfoRecordByDateOfficeID(@Query("OfficeID") String officeID,
+                                                                          @Query("appDate") String appDate);
+
+
+    /**
+     * 查询当前科室下责任分组信息
+     **/
+    @GET(api_visualCenter + "/OrderClass/FindResponsibilityGroupByOfficeId")
+    Call<RCRespone.ResponsibilityGroupInfoRes> FindResponsibilityGroupByOfficeId(@Query("officeid") String officeID);
+
+
+    /**
+     * 获取护理项目的提醒数据
+     **/
+    @GET(api_visualCenter + "/NurseItem/GetNurseItemExeRecordListByOfficeID")
+    Call<RCRespone.NurseItemExeRecordInfoRes> GetNurseItemExeRecordListByOfficeID(@Query("officeid") String officeID);
+
+
 }

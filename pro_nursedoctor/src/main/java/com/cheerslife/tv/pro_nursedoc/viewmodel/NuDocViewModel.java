@@ -9,9 +9,15 @@ import android.widget.Button;
 import android.widget.ImageButton;
 
 import com.cheerslife.interfaces.Callback;
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
+import com.cheerslife.lib_common.model.nursedoc.C_Group;
+import com.cheerslife.lib_common.model.nursedoc.NurseShareData;
+import com.cheerslife.lib_common.model.schedule.C_DaySchedule;
+import com.cheerslife.lib_common.model.schedule.ScheduleShareData;
 import com.cheerslife.lib_common.pojos.NuDoctor;
+import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
 import com.cheerslife.plat.Plat;
@@ -21,6 +27,14 @@ import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
 import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Office;
@@ -30,16 +44,22 @@ import com.cheerslife.tv.pro_nursedoc.pojos.Group;
 import com.cheerslife.tv.pro_nursedoc.pojos.NurseDetail;
 import com.cheerslife.tv.pro_nursedoc.pojos.Patient;
 import com.cheerslife.tv.pro_nursedoc.pojos.PatientPlan;
+import com.cheerslife.tv.pro_nursedoc.pojos.Plan;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 
 import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Observable;
@@ -86,12 +106,14 @@ public class NuDocViewModel extends AbsAndroidViewModel {
             realmResults1.addChangeListener(nurseList1 -> {
                 list.addAll(0, nurseList1);
                 postValue(list);
+                EventUtils.postEvent(new Event.AllNurseEvent(list));
             });
             realmResults2 = Plat.getRealm().where(P_Nurse.class).equalTo("OfficeID", Plat.OFFICEID)
                     .not().equalTo("Position", "护士长").findAllAsync();
             realmResults2.addChangeListener(nurseList1 -> {
                 list.addAll(nurseList1);
                 postValue(list);
+                EventUtils.postEvent(new Event.AllNurseEvent(list));
             });
         }
 
@@ -157,11 +179,13 @@ public class NuDocViewModel extends AbsAndroidViewModel {
 
     // format yyyy--MM-dd  日期
     public AbsMutableLiveData<List<Group>> getGroupLiveData(String format) {
+        format = TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE);
         if (groupMap.containsKey(format)) {
             return groupMap.get(format);
         }
+        final String finalFormat = format;
         AbsMutableLiveData<List<Group>> livaeData = new AbsMutableLiveData<List<Group>>() {
-            String dateStr = format;
+            String dateStr = finalFormat;
             RealmResults<P_UserGroup> userGroups;
             List<Group> groups = Lists.newArrayList();
 
@@ -174,12 +198,23 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                 userGroups.addChangeListener(p_userGroups -> {
                     groups.clear();
                     for (P_UserGroup userGroup : p_userGroups) {
-                        Group group = new Group();
-                        groups.add(group);
-                        group.userGroup = userGroup;
-                        produce(group);
+                        if (userGroup.getParentID() != null) {
+                            Group group = new Group();
+                            groups.add(group);
+                            group.userGroup = userGroup;
+                            produce(group);
+                        }
                     }
                     postValue(groups);
+                    List<C_Group> c_groups = Lists.newArrayList();
+                    for (Group group : groups) {
+                        C_Group c_group = new C_Group();
+                        c_group.beds = group.beds;
+                        c_group.nurses = group.nurses;
+                        c_group.userGroup = group.userGroup;
+                        c_groups.add(c_group);
+                    }
+                    EventUtils.postEvent(new Event.NurseGroupEvent(c_groups));
                 });
             }
 
@@ -188,6 +223,9 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                 super.onInactive();
                 if (userGroups != null)
                     userGroups.removeAllChangeListeners();
+                if (groupMap.containsKey(finalFormat)) {
+                    groupMap.remove(finalFormat);
+                }
             }
 
             private void produce(Group group) {
@@ -274,13 +312,168 @@ public class NuDocViewModel extends AbsAndroidViewModel {
         return liveData;
     }
 
+
+    public Plan getPatientNurseItem(int UUID) {
+        Plan plan;
+        P_Nurse doc = Plat.getRealm().where(P_Nurse.class).equalTo("UUID", UUID).findFirst();
+        ScheduleShareData data = ScheduleShareData.getInstance();
+
+        plan = getBanCiFromDutyGroup(doc, data.c_daySchedule);
+        if (plan == null)
+            plan = new Plan();
+//        NurseShareData data1 = NurseShareData.getInstance();
+//        plan = getBanCiFromGroup(doc, data1.c_group);
+
+        List<P_NurseDocRelationBed> bedList = Plat.getRealm().where(P_NurseDocRelationBed.class).equalTo("OfficeID", Plat.OFFICEID)
+                .equalTo("UserID", doc.getUserID()).findAll();
+        if (bedList != null) {
+            bedList = new LinkedList<>(bedList);
+            bedList.sort((o1, o2) -> {
+                P_Bed bed1 = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", o1.getHISBedNo())
+                        .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+
+                P_Bed bed2 = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", o2.getHISBedNo())
+                        .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                if (bed1.getOrderindex() > bed2.getOrderindex())
+                    return 1;
+                return -1;
+            });
+            for (P_NurseDocRelationBed bed : bedList) {
+                P_Bed bed1 = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", bed.getHISBedNo())
+                        .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bed1.getBedNo()).equalTo("OfficeID", Plat.OFFICEID)
+                        .findFirst();
+                if (patient != null) {
+                    Plan.PlanPatient planPatient = new Plan.PlanPatient();
+                    planPatient.p_patient = patient;
+                    planPatient.p_bed = bed1;
+                    List<P_NurseItemRecord> nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("InHosID", patient.getInHosID())
+                            .equalTo("InHosTimes", patient.getInHosTimes()).equalTo("OfficeID", Plat.OFFICEID)
+                            .findAll();
+                    List<P_NurseTempItemCondition> itemConditions = Plat.getRealm().where(P_NurseTempItemCondition.class).equalTo("InHosID", patient.getInHosID()).equalTo("InHosTimes",
+                            patient.getInHosTimes()).equalTo("OfficeID", Plat.OFFICEID).findAll();
+                    if (nurseItemRecords != null) {
+                        for (P_NurseItemRecord record : nurseItemRecords) {
+                            Plan.PlanPatientItem planPatientItem = new Plan.PlanPatientItem();
+                            planPatientItem.itemRecord = record;
+
+                            P_NurseItemSub itemSub = Plat.getRealm().where(P_NurseItemSub.class).equalTo("PeriodID", record.getPeriodID())
+                                    .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            P_NurseItemRecordDetail itemRecordDetail = Plat.getRealm().where(P_NurseItemRecordDetail.class).equalTo("OfficeID", Plat.OFFICEID)
+                                    .equalTo("DetailId", record.getDetailID()).findFirst();
+                            planPatientItem.itemRecordDetail = itemRecordDetail;
+                            if (itemSub != null) {
+                                planPatientItem.itemSub = itemSub;
+                                List<P_NurseItemExeRecord> itemExeRecords = Plat.getRealm().where(P_NurseItemExeRecord.class).equalTo("InHosId", patient.getInHosID())
+                                        .equalTo("InHosTimes", patient.getInHosTimes())
+                                        .equalTo("PeriodID", record.getPeriodID())
+                                        .equalTo("OfficeID", Plat.OFFICEID).sort("TimeRecord", Sort.ASCENDING).findAll();
+                                if (itemExeRecords != null) {
+                                    planPatientItem.itemExeRecord.addAll(itemExeRecords);
+
+                                }
+                            }
+                            planPatient.items.add(planPatientItem);
+                        }
+                    }
+
+                    if (itemConditions != null) {
+                        for (P_NurseTempItemCondition condition : itemConditions) {
+                            Plan.PlanPatietTempItem tempItem = new Plan.PlanPatietTempItem();
+                            P_NurseTempItemSub nurseTempItemSub = Plat.getRealm().where(P_NurseTempItemSub.class).equalTo("FrequencyID", condition.getConditionID())
+                                    .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            P_NurseItem nurseItem = Plat.getRealm().where(P_NurseItem.class).equalTo("ItemID",
+                                    nurseTempItemSub.getOwners().get(0).getItemID()).equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            tempItem.tempItemCondition = condition;
+                            tempItem.tempItemSub = nurseTempItemSub;
+                            tempItem.nurseItem = nurseItem;
+                            planPatient.itemTemp.add(tempItem);
+                        }
+                    }
+                    plan.patients.add(planPatient);
+                }
+            }
+        }
+        return plan;
+    }
+
+    private Plan getBanCiFromDutyGroup(P_Nurse doc, C_DaySchedule c_daySchedule) {
+        if (c_daySchedule != null && c_daySchedule.banCiTreeMap != null) {
+            Set<String> keyNames = c_daySchedule.banCiTreeMap.keySet();
+//            Collection<C_DaySchedule.BanCi> banCis
+            if (keyNames != null) {
+                for (String key : keyNames) {
+                    C_DaySchedule.BanCi banCis = c_daySchedule.banCiTreeMap.get(key);
+                    if (ifContainNurse(doc, banCis.nurses)) {
+                        Plan plan = new Plan();
+                        plan.groupName = key;
+                        plan.beds = banCis.beds;
+                        plan.nurses = banCis.nurses;
+                        return plan;
+                    }
+                }
+            }
+
+            C_DaySchedule.BanCi bigBanci = c_daySchedule.bigBanCi;
+            C_DaySchedule.BanCi smallBanCi = c_daySchedule.smallBanCi;
+            if (bigBanci != null) {
+                if (ifContainNurse(doc, bigBanci.nurses)) {
+                    Plan plan = new Plan();
+                    plan.groupName = "大夜";
+                    plan.beds = bigBanci.beds;
+                    plan.nurses = bigBanci.nurses;
+                    return plan;
+                }
+            }
+            if (smallBanCi != null) {
+                if (ifContainNurse(doc, smallBanCi.nurses)) {
+                    Plan plan = new Plan();
+                    plan.groupName = "小夜";
+                    plan.beds = smallBanCi.beds;
+                    plan.nurses = smallBanCi.nurses;
+                    return plan;
+                }
+            }
+        }
+        return null;
+    }
+
+    private Plan getBanCiFromGroup(P_Nurse doc, List<C_Group> groups) {
+        if (groups == null)
+            return null;
+        for (C_Group group : groups) {
+            if (group.nurses != null) {
+                if (ifContainNurse(doc, new LinkedList<>(group.nurses))) {
+                    Plan plan = new Plan();
+                    plan.beds = new LinkedList(group.beds.values());
+                    plan.nurses = new LinkedList<>(group.nurses);
+                    return plan;
+                }
+            }
+        }
+        return null;
+    }
+
+
+    private boolean ifContainNurse(P_Nurse doc, List<P_Nurse> p_nurses) {
+        if (p_nurses == null) return false;
+        for (P_Nurse nurse : p_nurses) {
+            if (doc.getOfficeID().equals(nurse.getOfficeID())
+                    && doc.getUserID().equals(nurse.getUserID())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
     /**
      * 获取该护士最近3个月排版信息数据
      */
     public void getThreeMonthPlan(int UUID, Callback<List<P_ThreePlanSchedule>> callback) {
         P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UUID", UUID).findFirst();
         RCRequest.NurseThreePlanRequest request = new RCRequest.NurseThreePlanRequest(
-                Plat.OFFICEID, nurse.getUserID(),TimeUtils.getBeforMonth(3), new Date());
+                Plat.OFFICEID, nurse.getUserID(), TimeUtils.getBeforMonth(3), new Date());
         HttpRestCloudService.findNurseBedByOffice(request, callback);
     }
 

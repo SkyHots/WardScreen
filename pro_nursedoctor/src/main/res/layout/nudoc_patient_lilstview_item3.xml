@@ -1,102 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:minHeight="38dp"
-    android:orientation="horizontal"
-    android:paddingStart="5dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="5dp"
-    android:paddingBottom="7dp">
-
-    <TextView
-        android:id="@+id/item3_itemname"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_gravity="center_vertical"
-        android:gravity="center_vertical"
-        android:textColor="@color/libui_text002"
-        android:textSize="9sp" />
+    android:layout_marginEnd="15dp"
+    android:maxWidth="134dp"
+    android:minHeight="38dp">
 
     <View
-        android:layout_width="0dp"
-        android:layout_height="2dp"
-        android:layout_weight="1" />
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_gravity="center_vertical"
+        android:background="#C6CADB" />
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="5dp">
+        android:layout_gravity="center_vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <!--<View-->
-        <!--android:layout_width="match_parent"-->
-        <!--android:layout_height="1dp"-->
-        <!--android:layout_gravity="center_vertical"-->
-        <!--android:layout_marginBottom="4dp"-->
-        <!--android:background="#C7CCDE" />-->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
-            <LinearLayout
+            <com.cheerslife.lib_common.view.CircleTextView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:text="1"
+                android:textColor="#898E9D" />
+
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:layout_marginTop="5dp"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="13dp"
-                    android:layout_height="13dp"
-                    android:layout_gravity="center_horizontal"
-                    android:background="@drawable/nudoc_shape_circle_light"
-                    android:gravity="center"
-                    android:text="1"
-                    android:textColor="#666666"
-                    android:textSize="8sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="16:00"
-                    android:textColor="#999999"
-                    android:textSize="9sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginEnd="15dp"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="13dp"
-                    android:layout_height="13dp"
-                    android:layout_gravity="center_horizontal"
-                    android:background="@drawable/nudoc_shape_circle_light"
-                    android:gravity="center"
-                    android:text="2"
-                    android:textColor="#666666"
-                    android:textSize="8sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="8:00"
-                    android:textColor="#999999"
-                    android:textSize="9sp" />
-            </LinearLayout>
+                android:text="10:00"
+                android:textColor="#9F9F9F"
+                android:textSize="8sp" />
         </LinearLayout>
-
-
-    </FrameLayout>
-</LinearLayout>
+    </LinearLayout>
+</FrameLayout>

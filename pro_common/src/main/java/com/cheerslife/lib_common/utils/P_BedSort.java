@@ -39,4 +39,24 @@ public class P_BedSort {
         });
         return p_patients;
     }
+
+
+    /**
+     * 排序
+     */
+    public static void sort(LinkedList<P_Bed> beds) {
+        beds.sort((p_bed_o1, p_bed_o2) -> {
+            if (p_bed_o1 != null && p_bed_o2 != null) {
+                if (p_bed_o1.getOrderindex() > p_bed_o2.getOrderindex()) {
+                    return 1;
+                } else {
+                    return -1;
+                }
+            } else {
+                if (p_bed_o1 == null)
+                    return -1;
+            }
+            return 1;
+        });
+    }
 }

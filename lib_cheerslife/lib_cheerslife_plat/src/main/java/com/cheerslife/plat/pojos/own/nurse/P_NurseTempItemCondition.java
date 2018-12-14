@@ -4,10 +4,12 @@ package com.cheerslife.plat.pojos.own.nurse;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
+import java.util.Date;
 
 import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
@@ -26,50 +28,65 @@ public class P_NurseTempItemCondition implements RealmModel, Initialization, IJs
 
     @Override
     public void init(Context cx, Object... params) {
-        UUID = String.valueOf(RuleID + FrequencyID).hashCode();
+        UUID = String.valueOf(InHosID + InHosTimes).hashCode();
+        OfficeID = Plat.OFFICEID;
     }
 
     @JsonProperty
-    private String RuleID;//条件编号
+    private String InHosID;//
+
     @JsonProperty
-    private String FrequencyID;//周期编号
+    private short InHosTimes;//
+
+    private String OfficeID;//
+
     @JsonProperty
-    private float DownLimit;//下线
+    private String EventStatus;//
+
     @JsonProperty
-    private float UpperLimit;//上线
+    private String ConditionID;//
+
     @JsonProperty
-    private short MeasureTimesInPeriod;//周期测量次数
-    @JsonProperty
-    private short SustainedDays;//持续天数
-    @JsonProperty
-    private short DownDays;//下降天数
+    private Date StartTime;
 
 
-    public String getRuleID() {
-        return RuleID;
+    public String getInHosID() {
+        return InHosID;
     }
 
-    public String getFrequencyID() {
-        return FrequencyID;
+    public void setInHosID(String inHosID) {
+        InHosID = inHosID;
     }
 
-    public float getDownLimit() {
-        return DownLimit;
+    public short getInHosTimes() {
+        return InHosTimes;
     }
 
-    public float getUpperLimit() {
-        return UpperLimit;
+    public void setInHosTimes(short inHosTimes) {
+        InHosTimes = inHosTimes;
     }
 
-    public short getMeasureTimesInPeriod() {
-        return MeasureTimesInPeriod;
+    public String getEventStatus() {
+        return EventStatus;
     }
 
-    public short getSustainedDays() {
-        return SustainedDays;
+    public void setEventStatus(String eventStatus) {
+        EventStatus = eventStatus;
     }
 
-    public short getDownDays() {
-        return DownDays;
+    public String getConditionID() {
+        return ConditionID;
+    }
+
+    public void setConditionID(String conditionID) {
+        ConditionID = conditionID;
+    }
+
+    public Date getStartTime() {
+        return StartTime;
+    }
+
+    public void setStartTime(Date startTime) {
+        StartTime = startTime;
     }
 }

@@ -3,6 +3,8 @@ package com.cheerslife.plat.pojos.own.patient;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -20,7 +22,7 @@ import io.realm.annotations.Required;
  * des:
  */
 @RealmClass
-public class P_Patient implements RealmModel, Initialization, IJsonPojo, Serializable {
+public class P_Patient implements RealmModel, Initialization, IJsonPojo, Serializable, Comparable<P_Patient> {
     @PrimaryKey
     private int UUID;
 
@@ -224,5 +226,23 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
 
     public void setPatientCost(P_PatientCost patientCost) {
         this.patientCost = patientCost;
+    }
+
+    @Override
+    public int compareTo(P_Patient o) {
+        if (DisplayOrder > o.DisplayOrder)
+            return 1;
+        else
+            return -1;
+    }
+
+    /**
+     * 获取护理颜色
+     */
+    public String getLevelColor() {
+        P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", getNurseLevel()).findFirst();
+        if (colorConfig != null)
+            return colorConfig.getFirstColor();
+        return null;
     }
 }

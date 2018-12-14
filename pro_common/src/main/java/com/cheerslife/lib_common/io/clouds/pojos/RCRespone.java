@@ -9,7 +9,9 @@ import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
 import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
@@ -23,8 +25,12 @@ import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Office;
+import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
+import com.cheerslife.plat.pojos.own.schedule.P_ScheduleType;
+import com.cheerslife.plat.pojos.own.schedule.P_SchedulingInfo;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.collect.Lists;
 
 import java.util.List;
 import java.util.Map;
@@ -88,7 +94,7 @@ public class RCRespone implements IJsonPojo {
 
     public static class NurseTempItemConditionInfoRes extends RCRespone {
         @JsonProperty
-        public List<P_NurseTempItemSub> DATA;
+        public List<P_NurseTempItemCondition> DATA;
     }
 
     public static class OfficeInfoRes extends RCRespone {
@@ -149,6 +155,32 @@ public class RCRespone implements IJsonPojo {
     public static class NoteInfoRes extends RCRespone {
         @JsonProperty
         public List<P_Note> DATA;
+    }
+
+    public static class ScheduleTypeInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_ScheduleType> DATA;
+    }
+
+    public static class SchedulingInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_SchedulingInfo> DATA;
+    }
+
+    public static class ResponsibilityGroupInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_ResponsibilityGroup> DATA;
+    }
+
+    public static class BedFileByUserInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseDocRelationBed> DATA;
+    }
+
+
+    public static class NurseItemExeRecordInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_NurseItemExeRecord> DATA;
     }
 
 }

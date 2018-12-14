@@ -5,6 +5,7 @@
     <color name="set_Text_Color">#999999</color>
     <color name="set_LockScreen_Text">#404040</color>
     <color name="set_transparent_background">#50000000</color>
+    <color name="set_ScreenSave_NurseInfo">#DDDDDD</color>
     <color name="set_screensaveimage_preview_notimage">#AFFF</color>
     <color name="set_screensaveimage_preview_existimage">#FFF</color>
 </resources>

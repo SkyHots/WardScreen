@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -43,14 +44,10 @@ public class JsonUtils {
     }
 
     @SuppressWarnings("unchecked")
-    public static <T> List<T> json2List(String json, Class<T> clazz) {
+    public static <T> List<T> json2List(String json, Class<T> clazz) throws IOException {
         List<T> list = null;
-        try {
-            JavaType javaType = getCollectionType(ArrayList.class, clazz);
-            list = omMapper.readValue(json, javaType);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        JavaType javaType = getCollectionType(ArrayList.class, clazz);
+        list = omMapper.readValue(json, javaType);
         return list;
     }
 

@@ -257,34 +257,6 @@
                 android:textSize="8sp" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingTop="4dp">
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="27dp"
-                android:layout_height="27dp"
-                android:background="@drawable/shape_bottom_tool"
-                android:gravity="center"
-                android:text="@string/libui_tool"
-                android:textColor="@color/libui_108"
-                android:textSize="16sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:text="工具"
-                android:textColor="@color/libui_text003"
-                android:textSize="8sp" />
-        </LinearLayout>
-
-
     </LinearLayout>
 
     <LinearLayout

@@ -1,5 +1,6 @@
 package com.cheerslife.tv.pro_education.pojos.own;
 
+import android.content.Intent;
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -18,12 +19,54 @@ public class EducationItem implements Parcelable {
     public P_NurseEdu edu;
     public P_Doctor doctor;
 
+    public String getEducationID()
+    {
+        if (edu == null)
+            return " ";
+        if (StringUtils.isBlank(edu.getEducationID()))
+            return " ";
+        return edu.getEducationID();
+    }
+
+
     public String getFileImg() {
         if (edu == null)
             return " ";
         if (StringUtils.isBlank(edu.getImg()))
             return " ";
         return edu.getImg();
+    }
+
+    public short getPraiseTimes()
+    {
+        if (edu == null)
+            return 0;
+        return edu.getPraiseTimes();
+    }
+
+    public String getUrl()
+    {
+        if (edu == null)
+            return " ";
+        if (StringUtils.isBlank(edu.getUrl()))
+            return " ";
+        return edu.getUrl();
+    }
+
+    public int getFileType()
+    {
+        if(edu==null)
+            return 0;
+        if(StringUtils.isBlank(edu.getFileType()))
+            return 0;
+        return Integer.parseInt(edu.getFileType());
+    }
+
+    public short getBrowseTimes()
+    {
+        if(edu==null)
+            return 0;
+        return edu.getBrowseTimes();
     }
 
     public String getDocImg() {

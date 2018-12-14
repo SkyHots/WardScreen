@@ -23,7 +23,8 @@
     <!--title-->
     <dimen name="libcom_titlebar_title_text_size">18sp</dimen>
 
-
+    <dimen name="libcom_round_corner_radius">10dp</dimen>
+    <dimen name="libcom_little_round_corner_radius">5dp</dimen>
 
     <!---公司-->
 

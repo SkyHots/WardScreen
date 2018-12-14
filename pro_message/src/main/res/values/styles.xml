@@ -1,11 +1,26 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
-        <!-- Customize your theme here. -->
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
+    <style name="msg_MessageGroupStyle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/msg_item_msg_group_bg</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="msg_MessageGroupTitleStyle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/msg_message_group_title_height</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/libui_White</item>
+    </style>
+
+    <style name="msg_MessageListStyle">
+        <item name="android:layout_marginTop">@dimen/msg_message_content_margin</item>
+        <item name="android:layout_marginRight">@dimen/msg_message_content_margin</item>
+        <item name="android:layout_marginLeft">@dimen/msg_message_content_margin</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
     </style>
 
 </resources>

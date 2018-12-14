@@ -45,4 +45,10 @@
     <string name="nudoc_n4">N4</string>
     <string name="nudoc_n5">N5</string>
 
+    <string name="nudoc_groupname_none">暂无分组</string>
+
+    <string name="nudoc_todayin_filter">今日入院</string>
+    <string name="nudoc_todayout_filter">今日出院</string>
+    <string name="nudoc_todayopt_filter">今日手术</string>
+
 </resources>

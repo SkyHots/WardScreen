@@ -31,6 +31,9 @@ android {
         sourceCompatibility 1.8
         targetCompatibility 1.8
     }
+    dataBinding {
+        enabled true
+    }
 }
 
 dependencies {
@@ -38,4 +41,5 @@ dependencies {
     api project(path: ':pro_common')
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
     implementation 'org.jetbrains:annotations:15.0'
+    api 'io.realm:android-adapters:3.1.0'
 }

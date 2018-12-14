@@ -4,13 +4,39 @@
     android:layout_height="match_parent"
     android:orientation="horizontal">
 
-    <RadioGroup
+    <com.cheerslife.tv.pro_internet_things.views.SingleCheckLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:orientation="vertical">
-        <RadioButton
+
+        <com.cheerslife.tv.pro_internet_things.views.CheckItemView
+            android:id="@+id/test1"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </RadioGroup>
+            android:layout_height="wrap_content"
+            android:gravity="center">
+
+            <View
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:background="@drawable/things_check_item_bg" />
+        </com.cheerslife.tv.pro_internet_things.views.CheckItemView>
+
+        <com.cheerslife.tv.pro_internet_things.views.CheckItemView
+            android:id="@+id/test2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center">
+
+            <View
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:background="@drawable/things_check_item_bg" />
+        </com.cheerslife.tv.pro_internet_things.views.CheckItemView>
+    </com.cheerslife.tv.pro_internet_things.views.SingleCheckLayout>
+
+    <android.support.v7.widget.RecyclerView
+        android:id="@+id/patient_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
 </LinearLayout>

@@ -49,6 +49,8 @@ dependencies {
     implementation project(path: ':pro_education')
     implementation project(path: ':pro_nursedoctor')
     implementation project(path: ':pro_patient')
-	implementation project(path: ':pro_internet_things')
-    implementation project(path: ':pro_message')
-	implementation project(':pro_setting')}
+    implementation project(':pro_setting')
+    implementation project(':pro_internet_things')
+    implementation project(':pro_message')
+    implementation project(':pro_scheduling')
+}

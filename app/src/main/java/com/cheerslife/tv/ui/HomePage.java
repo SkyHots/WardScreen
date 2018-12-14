@@ -1,11 +1,15 @@
 package com.cheerslife.tv.ui;
 
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentPagerAdapter;
+import android.support.v4.view.PagerAdapter;
 import android.support.v4.view.ViewPager;
+import android.view.View;
 import android.widget.LinearLayout;
 
+import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.tv.R;
 import com.cheerslife.tv.pro_education.EduPageKey;
@@ -14,8 +18,11 @@ import com.cheerslife.tv.pro_message.MessagePageKey;
 import com.cheerslife.tv.pro_nursedoc.NuDocPageKey;
 import com.cheerslife.tv.pro_nursing.NursePageKey;
 import com.cheerslife.tv.pro_patient.PatientPageKey;
+import com.cheerslife.tv.pro_scheduling.SchedulePageKey;
 import com.cheerslife.tv.pro_setting.SettingPageKey;
 import com.cheerslife.ui.service.UIService;
+
+import java.util.Random;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -52,6 +59,9 @@ public class HomePage extends BaseFragment {
                         break;
                     case 3:
                         fragment = (Fragment) UIService.getInstance().createPage(NuDocPageKey.NuDocPage);
+                        break;
+                    case 4:
+                        fragment = (Fragment) UIService.getInstance().createPage(SchedulePageKey.SchedulingPage);
                         break;
                     case 5:
                         fragment = (Fragment) UIService.getInstance().createPage(InternetThingsPageKey.InternetThingsPage);

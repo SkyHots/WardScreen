@@ -52,7 +52,7 @@
     },
     {
       "id": "SettingMainPage",
-      "name": "屏保设置",
+      "name": "设置中心",
       "clazz": "com.cheerslife.tv.pro_setting.page.SettingMainPage"
     },
     {
@@ -64,6 +64,11 @@
       "id": "MessagePage",
       "name": "消息",
       "clazz": "com.cheerslife.tv.pro_message.page.MessagePage"
+    },
+    {
+      "id": "SchedulingPage",
+      "name": "排班中心",
+      "clazz": "com.cheerslife.tv.pro_scheduling.page.SchedulingPage"
     }
   ]
 }

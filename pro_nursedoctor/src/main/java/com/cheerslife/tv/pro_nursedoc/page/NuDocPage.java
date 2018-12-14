@@ -56,8 +56,8 @@ public class NuDocPage extends HeadPage {
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
         if (viewModel.nurseList != null)
             viewModel.nurseList.removeObservers(this);
-        if (viewModel.getGroupLiveData(TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)) != null)
-            viewModel.getGroupLiveData(TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)).removeObservers(this);
+        if (viewModel.getGroupLiveData(null) != null)
+            viewModel.getGroupLiveData(null).removeObservers(this);
     }
 
     @BindView(R2.id.fragment_nudoc_recyc)
@@ -105,7 +105,7 @@ public class NuDocPage extends HeadPage {
                 }
             }
         });
-        viewModel.getGroupLiveData(TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)).observe(this, group -> {
+        viewModel.getGroupLiveData(null).observe(this, group -> {
             dutyGroups.clear();
             dutyGroups.addAll(group);
             updateDutyView();

@@ -39,6 +39,9 @@ import com.fasterxml.jackson.databind.node.POJONode;
 import com.google.common.collect.Lists;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import butterknife.BindView;
@@ -84,7 +87,7 @@ public class EduPage extends HeadPage {
         initDefaultwidget();
         updateRecycle();
         updateHotListView();
-        hotEduFileItem = EduFileItem.test1();
+        //hotEduFileItem = EduFileItem.test1();
         updateFilter();
     }
 
@@ -100,20 +103,43 @@ public class EduPage extends HeadPage {
                     updateFiltData((TextView) view);
                 }
             }
+            hotEduFileItem.clear();
+            if (ites.size() > 0) {
+                for (int i = 0; i < ites.size(); i++) {
+                    if (hotEduFileItem.size() == 0) {
+                        hotEduFileItem.add(ites.get(i));
+                        continue;
+                    } else {
+                        int hotcount = hotEduFileItem.size();
+                        for (int j = 0; j < hotcount; j++) {
+                            if (hotEduFileItem.get(j).getBrowseTimes() <= ites.get(i).getBrowseTimes()) {
+                                if (!hotEduFileItem.contains(ites.get(i))) {
+                                    hotEduFileItem.add(j, ites.get(i));
+                                    if (hotEduFileItem.size() > 10) {
+                                        hotEduFileItem.remove(hotEduFileItem.size()-1);
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                updateHotListView();
+            }
         });
 
 
-        eduFileViewModel.getHotData().observe(this, eduFileItems -> {
-            hotEduFileItem = eduFileItems;
-            updateHotListView();
-        });
+//        eduFileViewModel.getHotData().observe(this, eduFileItems -> {
+//            hotEduFileItem = eduFileItems;
+//            updateHotListView();
+//        });
     }
 
     /**
      * HotListView
      */
     @NonNull
-    private List<EduFileItem> hotEduFileItem = Lists.newArrayList();
+    private List<EducationItem> hotEduFileItem = Lists.newArrayList();
     private HotListAdapter hotListAdapter;
 
     private void updateHotListView() {
@@ -166,43 +192,36 @@ public class EduPage extends HeadPage {
             setValue(hotEduFileItem.get(position), my, position);
             view.setOnClickListener(v -> {
                 Bundle bundle = new Bundle();
-                bundle.putString("id", hotEduFileItem.get(position).getID());
+//                bundle.putString("id", hotEduFileItem.get(position).getEducationID());
+//                UIService.getInstance().postPage(EduPageKey.EduOfficeShowPage, bundle);
+                bundle.putParcelable("eduFileItem", hotEduFileItem.get(position));
                 UIService.getInstance().postPage(EduPageKey.EduOfficeShowPage, bundle);
             });
             return view;
         }
 
-        private void setValue(EduFileItem eduFileItem, MyView my, int pos) {
+        private void setValue(EducationItem eduFileItem, MyView my, int pos) {
             my.num.setText(String.valueOf(pos));
-            my.title.setText(eduFileItem.getName());
-            my.docname.setText(eduFileItem.getDoctorName());
+            my.title.setText(eduFileItem.getTitle());
+            my.docname.setText(eduFileItem.getDocNmae());
             if (pos <= 2) {
                 LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) my.title.getLayoutParams();
                 params.width = DisplayUtils.dip2px(getContext(), 110);
                 my.title.setLayoutParams(params);
                 my.title.setTextSize(11);
-                Glide.with(EduPage.this).load(eduFileItem.getFileImgUrl())
+                Glide.with(EduPage.this).load(eduFileItem.getDocImg())
                         .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(my.docHead);
-                Glide.with(EduPage.this).load(eduFileItem.getFileImgUrl())
+                Glide.with(EduPage.this).load(eduFileItem.getFileImg())
                         .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                         .into(my.fileImg);
-                int iconres = 0;
-                if (eduFileItem.getFileType() == 0) {
-                    iconres = com.cheerslife.ui.R.string.libui_doc;
-                } else if (eduFileItem.getFileType() == 1) {
-                    iconres = com.cheerslife.ui.R.string.libui_ppt;
-                } else if (eduFileItem.getFileType() == 2) {
-                    iconres = com.cheerslife.ui.R.string.libui_pdf;
-                } else if (eduFileItem.getFileType() == 3) {
-                    iconres = com.cheerslife.ui.R.string.libui_vide0;
-                }
-                my.filetype.setText(iconres);
+                my.filetype.setText(eduFileItem.iconName());
                 LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) my.filetype.getLayoutParams();
                 params1.setMargins(params1.getMarginStart(), params1.topMargin, 0, params1.bottomMargin);
                 my.filetype.setLayoutParams(params1);
-                my.classes.setText(eduFileItem.getEduClass()
-                        + " " + eduFileItem.getEduSubClass());
+                my.classes.setText(eduFileItem.getClassification()
+                        + " " + eduFileItem.getEducationScope());
+
                 my.preview.setText(String.valueOf(eduFileItem.getBrowseTimes()));
                 my.praise.setText(String.valueOf(eduFileItem.getPraiseTimes()));
             }

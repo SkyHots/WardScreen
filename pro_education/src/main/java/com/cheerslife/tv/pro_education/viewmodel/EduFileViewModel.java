@@ -28,6 +28,7 @@ import java.util.List;
 import io.realm.Realm;
 import io.realm.RealmChangeListener;
 import io.realm.RealmResults;
+import io.realm.Sort;
 
 /**
  * Author:rent
@@ -65,10 +66,11 @@ public class EduFileViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
+            nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).
+                    sort("BrowseTimes",Sort.DESCENDING).findAllAsync();
             nurseEdusasd.addChangeListener(p_nurseEdus -> {
                 if (p_nurseEdus == null || p_nurseEdus.size() == 0) {
-                    setValue(Lists.newArrayList());
+                    postValue(Lists.newArrayList());
                 } else {
                     List<EducationItem> list = Lists.newArrayList();
                     long time = 0;
@@ -87,7 +89,7 @@ public class EduFileViewModel extends AbsAndroidViewModel {
                     }
                     if (LogLevel.LOG2)
                         VLog.i(TAG, "数据库查询时间 " + (SystemClock.uptimeMillis() - time));
-                    setValue(list);
+                    postValue(list);
                 }
             });
         }

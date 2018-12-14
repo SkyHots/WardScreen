@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="21dp"
+    android:layout_height="wrap_content"
+    android:minHeight="21dp"
     android:orientation="horizontal"
     android:paddingStart="5dp"
     android:paddingEnd="5dp">
@@ -9,7 +10,7 @@
     <TextView
         android:id="@+id/item1_itemname"
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:gravity="center_vertical"
         android:textColor="#5360c2"
@@ -20,12 +21,29 @@
         android:layout_height="3dp"
         android:layout_weight="1" />
 
-    <TextView
-        android:id="@+id/item1_itmcontent"
+    <LinearLayout
+        android:id="@+id/item1_itmcontent_linear"
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_gravity="center_vertical"
-        android:gravity="center_vertical|end"
-        android:textColor="#576c8c"
-        android:textSize="9sp" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+
+        <TextView
+            android:id="@+id/item1_itmcontent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|end"
+            android:gravity="center_vertical|start"
+            android:lineSpacingExtra="5dp"
+            android:maxWidth="184dp"
+            android:maxLines="5"
+            android:paddingTop="5dp"
+            android:paddingBottom="3dp"
+            android:singleLine="false"
+            android:textColor="#576c8c"
+            android:textSize="9sp" />
+
+
+    </LinearLayout>
+
 </LinearLayout>

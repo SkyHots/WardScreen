@@ -5,14 +5,18 @@ import android.util.Log;
 import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
+import com.cheerslife.lib_common.model.nursedoc.NurseShareData;
+import com.cheerslife.lib_common.model.schedule.ScheduleShareData;
+import com.cheerslife.lib_common.rabbit.RabbitMQManager;
+import com.cheerslife.lib_common.rabbit.SubscriberManager;
+import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.ResourcesUtils;
 import com.cheerslife.utils.api.TimeUtils;
 
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.ArrayList;
 
 
 public class TVApp extends BaseApplication {
@@ -29,6 +33,22 @@ public class TVApp extends BaseApplication {
     @Override
     public void initThrid() {
         super.initThrid();
+        ArrayList<String> routKey = new ArrayList<>();
+        routKey.add("lifescreen.datacenter.nurseitem.O000000003");
+        routKey.add("lifescreen.datacenter.patientinfo.O000000003");
+        routKey.add("lifescreen.datacenter.medorder.O000000003");
+        RabbitConfig config = new RabbitConfig.Builder()
+                .host("192.168.200.144")
+                .rotingKeyArray(routKey)
+                .exchange("SmartScreenBus")
+                .port(5672)
+                .subscriber(SubscriberManager.getInstance())
+                .userName("nursecenter")
+                .password("nursecenter")
+                .type("topic")
+                .build();
+        RabbitMQManager.getInstance().init(config);
+        RabbitMQManager.getInstance().connectMQ();
     }
 
     @Override
@@ -45,7 +65,7 @@ public class TVApp extends BaseApplication {
         HttpRestCloudService.findUserGroupByOfficeId(new RCRequest.NurseGroupRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
                 null);
         HttpRestCloudService.findGroupBedRelationByOfficeID(request, null);
-        HttpRestCloudService.findNurseBedByOffice(request, null);
+//        HttpRestCloudService.findNurseBedByOffice(request, null);
         HttpRestCloudService.findOfficeAll(null);
         HttpRestCloudService.findBedFileAll(request, null);
         HttpRestCloudService.findPatients(request, null);
@@ -56,6 +76,22 @@ public class TVApp extends BaseApplication {
         HttpRestCloudService.findTransBedRecordByToDay(request, null);
         HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, "2018-12-01"),
                 null);
+
+
+        HttpRestCloudService.findAllScheTypeByOfficeIDAllHaving(request, null);
+        HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(request, null, null);
+
+        HttpRestCloudService.findResponsibilityGroupByOfficeId(request, null);
+
+
+        HttpRestCloudService.findNurseBedByOffice(request.officeID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE), null);
+
+        HttpRestCloudService.findNursingDetailByOfficeID(request, null);
+        HttpRestCloudService.getNurseItemExeRecordListByOfficeID(request, null);
+
+        //初始化各模块分享数据源
+        ScheduleShareData.getInstance();
+        NurseShareData.getInstance();
     }
 
     protected void startUI() {

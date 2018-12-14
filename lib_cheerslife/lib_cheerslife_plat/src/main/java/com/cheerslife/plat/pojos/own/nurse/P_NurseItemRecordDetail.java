@@ -18,7 +18,7 @@ import io.realm.annotations.RealmClass;
  * des:护士-护理项目明细表
  */
 @RealmClass
-public class P_NurseItemRecordDetail implements RealmModel,Initialization, IJsonPojo, Serializable {
+public class P_NurseItemRecordDetail implements RealmModel, Initialization, IJsonPojo, Serializable {
 
 
     @PrimaryKey
@@ -28,6 +28,7 @@ public class P_NurseItemRecordDetail implements RealmModel,Initialization, IJson
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(RecordDetailID).hashCode();
     }
+
     @JsonProperty
     private String RecordDetailID;//明细编号
     @JsonProperty
@@ -60,7 +61,7 @@ public class P_NurseItemRecordDetail implements RealmModel,Initialization, IJson
     }
 
     public String getDetailContent() {
-        return DetailContent;
+        return DetailContent != null ? DetailContent : "";
     }
 
     public String getExcuteTime() {

@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="38dp"
+    android:minHeight="21dp"
     android:orientation="horizontal"
     android:paddingStart="5dp"
     android:paddingTop="8dp"
@@ -23,11 +23,12 @@
         android:layout_height="3dp"
         android:layout_weight="1" />
 
-    <TextView
-        android:id="@+id/item2_content"
-        android:layout_width="184dp"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:textColor="#576c8c"
-        android:textSize="9sp" />
+    <LinearLayout
+        android:id="@+id/item2_linear"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="center_vertical"
+        android:orientation="horizontal">
+
+    </LinearLayout>
 </LinearLayout>

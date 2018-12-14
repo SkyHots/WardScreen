@@ -18,7 +18,9 @@ import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
 import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
@@ -33,8 +35,13 @@ import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Office;
+import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityBedRelation;
+import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
+import com.cheerslife.plat.pojos.own.schedule.P_ScheduleType;
+import com.cheerslife.plat.pojos.own.schedule.P_SchedulingInfo;
 import com.cheerslife.services.AbsService;
 import com.cheerslife.utils.JsonUtils;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
@@ -47,6 +54,7 @@ import io.realm.ImportFlag;
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
+import retrofit2.http.Query;
 
 /**
  * Author:rent
@@ -169,13 +177,33 @@ public class HttpRestCloudService extends AbsService {
                 if (callback != null) {
                     callback.onSuccess(itemRes.DATA);
                 }
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_NurseTempItem entry : itemRes.DATA) {
+                        entry.init(null);
+                        P_NurseTempItem nurseItem = realm.copyToRealmOrUpdate(entry, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                        if (entry.getConditionRule() != null) {
+                            for (P_NurseTempItemSub sub : entry.getConditionRule()) {
+                                P_NurseTempItemSub p_nurseItemSub = realm.copyToRealmOrUpdate(sub, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                                nurseItem.getNurseTempItemSubs().add(p_nurseItemSub);
+                            }
+                        }
+                    }
+
+                }, () -> {
+                    if (LogLevel.LOG2)
+                        VLog.i("/NurseItem/FindConditionsItemSetByItemId 成功插入完数据快照 " + SystemClock.uptimeMillis());
+                }, onError -> {
+                    if (LogLevel.LOG2)
+                        VLog.i("/NurseItem/FindConditionsItemSetByItemId 失败数据快照更新  " + onError.toString());
+                });
+
             }
         });
         return call;
     }
 
 
-    static public Call<RCRespone.NurseTempItemConditionInfoRes> findRecordsByConditionId(String officeID, String FrequencyID, Callback<List<P_NurseTempItemSub>> callback) {
+    static public Call<RCRespone.NurseTempItemConditionInfoRes> findRecordsByConditionId(String officeID, String FrequencyID, Callback<List<P_NurseTempItemCondition>> callback) {
         Call<RCRespone.NurseTempItemConditionInfoRes> call = iClouder.FindRecordsByConditionId(officeID, FrequencyID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseTempItemConditionInfoRes>(callback) {
             @Override
@@ -183,6 +211,18 @@ public class HttpRestCloudService extends AbsService {
                 if (callback != null) {
                     callback.onSuccess(itemRes.DATA);
                 }
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_NurseTempItemCondition entry : itemRes.DATA) {
+                        entry.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG2)
+                        VLog.i("/NurseItem/FindConditionsItemSetByItemId 成功插入完数据快照 " + SystemClock.uptimeMillis());
+                }, onError -> {
+                    if (LogLevel.LOG2)
+                        VLog.i("/NurseItem/FindConditionsItemSetByItemId 失败数据快照更新  " + onError.toString());
+                });
             }
         });
         return call;
@@ -524,19 +564,26 @@ public class HttpRestCloudService extends AbsService {
     }
 
 
-    static public Call<RCRespone.NurseBedInfoRes> findNurseBedByOffice(RCRequest request, Callback<Object> callback) {
+    static public Call<RCRespone.BedFileByUserInfoRes> findNurseBedByOffice(String officeID, String date, Callback<List<P_NurseDocRelationBed>> callback) {
 
-        Call<RCRespone.NurseBedInfoRes> call = iClouder.FindNurseBedByOffice(request.officeID);
-        call.enqueue(new RCRetrofitCallback<RCRespone.NurseBedInfoRes>(callback) {
+        Call<RCRespone.BedFileByUserInfoRes> call = iClouder.FindBedFileByUserBedOffice(officeID, date);
+        call.enqueue(new RCRetrofitCallback<RCRespone.BedFileByUserInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseBedInfoRes itemRes) {
+            public void afterSuccess(RCRespone.BedFileByUserInfoRes itemRes) {
                 // Helper.onSuccess(callback, itemRes.DATA);
+                if (callback != null)
+                    callback.onSuccess(itemRes.DATA);
+
                 final long[] time = {0};
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransaction(realm -> {
+                    Plat.getRealm().delete(P_NurseDocRelationBed.class);
+                });
                 Plat.getRealm().executeTransactionAsync(realm -> {
-                    for (P_NurseBedInfo bedInfoRes : itemRes.DATA) {
-                        bedInfoRes.init(null, Plat.OFFICEID);
+
+                    for (P_NurseDocRelationBed ebd : itemRes.DATA) {
+                        ebd.init(null);
                     }
                     realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                 }, () -> {
@@ -683,7 +730,7 @@ public class HttpRestCloudService extends AbsService {
         }
     }
 
-    static public Call<RCRespone> deleteMemorandum(String entityId,Callback callback){
+    static public Call<RCRespone> deleteMemorandum(String entityId, Callback callback) {
         try {
             String json = JsonUtils.pojo2Json(entityId);
             RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
@@ -695,6 +742,146 @@ public class HttpRestCloudService extends AbsService {
         } finally {
             return null;
         }
+    }
+
+    static public Call<RCRespone.ScheduleTypeInfoRes> findAllScheTypeByOfficeIDAllHaving(RCRequest request, Callback<List<P_ScheduleType>> callback) {
+        Call<RCRespone.ScheduleTypeInfoRes> call = iClouder.FindAllScheTypeByOfficeIDAllHaving(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.ScheduleTypeInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.ScheduleTypeInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_ScheduleType scheduleType : itemRes.DATA) {
+                        scheduleType.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindAllScheTypeByOfficeIDAllHaving 成功数据快照更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/OrderClass/FindAllScheTypeByOfficeIDAllHaving 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindAllScheTypeByOfficeIDAllHaving 失败数据快照更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone.SchedulingInfoRes> findSchedilingInfoRecordByDateOfficed(RCRequest request, String date, Callback<List<P_SchedulingInfo>> callback) {
+        String queryDate = date;
+        if (StringUtils.isBlank(date))
+            queryDate = TimeUtils.getNowTimeToString(TimeUtils.SDF_DATE);
+        Call<RCRespone.SchedulingInfoRes> call = iClouder.FindSchedilingInfoRecordByDateOfficeID(request.officeID, queryDate);
+        String finalQueryDate = queryDate;
+        call.enqueue(new RCRetrofitCallback<RCRespone.SchedulingInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.SchedulingInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                if (callback != null) {
+                    callback.onSuccess(itemRes.DATA);
+                    return;
+                }
+                Plat.getRealm().executeTransaction(realm -> {
+                    Plat.getRealm().delete(P_SchedulingInfo.class);
+                });
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_SchedulingInfo schedulingInfo : itemRes.DATA) {
+                        schedulingInfo.init(null, finalQueryDate);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindSchedilingInfoRecordByDateOffic 成功数据快照更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/OrderClass/FindSchedilingInfoRecordByDateOffic 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindSchedilingInfoRecordByDateOffic 失败数据快照更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+
+    static public Call<RCRespone.ResponsibilityGroupInfoRes> findResponsibilityGroupByOfficeId(RCRequest request, Callback<List<P_ResponsibilityGroup>> callback) {
+        Call<RCRespone.ResponsibilityGroupInfoRes> call = iClouder.FindResponsibilityGroupByOfficeId(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.ResponsibilityGroupInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.ResponsibilityGroupInfoRes itemRes) {
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_ResponsibilityGroup group : itemRes.DATA) {
+                        group.init(null);
+                        P_ResponsibilityGroup userGroup = realm.copyToRealmOrUpdate(group, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                        if (group.getResponsibilityBedRelationList() != null) {
+                            for (P_ResponsibilityBedRelation members : group.getResponsibilityBedRelationList()) {
+                                P_ResponsibilityBedRelation members1 = realm.copyToRealmOrUpdate(members, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                                if (members1 != null)
+                                    userGroup.getBedRelationList().add(members1);
+                            }
+                        }
+                    }
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindResponsibilityGroupByOfficeId 成功数据快照更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/OrderClass/FindResponsibilityGroupByOfficeId 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/OrderClass/FindResponsibilityGroupByOfficeId 失败数据快照更新  " + onError.toString());
+                });
+
+            }
+        });
+        return call;
+    }
+
+
+    static public Call<RCRespone.NurseItemExeRecordInfoRes> getNurseItemExeRecordListByOfficeID(RCRequest request, Callback<List<P_NurseItemExeRecord>> callback){
+        Call<RCRespone.NurseItemExeRecordInfoRes> call = iClouder.GetNurseItemExeRecordListByOfficeID(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.NurseItemExeRecordInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.NurseItemExeRecordInfoRes itemRes) {
+                // Helper.onSuccess(callback, itemRes.DATA);
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_NurseItemExeRecord itemExeRecord : itemRes.DATA) {
+                        itemExeRecord.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/NurseItem/GetNurseItemExeRecordListByOfficeID 成功数据快照更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/NurseItem/GetNurseItemExeRecordListByOfficeID 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/NurseItem/GetNurseItemExeRecordListByOfficeID 失败数据快照更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
     }
 
 }

@@ -12,10 +12,11 @@
         android:paddingStart="20dp" />
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="19dp"
+        android:layout_height="19dp"
         android:layout_marginTop="4dp"
         android:padding="2dp"
+        android:gravity="center"
         android:textColor="#666"
         android:textSize="11sp" />
 

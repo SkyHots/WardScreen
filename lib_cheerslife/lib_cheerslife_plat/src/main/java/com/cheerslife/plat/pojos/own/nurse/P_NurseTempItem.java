@@ -11,7 +11,9 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 
+import io.realm.RealmList;
 import io.realm.RealmModel;
+import io.realm.annotations.Ignore;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 
@@ -20,12 +22,19 @@ import io.realm.annotations.RealmClass;
  * date:2018/11/26
  * des:护士-体温项目设置表
  */
-public class P_NurseTempItem implements Initialization, IJsonPojo, Serializable {
+@RealmClass
+public class P_NurseTempItem implements RealmModel,Initialization, IJsonPojo, Serializable {
+    @PrimaryKey
     private int UUID;
 
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(FrequencyID).hashCode();
+        if (ConditionRule != null) {
+            for (P_NurseTempItemSub sub : ConditionRule) {
+                sub.init(null);
+            }
+        }
     }
 
     @JsonProperty
@@ -57,15 +66,20 @@ public class P_NurseTempItem implements Initialization, IJsonPojo, Serializable 
     @JsonProperty
     private Date ExecTime;//执行时间
 
-    private List<P_NurseTempItemSub> nurseTempItemSubs;
+    @JsonProperty
+    @Ignore
+    private List<P_NurseTempItemSub> ConditionRule;
 
-    public List<P_NurseTempItemSub> getNurseTempItemSubs() {
+    public List<P_NurseTempItemSub> getConditionRule() {
+        return ConditionRule;
+    }
+
+    private RealmList<P_NurseTempItemSub> nurseTempItemSubs;
+
+    public RealmList<P_NurseTempItemSub> getNurseTempItemSubs() {
         return nurseTempItemSubs;
     }
 
-    public void setNurseTempItemSubs(List<P_NurseTempItemSub> nurseTempItemConditionList) {
-        this.nurseTempItemSubs = nurseTempItemConditionList;
-    }
 
     public String getFrequencyID() {
         return FrequencyID;

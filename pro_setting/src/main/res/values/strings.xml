@@ -6,6 +6,10 @@
     <string name="set_LockScreen_SetPass_Text">设置密码:</string>
     <string name="set_LockScreen_SaveSuccess">保存成功</string>
     <string name="set_LockScreen_SaveFile">保存失败</string>
+    <string name="set_ScreenSave_Birthday_Text">生日快乐</string>
+    <string name="set_ScreenSave_Festival_Text">节日快乐</string>
+    <string name="set_LockScreen_UnLock_PassEntity">密码不能为空</string>
+    <string name="set_LockScreen_UnLock_Fail">密码错误</string>
 
     <string name="set_LockScreen_Delete">\ue96f</string><!--删除-->
     <string name="set_LockScreen_Notarize">\ue940</string><!--保存-->

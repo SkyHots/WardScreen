@@ -3,6 +3,7 @@ package com.cheerslife.utils.api;
 import android.text.format.DateUtils;
 
 import com.cheerslife.utils.StringUtils;
+
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -123,6 +124,16 @@ public final class TimeUtils {
             e.printStackTrace();
         }
         return getWeekFronDay(datet);
+    }
+
+    public static String dateFormat(long date, String format) {
+        SimpleDateFormat formatter = new SimpleDateFormat(format, Locale.getDefault());
+        return formatter.format(new Date(date));
+    }
+
+    public static String dateFormat(Date date, String format) {
+        SimpleDateFormat formatter = new SimpleDateFormat(format, Locale.getDefault());
+        return formatter.format(date);
     }
 
     /**

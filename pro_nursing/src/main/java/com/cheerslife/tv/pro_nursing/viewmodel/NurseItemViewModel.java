@@ -119,22 +119,10 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                                             public void onSuccess(List<P_NurseTempItem> p_nurseTempItems) {
                                                 if (p_nurseTempItems != null)
                                                     for (P_NurseTempItem tempItem : p_nurseTempItems) {
-                                                        HttpRestCloudService.findRecordsByConditionId(Plat.OFFICEID, tempItem.getFrequencyID(),
-                                                                new com.cheerslife.interfaces.Callback<List<P_NurseTempItemSub>>() {
-                                                                    @Override
-                                                                    public void onSuccess(List<P_NurseTempItemSub> p_nurseItems) {
-                                                                        tempItem.setNurseTempItemSubs(p_nurseItems);
-                                                                        produceTemp(tempItem, list);
-                                                                        postValue(nurseItems);
-                                                                    }
-
-                                                                    @Override
-                                                                    public void onFailure(Throwable t) {
-                                                                        if (LogLevel.LOG2)
-                                                                            VLog.i(t.getLocalizedMessage());
-                                                                    }
-                                                                });
+                                                        produceTemp(tempItem, list);
+                                                        HttpRestCloudService.findRecordsByConditionId(Plat.OFFICEID, tempItem.getFrequencyID(), null);
                                                     }
+                                                postValue(nurseItems);
                                             }
 
                                             @Override
@@ -299,6 +287,10 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         }
     };
 
+
+    /**
+     * 便签
+     **/
     public AbsMutableLiveData<List<P_Note>> noteLiveData = new AbsMutableLiveData<List<P_Note>>() {
         RealmResults<P_Note> p_notes;
 

@@ -64,6 +64,9 @@ public class P_NurseItemSub implements RealmModel, Initialization, IJsonPojo, Se
     @LinkingObjects("itemSubs")
     private final RealmResults<P_NurseItem> owners = null;
 
+    public RealmResults<P_NurseItem> getOwners() {
+        return owners;
+    }
 
     public String getOfficeID() {
         return OfficeID;

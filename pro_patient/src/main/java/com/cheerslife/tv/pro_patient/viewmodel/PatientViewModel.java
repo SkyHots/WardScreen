@@ -133,9 +133,11 @@ public class PatientViewModel extends AbsAndroidViewModel {
                     continue;
                 P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level",
                         patient.getNurseLevel()).findFirst();
-                bedPatientListItem.bgColor = colorConfig.getFirstColor();
-                bedPatientListItem.cloneFromPatient(patient);
+                if (colorConfig != null) {
+                    bedPatientListItem.bgColor = colorConfig.getFirstColor();
 
+                }
+                bedPatientListItem.cloneFromPatient(patient);
 
                 P_PatientCost p_patientCost = Plat.getRealm().where(P_PatientCost.class).
                         equalTo("UUID", patient.getUUID()).findFirst();

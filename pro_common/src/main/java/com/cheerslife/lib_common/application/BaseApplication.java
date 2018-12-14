@@ -5,6 +5,7 @@ import android.app.Application;
 import com.cheerslife.LogLevel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.VLog;
+import com.tencent.bugly.crashreport.CrashReport;
 
 
 /**
@@ -32,6 +33,7 @@ public abstract class BaseApplication extends Application {
 
     public void initThrid() {
 //        initTbsX5();
+        CrashReport.initCrashReport(getApplicationContext(), "f7247c8bcb", true);
     }
 
 //    public void initTbsX5() {
