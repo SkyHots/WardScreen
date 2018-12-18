@@ -118,6 +118,9 @@ public class SingleCheckLayout extends LinearLayout {
 
     private void setCheckedStateForView(int viewId, boolean checked) {
         View checkedView = findViewById(viewId);
+        if (checkedView == null) {
+            return;
+        }
         if (checkedView instanceof CheckItemView) {
             ((CheckItemView) checkedView).setChecked(checked);
         }

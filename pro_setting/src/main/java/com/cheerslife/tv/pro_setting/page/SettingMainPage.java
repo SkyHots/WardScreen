@@ -7,7 +7,9 @@ import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
+import android.net.Uri;
 import android.view.View;
 import android.widget.CheckedTextView;
 import android.widget.FrameLayout;
@@ -17,6 +19,7 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import com.bumptech.glide.Glide;
 import com.cheerslife.events.ConnectionModeChangedEvent;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.view.RoundImageView;
@@ -123,13 +126,14 @@ public class SettingMainPage extends HeadPage {
                     "给患者以信心，给家属以宽心，给工作以恒心，给同事以热心，给亲人以欢心，给朋友以真心。5.12国际护士节，愿你开心！"
             };
     //是否开启锁屏
-    private boolean IsOpenLockScreen=false;
+    private boolean IsOpenLockScreen = false;
     //是否锁屏状态
-    private boolean IsLockScreen=false;
+    private boolean IsLockScreen = false;
     //是否预览状态
-    private boolean IsPreview=false;
+    private boolean IsPreview = false;
     //是否屏保状态
-    private boolean IsScreenSave=false;
+    private boolean IsScreenSave = false;
+
     @Override
     protected int getLayoutId() {
         return R.layout.set_menu_page;
@@ -157,7 +161,7 @@ public class SettingMainPage extends HeadPage {
         Down = (TextView) mRootView.findViewById(R.id.set_tv_close);
 
         //是否开启锁屏
-        IsOpenLockScreen=Boolean.parseBoolean(PreferenceUtils.getString("IsShowLuckScreen", null));
+        IsOpenLockScreen = Boolean.parseBoolean(PreferenceUtils.getString("IsShowLuckScreen", null));
         if (IsOpenLockScreen) {
             Up.setBackground(getResources().getDrawable(R.drawable.set_shape_view_lockscreen_button_shade, null));
             Down.setBackground(null);
@@ -239,47 +243,44 @@ public class SettingMainPage extends HeadPage {
         ScreenProtectButton.setOnClickListener(new SettingMainListener());
         ScreenLockButton.setOnClickListener(new SettingMainListener());
     }
+
     //显示屏保图片
-    private void ShowScreenSaveImage()
-    {
-        if(ChooseScreenSaveImage.length()>0)
-        {
-            IsScreenSave=true;
+    private void ShowScreenSaveImage() {
+        if (ChooseScreenSaveImage.length() > 0) {
+            IsScreenSave = true;
             dialog.setContentView(R.layout.set_screensave_image_page);
-            RoundImageView imageView=(RoundImageView)dialog.findViewById(R.id.set_riv_ShowScreenSaveImage);
-            FrameLayout imagelayout=(FrameLayout)dialog.findViewById(R.id.set_fl_screensave_image) ;
+            RoundImageView imageView = (RoundImageView) dialog.findViewById(R.id.set_riv_ShowScreenSaveImage);
+            FrameLayout imagelayout = (FrameLayout) dialog.findViewById(R.id.set_fl_screensave_image);
             imagelayout.setOnClickListener(new SettingQuitScreenSave());
-            CreateImage(imageView,"set_image"+ChooseScreenSaveImage.split(",")[0]+".jpg");
+            CreateImage(imageView, "set_image" + ChooseScreenSaveImage.split(",")[0] + ".jpg");
         }
     }
 
     //显示锁屏
-    private void ShowLockScreen()
-    {
-        if(IsOpenLockScreen)
-        {
-            IsLockScreen=true;
+    private void ShowLockScreen() {
+        if (IsOpenLockScreen) {
+            IsLockScreen = true;
             dialog.setContentView(R.layout.set_lockscreen_lock);
-            lockpass1=(TextView)dialog.findViewById(R.id.set_LS_PW_Lock_Text1);
-            lockpass2=(TextView)dialog.findViewById(R.id.set_LS_PW_Lock_Text2);
-            lockpass3=(TextView)dialog.findViewById(R.id.set_LS_PW_Lock_Text3);
-            lockpass4=(TextView)dialog.findViewById(R.id.set_LS_PW_Lock_Text4);
+            lockpass1 = (TextView) dialog.findViewById(R.id.set_LS_PW_Lock_Text1);
+            lockpass2 = (TextView) dialog.findViewById(R.id.set_LS_PW_Lock_Text2);
+            lockpass3 = (TextView) dialog.findViewById(R.id.set_LS_PW_Lock_Text3);
+            lockpass4 = (TextView) dialog.findViewById(R.id.set_LS_PW_Lock_Text4);
             lockpass1.setText("");
             lockpass2.setText("");
             lockpass3.setText("");
             lockpass4.setText("");
-            IconTextView locktv1=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv1);
-            IconTextView locktv2=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv2);
-            IconTextView locktv3=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv3);
-            IconTextView locktv4=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv4);
-            IconTextView locktv5=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv5);
-            IconTextView locktv6=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv6);
-            IconTextView locktv7=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv7);
-            IconTextView locktv8=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv8);
-            IconTextView locktv9=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv9);
-            IconTextView locktv0=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_tv0);
-            IconTextView locktvdelete=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_delete);
-            IconTextView locktvfinish=(IconTextView)dialog.findViewById(R.id.set_itv_Lock_finish);
+            IconTextView locktv1 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv1);
+            IconTextView locktv2 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv2);
+            IconTextView locktv3 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv3);
+            IconTextView locktv4 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv4);
+            IconTextView locktv5 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv5);
+            IconTextView locktv6 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv6);
+            IconTextView locktv7 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv7);
+            IconTextView locktv8 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv8);
+            IconTextView locktv9 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv9);
+            IconTextView locktv0 = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_tv0);
+            IconTextView locktvdelete = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_delete);
+            IconTextView locktvfinish = (IconTextView) dialog.findViewById(R.id.set_itv_Lock_finish);
 
             locktv1.setOnClickListener(new SettingUnLockPassWordListener());
             locktv2.setOnClickListener(new SettingUnLockPassWordListener());
@@ -295,22 +296,14 @@ public class SettingMainPage extends HeadPage {
             locktvdelete.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if(!lockpass1.getText().toString().isEmpty())
-                    {
-                        if(!lockpass4.getText().toString().isEmpty())
-                        {
+                    if (!lockpass1.getText().toString().isEmpty()) {
+                        if (!lockpass4.getText().toString().isEmpty()) {
                             lockpass4.setText("");
-                        }
-                        else if(!lockpass3.getText().toString().isEmpty())
-                        {
+                        } else if (!lockpass3.getText().toString().isEmpty()) {
                             lockpass3.setText("");
-                        }
-                        else if(!lockpass2.getText().toString().isEmpty())
-                        {
+                        } else if (!lockpass2.getText().toString().isEmpty()) {
                             lockpass2.setText("");
-                        }
-                        else if(!lockpass1.getText().toString().isEmpty())
-                        {
+                        } else if (!lockpass1.getText().toString().isEmpty()) {
                             lockpass1.setText("");
                         }
                     }
@@ -320,64 +313,47 @@ public class SettingMainPage extends HeadPage {
             locktvfinish.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if(!lockpass1.getText().toString().isEmpty() && !lockpass2.getText().toString().isEmpty() && !lockpass3.getText().toString().isEmpty()&& !lockpass4.getText().toString().isEmpty())
-                    {
-                        if(Password[0]==lockpass1.getText().toString() && Password[1]==lockpass2.getText().toString() && Password[2]==lockpass3.getText().toString() && Password[3]==lockpass4.getText().toString())
-                        {
+                    if (!lockpass1.getText().toString().isEmpty() && !lockpass2.getText().toString().isEmpty() && !lockpass3.getText().toString().isEmpty() && !lockpass4.getText().toString().isEmpty()) {
+                        if (Password[0] == lockpass1.getText().toString() && Password[1] == lockpass2.getText().toString() && Password[2] == lockpass3.getText().toString() && Password[3] == lockpass4.getText().toString()) {
                             dialog.dismiss();
-                            IsLockScreen=false;
-                        }
-                        else
-                        {
+                            IsLockScreen = false;
+                        } else {
                             ToastUtils.showShort(R.string.set_LockScreen_UnLock_Fail);
                         }
-                    }
-                    else
-                    {
+                    } else {
                         ToastUtils.showShort(R.string.set_LockScreen_UnLock_PassEntity);
                     }
                 }
             });
         }
     }
+
     //输入密码
-    class SettingUnLockPassWordListener implements View.OnClickListener
-    {
+    class SettingUnLockPassWordListener implements View.OnClickListener {
         @Override
         public void onClick(View v) {
-            IconTextView iconTextView=(IconTextView)v;
-            if(lockpass1.getText().toString().isEmpty())
-            {
+            IconTextView iconTextView = (IconTextView) v;
+            if (lockpass1.getText().toString().isEmpty()) {
                 lockpass1.setText(iconTextView.getText());
-            }
-            else if(lockpass2.getText().toString().isEmpty())
-            {
+            } else if (lockpass2.getText().toString().isEmpty()) {
                 lockpass2.setText(iconTextView.getText());
-            }
-            else if(lockpass3.getText().toString().isEmpty())
-            {
+            } else if (lockpass3.getText().toString().isEmpty()) {
                 lockpass3.setText(iconTextView.getText());
-            }
-            else if(lockpass4.getText().toString().isEmpty())
-            {
+            } else if (lockpass4.getText().toString().isEmpty()) {
                 lockpass4.setText(iconTextView.getText());
             }
         }
     }
 
     //退出屏保
-    class SettingQuitScreenSave implements View.OnClickListener
-    {
+    class SettingQuitScreenSave implements View.OnClickListener {
         @Override
         public void onClick(View v) {
-            if(!IsPreview)
-            {
-                if(IsScreenSave)
-                {
+            if (!IsPreview) {
+                if (IsScreenSave) {
                     dialog.dismiss();
-                    IsScreenSave=false;
-                    if(IsLockScreen)
-                    {
+                    IsScreenSave = false;
+                    if (IsLockScreen) {
                         ShowLockScreen();
                     }
                 }
@@ -398,9 +374,8 @@ public class SettingMainPage extends HeadPage {
         //获取上次保存的图片
         if (isCreate) {
             ChooseScreenSaveImage = PreferenceUtils.getString("ScreenSaveImageData", null);
-            if(ChooseScreenSaveImage==null)
-            {
-                ChooseScreenSaveImage=new String();
+            if (ChooseScreenSaveImage == null) {
+                ChooseScreenSaveImage = new String();
             }
             image1 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image1);
             CreateImage(image1, "set_image1.jpg");
@@ -516,7 +491,7 @@ public class SettingMainPage extends HeadPage {
     class SettingPreviewListener implements View.OnClickListener {
         @Override
         public void onClick(View v) {
-            IsPreview=true;
+            IsPreview = true;
             FrameLayout frameLayout = (FrameLayout) v.getParent().getParent();
             RoundImageView roundImageView = (RoundImageView) frameLayout.getChildAt(0);
 
@@ -557,48 +532,41 @@ public class SettingMainPage extends HeadPage {
             }
             //护士信息
 
-            LinearLayout nurseLinear=(LinearLayout)dialog.findViewById(R.id.set_ll_nurse_info);
-            LinearLayout nurseparent=(LinearLayout)nurseLinear.getParent();
+            LinearLayout nurseLinear = (LinearLayout) dialog.findViewById(R.id.set_ll_nurse_info);
+            LinearLayout nurseparent = (LinearLayout) nurseLinear.getParent();
             //标题
-            TextView title=(TextView)dialog.findViewById(R.id.set_tv_title);
+            TextView title = (TextView) dialog.findViewById(R.id.set_tv_title);
             title.setText("");
             //祝词
-            TextView content=(TextView)dialog.findViewById(R.id.set_tv_content);
+            TextView content = (TextView) dialog.findViewById(R.id.set_tv_content);
             content.setText("");
-            Random rand=new Random();
+            Random rand = new Random();
             //判断之前是否有护士信息，有则清除
-            if(nurseLinear.getChildCount()>0)
-            {
-                for (int i=nurseLinear.getChildCount()-1;i>=0;i--)
-                {
+            if (nurseLinear.getChildCount() > 0) {
+                for (int i = nurseLinear.getChildCount() - 1; i >= 0; i--) {
                     nurseLinear.removeViewAt(i);
                 }
             }
-            if(nurseList!=null)
-            {
-                for(P_Nurse p_nurse:nurseList)
-                {
+            if (nurseList != null) {
+                for (P_Nurse p_nurse : nurseList) {
                     //是否是护士生日
-                    if(p_nurse.getBirthday()==new Date())
-                    {
-                        View nurinfo=(View)getResources().getLayout(R.layout.set_screensave_image_nurseinfo);
-                        TextView nurname=(TextView)nurinfo.findViewById(R.id.set_riv_nurse_name);
+                    if (p_nurse.getBirthday() == new Date()) {
+                        View nurinfo = (View) getResources().getLayout(R.layout.set_screensave_image_nurseinfo);
+                        TextView nurname = (TextView) nurinfo.findViewById(R.id.set_riv_nurse_name);
                         nurname.setText(p_nurse.getName());
-                        TextView nurposition=(TextView)nurinfo.findViewById(R.id.set_riv_nurse_position) ;
+                        TextView nurposition = (TextView) nurinfo.findViewById(R.id.set_riv_nurse_position);
                         nurposition.setText(p_nurse.getPosition());
                         nurseLinear.addView(nurinfo);
                     }
                 }
                 title.setText(getResources().getString(R.string.set_ScreenSave_Birthday_Text));
                 content.setText(Blessing[rand.nextInt(10)]);
-            }else
-            {
+            } else {
                 nurseLinear.setVisibility(View.GONE);
             }
             //是否是护士节
-            Date today=new Date();
-            if(today.getMonth()==5 && today.getDay()==12)
-            {
+            Date today = new Date();
+            if (today.getMonth() == 5 && today.getDay() == 12) {
                 title.setText(getResources().getString(R.string.set_ScreenSave_Festival_Text));
                 content.setText(Festival[rand.nextInt(10)]);
             }
@@ -735,7 +703,7 @@ public class SettingMainPage extends HeadPage {
         @Override
         public void onClick(View v) {
             dialog.dismiss();
-            IsPreview=false;
+            IsPreview = false;
             CreateScreenSaveImage(false);
             PreferenceUtils.setString("ScreenSaveImageData", ChooseScreenSaveImage);
         }
@@ -751,15 +719,13 @@ public class SettingMainPage extends HeadPage {
         } catch (Exception e) {
             e.printStackTrace();
         }
-
         //回收图片
         BitmapDrawable bitmapDrawable = (BitmapDrawable) image.getDrawable();
         if (bitmapDrawable != null && !bitmapDrawable.getBitmap().isRecycled()) {
             bitmapDrawable.getBitmap().recycle();
         }
-
         //显示图片
-        image.setImageBitmap(BitmapFactory.decodeStream(inputStream));
+        image.setBackgroundDrawable(Drawable.createFromStream(inputStream,null));
         //关闭输入流
         if (inputStream != null) {
             try {
@@ -949,14 +915,14 @@ public class SettingMainPage extends HeadPage {
                 Up.setBackground(getResources().getDrawable(R.drawable.set_shape_view_lockscreen_button_shade, null));
                 Down.setBackground(null);
                 PassLay.setVisibility(View.VISIBLE);
-                IsOpenLockScreen=true;
+                IsOpenLockScreen = true;
                 PreferenceUtils.setString("IsShowLuckScreen", "true");
                 but.setBackground(getResources().getDrawable(R.drawable.set_shape_view_lockscreen_button_radius, null));
 
             } else {
                 Up.setBackground(null);
                 PassLay.setVisibility(View.INVISIBLE);
-                IsOpenLockScreen=false;
+                IsOpenLockScreen = false;
                 PreferenceUtils.setString("IsShowLuckScreen", "false");
                 Down.setBackground(getResources().getDrawable(R.drawable.set_shape_view_lockscreen_button_shade, null));
                 but.setBackground(getResources().getDrawable(R.drawable.set_shape_view_lockscreen_button_down, null));
@@ -992,7 +958,7 @@ public class SettingMainPage extends HeadPage {
     }
 
     //护士信息
-    List<P_Nurse> nurseList;
+    List<P_Nurse> nurseList = Lists.newArrayList();
 
     @Subscribe()
     public void onEvent(Event.AllNurseEvent event) {

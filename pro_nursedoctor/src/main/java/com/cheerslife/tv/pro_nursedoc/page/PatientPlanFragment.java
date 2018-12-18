@@ -24,6 +24,7 @@ import android.widget.TextView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.BaseFragment;
+import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.pojos.NuDoctor;
 import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.plat.pojos.own.P_Nurse;
@@ -176,7 +177,7 @@ public class PatientPlanFragment extends BaseFragment {
 
     /****瀑布流***/
 
-    private List<Plan.PlanPatient> mPatient = Lists.newArrayList();
+    private List<C_Patient> mPatient = Lists.newArrayList();
     @NonNull
     PatientPlanFragment.RecycleItemAdapter eduFileItemAdapter;
 

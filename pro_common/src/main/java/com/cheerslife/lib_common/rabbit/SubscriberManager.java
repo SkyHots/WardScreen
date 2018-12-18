@@ -23,12 +23,13 @@ public class SubscriberManager implements ISubscriber {
         private static final SubscriberManager INSTANCE = new SubscriberManager();
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public void dispatch(String message) {
 
         for (IDelegateSubscriber subscriber : delegateSubscribers) {
             if (subscriber.isAvailable(message)) {
-                handler.post(() -> subscriber.dispatch(message));
+                handler.post(() -> subscriber.dispatch(subscriber.format(message)));
                 break;
             }
 

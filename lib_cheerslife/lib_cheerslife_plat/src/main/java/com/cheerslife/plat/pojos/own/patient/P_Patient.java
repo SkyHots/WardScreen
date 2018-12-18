@@ -6,6 +6,7 @@ import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.StringUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -117,11 +118,13 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     }
 
     public String getNurseLevel() {
-        return NurseLevel != null ? NurseLevel : "";
+        if (StringUtils.isBlank(NurseLevel))
+            return "无";
+        return NurseLevel;
     }
 
     public String getDiagnosis() {
-        return Diagnosis;
+        return Diagnosis != null ? Diagnosis : " ";
     }
 
     public Date getInHosDate() {

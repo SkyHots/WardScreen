@@ -7,13 +7,15 @@ import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.tv.pro_message.pojos.NurseMessagePojo;
 import com.cheerslife.utils.JsonUtils;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo.NurseMessageType.NURSE;
 import static com.cheerslife.tv.pro_message.MessageState.ADDED;
 import static com.cheerslife.tv.pro_message.MessageState.DELETED;
 
-public class NurseMessageSubscriber implements IDelegateSubscriber {
+public class NurseMessageSubscriber implements IDelegateSubscriber<List<NurseMessagePojo>> {
     private static final String TAG = "NurseMessageSubscriber";
 
     @Override
@@ -27,34 +29,39 @@ public class NurseMessageSubscriber implements IDelegateSubscriber {
     }
 
     @Override
-    public void dispatch(String entities) {
+    public void dispatch(List<NurseMessagePojo> entities) {
+        if (entities == null || entities.isEmpty()) {
+            Log.w(TAG, "dispatch: the message list is null");
+            return;
+        }
+        for (NurseMessagePojo messagePojo : entities) {
+            if (messagePojo == null) {
+                Log.w(TAG, "dispatch: the nurse message is null, continue");
+                continue;
+            }
+            P_NurseMessagePojo.Insert insert = new P_NurseMessagePojo.Insert();
+            insert.type(NURSE.type());
+            switch (messagePojo.getDataState()) {
+                case ADDED:
+                    insert.title(messagePojo.getItemContent());
+                    insert.content(getMessageContent(messagePojo.getNurseItemDetailList()));
+                    insert.insert();
+                    break;
+                case DELETED:
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    @Override
+    public List<NurseMessagePojo> format(String message) {
         try {
-            List<NurseMessagePojo> list = JsonUtils.json2List(entities, NurseMessagePojo.class);
-            if (list == null || list.isEmpty()) {
-                Log.w(TAG, "dispatch: the message list is null");
-                return;
-            }
-            for (NurseMessagePojo messagePojo : list) {
-                if (messagePojo == null) {
-                    Log.w(TAG, "dispatch: the nurse message is null, continue");
-                    continue;
-                }
-                P_NurseMessagePojo.Insert insert = new P_NurseMessagePojo.Insert();
-                insert.type(NURSE.type());
-                switch (messagePojo.getDataState()) {
-                    case ADDED:
-                        insert.title(messagePojo.getItemContent());
-                        insert.content(getMessageContent(messagePojo.getNurseItemDetailList()));
-                        insert.insert();
-                        break;
-                    case DELETED:
-                        break;
-                    default:
-                        break;
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+            return JsonUtils.json2List(message, NurseMessagePojo.class);
+        } catch (IOException e) {
+            Log.w(TAG, "format: error, return empty list");
+            return new ArrayList<>();
         }
     }
 

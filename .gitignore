@@ -50,6 +50,7 @@ captures/
 
 # Intellij
 *.iml
+.idea/
 .idea/workspace.xml
 .idea/libraries
 .idea/tasks.xml

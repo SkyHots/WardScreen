@@ -8,6 +8,8 @@ import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.lib_common.io.clouds.pojos.WrapperResponse;
+import com.cheerslife.lib_common.io.clouds.pojos.WrapperResponse;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
@@ -19,6 +21,8 @@ import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
@@ -30,9 +34,11 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
+import com.cheerslife.plat.pojos.own.patient.P_Advice;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.patient.P_PatientRecord;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityBedRelation;
@@ -46,10 +52,11 @@ import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import io.reactivex.schedulers.Schedulers;
 import io.realm.ImportFlag;
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -83,7 +90,7 @@ public class HttpRestCloudService extends AbsService {
         return iClouder;
     }
 
-    static public Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_PatientCost>> callback) {
+    static public Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_ColorConfig>> callback) {
         Call<RCRespone.ConfigInfoRes> call = iClouder.GetConfigInfo();
         call.enqueue(new RCRetrofitCallback<RCRespone.ConfigInfoRes>(callback) {
             @Override
@@ -332,7 +339,7 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    static public Call<RCRespone.PatientEventRes> findAllPatientsEvent(RCRequest request, Callback<List<P_PatientCost>> callback) {
+    static public Call<RCRespone.PatientEventRes> findAllPatientsEvent(RCRequest request, Callback<List<P_PatientEvent>> callback) {
         Call<RCRespone.PatientEventRes> call = iClouder.FindAllPatientsEvent(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.PatientEventRes>(callback) {
             @Override
@@ -854,7 +861,35 @@ public class HttpRestCloudService extends AbsService {
     }
 
 
-    static public Call<RCRespone.NurseItemExeRecordInfoRes> getNurseItemExeRecordListByOfficeID(RCRequest request, Callback<List<P_NurseItemExeRecord>> callback){
+    public static Call<WrapperResponse<List<P_BindPatient>>> getAllBindInternetThingsPatient(RCRequest rcRequest, Callback<List<P_BindPatient>> callback) {
+        Call<WrapperResponse<List<P_BindPatient>>> call = iClouder.getBindInternetThingsPatient(rcRequest.officeID);
+        call.enqueue(new RCRetrofitCallback<WrapperResponse<List<P_BindPatient>>>(callback) {
+            @Override
+            protected void afterSuccess(WrapperResponse<List<P_BindPatient>> result) {
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    for (P_BindPatient patient : result.DATA) {
+                        P_BindPatient bindPatient = realm.copyToRealmOrUpdate(patient, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    }
+                }, () -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Iot/GetIotMeasureInfoVMs 成功数据快照更新成功");
+                    if (LogLevel.LOG2) {
+                        time[0] = SystemClock.uptimeMillis() - time[0];
+                        VLog.i("/Iot/GetIotMeasureInfoVMs 数据遍历时间 " + time[0]);
+                    }
+                }, onError -> {
+                    if (LogLevel.LOG1)
+                        VLog.i("/Iot/GetIotMeasureInfoVMs 失败数据快照更新  " + onError.toString());
+                });
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone.NurseItemExeRecordInfoRes> getNurseItemExeRecordListByOfficeID(RCRequest request, Callback<List<P_NurseItemExeRecord>> callback) {
         Call<RCRespone.NurseItemExeRecordInfoRes> call = iClouder.GetNurseItemExeRecordListByOfficeID(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseItemExeRecordInfoRes>(callback) {
             @Override
@@ -884,4 +919,51 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+    static public Call<RCRespone.DocAdviceInfoRes> QueryMedordByInhosId(String inhosid, int inhosTimes
+            , String methodType, Callback<List<P_Advice>> callback) {
+        Call<RCRespone.DocAdviceInfoRes> call = iClouder.QueryMedordByInhosId(inhosid, inhosTimes, Plat.OFFICEID, methodType);
+        call.enqueue(new RCRetrofitCallback<RCRespone.DocAdviceInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.DocAdviceInfoRes itemRes) {
+                if (callback != null)
+                    callback.onSuccess(itemRes.DATA);
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone.PatientAllSignDetailRecordInfoRes> GetAllSignsDetailRecord(String officeid, String inhosid
+            , String StartTime, Callback callback) {
+        Call<RCRespone.PatientAllSignDetailRecordInfoRes> call = iClouder.GetAllSignsDetailRecord(officeid, inhosid, StartTime);
+        call.enqueue(new RCRetrofitCallback<RCRespone.PatientAllSignDetailRecordInfoRes>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.PatientAllSignDetailRecordInfoRes itemRes) {
+                RCRespone.PatientAllSignDetailRecordInfoRes.Sub data = itemRes.DATA;
+                Plat.getRealm().executeTransaction(realm -> {
+                    Plat.getRealm().delete(P_PatientRecord.class);
+                });
+                final long[] time = {0};
+                if (LogLevel.LOG2)
+                    time[0] = SystemClock.uptimeMillis();
+                if (data.Table != null) {
+                    Plat.getRealm().executeTransactionAsync(realm -> {
+                        realm.copyToRealmOrUpdate(data.Table, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    }, () -> {
+                        if (callback != null)
+                            callback.onSuccess(null);
+                        if (LogLevel.LOG1)
+                            VLog.i("/Patient/GetAllSignsDetailRecord 成功数据快照更新成功");
+                        if (LogLevel.LOG2) {
+                            time[0] = SystemClock.uptimeMillis() - time[0];
+                            VLog.i("/Patient/GetAllSignsDetailRecord 数据遍历时间 " + time[0]);
+                        }
+                    }, onError -> {
+                        if (LogLevel.LOG1)
+                            VLog.i("/Patient/GetAllSignsDetailRecord 失败数据快照更新  " + onError.toString());
+                    });
+                }
+            }
+        });
+        return call;
+    }
 }

@@ -1,7 +1,15 @@
 package com.cheerslife.lib_common.io.clouds;
 
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.lib_common.io.clouds.pojos.WrapperResponse;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
+import com.cheerslife.lib_common.io.clouds.pojos.WrapperResponse;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 
+
+import java.util.List;
+
+import java.util.List;
 
 import io.reactivex.Observable;
 import okhttp3.RequestBody;
@@ -185,7 +193,7 @@ public interface IRestService {
      **/
     @GET(api_visualCenter + "/OrderClass/FindSchedilingInfoRecordByDateOfficeID")
     Call<RCRespone.SchedulingInfoRes> FindSchedilingInfoRecordByDateOfficeID(@Query("OfficeID") String officeID,
-                                                                          @Query("appDate") String appDate);
+                                                                             @Query("appDate") String appDate);
 
 
     /**
@@ -196,10 +204,30 @@ public interface IRestService {
 
 
     /**
+     * 获取科室下已经绑定物联设备的病人
+     **/
+    @GET(api_visualCenter + "/Iot/GetIotMeasureInfoVMs")
+    Call<WrapperResponse<List<P_BindPatient>>> getBindInternetThingsPatient(@Query("officeid") String officeID);
+
+    /**
      * 获取护理项目的提醒数据
      **/
     @GET(api_visualCenter + "/NurseItem/GetNurseItemExeRecordListByOfficeID")
     Call<RCRespone.NurseItemExeRecordInfoRes> GetNurseItemExeRecordListByOfficeID(@Query("officeid") String officeID);
 
+
+    /**
+     * 获取某个患者的医嘱信息
+     **/
+    @GET(api_visualCenter + "/Patient/QueryMedordByInhosId")
+    Call<RCRespone.DocAdviceInfoRes> QueryMedordByInhosId(@Query("inhosid") String inhosid, @Query("inhosTimes") int inhosTimes
+            , @Query("officeid") String officeid, @Query("methodType") String methodType);
+
+    /**
+     * 获取某个患者护理记录单信息
+     */
+    @GET(api_visualCenter + "/Patient/GetAllSignsDetailRecord")
+    Call<RCRespone.PatientAllSignDetailRecordInfoRes> GetAllSignsDetailRecord(@Query("officeid") String officeid, @Query("inhosid") String inhosid
+            , @Query("StartTime") String StartTime);
 
 }

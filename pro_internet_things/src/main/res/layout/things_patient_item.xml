@@ -1,6 +1,214 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:layout_width="match_parent"
-    android:layout_height="match_parent">
+<com.fxc.roundcornerlayout.RoundCornerLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="@dimen/things_patient_item_width"
+    android:layout_height="wrap_content"
+    android:background="@color/libui_White"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/things_patient_item_padding"
+    android:paddingRight="@dimen/things_patient_item_padding"
+    app:roundedCornerRadius="@dimen/libcom_round_corner_radius">
 
-</LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/things_patient_item_title_height"
+        android:background="@drawable/things_patient_item_title_bg"
+        android:paddingLeft="20dp">
+
+        <TextView
+            android:id="@+id/bed_num"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:text="33"
+            android:textSize="30sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_gravity="center_vertical"
+            android:gravity="bottom"
+            android:includeFontPadding="false"
+            android:text="@string/things_bed"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/patient_name"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginLeft="20dp"
+            android:gravity="bottom"
+            android:includeFontPadding="false"
+            android:text="马冬梅"
+            android:textSize="24sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/things_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+
+        <LinearLayout
+            android:id="@+id/temperature_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal">
+
+            <com.cheerslife.ui.view.FontIconView
+                android:id="@+id/temperature_icon"
+                style="@style/things_PatientItemIconStyle"
+                app:iconColor="@color/things_88cc_blue"
+                app:iconRes="@string/things_icon_temperature" />
+
+            <RelativeLayout style="@style/things_PatientItemInternetThingsItemGroupStyle">
+
+                <com.cheerslife.ui.view.FontIconView
+                    android:id="@+id/temperature_battery_info"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    app:iconColor="@color/things_88cc_blue"
+                    app:iconRes="&#xe9b3;" />
+
+                <TextView
+                    style="@style/things_PatientItemInternetThingsItemAlertTextStyle"
+                    android:text="体温测量中" />
+
+                <TextView
+                    android:id="@+id/temperature_content"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentBottom="true"
+                    android:layout_marginLeft="160dp"
+                    android:text="上次测量值：36.5嘟"
+                    android:textColor="@color/libui_Black"
+                    android:textSize="14sp" />
+            </RelativeLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/mattress_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal">
+
+            <com.cheerslife.ui.view.FontIconView
+                android:id="@+id/mattress_icon"
+                style="@style/things_PatientItemIconStyle"
+                app:iconColor="@color/things_88cc_blue"
+                app:iconRes="@string/things_icon_mattress" />
+
+            <RelativeLayout style="@style/things_PatientItemInternetThingsItemGroupStyle">
+
+                <com.cheerslife.ui.view.FontIconView
+                    android:id="@+id/mattress_battery_info"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    app:iconColor="@color/things_88cc_blue"
+                    app:iconRes="&#xe9b3;" />
+
+                <TextView
+                    style="@style/things_PatientItemInternetThingsItemAlertTextStyle"
+                    android:text="床垫监护" />
+
+                <TextView
+                    android:id="@+id/mattress_content"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentBottom="true"
+                    android:layout_marginLeft="160dp"
+                    android:text="翻身  心率66次/分  呼吸18次/分"
+                    android:textColor="@color/libui_Black"
+                    android:textSize="14sp" />
+            </RelativeLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/infusion_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal">
+
+            <com.cheerslife.ui.view.FontIconView
+                android:id="@+id/infusion_icon"
+                style="@style/things_PatientItemIconStyle"
+                app:iconColor="@color/things_88cc_blue"
+                app:iconRes="@string/things_icon_infusion_monitor" />
+
+            <RelativeLayout style="@style/things_PatientItemInternetThingsItemGroupStyle">
+
+                <com.cheerslife.ui.view.FontIconView
+                    android:id="@+id/infusion_battery_info"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    app:iconColor="@color/things_88cc_blue"
+                    app:iconRes="&#xe9b3;" />
+
+                <TextView
+                    style="@style/things_PatientItemInternetThingsItemAlertTextStyle"
+                    android:text="@string/things_infusion_monitor" />
+
+                <TextView
+                    android:id="@+id/infusion_content"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_alignParentBottom="true"
+                    android:layout_marginLeft="160dp"
+                    android:text="5%葡萄糖注射液
+滴速60滴/分  剩余时间1小时25分钟"
+                    android:textColor="@color/libui_Black"
+                    android:textSize="14sp" />
+            </RelativeLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/vital_signs_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="62dp"
+            android:orientation="horizontal">
+
+            <com.cheerslife.ui.view.FontIconView
+                android:id="@+id/vital_signs_icon"
+                style="@style/things_PatientItemIconStyle"
+                app:iconColor="@color/things_88cc_blue"
+                app:iconRes="@string/things_icon_vital_signs" />
+
+            <RelativeLayout style="@style/things_PatientItemInternetThingsItemGroupStyle">
+
+                <TextView
+                    android:id="@+id/vital_signs_time"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:text="15:00 110/87 mmHg"
+                    android:textColor="@color/things_internet_things_battery_normal"
+                    android:textSize="12sp" />
+
+                <TextView
+                    style="@style/things_PatientItemInternetThingsItemAlertTextStyle"
+                    android:text="@string/things_vital_signs_collect" />
+
+                <TextView
+                    android:id="@+id/vital_signs_content"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_alignParentBottom="true"
+                    android:layout_marginLeft="160dp"
+                    android:text="5%葡萄糖注射液
+滴速60滴/分  剩余时间1小时25分钟"
+                    android:textColor="@color/libui_Black"
+                    android:textSize="14sp" />
+            </RelativeLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.fxc.roundcornerlayout.RoundCornerLinearLayout>

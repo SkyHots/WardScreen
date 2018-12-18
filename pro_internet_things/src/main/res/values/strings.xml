@@ -1,3 +1,9 @@
 <resources>
-    <string name="app_name">pro_internet_things</string>
+    <string name="things_filter_all">全部</string>
+    <string name="things_temperature">体温</string>
+    <string name="things_mattress">床垫</string>
+    <string name="things_infusion_monitor">静滴监控</string>
+    <string name="things_vital_signs_monitor">多体征采集仪</string>
+    <string name="things_bed">床</string>
+    <string name="things_vital_signs_collect">多体征采集</string>
 </resources>

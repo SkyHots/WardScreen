@@ -2,4 +2,10 @@
 <resources>
     <dimen name="things_radio_item_icon_size">60dp</dimen>
     <dimen name="things_patient_item_title_height">46dp</dimen>
+    <dimen name="things_filter_icon_view_size">60dp</dimen>
+    <dimen name="things_filter_icon_size">38dp</dimen>
+    <dimen name="things_filter_item_text_size">18sp</dimen>
+    <dimen name="things_filter_item_divider_height">1dp</dimen>
+    <dimen name="things_patient_item_width">434dp</dimen>
+    <dimen name="things_patient_item_padding">2dp</dimen>
 </resources>

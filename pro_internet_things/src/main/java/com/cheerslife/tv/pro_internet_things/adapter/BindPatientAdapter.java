@@ -1,0 +1,154 @@
+package com.cheerslife.tv.pro_internet_things.adapter;
+
+import android.content.res.Resources;
+import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
+import android.support.v7.widget.RecyclerView;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
+import com.cheerslife.plat.pojos.own.internet_things.P_ElectronicClinicalThermometer;
+import com.cheerslife.plat.pojos.own.internet_things.P_InfusionMonitoring;
+import com.cheerslife.plat.pojos.own.internet_things.P_IntelligentMattress;
+import com.cheerslife.tv.pro_internet_things.R;
+import com.cheerslife.ui.view.FontIconView;
+
+import io.realm.OrderedRealmCollection;
+
+public class BindPatientAdapter extends RealmRecyclerViewAdapter<P_BindPatient, BindPatientAdapter.ViewHolder> {
+    private static final String TAG = "BindPatientAdapter";
+
+    public BindPatientAdapter(@Nullable OrderedRealmCollection<P_BindPatient> data) {
+        super(data, true, true);
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
+        return new ViewHolder(LayoutInflater.from(viewGroup.getContext()).inflate(R.layout.things_patient_item, viewGroup, false));
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int i) {
+        P_BindPatient item = getItem(i);
+        if (item == null) {
+            Log.w(TAG, "onBindViewHolder: the item is null, return");
+            return;
+        }
+        holder.bindData(item);
+    }
+
+    class ViewHolder extends RecyclerView.ViewHolder {
+        private TextView bedNum;
+        private TextView patientName;
+
+        private ViewGroup thingsGroup;
+
+        private ViewGroup temperatureGroup;
+        private ViewGroup mattressGroup;
+        private ViewGroup infusionGroup;
+        private ViewGroup vitalSignsGroup;
+
+        private FontIconView temperatureIcon;
+        private FontIconView temperatureBatteryIcon;
+        private TextView temperatureContent;
+
+        private FontIconView mattressIcon;
+        private FontIconView mattressBatteryIcon;
+        private TextView mattressContent;
+
+        private FontIconView infusionIcon;
+        private FontIconView infusionBatteryIcon;
+        private TextView infusionContent;
+
+        private FontIconView vitalSignsIcon;
+        private TextView vitalSignsTime;
+        private TextView vitalSignsContent;
+
+        void bindData(P_BindPatient patient) {
+            bedNum.setText(patient.getBedNo());
+            patientName.setText(patient.getPatientName());
+            for (int i = 0; i < thingsGroup.getChildCount(); i++) {
+                View child = thingsGroup.getChildAt(0);
+                if (i % 2 == 0) {
+                    child.setBackgroundColor(getResources().getColor(R.color.libui_White));
+                } else {
+                    child.setBackgroundColor(getResources().getColor(R.color.things_f8_grey));
+                }
+                P_ElectronicClinicalThermometer temperatureEntity = patient.getElectronicClinicalThermometer();
+                setTemperature(temperatureEntity);
+                P_IntelligentMattress mattressEntity = patient.getIntelligentMattress();
+                setMattress(mattressEntity);
+                P_InfusionMonitoring infusionMonitoring = patient.getInfusionMonitoringInstrument();
+                setInfusionMonitor(infusionMonitoring);
+            }
+        }
+
+        private void setInfusionMonitor(P_InfusionMonitoring infusionMonitoring) {
+            if (infusionMonitoring == null) {
+                infusionGroup.setVisibility(View.GONE);
+            } else {
+                infusionGroup.setVisibility(View.VISIBLE);
+                infusionIcon.setIcon(infusionMonitoring.getShowIcon());
+                infusionContent.setText(infusionMonitoring.getMessage());
+            }
+        }
+
+        private void setMattress(P_IntelligentMattress mattressEntity) {
+            if (mattressEntity == null) {
+                mattressGroup.setVisibility(View.GONE);
+            } else {
+                mattressGroup.setVisibility(View.VISIBLE);
+                mattressIcon.setIcon(mattressEntity.getShowIcon());
+                mattressContent.setText(mattressEntity.getMessage());
+            }
+        }
+
+        private void setTemperature(P_ElectronicClinicalThermometer temperatureEntity) {
+            if (temperatureEntity == null) {
+                temperatureGroup.setVisibility(View.GONE);
+            } else {
+                temperatureGroup.setVisibility(View.VISIBLE);
+                temperatureIcon.setIcon(temperatureEntity.getShowIcon());
+                temperatureContent.setText(temperatureEntity.getMessage());
+            }
+        }
+
+        public ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            bedNum = itemView.findViewById(R.id.bed_num);
+            patientName = itemView.findViewById(R.id.patient_name);
+
+            thingsGroup = itemView.findViewById(R.id.things_group);
+
+            temperatureGroup = itemView.findViewById(R.id.temperature_group);
+            temperatureIcon = itemView.findViewById(R.id.temperature_icon);
+            temperatureBatteryIcon = itemView.findViewById(R.id.temperature_battery_info);
+            temperatureContent = itemView.findViewById(R.id.temperature_content);
+
+            mattressGroup = itemView.findViewById(R.id.mattress_group);
+            mattressIcon = itemView.findViewById(R.id.mattress_icon);
+            mattressBatteryIcon = itemView.findViewById(R.id.mattress_battery_info);
+            mattressContent = itemView.findViewById(R.id.mattress_content);
+
+            infusionGroup = itemView.findViewById(R.id.infusion_group);
+            infusionIcon = itemView.findViewById(R.id.infusion_icon);
+            infusionBatteryIcon = itemView.findViewById(R.id.infusion_battery_info);
+            infusionContent = itemView.findViewById(R.id.infusion_content);
+
+            vitalSignsGroup = itemView.findViewById(R.id.vital_signs_group);
+            vitalSignsIcon = itemView.findViewById(R.id.vital_signs_icon);
+            vitalSignsTime = itemView.findViewById(R.id.vital_signs_time);
+            vitalSignsContent = itemView.findViewById(R.id.vital_signs_content);
+        }
+
+        private Resources getResources() {
+            return itemView.getResources();
+        }
+    }
+}

@@ -182,7 +182,7 @@ public class PatientHomePage extends HeadPage {
             holder.itemView.setOnClickListener(
                     v -> {
                         Bundle bundle = new Bundle();
-                        bundle.putString("patientID", String.valueOf(info.UUID));
+                        bundle.putInt("patientID", info.UUID);
                         UIService.getInstance().postPage(PatientPageKey.PatientDetailPage, bundle);
                     }
             );

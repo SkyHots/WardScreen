@@ -1,7 +1,9 @@
 package com.cheerslife.lib_common.rabbit;
 
-public interface IDelegateSubscriber {
-    boolean isAvailable(String list);
+public interface IDelegateSubscriber<T> {
+    boolean isAvailable(String message);
 
-    void dispatch(String entities);
+    void dispatch(T entities);
+
+    T format(String message);
 }

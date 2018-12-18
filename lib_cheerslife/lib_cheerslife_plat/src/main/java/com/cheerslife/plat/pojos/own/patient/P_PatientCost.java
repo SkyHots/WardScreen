@@ -79,7 +79,7 @@ public class P_PatientCost implements RealmModel, Initialization, IJsonPojo, Ser
     }
 
     public String getMedicalInsuranceType() {
-        return MedicalInsuranceType;
+        return MedicalInsuranceType != null ? MedicalInsuranceType : " ";
     }
 
     public String getContactPhone() {

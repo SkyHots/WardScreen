@@ -73,7 +73,6 @@ import io.realm.RealmResults;
  * des:
  */
 public class NursePage extends HeadPage {
-    boolean debug = false;
     @BindView(R2.id.fragment_home_recyc)
     RecyclerView fragment_home_recyc;
 
@@ -403,18 +402,16 @@ public class NursePage extends HeadPage {
     private void updateRecycle() {
         if (nurseItemAdapter == null || fragment_home_recyc.getAdapter() == null) {
             GridLayoutManager gridLayoutManager = new GridLayoutManager(getActivity(), 6);
-            if (debug) {
-                gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
-                    @Override
-                    public int getSpanSize(int pos) {
-                        NurseItem.UmImportantContent umImportantContent = umImportantContents.get(pos);
-                        if (umImportantContent.isMultiple)
-                            return umImportantContent.maxColmSpan;
-                        else
-                            return 1;
-                    }
-                });
-            }
+            gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+                @Override
+                public int getSpanSize(int pos) {
+                    NurseItem.UmImportantContent umImportantContent = umImportantContents.get(pos);
+                    if (umImportantContent.isMultiple)
+                        return umImportantContent.maxColmSpan;
+                    else
+                        return 1;
+                }
+            });
             fragment_home_recyc.setLayoutManager(gridLayoutManager);
             nurseItemAdapter = new NurseItemAdapter();
             fragment_home_recyc.setAdapter(nurseItemAdapter);
@@ -488,8 +485,6 @@ public class NursePage extends HeadPage {
 
                 } finally {
                 }
-                if (!debug)
-                    return;
                 try {
                     LinkedList<P_Patient> patients = umImportantContent.unimportant_data.get(0).p_patients;
                     CircleTextView circle = viewHolder.itemView.findViewById(R.id.maindata_item_circletv);

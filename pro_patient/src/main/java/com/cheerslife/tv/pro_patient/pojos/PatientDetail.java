@@ -6,7 +6,9 @@ import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 
+import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 
@@ -17,6 +19,8 @@ import com.cheerslife.utils.api.TimeUtils;
  */
 public class PatientDetail {
     public P_Patient patient;
+    public P_PatientCost cost;
+    public C_Patient patientItem;
 
 
     public SpannableString getBedText(Context context) {

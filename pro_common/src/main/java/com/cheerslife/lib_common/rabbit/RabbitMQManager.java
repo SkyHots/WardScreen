@@ -88,8 +88,9 @@ public class RabbitMQManager {
         mConnectionFactory.setHost(config.getHost());
         mConnectionFactory.setPort(config.getPort());
         mConnectionFactory.setRequestedHeartbeat(config.getHeartbeat());
-        mConnectionFactory.setTopologyRecoveryEnabled(false);
+        mConnectionFactory.setTopologyRecoveryEnabled(true);
         mConnectionFactory.setAutomaticRecoveryEnabled(true);
+        mConnectionFactory.setNetworkRecoveryInterval(10 * 1000L);
         mDispatchService = new ThreadPoolExecutor(10, 10, 1, TimeUnit.MINUTES,
                 new LinkedBlockingQueue<>(), new NameThreadFactory("DispatchService"));
         mSenderService = new SenderService(config);

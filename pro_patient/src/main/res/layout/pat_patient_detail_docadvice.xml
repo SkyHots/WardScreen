@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="25dp"
+        android:background="@drawable/pat_patient_docadvice_titlebg">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.5"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_status"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.2"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_starttime"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.1"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_class"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2.0"
+            android:gravity="center_vertical"
+            android:paddingStart="5dp"
+            android:text="@string/pat_docadvice_content"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.8"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_medtype"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.8"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_fre"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.8"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_one"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.3"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_adice"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.3"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_isexc"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.6"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_excman"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.2"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_exctime"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.5"
+            android:gravity="center"
+            android:text="@string/pat_docadvice_excstaned"
+            android:textColor="@color/libui_text003"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/detail_docadvice_listview"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@null"
+        android:fadingEdge="none"
+        android:overScrollMode="never"
+        android:scrollbars="none" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="30dp">
+
+        <TextView
+            android:id="@+id/docadvice_long"
+            android:layout_width="72dp"
+            android:layout_height="24dp"
+            android:background="@drawable/pat_patientdetail_botone"
+            android:gravity="center"
+            android:tag="1"
+            android:text="@string/pat_longdocadvice"
+            android:textColor="@color/libui_White"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/docadvice_short"
+            android:layout_width="72dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/pat_patientdetail_bottwo"
+            android:gravity="center"
+            android:text="@string/pat_shortdocadvice"
+            android:textColor="@color/libui_White"
+            android:textSize="11sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="10px"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/docadvice_all"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="10dp"
+            android:tag="1"
+            android:text="@string/pat_all"
+            android:textColor="@color/libui_102"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/docadvice_stop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="10dp"
+            android:text="@string/pat_stop"
+            android:textColor="@color/libui_text003"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/docadvice_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="10dp"
+            android:text="@string/pat_cancel"
+            android:textColor="@color/libui_text003"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -136,6 +136,10 @@ public final class TimeUtils {
         return formatter.format(date);
     }
 
+    public static String dateFormat(Date date, SimpleDateFormat format) {
+        return format.format(date);
+    }
+
     /**
      * 获取现在星期
      */

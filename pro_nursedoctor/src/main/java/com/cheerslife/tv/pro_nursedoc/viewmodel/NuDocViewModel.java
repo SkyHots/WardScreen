@@ -14,6 +14,7 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.model.nursedoc.C_Group;
 import com.cheerslife.lib_common.model.nursedoc.NurseShareData;
+import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.model.schedule.C_DaySchedule;
 import com.cheerslife.lib_common.model.schedule.ScheduleShareData;
 import com.cheerslife.lib_common.pojos.NuDoctor;
@@ -344,7 +345,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                 P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bed1.getBedNo()).equalTo("OfficeID", Plat.OFFICEID)
                         .findFirst();
                 if (patient != null) {
-                    Plan.PlanPatient planPatient = new Plan.PlanPatient();
+                    C_Patient planPatient = new C_Patient();
                     planPatient.p_patient = patient;
                     planPatient.p_bed = bed1;
                     List<P_NurseItemRecord> nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("InHosID", patient.getInHosID())
@@ -354,7 +355,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                             patient.getInHosTimes()).equalTo("OfficeID", Plat.OFFICEID).findAll();
                     if (nurseItemRecords != null) {
                         for (P_NurseItemRecord record : nurseItemRecords) {
-                            Plan.PlanPatientItem planPatientItem = new Plan.PlanPatientItem();
+                            C_Patient.PlanPatientItem planPatientItem = new C_Patient.PlanPatientItem();
                             planPatientItem.itemRecord = record;
 
                             P_NurseItemSub itemSub = Plat.getRealm().where(P_NurseItemSub.class).equalTo("PeriodID", record.getPeriodID())
@@ -379,7 +380,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
 
                     if (itemConditions != null) {
                         for (P_NurseTempItemCondition condition : itemConditions) {
-                            Plan.PlanPatietTempItem tempItem = new Plan.PlanPatietTempItem();
+                            C_Patient.PlanPatietTempItem tempItem = new C_Patient.PlanPatietTempItem();
                             P_NurseTempItemSub nurseTempItemSub = Plat.getRealm().where(P_NurseTempItemSub.class).equalTo("FrequencyID", condition.getConditionID())
                                     .equalTo("OfficeID", Plat.OFFICEID).findFirst();
                             P_NurseItem nurseItem = Plat.getRealm().where(P_NurseItem.class).equalTo("ItemID",

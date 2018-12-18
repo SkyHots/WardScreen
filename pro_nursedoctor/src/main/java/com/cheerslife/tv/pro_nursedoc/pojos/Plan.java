@@ -3,6 +3,7 @@ package com.cheerslife.tv.pro_nursedoc.pojos;
 import android.content.Context;
 import android.content.res.Resources;
 
+import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
@@ -38,27 +39,9 @@ public class Plan {
             return "";
     }
 
-    public List<PlanPatient> patients = Lists.newLinkedList();
+    public List<C_Patient> patients = Lists.newLinkedList();
 
-    public static class PlanPatient {
-        public P_Patient p_patient;
-        public P_Bed p_bed;
-        public List<PlanPatientItem> items = Lists.newLinkedList();
-        public List<PlanPatietTempItem> itemTemp = Lists.newLinkedList();
-    }
 
-    public static class PlanPatientItem {
-        public P_NurseItemRecord itemRecord;
-        public P_NurseItemSub itemSub;
-        public P_NurseItemRecordDetail itemRecordDetail;
-        public List<P_NurseItemExeRecord> itemExeRecord = Lists.newLinkedList();
-    }
-
-    public static class PlanPatietTempItem {
-        public P_NurseTempItemCondition tempItemCondition;
-        public P_NurseTempItemSub tempItemSub;
-        public P_NurseItem nurseItem;
-    }
 
 
     public short getTotal() {
@@ -72,8 +55,8 @@ public class Plan {
         if (StringUtils.isNullOrEmpty(filter))
             return 0;
         short size = 0;
-        for (PlanPatient plan : patients) {
-            for (PlanPatientItem items : plan.items) {
+        for (C_Patient plan : patients) {
+            for (C_Patient.PlanPatientItem items : plan.items) {
                 if (items.itemSub != null && filter.equals(items.itemSub.getPeriodName())) {
                     size++;
                 }

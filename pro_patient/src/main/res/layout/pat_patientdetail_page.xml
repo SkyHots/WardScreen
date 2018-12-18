@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/libui_White"
@@ -35,6 +36,36 @@
             android:orientation="vertical"
             android:textColor="@color/libui_White"
             android:textSize="9sp" />
+
+
+        <TextView
+            android:id="@+id/doctor_index1"
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:gravity="center"
+            android:text="@string/pat_main_page"
+            android:textColor="@color/libui_text002"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/doctor_index2"
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:text="@string/pat_docadvice"
+            android:textColor="@color/libui_text002"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/doctor_index3"
+            android:layout_width="match_parent"
+            android:layout_height="25dp"
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:text="@string/pat_nurseitem"
+            android:textColor="@color/libui_text002"
+            android:textSize="9sp" />
     </LinearLayout>
 
     <View
@@ -47,7 +78,8 @@
         android:layout_marginStart="7dp"
         android:layout_marginTop="5dp"
         android:layout_marginEnd="7dp"
-        android:layout_weight="8.0238">
+        android:layout_weight="8.0238"
+        android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -117,6 +149,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="3dp"
                 android:layout_marginTop="2dp"
+                android:text="@string/pat_dietstatus"
                 android:textColor="@color/libui_White"
                 android:textSize="9sp" />
 
@@ -124,7 +157,7 @@
                 android:layout_width="0dp"
                 android:layout_height="5dp"
                 android:layout_weight="1" />
-
+            <!--管床护士-->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -133,20 +166,25 @@
                 android:textColor="@color/libui_White"
                 android:textSize="9sp" />
 
-            <ImageView
+            <com.cheerslife.lib_common.view.RoundImageView
                 android:id="@+id/patientdetail_head_bedNurse_head"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="3dp"
-                android:scaleType="centerCrop" />
+                android:scaleType="centerCrop"
+                android:src="@mipmap/lib_com_mandoctor_default"
+                app:libcom_radius="5dp"
+                app:libcom_radtype="all"
+                app:libcom_type="round" />
 
             <TextView
                 android:id="@+id/patientdetail_head_bedNurse_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
                 android:layout_marginTop="2dp"
-                android:text="@string/pat_bedburse"
+                android:text="无"
                 android:textColor="@color/libui_White"
                 android:textSize="9sp" />
 
@@ -160,23 +198,36 @@
                 android:textColor="@color/libui_White"
                 android:textSize="9sp" />
 
-            <ImageView
+            <com.cheerslife.lib_common.view.RoundImageView
                 android:id="@+id/patientdetail_head_beddoc_head"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="3dp"
-                android:scaleType="centerCrop" />
+                android:scaleType="centerCrop"
+                android:src="@mipmap/lib_com_mandoctor_default"
+                app:libcom_radius="5dp"
+                app:libcom_radtype="all"
+                app:libcom_type="round" />
 
             <TextView
                 android:id="@+id/patientdetail_head_beddoc_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="3dp"
                 android:layout_marginTop="2dp"
                 android:layout_marginEnd="15dp"
-                android:text="@string/pat_bedburse"
+                android:text="无"
                 android:textColor="@color/libui_White"
                 android:textSize="9sp" />
         </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/fragment_nudoc"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:layout_marginTop="3dp"
+            android:layout_marginEnd="6dp" />
     </LinearLayout>
 </LinearLayout>

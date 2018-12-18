@@ -35,7 +35,7 @@ public class AbsMutableLiveData<T> extends MutableLiveData<T> {
     public void postValue(T value) {
         handler.removeMessages(hashCode());
         t = value;
-        handler.sendMessageDelayed(Message.obtain(handler, hashCode(), this), 3000);
+        handler.sendMessageDelayed(Message.obtain(handler, hashCode(), this), 800);
     }
 
     @Override

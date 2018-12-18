@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners
+        android:topLeftRadius="@dimen/libcom_round_corner_radius"
+        android:topRightRadius="@dimen/libcom_round_corner_radius" />
+    <solid android:color="@color/things_e5_grey" />
+    <size android:height="@dimen/things_patient_item_title_height" />
+</shape>

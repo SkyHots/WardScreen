@@ -20,9 +20,11 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
+import com.cheerslife.plat.pojos.own.patient.P_Advice;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.patient.P_PatientRecord;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
@@ -182,5 +184,21 @@ public class RCRespone implements IJsonPojo {
         @JsonProperty
         public List<P_NurseItemExeRecord> DATA;
     }
+
+    public static class DocAdviceInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_Advice> DATA;
+    }
+
+    public static class PatientAllSignDetailRecordInfoRes extends RCRespone {
+        @JsonProperty
+        public Sub DATA;
+
+        public static class Sub {
+            @JsonProperty
+            public List<P_PatientRecord> Table;
+        }
+    }
+
 
 }

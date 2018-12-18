@@ -8,6 +8,7 @@ import com.cheerslife.tv.pro_message.pojos.PatientInfoPojo;
 import com.cheerslife.utils.JsonUtils;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo.NurseMessageType.ENTER_HOSP;
@@ -17,7 +18,7 @@ import static com.cheerslife.tv.pro_message.MessageState.ADDED;
 import static com.cheerslife.tv.pro_message.MessageState.DELETED;
 import static com.cheerslife.tv.pro_message.MessageState.MODIFIED;
 
-public class PatientMessageSubscriber implements IDelegateSubscriber {
+public class PatientMessageSubscriber implements IDelegateSubscriber<List<PatientInfoPojo>> {
     private static final String TAG = "PatientMessageSubscribe";
 
     @Override
@@ -31,22 +32,27 @@ public class PatientMessageSubscriber implements IDelegateSubscriber {
     }
 
     @Override
-    public void dispatch(String entities) {
+    public void dispatch(List<PatientInfoPojo> entities) {
+        if (entities == null || entities.isEmpty()) {
+            Log.w(TAG, "dispatch: the message list is null");
+            return;
+        }
+        for (PatientInfoPojo patientInfoPojo : entities) {
+            if (patientInfoPojo == null) {
+                Log.w(TAG, "dispatch: the patient info is null, continue");
+                continue;
+            }
+            insertPatientMessage(patientInfoPojo);
+        }
+    }
+
+    @Override
+    public List<PatientInfoPojo> format(String message) {
         try {
-            List<PatientInfoPojo> list = JsonUtils.json2List(entities, PatientInfoPojo.class);
-            if (list == null || list.isEmpty()) {
-                Log.w(TAG, "dispatch: the message list is null");
-                return;
-            }
-            for (PatientInfoPojo patientInfoPojo : list) {
-                if (patientInfoPojo == null) {
-                    Log.w(TAG, "dispatch: the patient info is null, continue");
-                    continue;
-                }
-                insertPatientMessage(patientInfoPojo);
-            }
+            return JsonUtils.json2List(message, PatientInfoPojo.class);
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.w(TAG, "format: error, return empty list");
+            return new ArrayList<>();
         }
     }
 

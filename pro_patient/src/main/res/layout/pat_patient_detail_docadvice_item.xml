@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#F8F8F8"
+    android:minHeight="30dp"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.5">
+
+        <com.cheerslife.lib_common.view.CircleTextView
+            android:id="@+id/docadvice_circle"
+            android:layout_width="15dp"
+            android:layout_height="15dp"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:textColor="@color/libui_White"
+            android:textSize="8sp"
+            android:visibility="invisible" />
+    </FrameLayout>
+
+
+    <TextView
+        android:id="@+id/docadvice_circle_starttime"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.2"
+        android:gravity="center"
+        android:textColor="#999999"
+        android:textSize="8sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_class"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.1"
+        android:gravity="center"
+        android:textColor="#646464"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_content"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="2.0"
+        android:gravity="center_vertical"
+        android:textColor="#404040"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_medtype"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.8"
+        android:gravity="center"
+        android:textColor="#A1A1A2"
+        android:textSize="8sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_fre"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.8"
+        android:gravity="center"
+        android:textColor="#404040"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_onemeasure"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.8"
+        android:gravity="center"
+        android:textColor="#404040"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_zhutuo"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.3"
+        android:gravity="center"
+        android:textColor="#404040"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_isexc"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.3"
+        android:gravity="center"
+        android:textColor="#404040"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_excman"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.6"
+        android:gravity="center"
+        android:textColor="#404040"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_exctime"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.2"
+        android:gravity="center"
+        android:textColor="#404040"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/docadvice_circle_excstand"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="0.5"
+        android:gravity="center"
+        android:textColor="#404040"
+        android:textSize="9sp" />
+</LinearLayout>

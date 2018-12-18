@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="things_FilterIconStyle">
+        <item name="android:layout_width">@dimen/things_filter_icon_size</item>
+        <item name="android:layout_height">@dimen/things_filter_icon_size</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:textColor">@drawable/things_check_item_icon_color_selector</item>
+    </style>
+
+    <style name="things_FilterIconGroupStyle">
+        <item name="android:layout_width">@dimen/things_filter_icon_view_size</item>
+        <item name="android:layout_height">@dimen/things_filter_icon_view_size</item>
+        <item name="android:background">@drawable/things_check_item_bg_selector</item>
+    </style>
+
+    <style name="things_FilterCheckItemStyle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_margin">20dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+    </style>
+
+    <style name="things_FilterItemTextStyle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:textColor">@color/things_f3_white</item>
+        <item name="android:textSize">@dimen/things_filter_item_text_size</item>
+    </style>
+
+    <style name="things_PatientItemIconStyle">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+    </style>
+
+    <style name="things_PatientItemInternetThingsItemGroupStyle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
+    <style name="things_PatientItemInternetThingsItemAlertTextStyle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_alignParentBottom">true</item>
+        <item name="android:textColor">@color/things_88cc_blue</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+</resources>

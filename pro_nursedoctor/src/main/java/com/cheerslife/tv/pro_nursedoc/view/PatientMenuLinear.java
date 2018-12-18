@@ -19,6 +19,7 @@ import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.lib_common.view.LineCircleView;
 import com.cheerslife.lib_common.view.MenuCustomLinear;
@@ -124,9 +125,9 @@ public class PatientMenuLinear extends LinearLayout {
 
     MyListView mListView;
     BaseAdapter mListAdapter;
-    Plan.PlanPatient mPatient;
+    C_Patient mPatient;
 
-    public void setValue(Plan.PlanPatient patient) {
+    public void setValue(C_Patient patient) {
         if (patient == null)
             return;
         mPatient = patient;
@@ -157,7 +158,7 @@ public class PatientMenuLinear extends LinearLayout {
     }
 
 
-    private View getView1(Plan.PlanPatientItem item) {
+    private View getView1(C_Patient.PlanPatientItem item) {
         View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item1, mListView, false);
         boolean isImportant = item.itemSub.getOwners().get(0).isImportantShow();
         String itemname = "";
@@ -200,7 +201,7 @@ public class PatientMenuLinear extends LinearLayout {
         return view;
     }
 
-    private View getView2(Plan.PlanPatietTempItem item) {
+    private View getView2(C_Patient.PlanPatietTempItem item) {
         View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item2, mListView, false);
         String name = item.tempItemSub.getOwners().get(0).getFrequencyName();
         ((TextView) view.findViewById(R.id.item2_itemname)).setText(name != null ? name : " ");

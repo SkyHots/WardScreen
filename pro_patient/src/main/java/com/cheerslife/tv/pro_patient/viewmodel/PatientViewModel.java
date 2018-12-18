@@ -8,18 +8,32 @@ import android.support.annotation.NonNull;
 
 import com.cheerslife.APPTAG;
 import com.cheerslife.LogLevel;
+import com.cheerslife.interfaces.Callback;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
+import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
+import com.cheerslife.plat.pojos.own.patient.P_Advice;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.patient.P_PatientRecord;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_patient.pojos.PatientDetail;
 import com.cheerslife.tv.pro_patient.pojos.PatientInfo;
 import com.cheerslife.tv.pro_patient.pojos.BedPatientListItem;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
 import java.util.HashMap;
@@ -30,6 +44,7 @@ import io.realm.Realm;
 import io.realm.RealmChangeListener;
 import io.realm.RealmObject;
 import io.realm.RealmResults;
+import io.realm.Sort;
 
 /**
  * Author:rent
@@ -179,18 +194,22 @@ public class PatientViewModel extends AbsAndroidViewModel {
         if (patientDetailMap.containsKey(UUID)) {
             return patientDetailMap.get(UUID);
         }
-        MutableLiveData<PatientDetail> livaeData = new MutableLiveData<PatientDetail>() {
+        MutableLiveData<PatientDetail> livaeData = new AbsMutableLiveData<PatientDetail>() {
             int ID = UUID;
 
             P_Patient patient;
             PatientDetail detail = new PatientDetail();
 
-            @Override
             protected void onActive() {
                 super.onActive();
                 patient = Plat.getRealm().where(P_Patient.class).equalTo("UUID", ID).findFirstAsync();
                 RealmObject.addChangeListener(patient, patient -> {
                     detail.patient = patient;
+                    P_PatientCost cost = Plat.getRealm().where(P_PatientCost.class).equalTo("InHosID", patient.getInHosID())
+                            .equalTo("InHosTimes", patient.getInHosTimes()).equalTo("OfficeID", Plat.OFFICEID)
+                            .findFirst();
+                    detail.cost = cost;
+                    getPatientNurse();
                     postValue(detail);
                 });
             }
@@ -201,10 +220,93 @@ public class PatientViewModel extends AbsAndroidViewModel {
                 RealmObject.removeAllChangeListeners(patient);
                 patientDetailMap.remove(UUID);
             }
+
+
+            private void getPatientNurse() {
+                if (patient != null) {
+                    C_Patient planPatient = new C_Patient();
+                    planPatient.p_patient = patient;
+                    List<P_NurseItemRecord> nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("InHosID", patient.getInHosID())
+                            .equalTo("InHosTimes", patient.getInHosTimes()).equalTo("OfficeID", Plat.OFFICEID)
+                            .findAll();
+                    List<P_NurseTempItemCondition> itemConditions = Plat.getRealm().where(P_NurseTempItemCondition.class).equalTo("InHosID", patient.getInHosID()).equalTo("InHosTimes",
+                            patient.getInHosTimes()).equalTo("OfficeID", Plat.OFFICEID).findAll();
+                    if (nurseItemRecords != null) {
+                        for (P_NurseItemRecord record : nurseItemRecords) {
+                            C_Patient.PlanPatientItem planPatientItem = new C_Patient.PlanPatientItem();
+                            planPatientItem.itemRecord = record;
+
+                            P_NurseItemSub itemSub = Plat.getRealm().where(P_NurseItemSub.class).equalTo("PeriodID", record.getPeriodID())
+                                    .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            P_NurseItemRecordDetail itemRecordDetail = Plat.getRealm().where(P_NurseItemRecordDetail.class).equalTo("OfficeID", Plat.OFFICEID)
+                                    .equalTo("DetailId", record.getDetailID()).findFirst();
+                            planPatientItem.itemRecordDetail = itemRecordDetail;
+                            if (itemSub != null) {
+                                planPatientItem.itemSub = itemSub;
+                                List<P_NurseItemExeRecord> itemExeRecords = Plat.getRealm().where(P_NurseItemExeRecord.class).equalTo("InHosId", patient.getInHosID())
+                                        .equalTo("InHosTimes", patient.getInHosTimes())
+                                        .equalTo("PeriodID", record.getPeriodID())
+                                        .equalTo("OfficeID", Plat.OFFICEID).sort("TimeRecord", Sort.ASCENDING).findAll();
+                                if (itemExeRecords != null) {
+                                    planPatientItem.itemExeRecord.addAll(itemExeRecords);
+
+                                }
+                            }
+                            planPatient.items.add(planPatientItem);
+                        }
+                    }
+
+                    if (itemConditions != null) {
+                        for (P_NurseTempItemCondition condition : itemConditions) {
+                            C_Patient.PlanPatietTempItem tempItem = new C_Patient.PlanPatietTempItem();
+                            P_NurseTempItemSub nurseTempItemSub = Plat.getRealm().where(P_NurseTempItemSub.class).equalTo("FrequencyID", condition.getConditionID())
+                                    .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            P_NurseItem nurseItem = Plat.getRealm().where(P_NurseItem.class).equalTo("ItemID",
+                                    nurseTempItemSub.getOwners().get(0).getItemID()).equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            tempItem.tempItemCondition = condition;
+                            tempItem.tempItemSub = nurseTempItemSub;
+                            tempItem.nurseItem = nurseItem;
+                            planPatient.itemTemp.add(tempItem);
+                        }
+                    }
+                    detail.patientItem = planPatient;
+                }
+            }
         };
         patientDetailMap.put(UUID, livaeData);
         return livaeData;
     }
 
+
+    /**
+     * 获取医嘱信息
+     */
+    public void getDocAdvice(String inhosid, int inhosTimes, String methodType, Callback<List<P_Advice>> callback) {
+        HttpRestCloudService.QueryMedordByInhosId(inhosid, inhosTimes, methodType, callback);
+    }
+
+
+    /**
+     * 获取病人详情
+     */
+    public P_Patient getPatient(int UUID) {
+        return Plat.getRealm().where(P_Patient.class).equalTo("UUID", UUID).findFirst();
+    }
+
+    /**
+     * 获取病人护理记录单子
+     */
+    public void getPatientRecords(String inhosid, Callback callback) {
+        HttpRestCloudService.GetAllSignsDetailRecord(Plat.OFFICEID, "2018030164", "2018-12-17", new Callback() {
+            @Override
+            public void onSuccess(Object o) {
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+
+            }
+        });
+    }
 
 }
