@@ -23,6 +23,8 @@ public class P_IntelligentMattress extends RealmObject implements IJsonPojo {
     private int BatteryPercentage;
     @JsonProperty
     private String Message = "";
+    @JsonProperty
+    private long RecordTime;
 
     public String getLotDeviceTypeName() {
         return LotDeviceTypeName;
@@ -54,5 +56,13 @@ public class P_IntelligentMattress extends RealmObject implements IJsonPojo {
 
     public void setMessage(String Message) {
         this.Message = Message;
+    }
+
+    public long getRecordTime() {
+        return RecordTime;
+    }
+
+    public void setRecordTime(long recordTime) {
+        RecordTime = recordTime;
     }
 }

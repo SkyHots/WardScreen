@@ -69,6 +69,9 @@ dependencies {
 
     api project(path: ':pro_common')
 
+    api 'fm.jiecao:jiecaovideoplayer:5.5.2'
+    api 'com.github.barteksc:android-pdf-viewer:3.1.0-beta.1'
+
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
 //    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
 }

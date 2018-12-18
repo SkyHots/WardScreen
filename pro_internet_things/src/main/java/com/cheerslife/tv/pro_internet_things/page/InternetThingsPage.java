@@ -29,6 +29,7 @@ public class InternetThingsPage extends HeadPage {
     Unbinder unbinder;
 
     private BindPatientAdapter adapter;
+    private InternetThingsViewModel viewModel;
 
     @Override
     protected int getLayoutId() {
@@ -37,20 +38,26 @@ public class InternetThingsPage extends HeadPage {
 
     @Override
     protected void initWidget() {
-        initViewModel();
         initDefaultwidget();
         initPatientList();
+        initListener();
+        initViewModel();
+    }
+
+    private void initListener() {
+        checkGroup.setOnCheckedChangeListener((group, checkedId) -> viewModel.onCheckChanged(checkedId));
     }
 
     private void initViewModel() {
         if (getActivity() == null) {
-            Log.w(TAG, "initViewModel: the activity is null, return" );
+            Log.w(TAG, "initViewModel: the activity is null, return");
             return;
         }
-        InternetThingsViewModel viewModel = ViewModelProviders.of(getActivity()).get(InternetThingsViewModel.class);
+        viewModel = ViewModelProviders.of(getActivity()).get(InternetThingsViewModel.class);
         viewModel.patientData.observe(this, patients -> {
             adapter = new BindPatientAdapter(patients);
             patientList.setAdapter(adapter);
+            checkGroup.check(R.id.filter_all);
         });
     }
 

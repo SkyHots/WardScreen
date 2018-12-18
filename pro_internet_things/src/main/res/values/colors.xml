@@ -7,4 +7,5 @@
     <color name="things_filter_title_color">#92B0C0</color>
     <color name="things_filter_item_divider_color">#87A6B6</color>
     <color name="things_internet_things_battery_normal">#648699</color>
+    <color name="things_internet_things_battery_low">#EC4F3C</color>
 </resources>

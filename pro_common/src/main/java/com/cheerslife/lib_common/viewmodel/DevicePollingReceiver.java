@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.SystemClock;
+import android.util.Log;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.Event;
@@ -22,7 +24,7 @@ public class DevicePollingReceiver extends BroadcastReceiver {
 
     static public Intent getIntent(Context cx) {
         Intent intent = new Intent(cx, DevicePollingReceiver.class);
-        intent.setAction("com.cheerslife.lib_common.viewmodel.DevicePollingReceiver");
+        intent.setAction(DevicePollingReceiver.class.getName());
         return intent;
     }
 
@@ -31,7 +33,8 @@ public class DevicePollingReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context cx, Intent i) {
-
+        if (LogLevel.LOG1)
+            Log.i("polling", System.currentTimeMillis() + "  onReceive");
         StringBuilder stringBuffer = new StringBuilder();
         stringBuffer.append(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES) + ",")
                 .append(TimeUtils.getNowWeek() + ",")
@@ -40,14 +43,11 @@ public class DevicePollingReceiver extends BroadcastReceiver {
 //        mTimeLD.setValue(stringBuffer.toString());
         EventUtils.postEvent(new Event.DateTimeEvent(stringBuffer.toString()));
         if (LogLevel.LOG3)
-            VLog.i("下一个轮训剩余seconds:" + (61 - seconds));
-
+            Log.i("polling", stringBuffer.toString());
         if (Build.VERSION.SDK_INT >= 19) {
             AlarmUtils.startPollingWithBroadcast(Plat.app,
                     DevicePollingReceiver.this.getIntent(Plat.app),
-                    1000 * (61 - seconds));
-            if (LogLevel.LOG2)
-                VLog.i("polling", "polling-------------once");
+                    2000 );
         }
     }
 

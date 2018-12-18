@@ -8,6 +8,12 @@ import io.realm.annotations.PrimaryKey;
 
 public class P_BindPatient extends RealmObject implements IJsonPojo {
 
+    public static final int FILTER_ALL = 0;
+    public static final int FILTER_TEMPERATURE = 1;
+    public static final int FILTER_MATTRESS = 2;
+    public static final int FILTER_INFUSION = 3;
+    public static final int FILTER_VITAL_SIGNS = 4;
+
     @JsonProperty
     @PrimaryKey
     private String BedNo = "";
@@ -28,7 +34,19 @@ public class P_BindPatient extends RealmObject implements IJsonPojo {
     @JsonProperty
     private P_ElectronicClinicalThermometer ElectronicClinicalThermometer;
     @JsonProperty
-    private P_IntelligentMattress IntelligentMattress;
+    private P_IntelligentMattress IntelligentMattess;
+    @JsonProperty
+    private P_VitalSignsCollector MultiSignAcquisitionInstrument;
+
+    private int filterType;
+
+    public int getFilterType() {
+        return filterType;
+    }
+
+    public void setFilterType(int filterType) {
+        this.filterType = filterType;
+    }
 
     public String getBedNo() {
         return BedNo;
@@ -103,10 +121,18 @@ public class P_BindPatient extends RealmObject implements IJsonPojo {
     }
 
     public P_IntelligentMattress getIntelligentMattress() {
-        return IntelligentMattress;
+        return IntelligentMattess;
     }
 
     public void setIntelligentMattress(P_IntelligentMattress IntelligentMattress) {
-        this.IntelligentMattress = IntelligentMattress;
+        this.IntelligentMattess = IntelligentMattress;
+    }
+
+    public P_VitalSignsCollector getMultiSignAcquisitionInstrument() {
+        return MultiSignAcquisitionInstrument;
+    }
+
+    public void setMultiSignAcquisitionInstrument(P_VitalSignsCollector multiSignAcquisitionInstrument) {
+        MultiSignAcquisitionInstrument = multiSignAcquisitionInstrument;
     }
 }

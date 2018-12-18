@@ -56,7 +56,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
+
         super.onCreate(savedInstanceState);
 //        myApplication = (BaseApplication) getApplicationContext();
         setContentView(R.layout.libui_abs_activity);

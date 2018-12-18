@@ -24,6 +24,8 @@ public class P_ElectronicClinicalThermometer extends RealmObject implements IJso
     private int BatteryPercentage;
     @JsonProperty
     private String Message = "";
+    @JsonProperty
+    private long RecordTime;
 
     public String getLotDeviceTypeName() {
         return LotDeviceTypeName;
@@ -55,5 +57,13 @@ public class P_ElectronicClinicalThermometer extends RealmObject implements IJso
 
     public void setMessage(String Message) {
         this.Message = Message;
+    }
+
+    public long getRecordTime() {
+        return RecordTime;
+    }
+
+    public void setRecordTime(long recordTime) {
+        RecordTime = recordTime;
     }
 }

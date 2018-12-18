@@ -45,7 +45,9 @@ public class RCRetrofitCallback<T extends RCRespone> implements
         if (!isSuccess) {
             Helper.onFailure(callback, ExceptionHelper.newRCException(response.code()));
         } else {
-            if (response.body() != null && response.body().CODE == 200)
+            boolean t = response.body() != null;
+            boolean f = response.body().CODE == 200;
+            if (t && f)
                 afterSuccess(response.body());
             else
                 Helper.onFailure(callback, ExceptionHelper.newRCException(response.code()));

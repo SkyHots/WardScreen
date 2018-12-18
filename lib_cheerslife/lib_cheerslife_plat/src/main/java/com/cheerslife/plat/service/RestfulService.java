@@ -28,6 +28,7 @@ import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.jackson.JacksonConverterFactory;
 
@@ -51,6 +52,9 @@ public class RestfulService extends AbsService {
     public final static int WRITE_TIMEOUT = 10;
 
     private RestfulService() {
+        HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor();
+        loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+
         OkHttpClient.Builder builder = new OkHttpClient.Builder()
                 .retryOnConnectionFailure(true)
                 .connectTimeout(READ_TIMEOUT, TimeUnit.SECONDS)
@@ -62,7 +66,8 @@ public class RestfulService extends AbsService {
                             .addHeader("accept","application/json")
                             .build();
                     return chain.proceed(request);
-                });
+                })
+                .addInterceptor(loggingInterceptor);
         client = builder.build();
 
         // 设置okHttp 超时时间，add by liyuebiao 2016-12-14

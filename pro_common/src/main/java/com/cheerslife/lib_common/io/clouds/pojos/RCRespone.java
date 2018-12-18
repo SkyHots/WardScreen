@@ -9,6 +9,8 @@ import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
 import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
@@ -44,7 +46,7 @@ import java.util.Map;
  */
 public class RCRespone implements IJsonPojo {
     @JsonProperty
-    public Integer CODE;
+    public int CODE;
 
     @JsonProperty
     public String MESSAGE;
@@ -183,6 +185,11 @@ public class RCRespone implements IJsonPojo {
     public static class NurseItemExeRecordInfoRes extends RCRespone {
         @JsonProperty
         public List<P_NurseItemExeRecord> DATA;
+    }
+
+    public static class BindInternetThingsPatient extends RCRespone {
+        @JsonProperty
+        public List<P_BindPatient> DATA;
     }
 
     public static class DocAdviceInfoRes extends RCRespone {

@@ -21,7 +21,6 @@
             android:layout_height="30dp"
             android:layout_gravity="center_vertical"
             android:includeFontPadding="false"
-            android:text="33"
             android:textSize="30sp" />
 
         <TextView
@@ -41,7 +40,6 @@
             android:layout_marginLeft="20dp"
             android:gravity="bottom"
             android:includeFontPadding="false"
-            android:text="马冬梅"
             android:textSize="24sp" />
     </LinearLayout>
 
@@ -85,7 +83,6 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentBottom="true"
                     android:layout_marginLeft="160dp"
-                    android:text="上次测量值：36.5嘟"
                     android:textColor="@color/libui_Black"
                     android:textSize="14sp" />
             </RelativeLayout>
@@ -124,7 +121,6 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentBottom="true"
                     android:layout_marginLeft="160dp"
-                    android:text="翻身  心率66次/分  呼吸18次/分"
                     android:textColor="@color/libui_Black"
                     android:textSize="14sp" />
             </RelativeLayout>
@@ -163,8 +159,6 @@
                     android:layout_height="match_parent"
                     android:layout_alignParentBottom="true"
                     android:layout_marginLeft="160dp"
-                    android:text="5%葡萄糖注射液
-滴速60滴/分  剩余时间1小时25分钟"
                     android:textColor="@color/libui_Black"
                     android:textSize="14sp" />
             </RelativeLayout>
@@ -190,7 +184,6 @@
                     android:id="@+id/vital_signs_time"
                     android:layout_width="18dp"
                     android:layout_height="18dp"
-                    android:text="15:00 110/87 mmHg"
                     android:textColor="@color/things_internet_things_battery_normal"
                     android:textSize="12sp" />
 
@@ -204,8 +197,6 @@
                     android:layout_height="match_parent"
                     android:layout_alignParentBottom="true"
                     android:layout_marginLeft="160dp"
-                    android:text="5%葡萄糖注射液
-滴速60滴/分  剩余时间1小时25分钟"
                     android:textColor="@color/libui_Black"
                     android:textSize="14sp" />
             </RelativeLayout>

@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.SystemClock;
 import android.support.annotation.NonNull;
+import android.util.Log;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.IDispose;
@@ -48,15 +49,20 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
         super.onCleared();
         Intent intent = new Intent(getApplication(), DevicePollingReceiver.class);
         intent.setAction(DevicePollingReceiver.class.getName());
-        AlarmUtils.stopPollingWithBroadcast(getApplication(), intent);
+        AlarmUtils.stopPollingWithBroadcast(getApplication(), DevicePollingReceiver.getIntent(getApplication()));
         if (LogLevel.LOG3)
             VLog.i("停止更新定時任務");
     }
 
+    String date;
+
     @Subscribe()
     public void onEvent(Event.DateTimeEvent event) {
         if (event != null && !StringUtils.isNullOrEmpty(event.time)) {
-            getmYearLD().setValue(event.time);
+            if (date == null || !event.time.equals(date)) {
+                getmYearLD().setValue(event.time);
+                date = event.time;
+            }
         }
     }
 
@@ -69,8 +75,8 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
     @Override
     public void init(Context cx, Object... params) {
         EventUtils.regist(this);
-        Intent intent = new Intent(cx, DevicePollingReceiver.class);
-        intent.setAction(DevicePollingReceiver.class.getName());
-        AlarmUtils.startPollingWithBroadcast(cx, intent, 2000);
+        AlarmUtils.startPollingWithBroadcast(cx, DevicePollingReceiver.getIntent(getApplication()), 2000);
+        if (LogLevel.LOG1)
+            Log.i("polling", System.currentTimeMillis() + " start");
     }
 }

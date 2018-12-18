@@ -15,10 +15,16 @@ import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 import com.cheerslife.plat.pojos.own.internet_things.P_ElectronicClinicalThermometer;
 import com.cheerslife.plat.pojos.own.internet_things.P_InfusionMonitoring;
 import com.cheerslife.plat.pojos.own.internet_things.P_IntelligentMattress;
+import com.cheerslife.plat.pojos.own.internet_things.P_VitalSignsCollector;
 import com.cheerslife.tv.pro_internet_things.R;
 import com.cheerslife.ui.view.FontIconView;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import io.realm.OrderedRealmCollection;
+
+import static com.cheerslife.utils.api.TimeUtils.dateFormat;
 
 public class BindPatientAdapter extends RealmRecyclerViewAdapter<P_BindPatient, BindPatientAdapter.ViewHolder> {
     private static final String TAG = "BindPatientAdapter";
@@ -71,55 +77,113 @@ public class BindPatientAdapter extends RealmRecyclerViewAdapter<P_BindPatient, 
         private TextView vitalSignsContent;
 
         void bindData(P_BindPatient patient) {
+            itemView.setBackgroundColor(getResources().getColor(R.color.libui_Transparent));
             bedNum.setText(patient.getBedNo());
             patientName.setText(patient.getPatientName());
+
+            P_ElectronicClinicalThermometer temperatureEntity = patient.getElectronicClinicalThermometer();
+            setTemperature(patient.getFilterType(), temperatureEntity);
+            P_IntelligentMattress mattressEntity = patient.getIntelligentMattress();
+            setMattress(patient.getFilterType(), mattressEntity);
+            P_InfusionMonitoring infusionMonitoring = patient.getInfusionMonitoringInstrument();
+            setInfusionMonitor(patient.getFilterType(), infusionMonitoring);
+            P_VitalSignsCollector multiSign = patient.getMultiSignAcquisitionInstrument();
+            setMultiSigns(patient.getFilterType(), multiSign);
+            setThingsItemBackground();
+        }
+
+        private void setThingsItemBackground() {
+            List<View> children = new ArrayList<>();
             for (int i = 0; i < thingsGroup.getChildCount(); i++) {
-                View child = thingsGroup.getChildAt(0);
-                if (i % 2 == 0) {
-                    child.setBackgroundColor(getResources().getColor(R.color.libui_White));
-                } else {
-                    child.setBackgroundColor(getResources().getColor(R.color.things_f8_grey));
+                View child = thingsGroup.getChildAt(i);
+                if (child.getVisibility() == View.VISIBLE) {
+                    children.add(child);
                 }
-                P_ElectronicClinicalThermometer temperatureEntity = patient.getElectronicClinicalThermometer();
-                setTemperature(temperatureEntity);
-                P_IntelligentMattress mattressEntity = patient.getIntelligentMattress();
-                setMattress(mattressEntity);
-                P_InfusionMonitoring infusionMonitoring = patient.getInfusionMonitoringInstrument();
-                setInfusionMonitor(infusionMonitoring);
+            }
+            for (int i = 0; i < children.size(); i++) {
+                View view = children.get(i);
+                if (i % 2 == 0) {
+                    view.setBackgroundColor(getResources().getColor(R.color.libui_White));
+                } else {
+                    view.setBackgroundColor(getResources().getColor(R.color.things_f8_grey));
+                }
             }
         }
 
-        private void setInfusionMonitor(P_InfusionMonitoring infusionMonitoring) {
-            if (infusionMonitoring == null) {
+        private void setInfusionMonitor(int filterType, P_InfusionMonitoring infusionMonitoring) {
+            if (infusionMonitoring == null || (filterType != P_BindPatient.FILTER_INFUSION && filterType != P_BindPatient.FILTER_ALL)) {
                 infusionGroup.setVisibility(View.GONE);
             } else {
                 infusionGroup.setVisibility(View.VISIBLE);
                 infusionIcon.setIcon(infusionMonitoring.getShowIcon());
                 infusionContent.setText(infusionMonitoring.getMessage());
+                setBatteryInfo(infusionBatteryIcon, getBatteryDrawable(infusionMonitoring.getBatteryPercentage()));
             }
         }
 
-        private void setMattress(P_IntelligentMattress mattressEntity) {
-            if (mattressEntity == null) {
+        private void setMattress(int filterType, P_IntelligentMattress mattressEntity) {
+            if (mattressEntity == null || (filterType != P_BindPatient.FILTER_MATTRESS && filterType != P_BindPatient.FILTER_ALL)) {
                 mattressGroup.setVisibility(View.GONE);
             } else {
                 mattressGroup.setVisibility(View.VISIBLE);
                 mattressIcon.setIcon(mattressEntity.getShowIcon());
                 mattressContent.setText(mattressEntity.getMessage());
+                setBatteryInfo(mattressBatteryIcon, getBatteryDrawable(mattressEntity.getBatteryPercentage()));
             }
         }
 
-        private void setTemperature(P_ElectronicClinicalThermometer temperatureEntity) {
-            if (temperatureEntity == null) {
+        private void setTemperature(int filterType, P_ElectronicClinicalThermometer temperatureEntity) {
+            if (temperatureEntity == null || (filterType != P_BindPatient.FILTER_TEMPERATURE && filterType != P_BindPatient.FILTER_ALL)) {
                 temperatureGroup.setVisibility(View.GONE);
             } else {
                 temperatureGroup.setVisibility(View.VISIBLE);
                 temperatureIcon.setIcon(temperatureEntity.getShowIcon());
                 temperatureContent.setText(temperatureEntity.getMessage());
+                setBatteryInfo(temperatureBatteryIcon, getBatteryDrawable(temperatureEntity.getBatteryPercentage()));
             }
         }
 
-        public ViewHolder(@NonNull View itemView) {
+        private void setMultiSigns(int filterType, P_VitalSignsCollector entity) {
+            if (entity == null || (filterType != P_BindPatient.FILTER_VITAL_SIGNS && filterType != P_BindPatient.FILTER_ALL)) {
+                vitalSignsGroup.setVisibility(View.GONE);
+            } else {
+                vitalSignsGroup.setVisibility(View.VISIBLE);
+                vitalSignsIcon.setIcon(entity.getShowIcon());
+                vitalSignsContent.setText(entity.getMessage());
+                vitalSignsTime.setText(dateFormat(entity.getRecordTime(), "HH:mm MM-dd"));
+            }
+        }
+
+        private void setBatteryInfo(FontIconView view, BatteryInfo info) {
+            view.setIcon(info.icon);
+            view.setIconColor(info.color);
+        }
+
+        private BatteryInfo getBatteryDrawable(int batteryInfo) {
+            BatteryInfo battery = new BatteryInfo();
+            int level = batteryInfo / 34 + 1;
+            switch (level) {
+                case 1:
+                    battery.icon = getResources().getString(R.string.things_icon_battery_low);
+                    battery.color = getResources().getColor(R.color.things_internet_things_battery_low);
+                    break;
+                case 2:
+                    battery.icon = getResources().getString(R.string.things_icon_battery_middle);
+                    battery.color = getResources().getColor(R.color.things_internet_things_battery_normal);
+                    break;
+                case 3:
+                    battery.icon = getResources().getString(R.string.things_icon_battery_full);
+                    battery.color = getResources().getColor(R.color.things_internet_things_battery_normal);
+                    break;
+                default:
+                    battery.icon = getResources().getString(R.string.things_icon_battery_full);
+                    battery.color = getResources().getColor(R.color.things_internet_things_battery_normal);
+                    break;
+            }
+            return battery;
+        }
+
+        ViewHolder(@NonNull View itemView) {
             super(itemView);
             bedNum = itemView.findViewById(R.id.bed_num);
             patientName = itemView.findViewById(R.id.patient_name);
@@ -149,6 +213,11 @@ public class BindPatientAdapter extends RealmRecyclerViewAdapter<P_BindPatient, 
 
         private Resources getResources() {
             return itemView.getResources();
+        }
+
+        class BatteryInfo {
+            String icon;
+            int color;
         }
     }
 }

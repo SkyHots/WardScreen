@@ -6,6 +6,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
+import android.arch.lifecycle.ViewModelProviders;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.support.v4.content.ContextCompat;
@@ -17,6 +18,7 @@ import android.widget.RelativeLayout;
 
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
+import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.R;
 import com.cheerslife.ui.service.UIService;
@@ -37,6 +39,7 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         super.onCreate(savedInstanceState);
         initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
                 Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET});

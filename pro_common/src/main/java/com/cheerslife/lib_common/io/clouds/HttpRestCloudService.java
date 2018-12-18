@@ -8,8 +8,6 @@ import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.lib_common.io.clouds.pojos.WrapperResponse;
-import com.cheerslife.lib_common.io.clouds.pojos.WrapperResponse;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
@@ -17,12 +15,10 @@ import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
-import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
-import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
-import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
@@ -61,7 +57,6 @@ import io.realm.ImportFlag;
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
-import retrofit2.http.Query;
 
 /**
  * Author:rent
@@ -861,11 +856,11 @@ public class HttpRestCloudService extends AbsService {
     }
 
 
-    public static Call<WrapperResponse<List<P_BindPatient>>> getAllBindInternetThingsPatient(RCRequest rcRequest, Callback<List<P_BindPatient>> callback) {
-        Call<WrapperResponse<List<P_BindPatient>>> call = iClouder.getBindInternetThingsPatient(rcRequest.officeID);
-        call.enqueue(new RCRetrofitCallback<WrapperResponse<List<P_BindPatient>>>(callback) {
+    public static Call<RCRespone.BindInternetThingsPatient> getAllBindInternetThingsPatient(RCRequest rcRequest, Callback<List<P_BindPatient>> callback) {
+        Call<RCRespone.BindInternetThingsPatient> call = iClouder.getBindInternetThingsPatient(rcRequest.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.BindInternetThingsPatient>(callback) {
             @Override
-            protected void afterSuccess(WrapperResponse<List<P_BindPatient>> result) {
+            protected void afterSuccess(RCRespone.BindInternetThingsPatient result) {
                 final long[] time = {0};
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();

@@ -10,7 +10,9 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
+import android.util.DisplayMetrics;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CheckedTextView;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
@@ -28,6 +30,7 @@ import com.cheerslife.tv.pro_setting.R;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.api.BitmapUtils;
 import com.cheerslife.utils.api.PreferenceUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
@@ -252,7 +255,7 @@ public class SettingMainPage extends HeadPage {
             RoundImageView imageView = (RoundImageView) dialog.findViewById(R.id.set_riv_ShowScreenSaveImage);
             FrameLayout imagelayout = (FrameLayout) dialog.findViewById(R.id.set_fl_screensave_image);
             imagelayout.setOnClickListener(new SettingQuitScreenSave());
-            CreateImage(imageView, "set_image" + ChooseScreenSaveImage.split(",")[0] + ".jpg");
+            CreateImage(imageView, "set_image" + ChooseScreenSaveImage.split(",")[0] + ".png");
         }
     }
 
@@ -378,51 +381,51 @@ public class SettingMainPage extends HeadPage {
                 ChooseScreenSaveImage = new String();
             }
             image1 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image1);
-            CreateImage(image1, "set_image1.jpg");
+            CreateImage(image1, "set_image1.png");
             image1.setTag("1");
 
             image2 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image2);
-            CreateImage(image2, "set_image2.jpg");
+            CreateImage(image2, "set_image2.png");
             image2.setTag("2");
 
             image3 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image3);
-            CreateImage(image3, "set_image3.jpg");
+            CreateImage(image3, "set_image3.png");
             image3.setTag("3");
 
             image4 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image4);
-            CreateImage(image4, "set_image4.jpg");
+            CreateImage(image4, "set_image4.png");
             image4.setTag("4");
 
             image5 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image5);
-            CreateImage(image5, "set_image5.jpg");
+            CreateImage(image5, "set_image5.png");
             image5.setTag("5");
 
             image6 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image6);
-            CreateImage(image6, "set_image6.jpg");
+            CreateImage(image6, "set_image6.png");
             image6.setTag("6");
 
             image7 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image7);
-            CreateImage(image7, "set_image7.jpg");
+            CreateImage(image7, "set_image7.png");
             image7.setTag("7");
 
             image8 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image8);
-            CreateImage(image8, "set_image8.jpg");
+            CreateImage(image8, "set_image8.png");
             image8.setTag("8");
 
             image9 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image9);
-            CreateImage(image9, "set_image9.jpg");
+            CreateImage(image9, "set_image9.png");
             image9.setTag("9");
 
             image10 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image10);
-            CreateImage(image10, "set_image10.jpg");
+            CreateImage(image10, "set_image10.png");
             image10.setTag("10");
 
             image11 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image11);
-            CreateImage(image11, "set_image11.jpg");
+            CreateImage(image11, "set_image11.png");
             image11.setTag("11");
 
             image12 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image12);
-            CreateImage(image12, "set_image12.jpg");
+            CreateImage(image12, "set_image12.png");
             image12.setTag("12");
         }
 //        if (ChooseScreenSaveImage == null)//2018/12/7 报空指针 rent添加
@@ -498,7 +501,7 @@ public class SettingMainPage extends HeadPage {
             dialog.setContentView(R.layout.set_screensave_preview_page);
             preimage = (RoundImageView) dialog.findViewById(R.id.set_riv_ShowScreenSaveImage);
             preimage.setTag(roundImageView.getTag());
-            CreateImage(preimage, "set_image" + roundImageView.getTag().toString() + ".jpg");
+            CreateImage(preimage, "set_image" + roundImageView.getTag().toString() + ".png");
             preimage.setTag(roundImageView.getTag());
             TextView time = (TextView) dialog.findViewById(R.id.set_tv_image_time);
             //时间
@@ -615,7 +618,7 @@ public class SettingMainPage extends HeadPage {
             if (index <= 12 && index >= 1) {
                 iconTextView.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_existimage, null));
                 right.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_existimage, null));
-                CreateImage(preimage, "set_image" + index + ".jpg");
+                CreateImage(preimage, "set_image" + index + ".png");
                 preimage.setTag(index);
                 if (index <= 1) {
                     iconTextView.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_notimage, null));
@@ -650,7 +653,7 @@ public class SettingMainPage extends HeadPage {
             if (index <= 12 && index >= 1) {
                 iconTextView.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_existimage, null));
                 left.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_existimage, null));
-                CreateImage(preimage, "set_image" + index + ".jpg");
+                CreateImage(preimage, "set_image" + index + ".png");
                 preimage.setTag(index);
                 if (index >= 12) {
                     iconTextView.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_notimage, null));
@@ -712,20 +715,27 @@ public class SettingMainPage extends HeadPage {
     //创建图片
     private void CreateImage(RoundImageView image, String filename) {
         InputStream inputStream = null;
+        //获取访问assets下文件的对象
+        assets = this.getActivity().getAssets();
+
         try {
-            //获取访问assets下文件的对象
-            assets = this.getActivity().getAssets();
             inputStream = assets.open(filename);
-        } catch (Exception e) {
+        } catch (IOException e) {
             e.printStackTrace();
         }
+        ViewGroup.LayoutParams params = image.getLayoutParams();
+        BitmapFactory.Options options = BitmapUtils.readBitmapFromInputStream(inputStream, params.width, params.height);
+        options.inDensity = DisplayMetrics.DENSITY_XXXHIGH;
+        options.inTargetDensity=getResources().getDisplayMetrics().densityDpi;
+        options.inPreferredConfig=Bitmap.Config.RGB_565;
         //回收图片
         BitmapDrawable bitmapDrawable = (BitmapDrawable) image.getDrawable();
         if (bitmapDrawable != null && !bitmapDrawable.getBitmap().isRecycled()) {
             bitmapDrawable.getBitmap().recycle();
         }
+        Bitmap bitmap = BitmapUtils.createBitmapFromStream(inputStream, options);
         //显示图片
-        image.setBackgroundDrawable(Drawable.createFromStream(inputStream,null));
+        image.setImageBitmap(bitmap);
         //关闭输入流
         if (inputStream != null) {
             try {

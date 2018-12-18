@@ -89,6 +89,8 @@ public class TVApp extends BaseApplication {
         HttpRestCloudService.findNursingDetailByOfficeID(request, null);
         HttpRestCloudService.getNurseItemExeRecordListByOfficeID(request, null);
 
+        HttpRestCloudService.getAllBindInternetThingsPatient(request, null);
+
         //初始化各模块分享数据源
         ScheduleShareData.getInstance();
         NurseShareData.getInstance();

@@ -1,21 +1,11 @@
 package com.cheerslife.lib_common.io.clouds;
 
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.lib_common.io.clouds.pojos.WrapperResponse;
-import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
-import com.cheerslife.lib_common.io.clouds.pojos.WrapperResponse;
-import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
-
-
-import java.util.List;
-
-import java.util.List;
 
 import io.reactivex.Observable;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
-import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.HTTP;
 import retrofit2.http.PUT;
@@ -207,7 +197,7 @@ public interface IRestService {
      * 获取科室下已经绑定物联设备的病人
      **/
     @GET(api_visualCenter + "/Iot/GetIotMeasureInfoVMs")
-    Call<WrapperResponse<List<P_BindPatient>>> getBindInternetThingsPatient(@Query("officeid") String officeID);
+    Call<RCRespone.BindInternetThingsPatient> getBindInternetThingsPatient(@Query("officeid") String officeID);
 
     /**
      * 获取护理项目的提醒数据

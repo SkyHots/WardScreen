@@ -4,17 +4,24 @@ import android.app.Application;
 import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
 import android.support.annotation.NonNull;
+import android.util.Log;
 
 import com.cheerslife.lib_common.rabbit.SubscriberManager;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
+import com.cheerslife.tv.pro_internet_things.R;
+import com.cheerslife.tv.pro_internet_things.R2;
 import com.cheerslife.tv.pro_internet_things.subscriber.InternetThingsSubscriber;
 
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+
+import io.realm.Realm;
 import io.realm.RealmResults;
 
 public class InternetThingsViewModel extends AbsAndroidViewModel {
-
+    private static final String TAG = "InternetThingsViewModel";
     private InternetThingsSubscriber subscriber;
 
     public InternetThingsViewModel(@NonNull Application application) {
@@ -40,4 +47,34 @@ public class InternetThingsViewModel extends AbsAndroidViewModel {
             setValue(patients);
         }
     };
+
+    public void onCheckChanged(int checkedId) {
+        int filterType = P_BindPatient.FILTER_ALL;
+        if (checkedId == R.id.filter_all) {
+            filterType = P_BindPatient.FILTER_ALL;
+
+        } else if (checkedId == R.id.filter_temperature) {
+            filterType = P_BindPatient.FILTER_TEMPERATURE;
+
+        } else if (checkedId == R.id.filter_mattress) {
+            filterType = P_BindPatient.FILTER_MATTRESS;
+
+        } else if (checkedId == R.id.filter_infusion_monitor) {
+            filterType = P_BindPatient.FILTER_INFUSION;
+
+        } else if (checkedId == R.id.filter_vital_signs_monitor) {
+            filterType = P_BindPatient.FILTER_VITAL_SIGNS;
+
+        }
+        Stream<P_BindPatient> stream = Plat.getRealm().where(P_BindPatient.class).findAll().stream();
+        if (stream == null) {
+            Log.w(TAG, "onCheckChanged: the data is null");
+            return;
+        }
+        int finalFilterType = filterType;
+        Plat.getRealm().executeTransaction(realm -> stream.forEach(patient -> {
+            patient.setFilterType(finalFilterType);
+            realm.insertOrUpdate(patient);
+        }));
+    }
 }
