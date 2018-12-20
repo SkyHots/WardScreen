@@ -25,6 +25,9 @@ public class Event {
         }
     }
 
+    /**
+     * 定时
+     */
     public static class DateTimeEvent {
         public DateTimeEvent(String time) {
             this.time = time;

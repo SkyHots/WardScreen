@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:height="@dimen/msg_message_group_title_height">
+    <item android:height="@dimen/dimen_50_px">
 
         <shape android:shape="rectangle">
             <solid android:color="@color/msg_message_group_title_bg" />
             <corners
-                android:topLeftRadius="@dimen/libcom_round_corner_radius"
-                android:topRightRadius="@dimen/libcom_round_corner_radius" />
+                android:topLeftRadius="@dimen/dimen_10_px"
+                android:topRightRadius="@dimen/dimen_10_px" />
         </shape>
     </item>
-    <item android:top="@dimen/msg_message_group_title_height">
+    <item android:top="@dimen/dimen_50_px">
 
         <shape android:shape="rectangle">
             <solid android:color="@color/libui_White" />

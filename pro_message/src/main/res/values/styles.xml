@@ -10,15 +10,15 @@
 
     <style name="msg_MessageGroupTitleStyle">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">@dimen/msg_message_group_title_height</item>
+        <item name="android:layout_height">@dimen/dimen_50_px</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/libui_White</item>
     </style>
 
     <style name="msg_MessageListStyle">
-        <item name="android:layout_marginTop">@dimen/msg_message_content_margin</item>
-        <item name="android:layout_marginRight">@dimen/msg_message_content_margin</item>
-        <item name="android:layout_marginLeft">@dimen/msg_message_content_margin</item>
+        <item name="android:layout_marginTop">@dimen/dimen_10_px</item>
+        <item name="android:layout_marginRight">@dimen/dimen_10_px</item>
+        <item name="android:layout_marginLeft">@dimen/dimen_10_px</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
     </style>

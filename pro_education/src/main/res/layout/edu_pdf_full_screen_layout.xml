@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.github.barteksc.pdfviewer.PDFView
+        android:id="@+id/pdf_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <com.cheerslife.ui.view.FontIconView
+        android:id="@+id/exit_full_screen"
+        android:layout_width="@dimen/edu_bottom_icon_size"
+        android:layout_height="@dimen/edu_bottom_icon_size"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginRight="10dp"
+        android:layout_marginBottom="10dp"
+        app:iconColor="@color/libui_Black"
+        app:iconRes="&#xe9ae;" />
+</RelativeLayout>

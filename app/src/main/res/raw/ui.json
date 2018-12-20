@@ -31,6 +31,21 @@
       "clazz": "com.cheerslife.tv.pro_education.page.EduOfficeShowPage"
     },
     {
+      "id": "EduPdfShowPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduPdfShowPage"
+    },
+    {
+      "id": "EduPdfFullScreenPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduPdfFullScreenPage"
+    },
+    {
+      "id": "EduVideoShowPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduVideoShowPage"
+    },
+    {
       "id": "NuDocPage",
       "name": "护理中心",
       "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocPage"

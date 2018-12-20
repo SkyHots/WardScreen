@@ -1,0 +1,198 @@
+package com.cheerslife.tv.pro_education.page;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
+import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.lib_common.download.DownloadManager;
+import com.cheerslife.lib_common.download.OnDownloadListener;
+import com.cheerslife.lib_common.view.RoundImageView;
+import com.cheerslife.tv.pro_education.EduPageKey;
+import com.cheerslife.tv.pro_education.R;
+import com.cheerslife.tv.pro_education.R2;
+import com.cheerslife.tv.pro_education.event.PdfPageCallbackEvent;
+import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
+import com.cheerslife.ui.service.UIService;
+import com.cheerslife.ui.view.FontIconView;
+import com.cheerslife.utils.api.TimeUtils;
+import com.github.barteksc.pdfviewer.PDFView;
+import com.github.barteksc.pdfviewer.util.FitPolicy;
+import com.shockwave.pdfium.util.SizeF;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
+import java.io.File;
+
+import butterknife.BindView;
+import butterknife.ButterKnife;
+import butterknife.Unbinder;
+
+public class EduPdfShowPage extends HeadPage {
+    @BindView(R2.id.office_show_fileImg)
+    RoundImageView officeShowFileImg;
+    @BindView(R2.id.office_show_title)
+    TextView officeShowTitle;
+    @BindView(R2.id.office_show_uploader)
+    TextView officeShowUploader;
+    @BindView(R2.id.office_show_clickRate)
+    TextView officeShowClickRate;
+    @BindView(R2.id.office_show_downRate)
+    TextView officeShowDownRate;
+    @BindView(R2.id.office_show_uploadTime)
+    TextView officeShowUploadTime;
+    @BindView(R2.id.pdf_view)
+    PDFView pdfView;
+    @BindView(R2.id.previous)
+    FontIconView previous;
+    @BindView(R2.id.next)
+    FontIconView next;
+    @BindView(R2.id.single_page)
+    FontIconView singlePage;
+    @BindView(R2.id.two_page)
+    FontIconView twoPage;
+    @BindView(R2.id.full_screen)
+    FontIconView fullScreen;
+    @BindView(R2.id.like)
+    FontIconView like;
+    @BindView(R2.id.like_count)
+    TextView likeCount;
+    Unbinder unbinder;
+    private String filePath;
+    int pageIndex = 0;
+
+    public static final String EXTRA_FILE_PATH = "extra_file_path";
+    public static final String EXTRA_PAGE_INDEX = "extra_page_index";
+
+    @Override
+    protected void initWidget() {
+        View rootView = getView();
+        if (rootView != null) {
+            rootView.setFocusable(true);
+            rootView.setClickable(true);
+        }
+        initDefaultwidget();
+        initView();
+        initListener();
+    }
+
+    private void initView() {
+        Bundle bundle = getArguments();
+        if (bundle == null) {
+            Log.w(TAG, "initView: the bundle is null, back");
+            backToPre();
+            return;
+        }
+        EducationItem item = bundle.getParcelable("eduFileItem");
+        if (item == null) {
+            Log.w(TAG, "initView: the EducationItem is null, back");
+            backToPre();
+            return;
+        }
+        updateView(item);
+    }
+
+    private void updateView(EducationItem eduFileItem) {
+        Glide.with(this).load("http://192.168.2.250:802" + eduFileItem.getFileImg())
+                .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
+                .into(officeShowFileImg);
+        officeShowTitle.setText(eduFileItem.getTitle());
+        officeShowUploader.setText(getResources().getText(R.string.edu_uploader) + eduFileItem.getDocNmae());
+        officeShowClickRate.setText(getResources().getText(R.string.edu_clickrate) + String.valueOf(eduFileItem.edu.getBrowseTimes()));
+        officeShowDownRate.setText(getResources().getText(R.string.edu_downrate) + "0");
+        officeShowUploadTime.setText(getResources().getText(R.string.edu_uploader_time) + TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd"));
+        likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
+        DownloadManager.getInstance()
+                .download("http://192.168.2.250:802" + eduFileItem.getUrl(),
+                        eduFileItem.edu.getFileName(),
+                        new OnDownloadListener() {
+                            @Override
+                            public void onStart() {
+
+                            }
+
+                            @Override
+                            public void onProgressUpdated(int progress) {
+                                Log.d(TAG, "onProgressUpdated: " + progress);
+                            }
+
+                            @Override
+                            public void onSuccess(String filePath) {
+                                EduPdfShowPage.this.filePath = filePath;
+                                loadPdf(filePath, 0);
+                            }
+
+                            @Override
+                            public void onFailed(String reason) {
+
+                            }
+                        });
+    }
+
+    private void loadPdf(String filePath, int page) {
+        pdfView.fromFile(new File(filePath))
+                .enableSwipe(true)
+                .defaultPage(page)
+                .autoSpacing(true)
+                .pageSnap(true)
+                .enableAntialiasing(true)
+                .pageFitPolicy(FitPolicy.WIDTH)
+                .pageFling(true)
+                .onPageChange((page1, pageCount) -> pageIndex = page1)
+                .load();
+    }
+
+    private void initListener() {
+        SizeF pageSize = pdfView.getPageSize(0);
+        pageSize.getHeight();
+        next.setOnClickListener(v -> {
+            loadPdf(filePath, pageIndex + 1);
+        });
+        previous.setOnClickListener(v -> {
+            loadPdf(filePath, pageIndex - 1);
+        });
+        fullScreen.setOnClickListener(v -> {
+            Bundle bundle = new Bundle();
+            bundle.putString(EXTRA_FILE_PATH, filePath);
+            bundle.putInt(EXTRA_PAGE_INDEX, pageIndex);
+            UIService.getInstance().postPage(EduPageKey.EduPdfFullScreenPage, bundle);
+        });
+    }
+
+    private void backToPre() {
+        if (getActivity() != null) {
+            getActivity().onBackPressed();
+        }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onReceiveResult(PdfPageCallbackEvent event) {
+        Log.d(TAG, "onReceiveResult: " + event.getPageIndex());
+        loadPdf(filePath, event.getPageIndex());
+    }
+
+    @Override
+    protected int getLayoutId() {
+        return R.layout.edu_pdf_show_layout;
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        // TODO: inflate a fragment view
+        View rootView = super.onCreateView(inflater, container, savedInstanceState);
+        unbinder = ButterKnife.bind(this, rootView);
+        return rootView;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        unbinder.unbind();
+    }
+}

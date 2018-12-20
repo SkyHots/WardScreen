@@ -91,7 +91,8 @@ public class NuDocPage extends HeadPage {
             for (int in = 0; in < count; in++) {
                 View view1 = home_recycle_filter.getChildAt(in);
                 if (view1 instanceof TextView) {
-                    String con = (String) ((TextView) view1).getText() + " ";
+
+                    String con =((TextView) view1).getText().toString() + " ";
                     String text = con + String.valueOf(shorts[in / 2]) + "人";
                     short start = (short) con.length();
                     SpannableString spannableString = new SpannableString(text);

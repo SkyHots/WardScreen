@@ -67,10 +67,11 @@ public class WelcomeActivity extends AppCompatActivity {
             step++;
         } else if (step == 1) {//服务验证页面
             String text = ((EditText) findViewById(R.id.welcome_IP)).getText().toString();
-            if (!Utils.isIPMatching(text))
+            if (StringUtils.isNullOrEmpty(text) || text.split(":").length != 2
+                    || !Utils.isIPMatching(text.split(":")[0]) || !Utils.isPortMatching(text.split(":")[1]))
                 Toast.makeText(WelcomeActivity.this, "请正确填写IP", Toast.LENGTH_SHORT).show();
             else {
-                ServerOpt.set(text);
+                ServerOpt.set(text.split(":")[0], Integer.parseInt(text.split(":")[1]));
                 RestfulService.getInstance().setDefaultHost(
                         ServerOpt.getRestfulBaseUrl());
                 Plat.restfulService = RestfulService.getInstance();
@@ -120,8 +121,22 @@ public class WelcomeActivity extends AppCompatActivity {
                 Toast.makeText(WelcomeActivity.this, "请选择科室", Toast.LENGTH_SHORT).show();
                 return;
             }
-            Manage.setStep4(HosName + officeNmae, WelcomeActivity.this);
-            step++;
+//            Manage.setStep4(HosName + officeNmae, WelcomeActivity.this);
+//            step++;
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putBoolean("register", false);
+            editor.putString("HOSNAME", HosName);
+            editor.putString("OFFICEID", officeID);
+            editor.putString("OFFICENAME", officeNmae);
+            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
+            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
+            editor.commit();
+            LinearLayout layout = findViewById(R.id.register_view);
+            layout.setVisibility(View.GONE);
+            ViewStub viewStub = findViewById(R.id.register_view_start);
+            viewStub.inflate();
+            initEnter();
         } else if (step == 4) {
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
             SharedPreferences.Editor editor = prefs.edit();
@@ -174,6 +189,7 @@ public class WelcomeActivity extends AppCompatActivity {
         RestfulService.getInstance().init(getApplication());
 //        RestfulService.getInstance().setDefaultHost(
 //                serverOpt.getRestfulBaseUrl());
+        EventUtils.regist(this);
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         if (prefs.getBoolean("register", true)) {
             setContentView(R.layout.welcome_register);
@@ -183,7 +199,6 @@ public class WelcomeActivity extends AppCompatActivity {
             setContentView(R.layout.welcome_layout);
             initEnter();
         }
-        EventUtils.regist(this);
     }
 
 

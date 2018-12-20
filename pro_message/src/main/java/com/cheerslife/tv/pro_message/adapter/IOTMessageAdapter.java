@@ -59,7 +59,7 @@ public class IOTMessageAdapter extends RealmRecyclerViewAdapter<P_IOTMessagePojo
             if (index != -1) {
                 Spannable spannable = new SpannableStringBuilder(title);
                 int endIndex = index + bed.length() - 1;
-                spannable.setSpan(new AbsoluteSizeSpan(holder.getResources().getDimensionPixelSize(R.dimen.msg_nurse_message_bed_no_text_size)), index, endIndex, SPAN_EXCLUSIVE_EXCLUSIVE);
+                spannable.setSpan(new AbsoluteSizeSpan(holder.getResources().getDimensionPixelSize(R.dimen.dimen_for_sp_22_px)), index, endIndex, SPAN_EXCLUSIVE_EXCLUSIVE);
                 holder.msgTitle.setText(spannable);
             }
         }

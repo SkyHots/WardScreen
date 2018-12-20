@@ -41,7 +41,7 @@ public class ServerOpt extends AbsPojo {
 
     public static String getRestfulBaseUrl() {
         if (LogLevel.LOG2) {
-            VLog.i(String.format("http://%s:%s", ecsHost, ecsPort));
+            VLog.i(Plat.BuildConfig.INIT_TAG, String.format("http://%s:%s", ecsHost, ecsPort));
         }
         return String.format("http://%s:%s", ecsHost, ecsPort);
     }

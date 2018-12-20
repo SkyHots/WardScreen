@@ -5,4 +5,7 @@ import com.cheerslife.ui.IPageKey;
 public interface EduPageKey extends IPageKey {
     String EduPage = "EduPage";
     String EduOfficeShowPage = "EduOfficeShowPage";
+    String EduPdfShowPage = "EduPdfShowPage";
+    String EduPdfFullScreenPage = "EduPdfFullScreenPage";
+    String EduVideoShowPage = "EduVideoShowPage";
 }

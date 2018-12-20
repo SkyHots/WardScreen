@@ -3,10 +3,8 @@ package com.cheerslife.tv.pro_education.page;
 import android.arch.lifecycle.ViewModelProviders;
 import android.content.res.Resources;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
 import android.support.v7.widget.GridLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.view.View;
@@ -18,30 +16,18 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.RequestBuilder;
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.bumptech.glide.request.RequestOptions;
-import com.bumptech.glide.request.target.BitmapImageViewTarget;
-import com.bumptech.glide.request.target.ImageViewTarget;
-import com.bumptech.glide.request.target.SimpleTarget;
-import com.bumptech.glide.request.transition.Transition;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.tv.pro_education.EduPageKey;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
-import com.cheerslife.tv.pro_education.pojos.own.EduFileItem;
 import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
 import com.cheerslife.tv.pro_education.view.HotEduLinear;
 import com.cheerslife.tv.pro_education.viewmodel.EduFileViewModel;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.DisplayUtils;
-import com.fasterxml.jackson.databind.node.POJONode;
 import com.google.common.collect.Lists;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 import butterknife.BindView;
@@ -116,7 +102,7 @@ public class EduPage extends HeadPage {
                                 if (!hotEduFileItem.contains(ites.get(i))) {
                                     hotEduFileItem.add(j, ites.get(i));
                                     if (hotEduFileItem.size() > 10) {
-                                        hotEduFileItem.remove(hotEduFileItem.size()-1);
+                                        hotEduFileItem.remove(hotEduFileItem.size() - 1);
                                     }
                                     break;
                                 }
@@ -305,7 +291,15 @@ public class EduPage extends HeadPage {
             viewHolder.itemView.setOnClickListener(v -> {
                 Bundle bundle = new Bundle();
                 bundle.putParcelable("eduFileItem", eduFileItem);
-                UIService.getInstance().postPage(EduPageKey.EduOfficeShowPage, bundle);
+                switch (eduFileItem.edu.getFileType()) {
+                    case "文件":
+                        UIService.getInstance().postPage(EduPageKey.EduPdfShowPage, bundle);
+                        break;
+                    case "视频":
+                        UIService.getInstance().postPage(EduPageKey.EduVideoShowPage, bundle);
+                        break;
+                }
+
             });
         }
 

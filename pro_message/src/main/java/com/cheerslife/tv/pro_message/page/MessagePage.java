@@ -59,7 +59,7 @@ public class MessagePage extends HeadPage {
     protected void initWidget() {
         initViewModel();
         initDefaultwidget();
-        setTransparentDivider(R.id.message_page_root, R.dimen.msg_message_group_divider_size);
+        setTransparentDivider(R.id.message_page_root, R.dimen.dimen_15_px);
         initNurseMessageList();
         initIOTMessageList();
         initNotifyMessageList();
@@ -69,7 +69,7 @@ public class MessagePage extends HeadPage {
     private void initIOTMessageList() {
         iotRistList.setLayoutManager(new FixLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
         GradientDrawable drawable = (GradientDrawable) getResources().getDrawable(R.drawable.msg_transparent_drawable);
-        int offset = getResources().getDimensionPixelOffset(R.dimen.msg_nurse_message_item_divider);
+        int offset = getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
         drawable.setSize(offset, offset);
         iotRistList.addItemDecoration(generateDividerItemDecoration(getContext(), VERTICAL, drawable));
     }
@@ -77,7 +77,7 @@ public class MessagePage extends HeadPage {
     private void initNurseMessageList() {
         nurseNewsList.setLayoutManager(new FixLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
         GradientDrawable drawable = (GradientDrawable) getResources().getDrawable(R.drawable.msg_transparent_drawable);
-        int offset = getResources().getDimensionPixelOffset(R.dimen.msg_nurse_message_item_divider);
+        int offset = getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
         drawable.setSize(offset, offset);
         nurseNewsList.addItemDecoration(generateDividerItemDecoration(getContext(), VERTICAL, drawable));
     }
@@ -85,7 +85,7 @@ public class MessagePage extends HeadPage {
     private void initNotifyMessageList() {
         noticesList.setLayoutManager(new FixLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
         GradientDrawable drawable = (GradientDrawable) getResources().getDrawable(R.drawable.msg_transparent_drawable);
-        int offset = getResources().getDimensionPixelOffset(R.dimen.msg_nurse_message_item_divider);
+        int offset = getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
         drawable.setSize(offset, offset);
         noticesList.addItemDecoration(generateDividerItemDecoration(getContext(), VERTICAL, drawable));
     }
@@ -93,7 +93,7 @@ public class MessagePage extends HeadPage {
     private void initSystemMessageList() {
         systemNewsList.setLayoutManager(new FixLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
         GradientDrawable drawable = (GradientDrawable) getResources().getDrawable(R.drawable.msg_transparent_drawable);
-        int offset = getResources().getDimensionPixelOffset(R.dimen.msg_nurse_message_item_divider);
+        int offset = getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
         drawable.setSize(offset, offset);
         systemNewsList.addItemDecoration(generateDividerItemDecoration(getContext(), VERTICAL, drawable));
     }

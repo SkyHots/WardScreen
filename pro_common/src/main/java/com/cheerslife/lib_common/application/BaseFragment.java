@@ -13,6 +13,7 @@ import android.support.annotation.Nullable;
 import android.support.v4.app.Fragment;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -20,6 +21,7 @@ import android.view.ViewGroup;
 import com.cheerslife.APPTAG;
 import com.cheerslife.LogLevel;
 import com.cheerslife.events.ConnectionModeChangedEvent;
+import com.cheerslife.events.Event;
 import com.cheerslife.services.ConnectivtyService;
 import com.cheerslife.ui.pojos.IPage;
 import com.cheerslife.utils.api.MemoryUtils;
@@ -32,7 +34,7 @@ import java.lang.ref.WeakReference;
 
 import butterknife.Unbinder;
 
-public abstract class BaseFragment extends Fragment implements IPage {
+public abstract class BaseFragment extends Fragment implements IPage, View.OnTouchListener {
     protected static final String TAG = APPTAG.ROOTTAG.getTag() + "BaseFragment";
 
     public MyHandler getMyHandler() {
@@ -126,6 +128,7 @@ public abstract class BaseFragment extends Fragment implements IPage {
         }
         super.onViewCreated(view, savedInstanceState);
         mRootView = view;
+        mRootView.setOnTouchListener(this);
         initWidget();
     }
 
@@ -220,6 +223,18 @@ public abstract class BaseFragment extends Fragment implements IPage {
             context = mActivity;
         }
         return context;
+    }
+
+    boolean intercept = false;
+
+    @Override
+    public boolean onTouch(View v, MotionEvent event) {
+        return intercept;
+    }
+
+    @Subscribe
+    public void onEvent(Event.HomePageEvent event) {
+        intercept = !event.isHomePage;
     }
 
     @Subscribe

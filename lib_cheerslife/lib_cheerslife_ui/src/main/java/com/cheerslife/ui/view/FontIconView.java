@@ -41,7 +41,7 @@ public class FontIconView extends AppCompatTextView {
         setGravity(Gravity.CENTER);
 //        getViewTreeObserver().addOnGlobalLayoutListener(() -> setTextSize(Math.min(getWidth(), getHeight())));
         getViewTreeObserver().addOnPreDrawListener(() -> {
-            setTextSize(Math.min(getWidth(), getHeight()));
+            setTextSize(Math.min(getWidth(), getHeight()) / 2   );
             return true;
         });
 

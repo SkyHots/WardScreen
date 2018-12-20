@@ -37,7 +37,7 @@
             android:gravity="bottom"
             android:includeFontPadding="false"
             android:textColor="@color/libui_Black"
-            android:textSize="@dimen/msg_message_item_text_size" />
+            android:textSize="@dimen/dimen_for_sp_18_px" />
     </LinearLayout>
 
     <TextView
@@ -47,7 +47,7 @@
         android:layout_marginLeft="45dp"
         android:layout_marginTop="5dp"
         android:textColor="@color/libui_Black"
-        android:textSize="@dimen/msg_message_item_text_size" />
+        android:textSize="@dimen/dimen_for_sp_18_px" />
 
     <TextView
         android:id="@+id/msg_time"
@@ -56,5 +56,5 @@
         android:layout_marginLeft="45dp"
         android:layout_marginTop="5dp"
         android:textColor="@color/msg_grey"
-        android:textSize="@dimen/msg_message_item_time_text_size" />
+        android:textSize="@dimen/dimen_for_sp_14_px" />
 </LinearLayout>

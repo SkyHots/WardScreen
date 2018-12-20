@@ -13,4 +13,5 @@
     <string name="edu_clickrate">点击量: &#160;</string>
     <string name="edu_downrate">下载量: &#160;</string>
     <string name="edu_uploader_time">上传时间: &#160;</string>
+    <string name="edu_zero">0</string>
 </resources>

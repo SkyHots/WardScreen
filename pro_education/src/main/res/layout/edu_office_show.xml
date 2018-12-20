@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
@@ -8,74 +7,7 @@
     android:paddingEnd="20dp"
     android:paddingBottom="25dp">
 
-    <LinearLayout
-        android:layout_width="218dp"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
 
-        <com.cheerslife.lib_common.view.RoundImageView
-            android:id="@+id/office_show_fileImg"
-            android:layout_width="match_parent"
-            android:layout_height="173dp"
-            android:scaleType="centerCrop"
-            app:libcom_radius="3dp"
-            app:libcom_type="round" />
-
-        <TextView
-            android:id="@+id/office_show_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="15dp"
-            android:layout_marginBottom="12dp"
-            android:ellipsize="end"
-            android:lines="1"
-            android:textColor="@color/libui_text002"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/office_show_uploader"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginBottom="10dp"
-            android:ellipsize="end"
-            android:lines="1"
-            android:textColor="@color/libui_text004"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/office_show_clickRate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginBottom="10dp"
-            android:ellipsize="end"
-            android:lines="1"
-            android:textColor="@color/libui_text004"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/office_show_downRate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginBottom="10dp"
-            android:ellipsize="end"
-            android:lines="1"
-            android:textColor="@color/libui_text004"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/office_show_uploadTime"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:ellipsize="end"
-            android:lines="1"
-            android:textColor="@color/libui_text004"
-            android:textSize="11sp" />
-    </LinearLayout>
 
     <View
         android:layout_width="0dp"

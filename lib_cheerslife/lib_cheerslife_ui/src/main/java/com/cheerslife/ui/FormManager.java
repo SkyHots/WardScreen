@@ -8,11 +8,13 @@ import android.support.v4.app.FragmentManager.OnBackStackChangedListener;
 import android.support.v4.app.FragmentTransaction;
 import android.util.Log;
 
+import com.cheerslife.events.Event;
 import com.cheerslife.ui.loader.AbsLoader;
 import com.cheerslife.ui.pojos.FormInfo;
 import com.cheerslife.ui.pojos.ILayoutLoader;
 import com.cheerslife.ui.pojos.IPage;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.third.EventUtils;
 import com.google.common.base.Objects;
 import com.google.common.base.Strings;
 
@@ -136,5 +138,6 @@ public class FormManager {
         loader.onPageInActivated(mCurPageKey);
         mCurPageKey = pageKey;
         loader.onPageActivated(mCurPageKey);
+        EventUtils.postEvent(new Event.HomePageEvent("HomePage".equals(pageKey)));
     }
 }

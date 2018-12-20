@@ -3,8 +3,8 @@
     android:id="@+id/message_page_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_marginLeft="@dimen/msg_message_page_margin_root"
-    android:layout_marginRight="@dimen/msg_message_page_margin_root"
+    android:layout_marginLeft="@dimen/dimen_20_px"
+    android:layout_marginRight="@dimen/dimen_20_px"
     android:orientation="horizontal">
 
     <LinearLayout style="@style/msg_MessageGroupStyle">

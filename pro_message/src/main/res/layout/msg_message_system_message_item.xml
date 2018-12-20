@@ -20,7 +20,7 @@
             android:layout_marginRight="5dp"
             android:layout_weight="1"
             android:textColor="@color/libui_Black"
-            android:textSize="@dimen/msg_message_item_text_size" />
+            android:textSize="@dimen/dimen_for_sp_18_px" />
 
         <com.cheerslife.ui.view.FontIconView
             android:id="@+id/msg_arrow"
@@ -38,7 +38,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="7dp"
         android:textColor="@color/libui_Black"
-        android:textSize="@dimen/msg_message_item_text_size"
+        android:textSize="@dimen/dimen_for_sp_18_px"
         android:visibility="gone" />
 
     <TextView
@@ -47,6 +47,6 @@
         android:layout_height="match_parent"
         android:singleLine="true"
         android:textColor="@color/msg_grey"
-        android:textSize="@dimen/msg_message_item_time_text_size" />
+        android:textSize="@dimen/dimen_for_sp_14_px" />
 
 </LinearLayout>

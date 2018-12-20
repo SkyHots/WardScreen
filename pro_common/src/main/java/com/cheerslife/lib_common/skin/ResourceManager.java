@@ -5,7 +5,8 @@ import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
 import android.text.TextUtils;
 
-import com.cheerslife.lib_common.skin.utils.L;
+import com.cheerslife.LogLevel;
+import com.cheerslife.utils.VLog;
 
 
 /**
@@ -13,8 +14,7 @@ import com.cheerslife.lib_common.skin.utils.L;
  * date:2018/11/1
  * des:
  */
-public class ResourceManager
-{
+public class ResourceManager {
     private static final String DEFTYPE_DRAWABLE = "drawable";
     private static final String DEFTYPE_COLOR = "color";
     private Resources mResources;
@@ -22,28 +22,26 @@ public class ResourceManager
     private String mSuffix;
 
 
-    public ResourceManager(Resources res, String pluginPackageName, String suffix)
-    {
+    public ResourceManager(Resources res, String pluginPackageName, String suffix) {
         mResources = res;
         mPluginPackageName = pluginPackageName;
 
-        if (suffix == null)
-        {
+        if (suffix == null) {
             suffix = "";
         }
         mSuffix = suffix;
 
     }
 
-    public Drawable getDrawableByName(String name)
-    {
+    public Drawable getDrawableByName(String name) {
         try {
             name = appendSuffix(name);
-            L.e("name = " + name);
-            return mResources.getDrawable(mResources.getIdentifier(name, DEFTYPE_DRAWABLE, mPluginPackageName));
+            if (LogLevel.LOG2)
+                VLog.e("name = " + name);
+            return mResources.getDrawable(mResources.getIdentifier(name, DEFTYPE_DRAWABLE, mPluginPackageName), null);
         } catch (Resources.NotFoundException e) {
             try {
-                return mResources.getDrawable(mResources.getIdentifier(name, DEFTYPE_COLOR, mPluginPackageName));
+                return mResources.getDrawable(mResources.getIdentifier(name, DEFTYPE_COLOR, mPluginPackageName), null);
             } catch (Resources.NotFoundException e2) {
                 e.printStackTrace();
                 return null;
@@ -51,16 +49,14 @@ public class ResourceManager
         }
     }
 
-    public int getColor(String name)
-    {
-        try
-        {
+    public int getColor(String name) {
+        try {
             name = appendSuffix(name);
-            L.e("name = " + name);
-            return mResources.getColor(mResources.getIdentifier(name, DEFTYPE_COLOR, mPluginPackageName));
+            if (LogLevel.LOG2)
+                VLog.e("name = " + name);
+            return mResources.getColor(mResources.getIdentifier(name, DEFTYPE_COLOR, mPluginPackageName), null);
 
-        } catch (Resources.NotFoundException e)
-        {
+        } catch (Resources.NotFoundException e) {
             e.printStackTrace();
             return -1;
         }
@@ -68,25 +64,23 @@ public class ResourceManager
     }
 
     public ColorStateList getColorStateList(String name) {
-        try
-        {
+        try {
             name = appendSuffix(name);
-            L.e("name = " + name);
-            return mResources.getColorStateList(mResources.getIdentifier(name, DEFTYPE_COLOR, mPluginPackageName));
+            if (LogLevel.LOG2)
+                VLog.e("name = " + name);
+            return mResources.getColorStateList(mResources.getIdentifier(name, DEFTYPE_COLOR, mPluginPackageName), null);
 
-        } catch (Resources.NotFoundException e)
-        {
+        } catch (Resources.NotFoundException e) {
             e.printStackTrace();
             return null;
         }
 
     }
 
-    private String appendSuffix(String name)
-    {
+    private String appendSuffix(String name) {
         if (!TextUtils.isEmpty(mSuffix))
             return name += "_" + mSuffix;
-        return name ;
+        return name;
     }
 
 }

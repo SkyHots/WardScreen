@@ -1,46 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.fxc.roundcornerlayout.RoundCornerLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="@dimen/things_patient_item_width"
+    android:layout_width="@dimen/dimen_434_px"
     android:layout_height="wrap_content"
     android:background="@color/libui_White"
     android:orientation="vertical"
-    android:paddingLeft="@dimen/things_patient_item_padding"
-    android:paddingRight="@dimen/things_patient_item_padding"
-    app:roundedCornerRadius="@dimen/libcom_round_corner_radius">
+    android:paddingLeft="@dimen/dimen_2_px"
+    android:paddingRight="@dimen/dimen_2_px"
+    app:roundedCornerRadius="@dimen/dimen_10_px">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/things_patient_item_title_height"
+        android:layout_height="@dimen/dimen_46_px"
         android:background="@drawable/things_patient_item_title_bg"
-        android:paddingLeft="20dp">
+        android:paddingLeft="@dimen/dimen_20_px">
 
         <TextView
             android:id="@+id/bed_num"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="@dimen/dimen_30_px"
             android:layout_gravity="center_vertical"
             android:includeFontPadding="false"
-            android:textSize="30sp" />
+            android:textSize="@dimen/dimen_for_sp_30_px" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="@dimen/dimen_30_px"
             android:layout_gravity="center_vertical"
             android:gravity="bottom"
             android:includeFontPadding="false"
             android:text="@string/things_bed"
-            android:textSize="14sp" />
+            android:textSize="@dimen/dimen_for_sp_14_px" />
 
         <TextView
             android:id="@+id/patient_name"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="@dimen/dimen_30_px"
             android:layout_gravity="center_vertical"
-            android:layout_marginLeft="20dp"
+            android:layout_marginLeft="@dimen/dimen_20_px"
             android:gravity="bottom"
             android:includeFontPadding="false"
-            android:textSize="24sp" />
+            android:textSize="@dimen/dimen_for_sp_24_px" />
     </LinearLayout>
 
     <LinearLayout
@@ -55,7 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:minHeight="62dp"
+            android:minHeight="@dimen/dimen_62_px"
             android:orientation="horizontal">
 
             <com.cheerslife.ui.view.FontIconView
@@ -68,8 +68,8 @@
 
                 <com.cheerslife.ui.view.FontIconView
                     android:id="@+id/temperature_battery_info"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="@dimen/dimen_18_px"
+                    android:layout_height="@dimen/dimen_18_px"
                     app:iconColor="@color/things_88cc_blue"
                     app:iconRes="&#xe9b3;" />
 
@@ -82,9 +82,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentBottom="true"
-                    android:layout_marginLeft="160dp"
+                    android:layout_marginLeft="@dimen/dimen_160_px"
                     android:textColor="@color/libui_Black"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/dimen_for_sp_14_px" />
             </RelativeLayout>
         </LinearLayout>
 
@@ -93,7 +93,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:minHeight="62dp"
+            android:minHeight="@dimen/dimen_62_px"
             android:orientation="horizontal">
 
             <com.cheerslife.ui.view.FontIconView
@@ -106,8 +106,8 @@
 
                 <com.cheerslife.ui.view.FontIconView
                     android:id="@+id/mattress_battery_info"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="@dimen/dimen_18_px"
+                    android:layout_height="@dimen/dimen_18_px"
                     app:iconColor="@color/things_88cc_blue"
                     app:iconRes="&#xe9b3;" />
 
@@ -120,9 +120,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentBottom="true"
-                    android:layout_marginLeft="160dp"
+                    android:layout_marginLeft="@dimen/dimen_160_px"
                     android:textColor="@color/libui_Black"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/dimen_for_sp_14_px" />
             </RelativeLayout>
         </LinearLayout>
 
@@ -131,7 +131,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:minHeight="62dp"
+            android:minHeight="@dimen/dimen_62_px"
             android:orientation="horizontal">
 
             <com.cheerslife.ui.view.FontIconView
@@ -144,8 +144,8 @@
 
                 <com.cheerslife.ui.view.FontIconView
                     android:id="@+id/infusion_battery_info"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="@dimen/dimen_18_px"
+                    android:layout_height="@dimen/dimen_18_px"
                     app:iconColor="@color/things_88cc_blue"
                     app:iconRes="&#xe9b3;" />
 
@@ -158,9 +158,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:layout_alignParentBottom="true"
-                    android:layout_marginLeft="160dp"
+                    android:layout_marginLeft="@dimen/dimen_160_px"
                     android:textColor="@color/libui_Black"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/dimen_for_sp_14_px" />
             </RelativeLayout>
         </LinearLayout>
 
@@ -169,7 +169,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:minHeight="62dp"
+            android:minHeight="@dimen/dimen_62_px"
             android:orientation="horizontal">
 
             <com.cheerslife.ui.view.FontIconView
@@ -182,10 +182,10 @@
 
                 <TextView
                     android:id="@+id/vital_signs_time"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="@dimen/dimen_18_px"
+                    android:layout_height="@dimen/dimen_18_px"
                     android:textColor="@color/things_internet_things_battery_normal"
-                    android:textSize="12sp" />
+                    android:textSize="@dimen/dimen_for_sp_12_px" />
 
                 <TextView
                     style="@style/things_PatientItemInternetThingsItemAlertTextStyle"
@@ -196,9 +196,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:layout_alignParentBottom="true"
-                    android:layout_marginLeft="160dp"
+                    android:layout_marginLeft="@dimen/dimen_160_px"
                     android:textColor="@color/libui_Black"
-                    android:textSize="14sp" />
+                    android:textSize="@dimen/dimen_for_sp_14_px" />
             </RelativeLayout>
         </LinearLayout>
     </LinearLayout>

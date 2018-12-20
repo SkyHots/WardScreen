@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="@dimen/dimen_218_px"
+    android:layout_height="wrap_content"
+    android:layout_marginLeft="@dimen/dimen_20_px"
+    android:orientation="vertical">
+
+    <com.cheerslife.lib_common.view.RoundImageView
+        android:id="@+id/office_show_fileImg"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_345_px"
+        android:scaleType="centerCrop"
+        app:libcom_radius="@dimen/dimen_5_px"
+        app:libcom_type="round" />
+
+    <TextView
+        android:id="@+id/office_show_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dimen_20_px"
+        android:layout_marginTop="@dimen/dimen_30_px"
+        android:ellipsize="end"
+        android:lines="1"
+        android:textColor="@color/libui_text002"
+        android:textSize="@dimen/dimen_for_sp_32_px" />
+
+    <TextView
+        android:id="@+id/office_show_uploader"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dimen_20_px"
+        android:layout_marginTop="@dimen/dimen_30_px"
+        android:ellipsize="end"
+        android:lines="1"
+        android:textColor="@color/libui_text004"
+        android:textSize="@dimen/dimen_for_sp_24_px" />
+
+    <TextView
+        android:id="@+id/office_show_clickRate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dimen_20_px"
+        android:layout_marginTop="@dimen/dimen_25_px"
+        android:ellipsize="end"
+        android:lines="1"
+        android:textColor="@color/libui_text004"
+        android:textSize="@dimen/dimen_for_sp_24_px" />
+
+    <TextView
+        android:id="@+id/office_show_downRate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dimen_20_px"
+        android:layout_marginTop="@dimen/dimen_25_px"
+        android:ellipsize="end"
+        android:lines="1"
+        android:textColor="@color/libui_text004"
+        android:textSize="@dimen/dimen_for_sp_24_px" />
+
+    <TextView
+        android:id="@+id/office_show_uploadTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dimen_20_px"
+        android:layout_marginTop="@dimen/dimen_25_px"
+        android:ellipsize="end"
+        android:lines="1"
+        android:textColor="@color/libui_text004"
+        android:textSize="@dimen/dimen_for_sp_24_px" />
+</LinearLayout>

@@ -30,7 +30,7 @@ public abstract class Plat extends RootPlat {
     static public String OFFICEID;//科室ID
     static public String OFFICENAME;//科室名称
     public static String DEFAULT_HOST;//科室IP
-    public static final String DEFAULT_PORT = "900";
+    public static int DEFAULT_PORT;
 
     public static class BuildConfig {
         public static String INIT_TAG = "init_tag";//启动tag标志
@@ -43,10 +43,11 @@ public abstract class Plat extends RootPlat {
         OFFICEID = prefs.getString("OFFICEID", "");
         OFFICENAME = prefs.getString("OFFICENAME", "");
         DEFAULT_HOST = prefs.getString("DEFAULT_HOST", "");
+        DEFAULT_PORT = prefs.getInt("DEFAULT_PORT", 0);
         iconTypeFace = Typeface.createFromAsset(app.getAssets(), "fonts/icomoon.ttf");
         ContextIniter.init(app);
 
-        ServerOpt.set(DEFAULT_HOST);
+//        ServerOpt.set(DEFAULT_HOST, DEFAULT_PORT);
         RestfulService.getInstance().setDefaultHost(
                 ServerOpt.getRestfulBaseUrl());
         Plat.restfulService = RestfulService.getInstance();

@@ -85,7 +85,7 @@ public class HomePage extends BaseFragment {
 
             @Override
             public int getCount() {
-                return 10;
+                return 9;
             }
         });
 
