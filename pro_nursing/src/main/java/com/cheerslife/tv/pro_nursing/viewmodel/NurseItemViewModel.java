@@ -72,12 +72,6 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
 
     @Override
     public void init(Context cx, Object... params) {
-        INurseClouder nurseClouder = NurseCloudService.getInstance();
-//        mNurseItemCall = nurseClouder.findNurseItem(Plat.OFFICEID);
-//        mNurseItemCall.enqueue(new NurseItemCallBack());
-//        if (LogLevel.LOG3) {
-//            VLog.i("20181112", this + " mNurseItemCall.enqueue " + mNurseItemCall);
-//        }
     }
 
     @Override

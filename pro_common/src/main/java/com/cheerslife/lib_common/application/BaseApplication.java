@@ -3,9 +3,16 @@ package com.cheerslife.lib_common.application;
 import android.app.Application;
 
 import com.cheerslife.LogLevel;
+import com.cheerslife.lib_common.rabbit.RabbitMQManager;
+import com.cheerslife.lib_common.rabbit.SubscriberManager;
+import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.dictionary.ServerOpt;
+import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.VLog;
 import com.tencent.bugly.crashreport.CrashReport;
+
+import java.util.ArrayList;
 
 
 /**
@@ -13,15 +20,13 @@ import com.tencent.bugly.crashreport.CrashReport;
  */
 
 public abstract class BaseApplication extends Application {
-
-
     @Override
     public void onCreate() {
         super.onCreate();
         Plat.app = this;
-        Plat.init(this);
-        initThrid();
-        initModule();
+//        Plat.init(this);
+//        initThrid();
+//        initModule();
     }
 
     @Override
@@ -34,51 +39,28 @@ public abstract class BaseApplication extends Application {
 
     public void initThrid() {
 //        initTbsX5();
+        initRabbit();
         CrashReport.initCrashReport(getApplicationContext(), "f7247c8bcb", true);
     }
 
-//    public void initTbsX5() {
-//        //搜集本地tbs内核信息并上报服务器，服务器返回结果决定使用哪个内核。
-//
-//        QbSdk.PreInitCallback cb = new QbSdk.PreInitCallback() {
-//
-//            @Override
-//            public void onViewInitFinished(boolean arg0) {
-//                //x5內核初始化完成的回调，为true表示x5内核加载成功，否则表示x5内核加载失败，会自动切换到系统内核。
-//                if (LogLevel.LOG1)
-//                    VLog.i("5內核初始化完成 onViewInitFinished is  " + arg0);
-//            }
-//
-//            @Override
-//            public void onCoreInitFinished() {
-//                if (LogLevel.LOG1)
-//                    VLog.i("5內核初始化完成 onCoreInitFinished is  ");
-//            }
-//        };
-//        QbSdk.setTbsListener(new TbsListener() {
-//            @Override
-//            public void onDownloadFinish(int i) {
-//                if (LogLevel.LOG1)
-//                    VLog.i("5內核下载 onDownloadFinish   " + i);
-//            }
-//
-//            @Override
-//            public void onInstallFinish(int i) {
-//                if (LogLevel.LOG1)
-//                    VLog.i("5內核下载 onInstallFinish   " + i);
-//            }
-//
-//            @Override
-//            public void onDownloadProgress(int i) {
-//                if (LogLevel.LOG1)
-//                    VLog.i("5內核下载 onDownloadProgress  " + i);
-//            }
-//        });
-//        if (LogLevel.LOG1)
-//            VLog.i("5內核初始化完成 QbSdk.getDownloadWithoutWifi()   " + QbSdk.getDownloadWithoutWifi());
-//        //x5内核初始化接口
-//        QbSdk.initX5Environment(getApplicationContext(), cb);
-//    }
+    private void initRabbit() {
+        ArrayList<String> routKey = new ArrayList<>();
+        routKey.add("lifescreen.datacenter.nurseitem.O000000003");
+        routKey.add("lifescreen.datacenter.patientinfo.O000000003");
+        routKey.add("lifescreen.datacenter.medorder.O000000003");
+        RabbitConfig config = new RabbitConfig.Builder()
+                .host("192.168.200.144")
+                .rotingKeyArray(routKey)
+                .exchange("SmartScreenBus")
+                .port(5672)
+                .subscriber(SubscriberManager.getInstance())
+                .userName("nursecenter")
+                .password("nursecenter")
+                .type("topic")
+                .build();
+        RabbitMQManager.getInstance().init(config);
+        RabbitMQManager.getInstance().connectMQ();
+    }
 
     public abstract void initModule();
 }

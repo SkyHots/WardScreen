@@ -20,21 +20,26 @@ public class ServerOpt extends AbsPojo {
      * restful 服务器
      */
     @JsonProperty(defaultValue = DEFAULT_HOST)
-    public String ecsHost = DEFAULT_HOST;
+    public static String ecsHost = DEFAULT_HOST;
 
     /**
      * restful 服务端口
      */
     @JsonProperty(defaultValue = DEFAULT_PORT)
-    public int ecsPort = Integer.parseInt(DEFAULT_PORT);
+    public static int ecsPort = Integer.parseInt(DEFAULT_PORT);
 
 
-    public void set(String ecsHost, int ecsPort) {
-        this.ecsHost = ecsHost;
-        this.ecsPort = ecsPort;
+    public static void set(String ecsHost, int ecsPort) {
+        ServerOpt.ecsHost = ecsHost;
+        ServerOpt.ecsPort = ecsPort;
     }
 
-    public String getRestfulBaseUrl() {
+    public static void set(String ecsHost) {
+        ServerOpt.ecsHost = ecsHost;
+        ServerOpt.ecsPort = Integer.parseInt(DEFAULT_PORT);
+    }
+
+    public static String getRestfulBaseUrl() {
         if (LogLevel.LOG2) {
             VLog.i(String.format("http://%s:%s", ecsHost, ecsPort));
         }

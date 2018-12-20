@@ -1,12 +1,16 @@
 package com.cheerslife.lib_common.view;
 
 import android.content.Context;
+import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PaintFlagsDrawFilter;
+import android.support.annotation.Nullable;
 import android.util.AttributeSet;
 import android.widget.TextView;
+
+import com.cheerslife.lib_common.R;
 
 /**
  * Author:rent
@@ -17,17 +21,17 @@ public class CircleTextView extends android.support.v7.widget.AppCompatTextView 
     private Paint mBgPaint = new Paint();
     PaintFlagsDrawFilter pfd = new PaintFlagsDrawFilter(0, Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
-    public CircleTextView(Context context, AttributeSet attrs, int defStyle) {
-        super(context, attrs, defStyle);
-    }
 
     public CircleTextView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        mBgPaint.setColor(Color.WHITE);
-        mBgPaint.setAntiAlias(true);
-        mBgPaint.setDither(true);//防抖动
-        mBgPaint.setStyle(Paint.Style.FILL);
+        init(attrs, 0, 0);
     }
+
+    public CircleTextView(Context context, AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        init(attrs, 0, 0);
+    }
+
 
     public CircleTextView(Context context) {
         super(context);
@@ -35,7 +39,18 @@ public class CircleTextView extends android.support.v7.widget.AppCompatTextView 
         mBgPaint.setAntiAlias(true);
         mBgPaint.setDither(true);//防抖动
         mBgPaint.setStyle(Paint.Style.FILL);
+    }
 
+    private void init(AttributeSet attrs, int defStyleAttr, int defStyleRes) {
+        mBgPaint.setColor(Color.WHITE);
+        mBgPaint.setAntiAlias(true);
+        mBgPaint.setDither(true);//防抖动
+        mBgPaint.setStyle(Paint.Style.FILL);
+        TypedArray typedArray = getContext().getTheme().obtainStyledAttributes(attrs, R.styleable.LibComCircleTextView, defStyleAttr, defStyleRes);
+        int color = typedArray.getColor(R.styleable.LibComCircleTextView_libcom_bgcolor, 0);
+        if (color != 0)
+            mBgPaint.setColor(color);
+        typedArray.recycle();
     }
 
     @Override

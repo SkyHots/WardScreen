@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="300dp"
+    android:id="@+id/welcome_viewstub_one_content"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:orientation="horizontal">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="请输入服务器地址:"
+        android:textColor="@color/libui_text003"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/welcome_IP"
+        android:layout_width="150dp"
+        android:layout_height="30dp"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/shape_edittext"
+        android:hint="如: 192.168.0.1"
+        android:paddingStart="5dp"
+        android:text="192.168.2.250"
+        android:textColor="#3F3F3F"
+        android:textColorHint="#676767"
+        android:textSize="11sp" />
+</LinearLayout>

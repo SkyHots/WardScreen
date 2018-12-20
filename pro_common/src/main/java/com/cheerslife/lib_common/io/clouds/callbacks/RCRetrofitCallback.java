@@ -2,12 +2,16 @@ package com.cheerslife.lib_common.io.clouds.callbacks;
 
 
 import com.cheerslife.interfaces.Callback;
+import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.exceptions.ExceptionHelper;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.Helper;
 
 import java.net.ConnectException;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -34,9 +38,39 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     protected void afterSuccess(T result) {
     }
 
+    public static void startProfile(short num, VoidCallback callback) {
+        INIT_NUM = num;
+        voidCallback = callback;
+        new Timer().schedule(new TimerTask() {
+            @Override
+            public void run() {
+                if (INIT_NUM - init_num > 10) {
+                    voidCallback.onFailure(null);
+                    voidCallback = null;
+                }
+                INIT_NUM = -1;
+            }
+        }, Plat.BuildConfig.INIT_TIMEOUT);
+    }
+
+    static VoidCallback voidCallback;
+    static short INIT_NUM = -1;
+    static short init_num;
+
+    private static void isComplete() {
+        if (INIT_NUM <= 0)
+            return;
+        if (++init_num == INIT_NUM) {
+            INIT_NUM = -1;
+            if (voidCallback != null)
+                voidCallback.onSuccess();
+            voidCallback = null;
+        }
+    }
 
     @Override
     public void onResponse(Call<T> call, Response<T> response) {
+        isComplete();
         if (response == null) {
             Helper.onFailure(callback, ExceptionHelper.newRestfulNullException());
             return;
@@ -56,6 +90,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
 
     @Override
     public void onFailure(Call<T> call, Throwable t) {
+        isComplete();
         if (t == null) {
             Helper.onFailure(callback, ExceptionHelper.newRestfulNullException());
             return;

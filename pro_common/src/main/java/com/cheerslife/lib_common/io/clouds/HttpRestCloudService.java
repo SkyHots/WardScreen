@@ -36,6 +36,7 @@ import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.patient.P_PatientRecord;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
+import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityBedRelation;
 import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
@@ -48,8 +49,6 @@ import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -83,6 +82,36 @@ public class HttpRestCloudService extends AbsService {
             }
         }
         return iClouder;
+    }
+
+    static public Call<RCRespone.HospitalNameInfoRes> GetHospitalName(Callback<P_Hospital> callback) {
+        Call<RCRespone.HospitalNameInfoRes> call = iClouder.GetHospitalName();
+        call.enqueue(new RCRetrofitCallback<RCRespone.HospitalNameInfoRes>(callback) {
+            @Override
+            protected void afterSuccess(RCRespone.HospitalNameInfoRes result) {
+                P_Hospital hospital = result.DATA;
+                if (hospital == null)
+                    callback.onFailure(null);
+                else
+                    callback.onSuccess(hospital);
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone.OfficeNamesInfoRes> FindOfficeNames(Callback<List<P_Hospital>> callback) {
+        Call<RCRespone.OfficeNamesInfoRes> call = iClouder.FindOfficeNames();
+        call.enqueue(new RCRetrofitCallback<RCRespone.OfficeNamesInfoRes>(callback) {
+            @Override
+            protected void afterSuccess(RCRespone.OfficeNamesInfoRes result) {
+                List<P_Hospital> hospital = result.DATA;
+                if (hospital == null)
+                    callback.onFailure(null);
+                else
+                    callback.onSuccess(hospital);
+            }
+        });
+        return call;
     }
 
     static public Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_ColorConfig>> callback) {

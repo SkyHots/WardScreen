@@ -3,10 +3,14 @@ package com.cheerslife.plat;
 import android.app.Application;
 import android.content.Context;
 
+import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.api.PreferenceUtils;
 import com.cheerslife.utils.api.ResourcesUtils;
 import com.cheerslife.utils.api.ToastUtils;
+
+import io.realm.Realm;
+import io.realm.RealmConfiguration;
 
 /**
  * Author:rent
@@ -25,7 +29,13 @@ public class ContextIniter {
         ToastUtils.init(cx);
         ResourcesUtils.init(cx);
         PreferenceUtils.init(cx);
-        RestfulService.getInstance().init(cx);
+
+
+        Realm.init(cx);
+        RealmConfiguration realmConfig = new RealmConfiguration
+                .Builder().deleteRealmIfMigrationNeeded()
+                .build();
+        Realm.setDefaultConfiguration(realmConfig);
 
     }
 }

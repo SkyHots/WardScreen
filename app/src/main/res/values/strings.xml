@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">LifeScreen_TV_Center</string>
+    <string name="app_boot_text">欢迎技术工程师操作LifeScreen,系统注册引导激活模式!</string>
+    <string name="app_boot_web">请用微信扫一扫，完善注册信息</string>
 </resources>

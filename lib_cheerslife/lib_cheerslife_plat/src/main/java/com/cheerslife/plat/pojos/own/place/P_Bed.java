@@ -3,6 +3,8 @@ package com.cheerslife.plat.pojos.own.place;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -82,5 +84,20 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
 
     public short getOrder() {
         return Order;
+    }
+
+
+    public P_Patient getPatient() {
+        P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNo", BedNo)
+                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+        return patient;
+    }
+
+    public String getPatientLevelColor() {
+        P_Patient patient = getPatient();
+        if (patient == null)
+            return null;
+        else
+            return patient.getLevelColor();
     }
 }

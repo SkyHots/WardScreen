@@ -13,6 +13,18 @@ import java.util.List;
  * des:
  */
 public class Event {
+
+    /**
+     * app启动成功与否的问题
+     */
+    public static class AppInitErrorEvent {
+        public boolean isSuccess;
+
+        public AppInitErrorEvent(boolean isSuc) {
+            isSuccess = isSuc;
+        }
+    }
+
     public static class DateTimeEvent {
         public DateTimeEvent(String time) {
             this.time = time;
@@ -45,6 +57,15 @@ public class Event {
 
         public NurseGroupEvent(List<C_Group> c_group) {
             this.c_group = c_group;
+        }
+    }
+
+    //锁屏屏保事件
+    public static class ScreenLockEvent {
+        short lock = 0;//0 是30分钟锁屏  ，1   00:00点12：00点屏保事件
+
+        public ScreenLockEvent(short lock) {
+            this.lock = lock;
         }
     }
 }

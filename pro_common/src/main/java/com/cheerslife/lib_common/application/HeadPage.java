@@ -22,6 +22,7 @@ import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.R2;
 import com.cheerslife.lib_common.view.TitleBar;
 import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
@@ -86,7 +87,7 @@ abstract public class HeadPage extends BaseFragment {
         TextView textView1 = new TextView(mActivity);
         textView1.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
         textView1.setTextSize(15);
-        textView1.setText("广州市第一人民医院");
+        textView1.setText(Plat.OFFICENAME != null ? Plat.OFFICENAME : " ");
         setCenterFrame(textView1);
 
     }

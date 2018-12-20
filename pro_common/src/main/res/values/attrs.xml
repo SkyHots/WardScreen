@@ -39,4 +39,9 @@
         </attr>
         <attr name="libcom_radius" format="dimension" />
     </declare-styleable>
+
+
+    <declare-styleable name="LibComCircleTextView">
+        <attr name="libcom_bgcolor" format="reference|color" />
+    </declare-styleable>
 </resources>

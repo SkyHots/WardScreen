@@ -1,7 +1,10 @@
 package com.cheerslife.plat;
 
 import android.app.Application;
+import android.content.SharedPreferences;
 import android.graphics.Typeface;
+import android.preference.PreferenceManager;
+import android.widget.EditText;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.RootPlat;
@@ -22,26 +25,31 @@ import io.realm.RealmResults;
  * des:
  */
 public abstract class Plat extends RootPlat {
-    static private ServerOpt serverOpt = new ServerOpt();
     static public RestfulService restfulService;
-    static public String OFFICEID = "O000000003";
-    public static short  LOCK_TIME = 30 * 60 * 1;
-    public static final String DEFAULT_HOST = "192.168.2.250";
+    static public String HOSNAME;//医院名称
+    static public String OFFICEID;//科室ID
+    static public String OFFICENAME;//科室名称
+    public static String DEFAULT_HOST;//科室IP
     public static final String DEFAULT_PORT = "900";
 
+    public static class BuildConfig {
+        public static String INIT_TAG = "init_tag";//启动tag标志
+        public static int INIT_TIMEOUT = 40 * 1000;//启动超时 40s
+    }
+
     static public void init(Application app) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
+        HOSNAME = prefs.getString("HOSNAME", "");
+        OFFICEID = prefs.getString("OFFICEID", "");
+        OFFICENAME = prefs.getString("OFFICENAME", "");
+        DEFAULT_HOST = prefs.getString("DEFAULT_HOST", "");
         iconTypeFace = Typeface.createFromAsset(app.getAssets(), "fonts/icomoon.ttf");
-
         ContextIniter.init(app);
-        Realm.init(app);
-        RealmConfiguration realmConfig = new RealmConfiguration
-                .Builder().deleteRealmIfMigrationNeeded()
-                .build();
-        Realm.setDefaultConfiguration(realmConfig);
-        restfulService = RestfulService.getInstance();
-        RestfulService.getInstance().setDefaultHost(
-                serverOpt.getRestfulBaseUrl());
 
+        ServerOpt.set(DEFAULT_HOST);
+        RestfulService.getInstance().setDefaultHost(
+                ServerOpt.getRestfulBaseUrl());
+        Plat.restfulService = RestfulService.getInstance();
     }
 
     public static Realm getRealm() {
@@ -55,7 +63,7 @@ public abstract class Plat extends RootPlat {
         return mRealm;
     }
 
-    static Realm mRealm;
+    private static Realm mRealm;
 
     static public void dispose() {
         if (mRealm != null) {

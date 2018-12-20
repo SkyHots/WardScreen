@@ -20,6 +20,21 @@ public interface IRestService {
     String api_visualCenter = "/api/visualCenter";
     String api_iotCenter = "/api/centerManager";
 
+
+
+    /**
+     * 获取医院信息名称
+     */
+    @GET(api_visualCenter + "/ScreenBase/GetHospitalName")
+    Call<RCRespone.HospitalNameInfoRes> GetHospitalName();
+
+    /**
+     *获取已存在的科室名称
+     * */
+    @GET(api_iotCenter+"/Office/FindOfficeNames")
+    Call<RCRespone.OfficeNamesInfoRes> FindOfficeNames();
+
+
     /**
      * 获取颜色配置信息
      */

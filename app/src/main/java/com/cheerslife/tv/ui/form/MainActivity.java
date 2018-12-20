@@ -25,9 +25,13 @@ import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.ui.anim.Rotate3dAnimation;
 import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.api.PreferenceUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
+
+import java.util.Calendar;
 
 /**
  * Author:rent
@@ -62,6 +66,9 @@ public class MainActivity extends BaseActivity {
             UIService.getInstance().popBack();
         });
         EventUtils.regist(this);
+
+        String str = PreferenceUtils.getString("ScreenSaveImageData", "");
+        str = "";
     }
 
     RelativeLayout navigation_frame;
@@ -72,18 +79,30 @@ public class MainActivity extends BaseActivity {
 
     float[] XY = null;
 
-    public static short times;//锁屏计时值
+    long lastTimes;
 
     @Subscribe()
     public void onEvent(Event.DateTimeEvent event) {
-        times++;
-        if (times >= Plat.LOCK_TIME) {
-
+        long time = TimeUtils.getNowTime();
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(time);
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        int minute = calendar.get(Calendar.MINUTE);
+        int second = calendar.get(Calendar.SECOND);
+        if ((hour == 0 && minute == 0 && second <= 5)
+                || (hour == 12 && minute == 0 && second <= 5)) {
+            EventUtils.postEvent(new Event.ScreenLockEvent((short) 1));
+            return;
         }
+        if (TimeUtils.getNowTime() - lastTimes > 3 * 60 * 1000) {
+            EventUtils.postEvent(new Event.ScreenLockEvent((short) 0));
+        }
+
     }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
+        lastTimes = System.currentTimeMillis();
         float x = event.getX();
         float y = event.getY();
 

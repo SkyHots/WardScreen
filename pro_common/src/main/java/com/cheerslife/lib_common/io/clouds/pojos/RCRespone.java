@@ -28,6 +28,7 @@ import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.patient.P_PatientRecord;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
+import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
 import com.cheerslife.plat.pojos.own.schedule.P_ScheduleType;
@@ -205,6 +206,17 @@ public class RCRespone implements IJsonPojo {
             @JsonProperty
             public List<P_PatientRecord> Table;
         }
+    }
+
+
+    public static class HospitalNameInfoRes extends RCRespone {
+        @JsonProperty
+        public P_Hospital DATA;
+    }
+
+    public static class OfficeNamesInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_Hospital> DATA;
     }
 
 
