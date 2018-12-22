@@ -53,25 +53,22 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
     }
 
 
-    public AbsMutableLiveData<DaySchedule> dayLiveData = new AbsMutableLiveData<DaySchedule>();
+    private AbsMutableLiveData<DaySchedule> dayLiveData = new AbsMutableLiveData<DaySchedule>();
     RealmResults<P_SchedulingInfo> schedulingInfos;
 
     // date  yyyy-MM-dd 类型
-    public AbsMutableLiveData getDayLiveData(String date) {
+    public AbsMutableLiveData<DaySchedule> getDayLiveData(String date) {
         if (StringUtils.isBlank(date) || TimeUtils.getNowTimeToString(TimeUtils.SDF_DATE).equals(date)) {
-            schedulingInfos = Plat.getRealm().where(P_SchedulingInfo.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
-            schedulingInfos.removeAllChangeListeners();
-            schedulingInfos.addChangeListener(p_schedulingInfos -> {
-                if (p_schedulingInfos != null) {
-                    DaySchedule daySchedule = fillDayData(p_schedulingInfos);
-                    dayLiveData.postValue(daySchedule);
-                    EventUtils.postEvent(new Event.DutyGroupEvent(daySchedule.clone()));
-                } else {
-                    DaySchedule daySchedule = new DaySchedule();
-                    dayLiveData.postValue(daySchedule);
-                    EventUtils.postEvent(new Event.DutyGroupEvent(daySchedule.clone()));
-                }
-            });
+            schedulingInfos = Plat.getRealm().where(P_SchedulingInfo.class).equalTo("OfficeID", Plat.OFFICEID).findAll();
+            if (schedulingInfos != null) {
+                DaySchedule daySchedule = fillDayData(schedulingInfos);
+                dayLiveData.postValue(daySchedule);
+                EventUtils.postEvent(new Event.DutyGroupEvent(daySchedule.clone()));
+            } else {
+                DaySchedule daySchedule = new DaySchedule();
+                dayLiveData.postValue(daySchedule);
+                EventUtils.postEvent(new Event.DutyGroupEvent(daySchedule.clone()));
+            }
         } else {
             HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(new RCRequest(Plat.OFFICEID), date, new Callback<List<P_SchedulingInfo>>() {
                 @Override
@@ -136,14 +133,13 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
                         }
                     }
                 }
-                for (DaySchedule.BanCi banCi1 : daySchedule.banCiTreeMap.values()) {
-                    banCi1.init(null, scheduleType);
-                }
-                daySchedule.smallBanCi.init(null, scheduleType);
-                daySchedule.bigBanCi.init(null, scheduleType);
             }
         }
-
+        for (DaySchedule.BanCi banCi1 : daySchedule.banCiTreeMap.values()) {
+            banCi1.init(null);
+        }
+        daySchedule.smallBanCi.init(null);
+        daySchedule.bigBanCi.init(null);
 
         return daySchedule;
     }

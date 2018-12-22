@@ -1,6 +1,8 @@
 package com.cheerslife.lib_common.io.clouds.callbacks;
 
 
+import android.os.Looper;
+
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
@@ -38,7 +40,9 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     protected void afterSuccess(T result) {
     }
 
-    public static void startProfile(short num, VoidCallback callback) {
+    public static boolean startProfile(short num, VoidCallback callback) {
+        if (INIT_NUM > 0)
+            return false;
         INIT_NUM = num;
         voidCallback = callback;
         new Timer().schedule(new TimerTask() {
@@ -47,15 +51,17 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                 if (INIT_NUM - init_num > 10) {
                     voidCallback.onFailure(null);
                     voidCallback = null;
+                    init_num = 0;
                 }
                 INIT_NUM = -1;
             }
         }, Plat.BuildConfig.INIT_TIMEOUT);
+        return true;
     }
 
-    static VoidCallback voidCallback;
-    static short INIT_NUM = -1;
-    static short init_num;
+    private static VoidCallback voidCallback;
+    private static short INIT_NUM = -1;
+    private static short init_num;
 
     private static void isComplete() {
         if (INIT_NUM <= 0)
@@ -65,6 +71,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             if (voidCallback != null)
                 voidCallback.onSuccess();
             voidCallback = null;
+            init_num = 0;
         }
     }
 

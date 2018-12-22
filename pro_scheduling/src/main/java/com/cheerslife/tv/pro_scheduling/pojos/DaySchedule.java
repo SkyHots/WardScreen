@@ -23,6 +23,12 @@ import java.util.TreeMap;
  * des:
  */
 public class DaySchedule {
+
+    public TreeMap<String, DaySchedule.BanCi> banCiTreeMap = Maps.newTreeMap();
+    public DaySchedule.BanCi smallBanCi = new BanCi();
+    public DaySchedule.BanCi bigBanCi = new BanCi();
+
+
     //班次
     public static class BanCi implements Initialization {
         public P_ScheduleType schedulingInfo;
@@ -45,11 +51,6 @@ public class DaySchedule {
             P_BedSort.sort(beds);
         }
     }
-
-
-    public TreeMap<String, DaySchedule.BanCi> banCiTreeMap = Maps.newTreeMap();
-    public DaySchedule.BanCi smallBanCi = new BanCi();
-    public DaySchedule.BanCi bigBanCi = new BanCi();
 
 
     public C_DaySchedule clone() {

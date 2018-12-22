@@ -15,6 +15,7 @@ import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.IDispose;
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.lib_common.Event;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AlarmUtils;
@@ -75,7 +76,7 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
     @Override
     public void init(Context cx, Object... params) {
         EventUtils.regist(this);
-        AlarmUtils.startPollingWithBroadcast(cx, DevicePollingReceiver.getIntent(getApplication()), 2000);
+        AlarmUtils.startPollingWithBroadcast(cx, DevicePollingReceiver.getIntent(getApplication()), Plat.BuildConfig.POLLING);
         if (LogLevel.LOG1)
             Log.i("polling", System.currentTimeMillis() + " start");
     }

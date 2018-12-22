@@ -1,10 +1,15 @@
 package com.cheerslife.lib_common.io.clouds;
 
 
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.widget.Toast;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.Callback;
+import com.cheerslife.interfaces.VoidCallback;
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
@@ -43,19 +48,27 @@ import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
 import com.cheerslife.plat.pojos.own.schedule.P_ScheduleType;
 import com.cheerslife.plat.pojos.own.schedule.P_SchedulingInfo;
 import com.cheerslife.services.AbsService;
+import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.JsonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
+import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
 
 import java.util.List;
 import java.util.Map;
 
 import io.realm.ImportFlag;
+import io.realm.Realm;
+import io.realm.RealmModel;
+import io.realm.RealmObject;
+import io.realm.RealmResults;
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
+import retrofit2.Response;
 
 /**
  * Author:rent
@@ -128,7 +141,11 @@ public class HttpRestCloudService extends AbsService {
                 }
                 if (LogLevel.LOG2)
                     VLog.i("/ColorConfig/FindColorConfigAll 开始插入数据快照 " + SystemClock.uptimeMillis());
+
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults P_ColorConfig = realm.where(P_ColorConfig.class).findAll();
+                    if (P_ColorConfig != null)
+                        P_ColorConfig.deleteAllFromRealm();
                     realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                 }, () -> {
                     if (LogLevel.LOG2)
@@ -152,6 +169,12 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     VLog.i("/NurseItem/FindNurseItem 开始插入数据快照 " + SystemClock.uptimeMillis());
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults P_NurseItem = realm.where(P_NurseItem.class).findAll();
+                    if (P_NurseItem != null)
+                        P_NurseItem.deleteAllFromRealm();
+                    RealmResults P_NurseItemSub = realm.where(P_NurseItemSub.class).findAll();
+                    if (P_NurseItemSub != null)
+                        P_NurseItemSub.deleteAllFromRealm();
 
                     for (P_NurseItem entry : list) {
                         entry.init(null);
@@ -187,7 +210,12 @@ public class HttpRestCloudService extends AbsService {
                 }
                 if (LogLevel.LOG2)
                     VLog.i("/NurseItem/FindNurseRecordByOfficeID 开始插入数据快照 " + SystemClock.uptimeMillis());
-                Plat.getRealm().executeTransactionAsync(realm -> realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET), () -> {
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults P_NurseItemRecord = realm.where(P_NurseItemRecord.class).findAll();
+                    if (P_NurseItemRecord != null)
+                        P_NurseItemRecord.deleteAllFromRealm();
+                    realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
                     if (LogLevel.LOG2)
                         VLog.i("/NurseItem/FindNurseRecordByOfficeID 成功插入完数据快照 " + SystemClock.uptimeMillis());
                 }, onError -> {
@@ -271,7 +299,10 @@ public class HttpRestCloudService extends AbsService {
                 }
                 if (LogLevel.LOG2)
                     VLog.i("/NurseItem/FindNursingDetailByOfficeID 开始插入数据快照 " + SystemClock.uptimeMillis());
-                Plat.getRealm().executeTransactionAsync(realm -> realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET), () -> {
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    delRealm(realm, P_NurseItemRecordDetail.class);
+                    realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
                     if (LogLevel.LOG2)
                         VLog.i("/NurseItem/FindNursingDetailByOfficeID 成功插入完数据快照 " + SystemClock.uptimeMillis());
                 }, onError -> {
@@ -295,7 +326,12 @@ public class HttpRestCloudService extends AbsService {
                 }
                 if (LogLevel.LOG2)
                     VLog.i("/ScreenBase/FindOfficeAll 开始插入数据快照 " + SystemClock.uptimeMillis());
-                Plat.getRealm().executeTransactionAsync(realm -> realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET), () -> {
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults P_Office = realm.where(P_Office.class).findAll();
+                    if (P_Office != null)
+                        P_Office.deleteAllFromRealm();
+                    realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }, () -> {
                     if (LogLevel.LOG2)
                         VLog.i("/ScreenBase/FindOfficeAll 成功插入完数据快照 " + SystemClock.uptimeMillis());
                 }, onError -> {
@@ -315,6 +351,9 @@ public class HttpRestCloudService extends AbsService {
             public void afterSuccess(RCRespone.BedInfoRes itemRes) {
                 // Helper.onSuccess(callback, itemRes.DATA);
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults P_Bed = realm.where(P_Bed.class).findAll();
+                    if (P_Bed != null)
+                        P_Bed.deleteAllFromRealm();
                     for (P_Bed bed : itemRes.DATA)
                         bed.init(null, (short) itemRes.DATA.indexOf(bed));
                     realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
@@ -342,10 +381,13 @@ public class HttpRestCloudService extends AbsService {
                     long time = 0;
                     if (LogLevel.LOG2)
                         time = SystemClock.uptimeMillis();
+
+                    RealmResults P_Patient = realm.where(P_Patient.class).findAll();
+                    if (P_Patient != null)
+                        P_Patient.deleteAllFromRealm();
                     for (P_Patient patient : itemRes.DATA) {
                         patient.init(null);
                     }
-
                     realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                     if (LogLevel.LOG2) {
                         time = SystemClock.uptimeMillis() - time;
@@ -374,6 +416,9 @@ public class HttpRestCloudService extends AbsService {
                     long time = 0;
                     if (LogLevel.LOG2)
                         time = SystemClock.uptimeMillis();
+                    RealmResults P_PatientEvent = realm.where(P_PatientEvent.class).findAll();
+                    if (P_PatientEvent != null)
+                        P_PatientEvent.deleteAllFromRealm();
                     for (P_PatientEvent event : itemRes.DATA) {
                         event.init(null, request.officeID);
                     }
@@ -406,6 +451,9 @@ public class HttpRestCloudService extends AbsService {
                     long time = 0;
                     if (LogLevel.LOG2)
                         time = SystemClock.uptimeMillis();
+                    RealmResults P_PatientCost = realm.where(P_PatientCost.class).findAll();
+                    if (P_PatientCost != null)
+                        P_PatientCost.deleteAllFromRealm();
                     for (P_PatientCost cost : itemRes.DATA) {
                         cost.init(null, request.officeID);
                     }
@@ -439,6 +487,7 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    delRealm(realm, P_NurseEdu.class);
                     for (P_NurseEdu edu : itemRes.DATA) {
                         edu.init(null);
                     }
@@ -470,10 +519,13 @@ public class HttpRestCloudService extends AbsService {
                 final long[] time = {0};
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
+                for (P_Doctor edu : itemRes.DATA) {
+                    edu.init(null);
+                }
                 Plat.getRealm().executeTransactionAsync(realm -> {
-                    for (P_Doctor edu : itemRes.DATA) {
-                        edu.init(null);
-                    }
+                    RealmResults P_Doctor = realm.where(P_Doctor.class).findAll();
+                    if (P_Doctor != null)
+                        P_Doctor.deleteAllFromRealm();
                     realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                 }, () -> {
                     if (LogLevel.LOG1)
@@ -498,13 +550,16 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void afterSuccess(RCRespone.NurseInfoRes itemRes) {
                 // Helper.onSuccess(callback, itemRes.DATA);
+                for (P_Nurse edu : itemRes.DATA) {
+                    edu.init(null);
+                }
                 final long[] time = {0};
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
-                    for (P_Nurse edu : itemRes.DATA) {
-                        edu.init(null);
-                    }
+                    RealmResults P_Nurse = realm.where(P_Nurse.class).findAll();
+                    if (P_Nurse != null)
+                        P_Nurse.deleteAllFromRealm();
                     realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                 }, () -> {
                     if (LogLevel.LOG1)
@@ -534,6 +589,13 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults P_UserGroup = realm.where(P_UserGroup.class).findAll();
+                    if (P_UserGroup != null)
+                        P_UserGroup.deleteAllFromRealm();
+                    RealmResults P_GroupMembers = realm.where(P_GroupMembers.class).findAll();
+                    if (P_GroupMembers != null)
+                        P_GroupMembers.deleteAllFromRealm();
+
                     for (P_UserGroup group : itemRes.DATA) {
                         group.init(null, request.currentDate);
                         P_UserGroup userGroup = realm.copyToRealmOrUpdate(group, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
@@ -574,6 +636,9 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults P_GroupBedRelation = realm.where(P_GroupBedRelation.class).findAll();
+                    if (P_GroupBedRelation != null)
+                        P_GroupBedRelation.deleteAllFromRealm();
                     for (P_GroupBedRelation group : itemRes.DATA) {
                         group.init(null);
                     }
@@ -608,11 +673,8 @@ public class HttpRestCloudService extends AbsService {
                 final long[] time = {0};
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
-                Plat.getRealm().executeTransaction(realm -> {
-                    Plat.getRealm().delete(P_NurseDocRelationBed.class);
-                });
                 Plat.getRealm().executeTransactionAsync(realm -> {
-
+                    delRealm(realm, P_NurseDocRelationBed.class);
                     for (P_NurseDocRelationBed ebd : itemRes.DATA) {
                         ebd.init(null);
                     }
@@ -663,7 +725,7 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
-                    realm.delete(P_DoctorDuty.class);
+                    delRealm(realm, P_DoctorDuty.class);
                     for (P_DoctorDuty doctorDuty : itemRes.DATA) {
                         doctorDuty.init(null);
                     }
@@ -695,7 +757,7 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
-                    realm.delete(P_BedExchange.class);
+                    delRealm(realm, P_BedExchange.class);
                     for (P_BedExchange exchange : itemRes.DATA) {
                         exchange.init(null);
                     }
@@ -726,7 +788,7 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
-                    realm.delete(P_Note.class);
+                    delRealm(realm, P_Note.class);
                     for (P_Note note : itemRes.DATA) {
                         note.init(null);
                     }
@@ -785,6 +847,7 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    delRealm(realm, P_ScheduleType.class);
                     for (P_ScheduleType scheduleType : itemRes.DATA) {
                         scheduleType.init(null);
                     }
@@ -822,10 +885,8 @@ public class HttpRestCloudService extends AbsService {
                     callback.onSuccess(itemRes.DATA);
                     return;
                 }
-                Plat.getRealm().executeTransaction(realm -> {
-                    Plat.getRealm().delete(P_SchedulingInfo.class);
-                });
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    delRealm(realm, P_SchedulingInfo.class);
                     for (P_SchedulingInfo schedulingInfo : itemRes.DATA) {
                         schedulingInfo.init(null, finalQueryDate);
                     }
@@ -856,6 +917,8 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    delRealm(realm, P_ResponsibilityGroup.class);
+                    delRealm(realm, P_ResponsibilityBedRelation.class);
                     for (P_ResponsibilityGroup group : itemRes.DATA) {
                         group.init(null);
                         P_ResponsibilityGroup userGroup = realm.copyToRealmOrUpdate(group, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
@@ -894,6 +957,7 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    delRealm(realm, P_BindPatient.class);
                     for (P_BindPatient patient : result.DATA) {
                         P_BindPatient bindPatient = realm.copyToRealmOrUpdate(patient, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                     }
@@ -913,6 +977,21 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+    public static void likeEduLesson(String eduId) {
+        Call<RCRespone.LikeEduLesson> call = iClouder.likeEduLesson(eduId);
+        call.enqueue(new retrofit2.Callback<RCRespone.LikeEduLesson>() {
+            @Override
+            public void onResponse(Call<RCRespone.LikeEduLesson> call, Response<RCRespone.LikeEduLesson> response) {
+                VLog.i("like " + eduId + " success");
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.LikeEduLesson> call, Throwable t) {
+                VLog.i("like " + eduId + " error");
+            }
+        });
+    }
+
     static public Call<RCRespone.NurseItemExeRecordInfoRes> getNurseItemExeRecordListByOfficeID(RCRequest request, Callback<List<P_NurseItemExeRecord>> callback) {
         Call<RCRespone.NurseItemExeRecordInfoRes> call = iClouder.GetNurseItemExeRecordListByOfficeID(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseItemExeRecordInfoRes>(callback) {
@@ -923,6 +1002,7 @@ public class HttpRestCloudService extends AbsService {
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
                 Plat.getRealm().executeTransactionAsync(realm -> {
+                    delRealm(realm, P_NurseItemExeRecord.class);
                     for (P_NurseItemExeRecord itemExeRecord : itemRes.DATA) {
                         itemExeRecord.init(null);
                     }
@@ -963,9 +1043,6 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void afterSuccess(RCRespone.PatientAllSignDetailRecordInfoRes itemRes) {
                 RCRespone.PatientAllSignDetailRecordInfoRes.Sub data = itemRes.DATA;
-                Plat.getRealm().executeTransaction(realm -> {
-                    Plat.getRealm().delete(P_PatientRecord.class);
-                });
                 final long[] time = {0};
                 if (LogLevel.LOG2)
                     time[0] = SystemClock.uptimeMillis();
@@ -989,5 +1066,77 @@ public class HttpRestCloudService extends AbsService {
             }
         });
         return call;
+    }
+
+    static <T extends RealmModel> void delRealm(Realm realm, Class<T> clazz) {
+        RealmResults<T> realmResults = realm.where(clazz).findAll();
+        if (realmResults != null)
+            realmResults.deleteAllFromRealm();
+    }
+
+    static int HTTP_REQUEST_TIMES = Integer.MIN_VALUE;//请求次数
+
+    public static class ModelHttp {
+        public static void refresh() {
+            boolean startProfile = RCRetrofitCallback.startProfile((short) 23, new VoidCallback() {
+                @Override
+                public void onSuccess() {
+                    if (LogLevel.LOG2)
+                        VLog.i(Plat.BuildConfig.INIT_TAG, "------》onSuccess 基础网络请求成功 onSuccess");
+                    if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE)
+                        EventUtils.postEvent(new Event.AppInitErrorEvent(true));
+                    HTTP_REQUEST_TIMES++;
+                }
+
+                @Override
+                public void onFailure(Throwable t) {
+                    if (LogLevel.LOG2)
+                        VLog.i(Plat.BuildConfig.INIT_TAG, "------》onFailure 基础网络请求失败 onFailure");
+                    if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE)
+                        EventUtils.postEvent(new Event.AppInitErrorEvent(false));
+                    HTTP_REQUEST_TIMES++;
+                }
+            });
+            if (LogLevel.LOG2)
+                VLog.i(Plat.BuildConfig.INIT_TAG, "------》 基础网络请求更新请求  " + startProfile);
+            if (!startProfile)
+                return;
+            RCRequest request = new RCRequest(Plat.OFFICEID);
+            HttpRestCloudService.GetConfigInfo(null);
+            HttpRestCloudService.findNurseItem(request, null);
+            HttpRestCloudService.findNurseRecordByOfficeID(request, null);
+            HttpRestCloudService.findDoctorAll(null);
+            HttpRestCloudService.findNurseByOffice(request, null);
+            HttpRestCloudService.findUserGroupByOfficeId(new RCRequest.NurseGroupRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
+                    null);
+            HttpRestCloudService.findGroupBedRelationByOfficeID(request, null);
+//        HttpRestCloudService.findNurseBedByOffice(request, null);
+            HttpRestCloudService.findOfficeAll(null);
+            HttpRestCloudService.findBedFileAll(request, null);
+            HttpRestCloudService.findPatients(request, null);
+            HttpRestCloudService.findAllPatientsEvent(request, null);
+            HttpRestCloudService.findPatientCost(request, null);
+            HttpRestCloudService.findAllEducation(request, null);
+            HttpRestCloudService.findAllDutyDoctor(request, null);
+            HttpRestCloudService.findTransBedRecordByToDay(request, null);
+            HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, "2018-12-01"),
+                    null);
+
+
+            HttpRestCloudService.findAllScheTypeByOfficeIDAllHaving(request, null);
+            HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(request, null, null);
+
+            HttpRestCloudService.findResponsibilityGroupByOfficeId(request, null);
+
+
+            HttpRestCloudService.findNurseBedByOffice(request.officeID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE), null);
+
+            HttpRestCloudService.findNursingDetailByOfficeID(request, null);
+            HttpRestCloudService.getNurseItemExeRecordListByOfficeID(request, null);
+
+            HttpRestCloudService.getAllBindInternetThingsPatient(request, null);
+        }
+
+
     }
 }

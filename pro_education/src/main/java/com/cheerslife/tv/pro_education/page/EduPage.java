@@ -89,29 +89,17 @@ public class EduPage extends HeadPage {
                     updateFiltData((TextView) view);
                 }
             }
-            hotEduFileItem.clear();
-            if (ites.size() > 0) {
-                for (int i = 0; i < ites.size(); i++) {
-                    if (hotEduFileItem.size() == 0) {
-                        hotEduFileItem.add(ites.get(i));
-                        continue;
-                    } else {
-                        int hotcount = hotEduFileItem.size();
-                        for (int j = 0; j < hotcount; j++) {
-                            if (hotEduFileItem.get(j).getBrowseTimes() <= ites.get(i).getBrowseTimes()) {
-                                if (!hotEduFileItem.contains(ites.get(i))) {
-                                    hotEduFileItem.add(j, ites.get(i));
-                                    if (hotEduFileItem.size() > 10) {
-                                        hotEduFileItem.remove(hotEduFileItem.size() - 1);
-                                    }
-                                    break;
-                                }
-                            }
-                        }
-                    }
+
+            if (recycleEduFileItem.size() > 0) {
+                if (recycleEduFileItem.size() <= 10) {
+                    hotEduFileItem = recycleEduFileItem;
+                } else {
+                    hotEduFileItem = recycleEduFileItem.subList(0, 9);
                 }
-                updateHotListView();
+            } else {
+                hotEduFileItem.clear();
             }
+            updateHotListView();
         });
 
 

@@ -21,7 +21,7 @@
                 android:layout_marginStart="5dp"
                 android:layout_marginEnd="15dp"
                 android:gravity="center"
-                android:textColor="@color/set_LockScreen_Text"
+                android:textColor="@color/libui_White"
                 android:textSize="25sp" />
 
             <TextView
@@ -31,7 +31,7 @@
                 android:layout_gravity="top"
                 android:layout_marginEnd="15dp"
                 android:gravity="center"
-                android:textColor="@color/set_LockScreen_Text"
+                android:textColor="@color/libui_White"
                 android:textSize="25sp" />
 
             <TextView
@@ -41,7 +41,7 @@
                 android:layout_gravity="top"
                 android:layout_marginEnd="15dp"
                 android:gravity="center"
-                android:textColor="@color/set_LockScreen_Text"
+                android:textColor="@color/libui_White"
                 android:textSize="25sp" />
 
             <TextView
@@ -50,7 +50,7 @@
                 android:layout_height="30dp"
                 android:layout_gravity="top"
                 android:gravity="center"
-                android:textColor="@color/set_LockScreen_Text"
+                android:textColor="@color/libui_White"
                 android:textSize="25sp" />
         </LinearLayout>
         <!--键盘-->

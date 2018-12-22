@@ -48,6 +48,18 @@ public class VLog {
         }
     }
 
+
+    public static void e(String msg, String log) {
+        if (isOpenI) {
+            StackTraceElement traceElement = ((new Exception()).getStackTrace())[1];
+            StringBuffer toStringBuffer = new StringBuffer("[").append(traceElement.getFileName())
+                    .append(" | ").append(traceElement.getLineNumber()).append(" | ")
+                    .append(traceElement.getMethodName()).append("()").append("]");
+            String TAG = toStringBuffer.toString();
+            Log.e(msg, TAG + log /* + _TIME_() */);
+        }
+    }
+
     public static void w(String log) {
         if (isOpenI) {
             StackTraceElement traceElement = ((new Exception()).getStackTrace())[1];

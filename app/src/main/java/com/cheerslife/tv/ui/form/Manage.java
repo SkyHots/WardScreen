@@ -11,13 +11,18 @@ import android.view.ViewStub;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.cheerslife.lib_common.Event;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.tv.R;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.third.EventUtils;
 import com.cheerslife.utils.third.QRCodeUtil;
 
+import java.util.Calendar;
 import java.util.List;
 
 import am.widget.wraplayout.WrapLayout;
@@ -284,6 +289,33 @@ public class Manage {
         Bitmap bitmap = QRCodeUtil.createQRCodeBitmap(qbscan, dtp(100), dtp(100));
         Log.i("20181219", bitmap.getAllocationByteCount() + "  " + bitmap.getByteCount());
         ((ImageView) activity.findViewById(R.id.welcome_qrcode)).setImageBitmap(bitmap);
+    }
+
+    static short Old_Minute = -1;
+
+    public static void doEvent(Event.DateTimeEvent event, long[] lastTimes) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(TimeUtils.getNowTime());
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        int minute = calendar.get(Calendar.MINUTE);
+        if (Old_Minute == -1)
+            Old_Minute = (short) minute;
+        if (minute != Old_Minute) {
+            Old_Minute = (short) minute;
+            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
+        }
+
+        int second = calendar.get(Calendar.SECOND);
+        if ((hour == 0 && minute == 0 && second <= 5)
+                || (hour == 12 && minute == 0 && second <= 5)) {
+            EventUtils.postEvent(new Event.ScreenLockEvent((short) 1));
+            return;
+        }
+        long time = TimeUtils.getNowTime();
+        if (time - lastTimes[0] > Plat.BuildConfig.SCREEN_LOCK) {
+            EventUtils.postEvent(new Event.ScreenLockEvent((short) 0));
+            lastTimes[0] = time;
+        }
     }
 
 

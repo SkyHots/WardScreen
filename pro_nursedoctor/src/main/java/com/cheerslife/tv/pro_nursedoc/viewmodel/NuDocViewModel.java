@@ -105,6 +105,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
             realmResults1 = Plat.getRealm().where(P_Nurse.class).equalTo("OfficeID", Plat.OFFICEID)
                     .equalTo("Position", "护士长").findAllAsync();
             realmResults1.addChangeListener(nurseList1 -> {
+                list.clear();
                 list.addAll(0, nurseList1);
                 postValue(list);
                 EventUtils.postEvent(new Event.AllNurseEvent(list));
@@ -112,6 +113,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
             realmResults2 = Plat.getRealm().where(P_Nurse.class).equalTo("OfficeID", Plat.OFFICEID)
                     .not().equalTo("Position", "护士长").findAllAsync();
             realmResults2.addChangeListener(nurseList1 -> {
+                list.clear();
                 list.addAll(nurseList1);
                 postValue(list);
                 EventUtils.postEvent(new Event.AllNurseEvent(list));

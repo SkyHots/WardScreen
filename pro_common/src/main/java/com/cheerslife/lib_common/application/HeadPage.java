@@ -87,7 +87,7 @@ abstract public class HeadPage extends BaseFragment {
         TextView textView1 = new TextView(mActivity);
         textView1.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
         textView1.setTextSize(15);
-        textView1.setText(Plat.OFFICENAME != null ? Plat.OFFICENAME : " ");
+        textView1.setText(Plat.HOSNAME != null ? Plat.HOSNAME : " ");
         setCenterFrame(textView1);
 
     }

@@ -72,6 +72,8 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     @JsonProperty
     private boolean Islunar;//是否阴历
     @JsonProperty
+    private String Post;//实习护士
+    @JsonProperty
     private Date RegistrationTime;//注册时间
     @JsonProperty
     private String WorkPhoto;//工作照片
@@ -139,6 +141,10 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
 
     public boolean isIslunar() {
         return Islunar;
+    }
+
+    public String getPost() {
+        return Post;
     }
 
     public Date getRegistrationTime() {

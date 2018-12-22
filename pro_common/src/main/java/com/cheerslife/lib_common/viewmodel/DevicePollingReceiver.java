@@ -47,7 +47,7 @@ public class DevicePollingReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= 19) {
             AlarmUtils.startPollingWithBroadcast(Plat.app,
                     DevicePollingReceiver.this.getIntent(Plat.app),
-                    2000 );
+                    Plat.BuildConfig.POLLING);
         }
     }
 

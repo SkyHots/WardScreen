@@ -31,7 +31,7 @@ public interface IRestService {
     /**
      *获取已存在的科室名称
      * */
-    @GET(api_iotCenter+"/Office/FindOfficeNames")
+    @GET(api_visualCenter+"/ScreenBase/FindOfficeAll")
     Call<RCRespone.OfficeNamesInfoRes> FindOfficeNames();
 
 
@@ -234,5 +234,8 @@ public interface IRestService {
     @GET(api_visualCenter + "/Patient/GetAllSignsDetailRecord")
     Call<RCRespone.PatientAllSignDetailRecordInfoRes> GetAllSignsDetailRecord(@Query("officeid") String officeid, @Query("inhosid") String inhosid
             , @Query("StartTime") String StartTime);
+
+    @GET(api_visualCenter + "/Education/ModifyNursingEducationByPraiseNumber")
+    Call<RCRespone.LikeEduLesson> likeEduLesson(@Query("Educationid") String educationId);
 
 }

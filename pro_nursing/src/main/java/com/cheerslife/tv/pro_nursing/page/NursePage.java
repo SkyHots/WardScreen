@@ -6,6 +6,8 @@ import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Rect;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.v4.view.PagerAdapter;
@@ -27,11 +29,13 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.LogLevel;
+import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.lib_common.view.MenuTabLayout;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
@@ -65,6 +69,7 @@ import java.util.TreeMap;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import io.realm.Realm;
+import io.realm.RealmObject;
 import io.realm.RealmResults;
 
 /**
@@ -130,7 +135,13 @@ public class NursePage extends HeadPage {
             updateFirstData();
             updateRecycle();
         });
+
         nurseItemViewModel.dutyDoctor.observe(this, p_doctorDuties -> {
+            if (p_doctorDuties == null)
+                VLog.e("2018121212", "dutyDoctor null");
+            else
+                VLog.e("2018121212", "dutyDoctor " + p_doctorDuties.size());
+
             mDutyDoc.clear();
             mDutyDoc.addAll(p_doctorDuties);
             updateDutyDoc();
@@ -165,6 +176,12 @@ public class NursePage extends HeadPage {
             docBaseAdapter = new BaseAdapter() {
                 @Override
                 public int getCount() {
+                    if (mDutyDoc.size() > 0) {
+                        VLog.e("2018121212", "mDutyDoc.size() " + mDutyDoc.size() + " " + RealmObject.isValid(mDutyDoc.get(0))
+                                + " " + RealmObject.isLoaded(mDutyDoc.get(0)) + " " + RealmObject.isManaged(mDutyDoc.get(0)));
+                        if (RealmObject.isValid(mDutyDoc.get(0)) == false)
+                            return 0;
+                    }
                     return mDutyDoc.size();
                 }
 
@@ -340,7 +357,7 @@ public class NursePage extends HeadPage {
             int rest = mNurseMainDataView.size() - important.size();
             if (rest > 0) {
                 for (int i = 0; i < Math.abs(rest); i++) {
-                    mNurseMainDataView.remove(i);
+                    mNurseMainDataView.remove(mNurseMainDataView.size() - 1);
                 }
             } else if (rest < 0) {
                 for (int i = 0; i < Math.abs(rest); i++) {
@@ -381,9 +398,12 @@ public class NursePage extends HeadPage {
         @Override
         public CharSequence getPageTitle(int position) {
             int pos = 0;
+
             for (P_NurseItem key : important.keySet()) {
-                if (pos == position)
+                if (pos == position) {
                     return key.getItemName();
+                }
+
                 pos++;
             }
             return "标题无";

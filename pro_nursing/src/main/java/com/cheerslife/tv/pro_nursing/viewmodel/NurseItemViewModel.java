@@ -6,6 +6,7 @@ import android.content.Context;
 import android.support.annotation.NonNull;
 
 import com.cheerslife.LogLevel;
+import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
@@ -50,6 +51,8 @@ import java.util.List;
 import javax.xml.transform.stream.StreamResult;
 
 import io.reactivex.Observable;
+import io.realm.OrderedCollectionChangeSet;
+import io.realm.OrderedRealmCollectionChangeListener;
 import io.realm.RealmChangeListener;
 import io.realm.RealmObject;
 import io.realm.RealmResults;
@@ -101,7 +104,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                     .sort("DisplayOrder", Sort.ASCENDING).findAllAsync();
             realmResults.addChangeListener(p_nurseItems -> {
                 nurseItems = new NurseItem();
-                if (p_nurseItems != null)
+                if (p_nurseItems != null && p_nurseItems.size() > 0) {
                     for (P_NurseItem item : p_nurseItems) {
                         if (item != null && StringUtils.isNotBlank(item.getItemType())) {
                             if ("体温提示".equals(item.getItemType())) {
@@ -128,6 +131,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                             }
                         }
                     }
+                }
                 postValue(nurseItems);
             });
 
@@ -233,7 +237,18 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         protected void onActive() {
             super.onActive();
             doctorDuties = Plat.getRealm().where(P_DoctorDuty.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
-            doctorDuties.addChangeListener(this::postValue);
+            doctorDuties.addChangeListener(new OrderedRealmCollectionChangeListener<RealmResults<P_DoctorDuty>>() {
+                @Override
+                public void onChange(RealmResults<P_DoctorDuty> p_doctorDuties, OrderedCollectionChangeSet changeSet) {
+                    VLog.e("2018121212", Plat.getRealm().isInTransaction() + "");
+                    if (p_doctorDuties == null)
+                        VLog.e("2018121212", "p_doctorDuties查询空");
+                    else {
+                        VLog.e("2018121212", "p_doctorDuties " + p_doctorDuties.size());
+                        postValue(p_doctorDuties);
+                    }
+                }
+            });
         }
 
         @Override

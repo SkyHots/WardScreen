@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+        <!--白班-->
+        <LinearLayout
+            android:layout_width="740dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="7.5dp"
+            android:layout_marginBottom="38dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="741dp"
+                android:layout_height="15dp"
+                android:layout_marginBottom="7dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="@string/sch_DaySch_BaiBan"
+                    android:textColor="@color/libui_text002"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginTop="1dp"
+                    android:text="@string/sch_DatSch_BaiBan_Time"
+                    android:textColor="@color/libui_text003"
+                    android:textSize="8sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="726dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="7dp">
+                <!--android:background="@drawable/sch_shape_view_day_radius"-->
+                <android.support.v7.widget.RecyclerView
+                    android:id="@+id/sch_baiban_recycler"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                </android.support.v7.widget.RecyclerView>
+
+            </LinearLayout>
+
+        </LinearLayout>
+        <!--夜班-->
+        <LinearLayout
+            android:layout_width="212dp"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="38dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="212dp"
+                android:layout_height="15dp"
+                android:layout_marginBottom="7dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:gravity="center"
+                    android:text="@string/sch_DaySch_YeBan"
+                    android:textColor="@color/libui_text002"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginTop="1dp"
+                    android:text="@string/sch_DatSch_YeBan_Time"
+                    android:textColor="@color/libui_text003"
+                    android:textSize="8sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="198dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="7dp"
+                android:orientation="horizontal">
+                <!--小夜-->
+                <LinearLayout
+                    android:layout_width="94.5dp"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/sch_shape_view_day_radius"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="5dp">
+                    <!--标题-->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/sch_shape_view_day_night_radius"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="7.5dp"
+                            android:gravity="center"
+                            android:text="@string/sch_DaySch_Small_Night"
+                            android:textColor="#ffffff"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="2dp"
+                            android:layout_marginTop="1dp"
+                            android:gravity="center"
+                            android:text="@string/sch_DaySch_Small_Night_Time"
+                            android:textColor="@color/sch_Day_Text205"
+                            android:textSize="7sp" />
+
+                        <View
+                            android:layout_width="wrap_content"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"></View>
+
+                        <com.cheerslife.ui.view.IconTextView
+                            android:id="@+id/sch_yeban_small_title_icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="7.5dp"
+                            android:gravity="center"
+                            android:tag="false"
+                            android:text="@string/sch_DaySch_Nurse_Group_Up_Icon"
+                            android:textColor="@color/sch_Day_Text205"
+                            android:textSize="7dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+                        <!--护士-->
+                        <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
+                            android:id="@+id/sch_yeban_small"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginStart="2.5dp"
+                            android:layout_marginEnd="2.5dp"
+                            android:layout_marginBottom="5dp">
+
+                        </cn.wolfspider.autowraplinelayout.AutoWrapLineLayout>
+                        <!--床号-->
+                        <LinearLayout
+                            android:id="@+id/sch_yeban_small_rule"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+                            <!--分割线-->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:background="@color/libui_bg202"
+                                android:orientation="horizontal" />
+                            <!--床号-->
+                            <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
+                                android:id="@+id/sch_yeban_small_bed"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:padding="5dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </LinearLayout>
+                <!--大夜-->
+                <LinearLayout
+                    android:layout_width="94.5dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="7dp"
+                    android:background="@drawable/sch_shape_view_day_radius"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="5dp">
+                    <!--标题-->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/sch_shape_view_day_night_radius"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="7.5dp"
+                            android:gravity="center"
+                            android:text="@string/sch_DaySch_Big_Night"
+                            android:textColor="#ffffff"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="2dp"
+                            android:layout_marginTop="1dp"
+                            android:gravity="center"
+                            android:text="@string/sch_DatSch_big_Night_Time"
+                            android:textColor="@color/sch_Day_Text205"
+                            android:textSize="7sp" />
+
+                        <View
+                            android:layout_width="wrap_content"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"></View>
+
+                        <com.cheerslife.ui.view.IconTextView
+                            android:id="@+id/sch_yeban_big_title_icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="7.5dp"
+                            android:gravity="center"
+                            android:tag="false"
+                            android:text="@string/sch_DaySch_Nurse_Group_Up_Icon"
+                            android:textColor="@color/sch_Day_Text205"
+                            android:textSize="7dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
+                        <!--护士-->
+                        <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
+                            android:id="@+id/sch_yeban_big"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginStart="2.5dp"
+                            android:layout_marginEnd="2.5dp"
+                            android:layout_marginBottom="5dp">
+
+                        </cn.wolfspider.autowraplinelayout.AutoWrapLineLayout>
+                        <!--床号-->
+                        <LinearLayout
+                            android:id="@+id/sch_yeban_big_rule"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+                            <!--分割线-->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:background="@color/libui_bg202"
+                                android:orientation="horizontal" />
+                            <!--床号-->
+                            <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
+                                android:id="@+id/sch_yeban_big_bed"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:padding="5dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!--时间筛选-->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_gravity="bottom"
+        android:background="#fff">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center">
+
+            <LinearLayout
+                android:id="@+id/sch_DaySch_LastDay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/libcom_home_filter"
+                android:paddingStart="7.5dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="7.5dp"
+                android:paddingBottom="5dp">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:text="@string/sch_Bottom_Time_Last_Icon"
+                    android:textColor="@color/libui_102"
+                    android:textSize="8sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sch_Bottom_Time_LastDay"
+                    android:textColor="@color/libui_102"
+                    android:textSize="8sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/sch_DaySch_Date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginStart="7.5dp"
+                android:text="2018-4-3"
+                android:textColor="@color/libui_text002"
+                android:textSize="8sp" />
+
+            <TextView
+                android:id="@+id/sch_DaySch_Week"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginStart="7.5dp"
+                android:text="(星期二)"
+                android:textColor="@color/libui_text002"
+                android:textSize="8sp" />
+
+            <LinearLayout
+                android:id="@+id/sch_DaySch_NextDay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7.5dp"
+                android:background="@drawable/libcom_home_filter"
+                android:paddingStart="7.5dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="7.5dp"
+                android:paddingBottom="5dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sch_Bottom_Time_NextDay"
+                    android:textColor="@color/libui_102"
+                    android:textSize="8sp" />
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="@string/sch_Bottom_Time_Next_Icon"
+                    android:textColor="@color/libui_102"
+                    android:textSize="8sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/sch_DaySch_NowDay"
+                android:layout_width="wrap_content"
+                android:layout_height="14dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="7.5dp"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="今天"
+                android:textColor="@color/libui_102"
+                android:textSize="8sp" />
+
+            <TextView
+                android:visibility="gone"
+                android:layout_width="wrap_content"
+                android:layout_height="14dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="7.5dp"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="一周排班"
+                android:textColor="@color/libui_102"
+                android:textSize="8sp" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

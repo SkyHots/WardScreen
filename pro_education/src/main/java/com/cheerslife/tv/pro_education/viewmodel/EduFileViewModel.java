@@ -73,9 +73,6 @@ public class EduFileViewModel extends AbsAndroidViewModel {
                     postValue(Lists.newArrayList());
                 } else {
                     List<EducationItem> list = Lists.newArrayList();
-                    long time = 0;
-                    if (LogLevel.LOG2)
-                        time = SystemClock.uptimeMillis();
                     for (P_NurseEdu edu : p_nurseEdus) {
                         EducationItem item = new EducationItem();
                         item.edu = edu;
@@ -87,8 +84,6 @@ public class EduFileViewModel extends AbsAndroidViewModel {
                         }
                         list.add(item);
                     }
-                    if (LogLevel.LOG2)
-                        VLog.i(TAG, "数据库查询时间 " + (SystemClock.uptimeMillis() - time));
                     postValue(list);
                 }
             });

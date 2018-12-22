@@ -34,7 +34,9 @@ public abstract class Plat extends RootPlat {
 
     public static class BuildConfig {
         public static String INIT_TAG = "init_tag";//启动tag标志
-        public static int INIT_TIMEOUT = 40 * 1000;//启动超时 40s
+        public static int INIT_TIMEOUT = 30 * 1000;//启动超时 40s
+        public static int SCREEN_LOCK = 3 * 60 * 1000;//锁屏时间30分钟
+        public static short POLLING = 2 * 1000;//2秒心跳
     }
 
     static public void init(Application app) {

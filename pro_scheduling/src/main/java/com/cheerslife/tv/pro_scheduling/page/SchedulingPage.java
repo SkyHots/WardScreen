@@ -1,20 +1,490 @@
 package com.cheerslife.tv.pro_scheduling.page;
 
 import android.arch.lifecycle.ViewModelProviders;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.Icon;
+import android.support.annotation.NonNull;
+import android.support.v7.widget.DividerItemDecoration;
+import android.support.v7.widget.GridLayoutManager;
+import android.support.v7.widget.RecyclerView;
+import android.support.v7.widget.StaggeredGridLayoutManager;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.GridLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
+import com.cheerslife.lib_common.R2;
+import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.lib_common.view.RoundImageView;
+import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
+import com.cheerslife.plat.pojos.own.P_Nurse;
+import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_scheduling.R;
+import com.cheerslife.tv.pro_scheduling.SchedulePageKey;
+import com.cheerslife.tv.pro_scheduling.pojos.DaySchedule;
 import com.cheerslife.tv.pro_scheduling.viewmodel.ScheduleViewModel;
+import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.api.TimeUtils;
+import com.google.common.collect.Lists;
+
+import org.w3c.dom.Entity;
+import org.w3c.dom.Text;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+
+import butterknife.BindView;
+import cn.wolfspider.autowraplinelayout.AutoWrapLineLayout;
 
 public class SchedulingPage extends HeadPage {
+
     @Override
-    protected void initWidget() {
-        ScheduleViewModel viewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
-        viewModel.getDayLiveData(null);
+    public void onDestroyView() {
+        super.onDestroyView();
+        ScheduleViewModel scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
+        if (scheduleViewModel != null) {
+            scheduleViewModel.getDayLiveData(null).removeObservers(this);
+        }
     }
 
     @Override
     protected int getLayoutId() {
-        return R.layout.sch_homepage;
+        return R.layout.sch_main_page;
+    }
+
+    int Day = 0;
+
+    @Override
+    protected void initWidget() {
+        initDefaultwidget();
+        TextView Date = (TextView) mRootView.findViewById(R.id.sch_DaySch_Date);
+        TextView Week = (TextView) mRootView.findViewById(R.id.sch_DaySch_Week);
+        Date.setText(TimeUtils.SDF_DATE.format(new Date()));
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+        Week.setText(TimeUtils.getWeek(calendar));
+        //前一天
+        LinearLayout LastDay = (LinearLayout) mRootView.findViewById(R.id.sch_DaySch_LastDay);
+        LastDay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Calendar calendar = Calendar.getInstance(); //得到日历
+                calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                int day = Day;
+                if (v.getTag() == null) {
+                    day--;
+                    calendar.add(Calendar.DAY_OF_MONTH, day); //设置为前一天
+                    Date time = calendar.getTime();
+                    Update(TimeUtils.SDF_DATE.format(time));
+                    Date.setText(TimeUtils.SDF_DATE.format(time));
+                    Week.setText(TimeUtils.getWeek(calendar));
+                    v.setTag(day);
+                } else {
+                    //day=Integer.parseInt(v.getTag().toString());
+                    day--;
+                    calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                    calendar.add(Calendar.DAY_OF_MONTH, day); //设置为前一天
+                    Date time = calendar.getTime();
+                    Update(TimeUtils.SDF_DATE.format(time));
+                    Date.setText(TimeUtils.SDF_DATE.format(time));
+                    Week.setText(TimeUtils.getWeek(calendar));
+                    v.setTag(day);
+                }
+                Day = day;
+            }
+        });
+        //后一天
+        LinearLayout NextDay = (LinearLayout) mRootView.findViewById(R.id.sch_DaySch_NextDay);
+        NextDay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Calendar calendar = Calendar.getInstance(); //得到日历
+                calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                int day = Day;
+                if (v.getTag() == null) {
+                    day++;
+                    calendar.add(Calendar.DAY_OF_MONTH, day); //设置为后一天
+                    Date time = calendar.getTime();
+                    Update(TimeUtils.SDF_DATE.format(time));
+                    Date.setText(TimeUtils.SDF_DATE.format(time));
+                    Week.setText(TimeUtils.getWeek(calendar));
+                    v.setTag(day);
+                } else {
+                    //day=Integer.parseInt(v.getTag().toString());
+                    day++;
+                    calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                    calendar.add(Calendar.DAY_OF_MONTH, day); //设置为后一天
+                    Date time = calendar.getTime();
+                    Update(TimeUtils.SDF_DATE.format(time));
+                    Date.setText(TimeUtils.SDF_DATE.format(time));
+                    Week.setText(TimeUtils.getWeek(calendar));
+                    v.setTag(day);
+                }
+                Day = day;
+            }
+        });
+        //今天
+        TextView NowDay = (TextView) mRootView.findViewById(R.id.sch_DaySch_NowDay);
+        NowDay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTime(new Date(TimeUtils.getNowTime()));
+                NextDay.setTag(null);
+                LastDay.setTag(null);
+                Date.setText(TimeUtils.SDF_DATE.format(new Date()));
+                Week.setText(TimeUtils.getWeek(calendar));
+                Day = 0;
+                Update(null);
+            }
+        });
+        Update(null);
+    }
+
+    private void Update(@NonNull String date) {
+        ScheduleViewModel scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
+
+        scheduleViewModel.getDayLiveData(date).observe(this, dayscheduling -> {
+            daySchedules = dayscheduling;
+            daySchedulesDayBanList.clear();
+            daySchedulesDayBanList.addAll(new LinkedList<>(daySchedules.banCiTreeMap.values()));
+            updatelayout();
+        });
+    }
+
+    LinkedList<DaySchedule.BanCi> daySchedulesDayBanList = Lists.newLinkedList();
+
+    DaySchedule daySchedules;
+
+    RecycleItemAdapter recycleItemAdapter;
+
+    private void updatelayout() {
+//        白班
+        if (daySchedules != null) {
+            RecyclerView recyclerView = (RecyclerView) mRootView.findViewById(R.id.sch_baiban_recycler);
+
+            if (recycleItemAdapter == null || recyclerView.getAdapter() == null) {
+                StaggeredGridLayoutManager recyclerViewLayoutManager =
+                        new StaggeredGridLayoutManager(4, StaggeredGridLayoutManager.VERTICAL);
+                recyclerViewLayoutManager.setGapStrategy(StaggeredGridLayoutManager.GAP_HANDLING_NONE);
+                recyclerView.setLayoutManager(recyclerViewLayoutManager);
+                recycleItemAdapter = new RecycleItemAdapter();
+                recyclerView.setAdapter(recycleItemAdapter);
+            } else {
+                recycleItemAdapter.notifyDataSetChanged();
+            }
+
+//        夜班-小夜
+            AutoWrapLineLayout smallBan = (AutoWrapLineLayout) mRootView.findViewById(R.id.sch_yeban_small);
+            if (smallBan.getChildCount() > 0) {
+                for (int i = smallBan.getChildCount() - 1; i >= 0; i--) {
+                    smallBan.removeViewAt(i);
+                }
+            }
+            for (P_Nurse nurse : daySchedules.smallBanCi.nurses) {
+                View view = FindView(R.layout.sch_group_nurse_info, null);
+                RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
+                Glide.with(SchedulingPage.this).load(nurse.getThumbnail())
+                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .into(nruseimage);
+                //是否是护士长
+                if (nurse.getPosition() != null) {
+                    IconTextView nurseposion = (IconTextView) view.findViewById(R.id.sch_group_nurse_head);
+                    nurseposion.setVisibility(nurse.getPosition().equals("护士长") ? View.VISIBLE : View.GONE);
+                }
+                //护士名
+                TextView nursename = (TextView) view.findViewById(R.id.sch_group_nurse_name);
+                nursename.setText(nurse.getName());
+
+                //是否是实习
+                if (nurse.getPost() != null) {
+                    TextView post = (TextView) view.findViewById(R.id.sch_group_nurse_statue);
+                    post.setVisibility(nurse.getPost().contains("实习") ? View.VISIBLE : View.GONE);
+                }
+                smallBan.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
+                smallBan.addView(view);
+            }
+
+            //床号
+            AutoWrapLineLayout smallbed = (AutoWrapLineLayout) mRootView.findViewById(R.id.sch_yeban_small_bed);
+            if (smallbed.getChildCount() > 0) {
+                for (int i = smallbed.getChildCount() - 1; i >= 0; i--) {
+                    smallbed.removeViewAt(i);
+                }
+            }
+            for (P_Bed bed : daySchedules.smallBanCi.beds) {
+                View view = FindView(R.layout.sch_group_nurse_bed, null);
+                TextView bedno = (TextView) view.findViewById(R.id.sch_group_bed_no);
+                bedno.setText(bed.getBedNo());
+                String color = bed.getPatientLevelColor();
+                if (StringUtils.isNullOrEmpty(color))
+                    bedno.setBackgroundColor(getResources().getColor(R.color.libui_102, null));
+                else
+                    bedno.setBackgroundColor(Color.parseColor(color));
+                smallbed.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
+                smallbed.addView(view);
+            }
+            IconTextView smalltitle = mRootView.findViewById(R.id.sch_yeban_small_title_icon);
+            smalltitle.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    IconTextView view = (IconTextView) v;
+                    LinearLayout rule = (LinearLayout) mRootView.findViewById(R.id.sch_yeban_small_rule);
+                    if (view.getTag().equals("false")) {
+                        rule.setVisibility(View.VISIBLE);
+                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Down_Icon));
+                        view.setTag("true");
+                    } else {
+                        rule.setVisibility(View.GONE);
+                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Up_Icon));
+                        view.setTag("false");
+                    }
+                }
+            });
+//        夜班-大夜
+            AutoWrapLineLayout bigBan = (AutoWrapLineLayout) mRootView.findViewById(R.id.sch_yeban_big);
+            if (bigBan.getChildCount() > 0) {
+                for (int i = bigBan.getChildCount() - 1; i >= 0; i--) {
+                    bigBan.removeViewAt(i);
+                }
+            }
+            for (P_Nurse nurse : daySchedules.bigBanCi.nurses) {
+                View view = FindView(R.layout.sch_group_nurse_info, null);
+                RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
+                Glide.with(SchedulingPage.this).load(nurse.getThumbnail())
+                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .into(nruseimage);
+                //是否是护士长
+                if (nurse.getPosition() != null) {
+                    IconTextView nurseposion = (IconTextView) view.findViewById(R.id.sch_group_nurse_head);
+                    nurseposion.setVisibility(nurse.getPosition().equals("护士长") ? View.VISIBLE : View.GONE);
+                }
+                //护士名
+                TextView nursename = (TextView) view.findViewById(R.id.sch_group_nurse_name);
+                nursename.setText(nurse.getName());
+
+                //是否是实习
+                if (nurse.getPost() != null) {
+                    TextView post = (TextView) view.findViewById(R.id.sch_group_nurse_statue);
+                    post.setVisibility(nurse.getPost().contains("实习") ? View.VISIBLE : View.GONE);
+                }
+                bigBan.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
+                bigBan.addView(view);
+            }
+
+            //床号
+            AutoWrapLineLayout bigbed = (AutoWrapLineLayout) mRootView.findViewById(R.id.sch_yeban_small_bed);
+            if (bigbed.getChildCount() > 0) {
+                for (int i = bigbed.getChildCount() - 1; i >= 0; i--) {
+                    bigbed.removeViewAt(i);
+                }
+            }
+            for (P_Bed bed : daySchedules.bigBanCi.beds) {
+                View view = FindView(R.layout.sch_group_nurse_bed, null);
+                TextView bedno = (TextView) view.findViewById(R.id.sch_group_bed_no);
+                bedno.setText(bed.getBedNo());
+                String color = bed.getPatientLevelColor();
+                if (StringUtils.isNullOrEmpty(color))
+                    bedno.setBackgroundColor(getResources().getColor(R.color.libui_102, null));
+                else
+                    bedno.setBackgroundColor(Color.parseColor(color));
+
+                smallbed.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
+                smallbed.addView(view);
+            }
+            IconTextView bigtitle = mRootView.findViewById(R.id.sch_yeban_big_title_icon);
+            bigtitle.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    IconTextView view = (IconTextView) v;
+                    LinearLayout rule = (LinearLayout) mRootView.findViewById(R.id.sch_yeban_big_rule);
+                    if (view.getTag().equals("false")) {
+                        rule.setVisibility(View.VISIBLE);
+                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Down_Icon));
+                        view.setTag("true");
+                    } else {
+                        rule.setVisibility(View.GONE);
+                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Up_Icon));
+                        view.setTag("false");
+                    }
+                }
+            });
+        }
+
+    }
+
+    //寻找控件
+    private View FindView(int id, @NonNull ViewGroup viewGroup) {
+        LayoutInflater layoutInflater = LayoutInflater.from(this.getContext());
+        if (viewGroup == null) {
+            return layoutInflater.inflate(id, null, false);
+        } else {
+            return layoutInflater.inflate(id, null);
+        }
+    }
+
+    //护士的数据适配器
+    class NurseInfoItemAdapter extends RecyclerView.Adapter {
+        LinkedList<P_Nurse> nursesInfo = Lists.newLinkedList();
+
+        public NurseInfoItemAdapter(List<P_Nurse> list) {
+            nursesInfo.clear();
+            nursesInfo.addAll(list);
+        }
+
+        class ViewHolder extends RecyclerView.ViewHolder {
+            RoundImageView sch_group_nurse_image;
+            IconTextView sch_group_nurse_head;
+            TextView sch_group_nurse_name, sch_group_nurse_statue;
+
+            public ViewHolder(@NonNull View itemView) {
+                super(itemView);
+                sch_group_nurse_image = itemView.findViewById(R.id.sch_group_nurse_image);
+                sch_group_nurse_head = itemView.findViewById(R.id.sch_group_nurse_head);
+                sch_group_nurse_name = itemView.findViewById(R.id.sch_group_nurse_name);
+                sch_group_nurse_statue = itemView.findViewById(R.id.sch_group_nurse_statue);
+            }
+        }
+
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
+            View view = LayoutInflater.from(viewGroup.getContext()).inflate(R.layout.sch_group_nurse_info, viewGroup, false);//FindView(R.layout.sch_group_nurse_info, viewGroup);
+            return new NurseInfoItemAdapter.ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
+            ViewHolder holder = (ViewHolder) viewHolder;
+
+            return;
+        }
+
+        @Override
+        public int getItemCount() {
+            return nursesInfo.size();
+        }
+    }
+
+    //护士分组的数据适配器
+    class RecycleItemAdapter extends RecyclerView.Adapter {
+        class ViewHolder extends RecyclerView.ViewHolder {
+            TextView sch_group_title;
+            IconTextView sch_group_title_icon;
+            LinearLayout sch_group_bed_rule;
+            AutoWrapLineLayout sch_group_nurse, sch_group_bed;
+
+            public ViewHolder(@NonNull View itemView) {
+                super(itemView);
+                sch_group_title = itemView.findViewById(R.id.sch_group_title);
+                sch_group_title_icon = itemView.findViewById(R.id.sch_group_title_icon);
+                sch_group_bed_rule = itemView.findViewById(R.id.sch_group_bed_rule);
+                sch_group_nurse = itemView.findViewById(R.id.sch_group_nurse);
+                sch_group_bed = itemView.findViewById(R.id.sch_group_bed);
+            }
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
+            View view = LayoutInflater.from(viewGroup.getContext()).inflate(R.layout.sch_nurse_scheding_group, viewGroup, false);
+            return new ViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
+            //daySchedulesDayBanList.get(i);
+            ViewHolder holder = (ViewHolder) viewHolder;
+            DaySchedule.BanCi daySchedule = daySchedulesDayBanList.get(i);
+
+//          班次名
+            holder.sch_group_title.setText(daySchedule.schedulingInfo.getScheName());
+            //清除数据
+            if (holder.sch_group_nurse != null && holder.sch_group_nurse.getChildCount() > 0) {
+                for (int j = holder.sch_group_nurse.getChildCount() - 1; j >= 0; j--) {
+                    holder.sch_group_nurse.removeViewAt(j);
+                }
+            }
+//          添加护士集合
+            for (P_Nurse nurse : daySchedule.nurses) {
+                View view = FindView(R.layout.sch_group_nurse_info, null);
+                RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
+                Glide.with(SchedulingPage.this).load(nurse.getThumbnail())
+                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .into(nruseimage);
+                //是否是护士长
+                if (nurse.getPosition() != null) {
+                    IconTextView nurseposion = (IconTextView) view.findViewById(R.id.sch_group_nurse_head);
+                    nurseposion.setVisibility(nurse.getPosition().equals("护士长") ? View.VISIBLE : View.GONE);
+                }
+                //护士名
+                TextView nursename = (TextView) view.findViewById(R.id.sch_group_nurse_name);
+                nursename.setText(nurse.getName());
+
+                //是否是实习
+                if (nurse.getPost() != null) {
+                    TextView post = (TextView) view.findViewById(R.id.sch_group_nurse_statue);
+                    post.setVisibility(nurse.getPost().contains("实习") ? View.VISIBLE : View.GONE);
+                }
+                holder.sch_group_nurse.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
+                holder.sch_group_nurse.addView(view);
+            }
+            //清除床号
+            if (holder.sch_group_bed.getChildCount() > 0) {
+                for (int j = holder.sch_group_bed.getChildCount() - 1; j >= 0; j--) {
+                    holder.sch_group_bed.removeViewAt(j);
+                }
+            }
+            for (P_Bed bed : daySchedule.beds) {
+                View view = FindView(R.layout.sch_group_nurse_bed, null);
+                TextView bedno = (TextView) view.findViewById(R.id.sch_group_bed_no);
+                bedno.setText(bed.getBedNo());
+                String color = bed.getPatientLevelColor();
+                if (StringUtils.isNullOrEmpty(color))
+                    bedno.setBackgroundColor(getResources().getColor(R.color.libui_102, null));
+                else
+                    bedno.setBackgroundColor(Color.parseColor(color));
+                holder.sch_group_bed.addView(view);
+            }
+
+            //是否显示床号
+            holder.sch_group_title_icon.setOnClickListener(new View.OnClickListener() {
+                //显示或隐藏床号
+                @Override
+                public void onClick(View v) {
+                    IconTextView view = (IconTextView) v;
+                    if (view.getTag().equals("true")) {
+                        holder.sch_group_bed_rule.setVisibility(View.GONE);
+                        view.setTag("false");
+                        view.setText(R.string.sch_DaySch_Nurse_Group_Up_Icon);
+                    } else {
+                        holder.sch_group_bed_rule.setVisibility(View.VISIBLE);
+                        view.setTag("true");
+                        view.setText(R.string.sch_DaySch_Nurse_Group_Down_Icon);
+                    }
+                }
+            });
+            return;
+        }
+
+        @Override
+        public int getItemCount() {
+            return daySchedulesDayBanList.size();
+        }
     }
 }

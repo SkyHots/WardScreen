@@ -1,6 +1,8 @@
 package com.cheerslife.tv.pro_education.page;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,6 +14,7 @@ import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.download.DownloadManager;
 import com.cheerslife.lib_common.download.OnDownloadListener;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.tv.pro_education.EduPageKey;
 import com.cheerslife.tv.pro_education.R;
@@ -67,11 +70,15 @@ public class EduPdfShowPage extends HeadPage {
     private String filePath;
     int pageIndex = 0;
 
+    EducationItem educationItem;
+    private Handler mHandler;
+
     public static final String EXTRA_FILE_PATH = "extra_file_path";
     public static final String EXTRA_PAGE_INDEX = "extra_page_index";
 
     @Override
     protected void initWidget() {
+        mHandler = new Handler();
         View rootView = getView();
         if (rootView != null) {
             rootView.setFocusable(true);
@@ -80,6 +87,7 @@ public class EduPdfShowPage extends HeadPage {
         initDefaultwidget();
         initView();
         initListener();
+
     }
 
     private void initView() {
@@ -89,24 +97,34 @@ public class EduPdfShowPage extends HeadPage {
             backToPre();
             return;
         }
-        EducationItem item = bundle.getParcelable("eduFileItem");
-        if (item == null) {
+        educationItem = bundle.getParcelable("eduFileItem");
+        if (educationItem == null) {
             Log.w(TAG, "initView: the EducationItem is null, back");
             backToPre();
             return;
         }
-        updateView(item);
+        updateView(educationItem);
     }
 
     private void updateView(EducationItem eduFileItem) {
+//        if (eduFileItem.edu == null || eduFileItem.doctor == null) {
+//            Log.w(TAG, "updateView: the data's edu or doctor is null");
+//            backToPre();
+//            return;
+//        }
+        if (eduFileItem.edu == null) {
+            Log.w(TAG, "updateView: the data's edu or doctor is null");
+            backToPre();
+            return;
+        }
         Glide.with(this).load("http://192.168.2.250:802" + eduFileItem.getFileImg())
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(officeShowFileImg);
         officeShowTitle.setText(eduFileItem.getTitle());
-        officeShowUploader.setText(getResources().getText(R.string.edu_uploader) + eduFileItem.getDocNmae());
-        officeShowClickRate.setText(getResources().getText(R.string.edu_clickrate) + String.valueOf(eduFileItem.edu.getBrowseTimes()));
-        officeShowDownRate.setText(getResources().getText(R.string.edu_downrate) + "0");
-        officeShowUploadTime.setText(getResources().getText(R.string.edu_uploader_time) + TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd"));
+        officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getDocNmae()));
+        officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_clickrate), String.valueOf(eduFileItem.edu.getBrowseTimes())));
+        officeShowDownRate.setText(String.format("%s0", getResources().getText(R.string.edu_downrate)));
+        officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
         DownloadManager.getInstance()
                 .download("http://192.168.2.250:802" + eduFileItem.getUrl(),
@@ -163,11 +181,26 @@ public class EduPdfShowPage extends HeadPage {
             bundle.putInt(EXTRA_PAGE_INDEX, pageIndex);
             UIService.getInstance().postPage(EduPageKey.EduPdfFullScreenPage, bundle);
         });
+        like.setOnClickListener(v -> likeLesson());
+        likeCount.setOnClickListener(v -> likeLesson());
+    }
+
+    private boolean isLiked = false;
+    private void likeLesson() {
+        if (isLiked) {
+            Log.w(TAG, "likeLesson: already had like this lesson.");
+            return;
+        }
+        isLiked = true;
+        HttpRestCloudService.likeEduLesson(educationItem.edu.getEducationID());
+        like.setIconColor(Color.RED);
+        likeCount.setTextColor(Color.RED);
+        likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));
     }
 
     private void backToPre() {
         if (getActivity() != null) {
-            getActivity().onBackPressed();
+            mHandler.post(() -> getActivity().onBackPressed());
         }
     }
 

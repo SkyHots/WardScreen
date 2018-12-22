@@ -1,7 +1,9 @@
 package com.cheerslife.tv.pro_education.page;
 
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,6 +14,7 @@ import android.widget.TextView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
@@ -56,8 +59,13 @@ public class EduVideoShowPage extends HeadPage {
     TextView likeCount;
     Unbinder unbinder;
 
+    EducationItem educationItem;
+
+    private Handler mHandler;
+
     @Override
     protected void initWidget() {
+        mHandler = new Handler();
         View rootView = getView();
         if (rootView != null) {
             rootView.setFocusable(true);
@@ -72,8 +80,10 @@ public class EduVideoShowPage extends HeadPage {
         fullScreen.setOnClickListener(v -> player.startWindowFullscreen());
         videoSeek.setOnSeekBarChangeListener(player);
         player.setOnProgressListener(progress -> {
-            videoPlayerTime.setText(player.getCurrentTimeText());
-            videoSeek.setProgress(progress);
+            if (player != null) {
+                videoPlayerTime.setText(player.getCurrentTimeText());
+                videoSeek.setProgress(progress);
+            }
         });
 
         playOrPause.setOnClickListener(v -> {
@@ -94,6 +104,22 @@ public class EduVideoShowPage extends HeadPage {
                     break;
             }
         });
+        like.setOnClickListener(v -> likeLesson());
+        likeCount.setOnClickListener(v -> likeLesson());
+    }
+
+    private boolean isLiked = false;
+
+    private void likeLesson() {
+        if (isLiked) {
+            Log.w(TAG, "likeLesson: already had like this lesson.");
+            return;
+        }
+        isLiked = true;
+        HttpRestCloudService.likeEduLesson(educationItem.edu.getEducationID());
+        like.setIconColor(Color.RED);
+        likeCount.setTextColor(Color.RED);
+        likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));
     }
 
     private void initView() {
@@ -103,13 +129,13 @@ public class EduVideoShowPage extends HeadPage {
             backToPre();
             return;
         }
-        EducationItem item = bundle.getParcelable("eduFileItem");
-        if (item == null) {
+        educationItem = bundle.getParcelable("eduFileItem");
+        if (educationItem == null) {
             Log.w(TAG, "initView: the EducationItem is null, back");
             backToPre();
             return;
         }
-        updateView(item);
+        updateView(educationItem);
         setSeekBarStyle();
     }
 
@@ -120,14 +146,24 @@ public class EduVideoShowPage extends HeadPage {
     }
 
     private void updateView(EducationItem eduFileItem) {
+//        if (eduFileItem.edu == null || eduFileItem.doctor == null) {
+//            Log.w(TAG, "updateView: the data's edu or doctor is null");
+//            backToPre();
+//            return;
+//        }
+        if (eduFileItem.edu == null) {
+            Log.w(TAG, "updateView: the data's edu or doctor is null");
+            backToPre();
+            return;
+        }
         Glide.with(this).load("http://192.168.2.250:802" + eduFileItem.getFileImg())
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(officeShowFileImg);
         officeShowTitle.setText(eduFileItem.getTitle());
-        officeShowUploader.setText(getResources().getText(R.string.edu_uploader) + eduFileItem.getDocNmae());
-        officeShowClickRate.setText(getResources().getText(R.string.edu_clickrate) + String.valueOf(eduFileItem.edu.getBrowseTimes()));
-        officeShowDownRate.setText(getResources().getText(R.string.edu_downrate) + "0");
-        officeShowUploadTime.setText(getResources().getText(R.string.edu_uploader_time) + TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd"));
+        officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getDocNmae()));
+        officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_clickrate), String.valueOf(eduFileItem.edu.getBrowseTimes())));
+        officeShowDownRate.setText(String.format("%s0", getResources().getText(R.string.edu_downrate)));
+        officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
 
         String url = "http://2449.vod.myqcloud.com/2449_22ca37a6ea9011e5acaaf51d105342e3.f20.mp4";
@@ -158,7 +194,7 @@ public class EduVideoShowPage extends HeadPage {
 
     private void backToPre() {
         if (getActivity() != null) {
-            getActivity().onBackPressed();
+            mHandler.post(() -> getActivity().onBackPressed());
         }
     }
 }

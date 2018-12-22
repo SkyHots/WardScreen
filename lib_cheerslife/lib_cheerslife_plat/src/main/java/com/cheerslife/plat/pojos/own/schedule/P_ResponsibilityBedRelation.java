@@ -28,7 +28,7 @@ public class P_ResponsibilityBedRelation implements RealmModel, Initialization, 
 
     @Override
     public void init(Context cx, Object... params) {
-        UUID = String.valueOf(ResponsibilityID + OfficeID + HISBedNo).hashCode();
+        UUID = String.valueOf(ResponsibilityID + OfficeID + HisBedNo).hashCode();
     }
 
     @JsonProperty
@@ -38,7 +38,7 @@ public class P_ResponsibilityBedRelation implements RealmModel, Initialization, 
     private String OfficeID;//科室编号
 
     @JsonProperty
-    private String HISBedNo;//床位号
+    private String HisBedNo;//床位号
 
     @LinkingObjects("BedRelationList")
     private final RealmResults<P_ResponsibilityGroup> group = null;
@@ -53,6 +53,6 @@ public class P_ResponsibilityBedRelation implements RealmModel, Initialization, 
     }
 
     public String getHISBedNo() {
-        return HISBedNo;
+        return HisBedNo;
     }
 }

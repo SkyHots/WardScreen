@@ -18,6 +18,7 @@ import android.widget.RelativeLayout;
 
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.R;
@@ -79,30 +80,16 @@ public class MainActivity extends BaseActivity {
 
     float[] XY = null;
 
-    long lastTimes;
+    long[] lastTimes=new long[1];
 
     @Subscribe()
     public void onEvent(Event.DateTimeEvent event) {
-        long time = TimeUtils.getNowTime();
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(time);
-        int hour = calendar.get(Calendar.HOUR_OF_DAY);
-        int minute = calendar.get(Calendar.MINUTE);
-        int second = calendar.get(Calendar.SECOND);
-        if ((hour == 0 && minute == 0 && second <= 5)
-                || (hour == 12 && minute == 0 && second <= 5)) {
-            EventUtils.postEvent(new Event.ScreenLockEvent((short) 1));
-            return;
-        }
-        if (TimeUtils.getNowTime() - lastTimes > 3 * 60 * 1000) {
-            EventUtils.postEvent(new Event.ScreenLockEvent((short) 0));
-        }
-
+        Manage.doEvent(event, lastTimes);
     }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        lastTimes = System.currentTimeMillis();
+        lastTimes[0] = System.currentTimeMillis();
         float x = event.getX();
         float y = event.getY();
 

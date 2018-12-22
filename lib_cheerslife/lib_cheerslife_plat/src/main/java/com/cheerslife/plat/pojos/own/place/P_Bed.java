@@ -86,9 +86,8 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
         return Order;
     }
 
-
     public P_Patient getPatient() {
-        P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNo", BedNo)
+        P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", BedNo)
                 .equalTo("OfficeID", Plat.OFFICEID).findFirst();
         return patient;
     }

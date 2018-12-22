@@ -151,7 +151,7 @@ public final class TimeUtils {
         return getWeek(now);
     }
 
-    private static String getWeek(Calendar calendar) {
+    public static String getWeek(Calendar calendar) {
         boolean isFirstSunday = (calendar.getFirstDayOfWeek() == Calendar.SUNDAY);
         int weekDay = calendar.get(Calendar.DAY_OF_WEEK);
         if (isFirstSunday) {

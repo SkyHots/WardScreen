@@ -220,4 +220,9 @@ public class RCRespone implements IJsonPojo {
     }
 
 
+    public static class LikeEduLesson extends RCRespone {
+        @JsonProperty
+        public int DATA;
+    }
+
 }

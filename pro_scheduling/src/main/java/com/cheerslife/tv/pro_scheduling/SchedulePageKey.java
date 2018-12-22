@@ -5,7 +5,7 @@ import com.cheerslife.ui.IPageKey;
 /**
  * Author:rent
  * date:2018/11/24
- * des:
+ * des:SchedulingPage
  */
 public interface SchedulePageKey extends IPageKey {
     String SchedulingPage = "SchedulingPage";

@@ -1,3 +1,23 @@
 <resources>
-    <string name="app_name">pro_scheduling</string>
+    <string name="sch_Bottom_Time_LastDay">前一天</string>
+    <string name="sch_Bottom_Time_NextDay">后一天</string>
+    <string name="sch_DaySch_BaiBan">白班</string>
+    <string name="sch_DatSch_BaiBan_Time">(8:00-16:00)</string>
+    <string name="sch_DaySch_YeBan">夜班</string>
+    <string name="sch_DatSch_YeBan_Time">(16:00-8:00)</string>
+    <string name="sch_DaySch_BaiBan_Nurse_Post">(实习)</string>
+
+    <string name="sch_DaySch_Small_Night">小夜</string>
+    <string name="sch_DaySch_Small_Night_Time">(16:00-24:00)</string>
+    <string name="sch_DaySch_Big_Night">大夜</string>
+    <string name="sch_DatSch_big_Night_Time">(0:00-8:00)</string>
+
+
+    <string name="sch_Bottom_Time_Last_Icon">\ue98e</string>
+    <string name="sch_Bottom_Time_Next_Icon">\ue98f</string>
+    <!--向上的箭头-->
+    <string name="sch_DaySch_Nurse_Group_Up_Icon">\ue96a</string>
+    <!--向下的箭头-->
+    <string name="sch_DaySch_Nurse_Group_Down_Icon">\ue969</string>
+    <string name="sch_DaySch_Nurse_Group_HeadNurse_Icon">\ue971</string>
 </resources>

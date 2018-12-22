@@ -65,7 +65,7 @@ public class Event {
 
     //锁屏屏保事件
     public static class ScreenLockEvent {
-        short lock = 0;//0 是30分钟锁屏  ，1   00:00点12：00点屏保事件
+        public short lock = 0;//0 是30分钟锁屏  ，1   00:00点12：00点屏保事件
 
         public ScreenLockEvent(short lock) {
             this.lock = lock;
