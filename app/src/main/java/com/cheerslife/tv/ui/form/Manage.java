@@ -302,7 +302,8 @@ public class Manage {
             Old_Minute = (short) minute;
         if (minute != Old_Minute) {
             Old_Minute = (short) minute;
-            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
+//            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
+            HttpRestCloudService.ModelHttp.refresh();
         }
 
         int second = calendar.get(Calendar.SECOND);

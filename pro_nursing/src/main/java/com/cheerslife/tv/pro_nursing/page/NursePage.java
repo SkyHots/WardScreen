@@ -135,7 +135,6 @@ public class NursePage extends HeadPage {
             updateFirstData();
             updateRecycle();
         });
-
         nurseItemViewModel.dutyDoctor.observe(this, p_doctorDuties -> {
             if (p_doctorDuties == null)
                 VLog.e("2018121212", "dutyDoctor null");
@@ -398,7 +397,6 @@ public class NursePage extends HeadPage {
         @Override
         public CharSequence getPageTitle(int position) {
             int pos = 0;
-
             for (P_NurseItem key : important.keySet()) {
                 if (pos == position) {
                     return key.getItemName();

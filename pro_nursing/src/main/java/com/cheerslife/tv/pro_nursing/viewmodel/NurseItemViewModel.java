@@ -240,13 +240,8 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
             doctorDuties.addChangeListener(new OrderedRealmCollectionChangeListener<RealmResults<P_DoctorDuty>>() {
                 @Override
                 public void onChange(RealmResults<P_DoctorDuty> p_doctorDuties, OrderedCollectionChangeSet changeSet) {
-                    VLog.e("2018121212", Plat.getRealm().isInTransaction() + "");
-                    if (p_doctorDuties == null)
-                        VLog.e("2018121212", "p_doctorDuties查询空");
-                    else {
-                        VLog.e("2018121212", "p_doctorDuties " + p_doctorDuties.size());
+                    if (p_doctorDuties != null)
                         postValue(p_doctorDuties);
-                    }
                 }
             });
         }

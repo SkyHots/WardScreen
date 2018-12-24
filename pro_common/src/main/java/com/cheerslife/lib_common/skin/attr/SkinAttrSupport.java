@@ -37,8 +37,8 @@ public class SkinAttrSupport {
                     if (LogLevel.LOG2)
                         VLog.e("attrName = " + attrName + "  attrValue = " + attrValue);
                 }
-                if (LogLevel.LOG2)
-                    VLog.e("entryName = " + entryName);
+//                if (LogLevel.LOG2)
+//                    VLog.e("entryName = " + entryName);
                 if (entryName.endsWith(SkinConfig.ATTR_PREFIX)) {
                     skinAttr = new SkinAttr(attrType, entryName);
                     skinAttrs.add(skinAttr);
