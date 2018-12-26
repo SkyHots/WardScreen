@@ -109,6 +109,8 @@ public class NurseMenuCustomLinear<E> extends MenuCustomLinear {
                                 for (int i = 0; i < layout.getChildCount(); i++) {
                                     ((IconTextView) layout.getChildAt(i)).setTextColor(getResources().getColor(R.color.libui_Black_7, null));
                                 }
+                                shorts[0] = 0;
+                                baseAdapter.notifyDataSetChanged();
                             }
                         }
                     }

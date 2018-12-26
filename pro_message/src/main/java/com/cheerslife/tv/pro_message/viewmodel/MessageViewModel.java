@@ -9,6 +9,7 @@ import android.util.Log;
 import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
 import com.cheerslife.lib_common.rabbit.SubscriberManager;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
+import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.message.P_IOTMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_NotifyMessagePojo;
@@ -56,12 +57,12 @@ public class MessageViewModel extends AbsAndroidViewModel {
 
     }
 
-    public MutableLiveData<RealmResults<P_NurseMessagePojo>> nurseMessageData = new MutableLiveData<RealmResults<P_NurseMessagePojo>>() {
+    public AbsMutableLiveData<RealmResults<P_NurseMessagePojo>> nurseMessageData = new AbsMutableLiveData<RealmResults<P_NurseMessagePojo>>() {
         @Override
         protected void onActive() {
             super.onActive();
             RealmResults<P_NurseMessagePojo> nurseMessagePojos = Plat.getRealm().where(P_NurseMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
-            setValue(nurseMessagePojos);
+            postValue(nurseMessagePojos);
             nurseMessagePojos.addChangeListener((pojos, changeSet) -> {
                 Log.d(TAG, "onActive: " + pojos.size());
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {

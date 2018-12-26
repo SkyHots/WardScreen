@@ -33,6 +33,7 @@ import com.cheerslife.plat.pojos.own.place.P_Office;
 import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
 import com.cheerslife.plat.pojos.own.schedule.P_ScheduleType;
 import com.cheerslife.plat.pojos.own.schedule.P_SchedulingInfo;
+import com.cheerslife.plat.pojos.own.schedule.P_WeekSchedule;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.collect.Lists;
@@ -223,6 +224,12 @@ public class RCRespone implements IJsonPojo {
     public static class LikeEduLesson extends RCRespone {
         @JsonProperty
         public int DATA;
+    }
+
+    public static class FindSchedulingRecordVMs extends RCRespone {
+
+        @JsonProperty
+        public List<P_WeekSchedule> DATA;
     }
 
 }

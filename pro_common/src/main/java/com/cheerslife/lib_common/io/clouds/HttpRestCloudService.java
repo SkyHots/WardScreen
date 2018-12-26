@@ -47,6 +47,7 @@ import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityBedRelation;
 import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
 import com.cheerslife.plat.pojos.own.schedule.P_ScheduleType;
 import com.cheerslife.plat.pojos.own.schedule.P_SchedulingInfo;
+import com.cheerslife.plat.pojos.own.schedule.P_WeekSchedule;
 import com.cheerslife.services.AbsService;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.JsonUtils;
@@ -66,9 +67,11 @@ import io.realm.RealmModel;
 import io.realm.RealmObject;
 import io.realm.RealmResults;
 import okhttp3.MediaType;
+import okhttp3.Request;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Response;
+import retrofit2.http.Query;
 
 /**
  * Author:rent
@@ -227,6 +230,20 @@ public class HttpRestCloudService extends AbsService {
                             VLog.i("/Patient/GetAllSignsDetailRecord 失败数据快照更新  " + onError.toString());
                     });
                 }
+            }
+        });
+        return call;
+    }
+
+    static public Call<RCRespone.FindSchedulingRecordVMs> FindSchedulingRecordVMs(short queryType, Callback<List<P_WeekSchedule>> callback) {
+        Call<RCRespone.FindSchedulingRecordVMs> call = iClouder.FindSchedulingRecordVMs(Plat.OFFICEID, queryType);
+        call.enqueue(new RCRetrofitCallback<RCRespone.FindSchedulingRecordVMs>(callback) {
+            @Override
+            public void afterSuccess(RCRespone.FindSchedulingRecordVMs itemRes, Realm r) {
+                if (itemRes.DATA != null) {
+                    callback.onSuccess(itemRes.DATA);
+                } else
+                    callback.onFailure(null);
             }
         });
         return call;
@@ -585,13 +602,40 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void afterSuccess(RCRespone.BedExchangeInfoRes itemRes, Realm realm) {
                 // Helper.onSuccess(callback, itemRes.DATA);
-                delRealm(realm, P_BedExchange.class);
-                for (P_BedExchange exchange : itemRes.DATA) {
-                    exchange.init(null);
+                if (realm == null) {
+                    realm = Plat.getRealm();
+                    realm.beginTransaction();
+                    delRealm(realm, P_BedExchange.class);
+                    for (P_BedExchange exchange : itemRes.DATA) {
+                        exchange.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    realm.commitTransaction();
+                } else {
+                    delRealm(realm, P_BedExchange.class);
+                    for (P_BedExchange exchange : itemRes.DATA) {
+                        exchange.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                 }
-                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
             }
         });
+        return call;
+    }
+
+    static public Call<RCRespone> InsertTransBedRecord(RCRequest.BedExchangeRequest request, Callback callback) throws Exception {
+        String string = JsonUtils.pojo2Json(request);
+//        RequestBody requestBody = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), string);
+        Call<RCRespone> call = iClouder.InsertTransBedRecord(request);
+        call.enqueue(new RCRetrofitCallback<>(callback));
+        return call;
+    }
+
+    static public Call<RCRespone> DeleteTransBedRecord(RCRequest.BedExchangeRequest request, Callback callback) throws Exception {
+        String string = JsonUtils.pojo2Json(request);
+        RequestBody requestBody = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), string);
+        Call<RCRespone> call = iClouder.DeleteTransBedRecord(requestBody);
+        call.enqueue(new RCRetrofitCallback<>(callback));
         return call;
     }
 
@@ -600,15 +644,42 @@ public class HttpRestCloudService extends AbsService {
         call.enqueue(new RCRetrofitCallback<RCRespone.NoteInfoRes>(callback) {
             @Override
             public void afterSuccess(RCRespone.NoteInfoRes itemRes, Realm realm) {
-                // Helper.onSuccess(callback, itemRes.DATA);
-                delRealm(realm, P_Note.class);
-                for (P_Note note : itemRes.DATA) {
-                    note.init(null);
+                if (realm == null) {
+                    realm = Plat.getRealm();
+                    realm.beginTransaction();
+                    delRealm(realm, P_Note.class);
+                    for (P_Note note : itemRes.DATA) {
+                        note.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    realm.commitTransaction();
+                } else {
+                    // Helper.onSuccess(callback, itemRes.DATA);
+                    delRealm(realm, P_Note.class);
+                    for (P_Note note : itemRes.DATA) {
+                        note.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                 }
-                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+
             }
         });
         return call;
+    }
+
+    static public Call<RCRespone> insertMemorandum(P_Note note, Callback callback) {
+        try {
+            String json = JsonUtils.pojo2Json(note);
+            RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
+            Call<RCRespone> call = iClouder.InsertMemorandum(body);
+            call.enqueue(new RCRetrofitCallback<>(callback));
+            return call;
+        } catch (Exception e) {
+            if (callback != null)
+                callback.onFailure(null);
+        } finally {
+            return null;
+        }
     }
 
     static public Call<RCRespone> updateMemorandum(P_Note note, Callback callback) {//?
@@ -619,7 +690,8 @@ public class HttpRestCloudService extends AbsService {
             call.enqueue(new RCRetrofitCallback<>(callback));
             return call;
         } catch (Exception e) {
-            e.printStackTrace();
+            if (callback != null)
+                callback.onFailure(null);
         } finally {
             return null;
         }
@@ -633,7 +705,8 @@ public class HttpRestCloudService extends AbsService {
             call.enqueue(new RCRetrofitCallback<>(callback));
             return call;
         } catch (Exception e) {
-            e.printStackTrace();
+            if (callback != null)
+                callback.onFailure(null);
         } finally {
             return null;
         }
@@ -802,7 +875,7 @@ public class HttpRestCloudService extends AbsService {
             HttpRestCloudService.findAllEducation(request, null);
             HttpRestCloudService.findAllDutyDoctor(request, null);
             HttpRestCloudService.findTransBedRecordByToDay(request, null);
-            HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, "2018-12-01"),
+            HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
                     null);
 
 

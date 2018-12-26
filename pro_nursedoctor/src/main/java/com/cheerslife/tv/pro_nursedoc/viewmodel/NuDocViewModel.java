@@ -118,6 +118,8 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                 postValue(list);
                 EventUtils.postEvent(new Event.AllNurseEvent(list));
             });
+
+
         }
 
         @Override

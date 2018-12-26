@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.support.annotation.NonNull;
 
+import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
@@ -46,9 +47,11 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     static ExecutorService singleThreadPool = Executors.newSingleThreadExecutor();
 
     /**
-     * RC码正确时的处理
+     * RC码正确时的处理 增加数据库支持
      */
     protected void afterSuccess(T result, Realm realm) {
+        if (callback != null)
+            callback.onSuccess(null);
     }
 
     public static boolean startProfile(short[] num, VoidCallback callback) {
@@ -58,7 +61,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
         voidCallback = callback;
         initRealm((short) num.length);
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            short s1=0, s2 = 0;
+            short s1 = 0, s2 = 0;
             try {
                 s1 = INIT_NUM.get();
                 s2 = init_num.get();
@@ -67,8 +70,8 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             if ((s1 - s2) > 10) {
                 voidCallback.onFailure(null);
                 voidCallback = null;
-                init_num.remove();
             }
+            init_num.remove();
             INIT_NUM.remove();
         }, Plat.BuildConfig.HTTP_TIMEOUT);
         return true;

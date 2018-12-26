@@ -1,5 +1,9 @@
 package com.cheerslife.lib_common.io.clouds.pojos;
 
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.other.P_BedExchange;
+import com.cheerslife.plat.pojos.own.other.P_Note;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Date;
@@ -12,9 +16,6 @@ import java.util.Date;
 public class RCRequest {
     @JsonProperty
     public String officeID;
-
-//    @JsonProperty
-//    private String Token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJMaWZlU2NyZWVuX0FkbWluXzAyNTciLCJqdGkiOiI0MDY3MDVkOC0wNzAyLTQ2OGItOGFkNS03MDhkMzhjY2Q5N2MiLCJpYXQiOjE1MzQ4NDUwNjIsIm5iZiI6MTUzNDg0MTQ2MiwiZXhwIjoxNTM0ODQ1MDYyLCJpc3MiOiJDaGVlcnNMaWZlIiwiYXVkIjoiTGlmZVNjcmVlbiJ9.JeB3BkHI5woDMQcO3mt-Av988sZKkICnHDaXhxPfMH4";
 
     public RCRequest(String officeID) {
         this.officeID = officeID;
@@ -57,7 +58,7 @@ public class RCRequest {
         }
     }
 
-    public static class NoteRequest extends RCRequest{
+    public static class NoteRequest extends RCRequest {
         @JsonProperty
         public String time;
 
@@ -67,4 +68,59 @@ public class RCRequest {
         }
     }
 
+    public static class BedExchangeRequest extends RCRequest {
+        @JsonProperty
+        public String TranID;
+        @JsonProperty
+        private String InHosID;
+        @JsonProperty
+        private short InHosTimes;
+        @JsonProperty
+        private String OldBedID;
+        @JsonProperty
+        private String NewBedID;
+        @JsonProperty
+        private short TranStatus;
+        @JsonProperty
+        private String Commentary;
+        @JsonProperty
+        private String PatientName;
+        @JsonProperty
+        private String ToOfficeID;
+        @JsonProperty
+        private String FormOfficeID;
+
+        public BedExchangeRequest(String oldId, String newId) {
+            super(Plat.OFFICEID);
+            this.OldBedID = oldId;
+            this.NewBedID = newId;
+        }
+
+        public BedExchangeRequest(String TranID) {
+            super(Plat.OFFICEID);
+            this.TranID = TranID;
+            this.InHosID = Plat.OFFICEID;
+        }
+
+        public void setDate(P_BedExchange exchange) {
+            TranID = exchange.getTranID();
+            InHosID = exchange.getInHosID();
+            InHosTimes = exchange.getInHosTimes();
+            TranStatus = exchange.getTranStatus();
+            Commentary = exchange.getCommentary();
+            PatientName = exchange.getPatientName();
+            ToOfficeID = exchange.getToOfficeID();
+            FormOfficeID = exchange.getFormOfficeID();
+        }
+
+    }
+
+    public static class P_NoteRequest extends RCRequest {
+        public P_Note pNote;
+
+        public P_NoteRequest(P_Note note) {
+            super(Plat.OFFICEID);
+            this.pNote = note;
+        }
+    }
 }

@@ -1,5 +1,6 @@
 package com.cheerslife.lib_common.io.clouds;
 
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 
 import io.reactivex.Observable;
@@ -8,6 +9,7 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.HTTP;
+import retrofit2.http.Headers;
 import retrofit2.http.PUT;
 import retrofit2.http.Query;
 
@@ -21,7 +23,6 @@ public interface IRestService {
     String api_iotCenter = "/api/centerManager";
 
 
-
     /**
      * 获取医院信息名称
      */
@@ -29,9 +30,9 @@ public interface IRestService {
     Call<RCRespone.HospitalNameInfoRes> GetHospitalName();
 
     /**
-     *获取已存在的科室名称
-     * */
-    @GET(api_visualCenter+"/ScreenBase/FindOfficeAll")
+     * 获取已存在的科室名称
+     */
+    @GET(api_visualCenter + "/ScreenBase/FindOfficeAll")
     Call<RCRespone.OfficeNamesInfoRes> FindOfficeNames();
 
 
@@ -167,11 +168,27 @@ public interface IRestService {
     Call<RCRespone.BedExchangeInfoRes> FindTransBedRecordByToDay(@Query("OfficeID") String officeID);
 
     /**
+     * 转床增加接口
+     **/
+    @Headers({"Content-Type: application/json"})
+    @PUT(api_visualCenter + "/TransBed/InsertTransBedRecord")
+    Call<RCRespone> InsertTransBedRecord(@Body RCRequest.BedExchangeRequest requestBody);
+
+    @Headers({"Content-Type: application/json"})
+    @HTTP(method = "DELETE",path = api_visualCenter + "/TransBed/DeleteTransBedRecord",hasBody = true)
+    Call<RCRespone> DeleteTransBedRecord(@Body RequestBody requestBody);
+
+    /**
      * 获取便签信息
      */
     @GET(api_visualCenter + "/Memorandum/FindMemorandumByTime")
     Call<RCRespone.NoteInfoRes> FindMemorandumByTime(@Query("OfficeID") String officeID, @Query("time") String time);
 
+    /**
+     * 新增便签信息
+     */
+    @GET(api_visualCenter + "/Memorandum/InsertMemorandum")
+    Call<RCRespone> InsertMemorandum(@Body RequestBody requestBody);
 
     /**
      * 更新便签信息
@@ -237,5 +254,12 @@ public interface IRestService {
 
     @GET(api_visualCenter + "/Education/ModifyNursingEducationByPraiseNumber")
     Call<RCRespone.LikeEduLesson> likeEduLesson(@Query("Educationid") String educationId);
+
+
+    /**
+     * 获取周排班
+     */
+    @GET(api_visualCenter + "/OrderClass/FindSchedulingRecordVMs")
+    Call<RCRespone.FindSchedulingRecordVMs> FindSchedulingRecordVMs(@Query("officeId") String officeid, @Query("queryType") short queryType);
 
 }

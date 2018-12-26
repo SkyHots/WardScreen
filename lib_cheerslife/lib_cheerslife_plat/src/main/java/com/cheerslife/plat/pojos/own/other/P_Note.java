@@ -51,7 +51,7 @@ public class P_Note implements RealmModel, Initialization, IJsonPojo, Serializab
 
 
     public String getMemoID() {
-        return MemoID;
+        return MemoID != null ? MemoID : "";
     }
 
     public String getMemoType() {
@@ -77,4 +77,9 @@ public class P_Note implements RealmModel, Initialization, IJsonPojo, Serializab
     public Date getEndTime() {
         return EndTime;
     }
+
+    public void setOfficeID(String officeID) {
+        OfficeID = officeID;
+    }
+
 }

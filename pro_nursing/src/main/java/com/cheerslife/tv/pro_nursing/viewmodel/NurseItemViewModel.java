@@ -8,6 +8,7 @@ import android.support.annotation.NonNull;
 import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
@@ -106,7 +107,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 nurseItems = new NurseItem();
                 if (p_nurseItems != null && p_nurseItems.size() > 0) {
                     for (P_NurseItem item : p_nurseItems) {
-                        if (item != null && StringUtils.isNotBlank(item.getItemType())) {
+                        if (item != null && item.getPeriodItems() != null && item.getPeriodItems().size() > 0 && StringUtils.isNotBlank(item.getItemType())) {
                             if ("体温提示".equals(item.getItemType())) {
                                 LinkedList<NurseItem.NurseItemInterface> list = Lists.newLinkedList();
                                 nurseItems.important_data.put(item, list);
@@ -291,6 +292,36 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         }
     };
 
+    public void addBed(String oldBed, String newBed, com.cheerslife.interfaces.Callback callback) {
+        RCRequest.BedExchangeRequest request = new RCRequest.BedExchangeRequest(oldBed, newBed);
+        try {
+            HttpRestCloudService.InsertTransBedRecord(request, callback);
+        } catch (Exception e) {
+            callback.onFailure(null);
+        }
+    }
+
+    public void addBed(P_BedExchange exchange, String oldBed, String newBed, com.cheerslife.interfaces.Callback callback) {
+
+        RCRequest.BedExchangeRequest request = new RCRequest.BedExchangeRequest(oldBed, newBed);
+        request.setDate(exchange);
+        request.officeID = Plat.OFFICEID;
+        try {
+            HttpRestCloudService.InsertTransBedRecord(request, callback);
+        } catch (Exception e) {
+            callback.onFailure(null);
+        }
+    }
+
+    public void delBed(String tranId, com.cheerslife.interfaces.Callback callback) {
+        RCRequest.BedExchangeRequest request = new RCRequest.BedExchangeRequest(tranId);
+        try {
+            HttpRestCloudService.DeleteTransBedRecord(request, callback);
+        } catch (Exception e) {
+            callback.onFailure(null);
+        }
+    }
+
 
     /**
      * 便签
@@ -312,5 +343,17 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 p_notes.removeAllChangeListeners();
         }
     };
+
+    public void addNote(String content, com.cheerslife.interfaces.Callback callback) {
+        P_Note note = new P_Note();
+        note.setOfficeID(Plat.OFFICEID);
+            HttpRestCloudService.insertMemorandum(note, callback);
+    }
+
+
+    public void updateNote(String entityId, com.cheerslife.interfaces.Callback callback) {
+            HttpRestCloudService.deleteMemorandum(entityId, callback);
+    }
+
 
 }
