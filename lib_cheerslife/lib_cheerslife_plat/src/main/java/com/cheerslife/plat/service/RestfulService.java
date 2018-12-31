@@ -12,6 +12,7 @@ import com.cheerslife.utils.api.PreferenceUtils;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 
 import java.io.IOException;
 import java.net.CookieHandler;
@@ -20,6 +21,7 @@ import java.net.CookiePolicy;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLContext;
@@ -38,7 +40,7 @@ import retrofit2.converter.jackson.JacksonConverterFactory;
  * des:
  */
 public class RestfulService extends AbsService {
-    String TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJMaWZlU2NyZWVuX0FkbWluXzAyNTciLCJqdGkiOiI0MDY3MDVkOC0wNzAyLTQ2OGItOGFkNS03MDhkMzhjY2Q5N2MiLCJpYXQiOjE1MzQ4NDUwNjIsIm5iZiI6MTUzNDg0MTQ2MiwiZXhwIjoxNTM0ODQ1MDYyLCJpc3MiOiJDaGVlcnNMaWZlIiwiYXVkIjoiTGlmZVNjcmVlbiJ9.JeB3BkHI5woDMQcO3mt-Av988sZKkICnHDaXhxPfMH4";
+    public String TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJMaWZlU2NyZWVuX0FkbWluXzAyNTciLCJqdGkiOiI0MDY3MDVkOC0wNzAyLTQ2OGItOGFkNS03MDhkMzhjY2Q5N2MiLCJpYXQiOjE1MzQ4NDUwNjIsIm5iZiI6MTUzNDg0MTQ2MiwiZXhwIjoxNTM0ODQ1MDYyLCJpc3MiOiJDaGVlcnNMaWZlIiwiYXVkIjoiTGlmZVNjcmVlbiJ9.JeB3BkHI5woDMQcO3mt-Av988sZKkICnHDaXhxPfMH4";
 
     static private RestfulService instance = new RestfulService();
 
@@ -50,6 +52,7 @@ public class RestfulService extends AbsService {
     public final static int CONNECT_TIMEOUT = 10;
     public final static int READ_TIMEOUT = 10;
     public final static int WRITE_TIMEOUT = 10;
+    public static Map<String, Boolean> Init_Request_Url = Maps.newConcurrentMap();
 
     private RestfulService() {
         HttpLoggingInterceptor loggingInterceptor = new HttpLoggingInterceptor();
@@ -62,9 +65,14 @@ public class RestfulService extends AbsService {
                 .writeTimeout(CONNECT_TIMEOUT, TimeUnit.SECONDS)
                 .addInterceptor(chain -> {
                     Request original = chain.request();
-                    Request request=original.newBuilder().addHeader("Token", TOKEN)
-                            .addHeader("accept","application/json")
+                    Request request = original.newBuilder().addHeader("Token", TOKEN)
+                            .addHeader("accept", "application/json")
                             .build();
+                    if (Init_Request_Url.containsKey("isALL") && !Init_Request_Url.get("isALL")) {
+                        if (LogLevel.LOG2)
+                            VLog.i("20181224", request.url().toString() + "++++++++++++++");
+                        Init_Request_Url.put(request.url().toString(), false);
+                    }
                     return chain.proceed(request);
                 })
                 .addInterceptor(loggingInterceptor);

@@ -21,6 +21,7 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
+import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
@@ -41,13 +42,16 @@ import com.cheerslife.utils.JsonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.ResourcesUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.xml.transform.stream.StreamResult;
 
@@ -102,12 +106,15 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         protected void onActive() {
             super.onActive();
             realmResults = Plat.getRealm().where(P_NurseItem.class).equalTo("OfficeID", Plat.OFFICEID)
+                    .equalTo("isNew", true)
                     .sort("DisplayOrder", Sort.ASCENDING).findAllAsync();
             realmResults.addChangeListener(p_nurseItems -> {
                 nurseItems = new NurseItem();
                 if (p_nurseItems != null && p_nurseItems.size() > 0) {
                     for (P_NurseItem item : p_nurseItems) {
-                        if (item != null && item.getPeriodItems() != null && item.getPeriodItems().size() > 0 && StringUtils.isNotBlank(item.getItemType())) {
+                        if (item != null && item.getPeriodItems() != null
+                                && item.getPeriodItems().size() > 0
+                                && StringUtils.isNotBlank(item.getItemType()) && !"自定义提示".equals(item.getItemType())) {
                             if ("体温提示".equals(item.getItemType())) {
                                 LinkedList<NurseItem.NurseItemInterface> list = Lists.newLinkedList();
                                 nurseItems.important_data.put(item, list);
@@ -181,7 +188,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                     itemContent.p_nurseTempItemConditions.add(tempItemCondition);
                     P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("InHosID", tempItemCondition.getInHosID())
                             .equalTo("InHosTimes", tempItemCondition.getInHosTimes())
-                            .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
                     itemContent.p_patients.add(patient);
                 }
                 list.add(itemContent);
@@ -194,7 +201,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 NurseItem.NurseItemContent itemContent = new NurseItem.NurseItemContent();
                 itemContent.p_nurseItemSub = p_nurseItemSub;
                 List<P_NurseItemRecord> p_nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("OfficeID", Plat.OFFICEID)
-                        .equalTo("PeriodID", p_nurseItemSub.getPeriodID()).findAll();
+                        .equalTo("PeriodID", p_nurseItemSub.getPeriodID()).equalTo("isNew", true).findAll();
                 if (p_nurseItemRecords != null) {
                     if (itemContent.p_nurseItemRecords == null)
                         itemContent.p_nurseItemRecords = Lists.newLinkedList();
@@ -203,7 +210,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                     for (P_NurseItemRecord itemRecord : p_nurseItemRecords) {
                         P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("InHosID", itemRecord.getInHosId())
                                 .equalTo("InHosTimes", itemRecord.getInHosTimes())
-                                .equalTo("OfficeID", itemRecord.getOfficeID()).findFirst();
+                                .equalTo("OfficeID", itemRecord.getOfficeID()).equalTo("isNew", true).findFirst();
                         if (patient != null)
                             itemContent.p_patients.add(patient);
                     }
@@ -237,7 +244,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            doctorDuties = Plat.getRealm().where(P_DoctorDuty.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
+            doctorDuties = Plat.getRealm().where(P_DoctorDuty.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findAllAsync();
             doctorDuties.addChangeListener(new OrderedRealmCollectionChangeListener<RealmResults<P_DoctorDuty>>() {
                 @Override
                 public void onChange(RealmResults<P_DoctorDuty> p_doctorDuties, OrderedCollectionChangeSet changeSet) {
@@ -264,7 +271,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            exchanges = Plat.getRealm().where(P_BedExchange.class).findAllAsync();
+            exchanges = Plat.getRealm().where(P_BedExchange.class).equalTo("isNew", true).findAllAsync();
             exchanges.addChangeListener(p_bedExchanges -> {
                 List<ExchangeBed> list = Lists.newLinkedList();
                 if (p_bedExchanges != null) {
@@ -272,9 +279,9 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                         ExchangeBed exchange = new ExchangeBed();
                         exchange.bedExchange = bedExchange;
                         P_Bed bed_Old = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", bedExchange.getOldBedID())
-                                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                                .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
                         P_Bed bed_New = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", bedExchange.getNewBedID())
-                                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                                .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
                         exchange.newBed = bed_New;
                         exchange.oldBed = bed_Old;
                         list.add(exchange);
@@ -332,7 +339,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            p_notes = Plat.getRealm().where(P_Note.class).equalTo("OfficeID", Plat.OFFICEID).findAllAsync();
+            p_notes = Plat.getRealm().where(P_Note.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findAllAsync();
             p_notes.addChangeListener(this::postValue);
         }
 
@@ -347,13 +354,94 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
     public void addNote(String content, com.cheerslife.interfaces.Callback callback) {
         P_Note note = new P_Note();
         note.setOfficeID(Plat.OFFICEID);
-            HttpRestCloudService.insertMemorandum(note, callback);
+        HttpRestCloudService.insertMemorandum(note, callback);
     }
 
 
     public void updateNote(String entityId, com.cheerslife.interfaces.Callback callback) {
-            HttpRestCloudService.deleteMemorandum(entityId, callback);
+        HttpRestCloudService.deleteMemorandum(entityId, callback);
     }
 
 
+    /**
+     * 保存定时提醒数据
+     */
+    public void addRemindData(String inHosId, short inHosTimes, String itemId, String periodId,
+                              Date TimeRecord, String TimeRange, com.cheerslife.interfaces.Callback<List<P_RemindData>> callback) {
+        RCRequest.NurseRemindData remindData = new RCRequest.NurseRemindData();
+        remindData.remindData.setInHosID(inHosId);
+        remindData.remindData.setInHosTimes(inHosTimes);
+        remindData.remindData.setItemID(itemId);
+        remindData.remindData.setPeriodID(periodId);
+        remindData.remindData.setTimeRecord(TimeRecord);
+        remindData.remindData.setTimeRange(TimeRange);
+        HttpRestCloudService.InsertReturnExeID(remindData, new com.cheerslife.interfaces.Callback() {
+            @Override
+            public void onSuccess(Object o) {
+                HttpRestCloudService.getNurseItemExeRecordListByOfficeID(new RCRequest(Plat.OFFICEID), new com.cheerslife.interfaces.Callback<List<P_RemindData>>() {
+                    @Override
+                    public void onSuccess(List<P_RemindData> p_remindData) {
+                        List<P_RemindData> list = p_remindData.stream().filter(p -> p.getInHosID().equals(inHosId) && p.getInHosTimes() == inHosTimes
+                                && Plat.OFFICEID.equals(p.getOfficeID()) && p.getPeriodID().equals(periodId)
+                                && p.getItemID().equals(itemId) && p.getTimeRecord().getTime() > TimeUtils.getNowTime()).sorted((o1, o2) -> {
+                            if (o1.getTimeRecord().getTime() > o2.getTimeRecord().getTime()) {
+                                return 1;
+                            }
+                            return -1;
+                        }).collect(Collectors.toList());
+                        if (list != null)
+                            list = Lists.newLinkedList();
+                        callback.onSuccess(list);
+                    }
+
+                    @Override
+                    public void onFailure(Throwable t) {
+                        callback.onFailure(t);
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                callback.onFailure(t);
+            }
+        });
+    }
+
+    /**
+     * 删除定时提醒数据
+     */
+    public void deleteRemindData(String excId, String inHosId, short inHosTimes, String itemId, String periodId,com.cheerslife.interfaces.Callback callback) {
+        HttpRestCloudService.DeleteExeTime(excId, new com.cheerslife.interfaces.Callback() {
+            @Override
+            public void onSuccess(Object o) {
+                HttpRestCloudService.getNurseItemExeRecordListByOfficeID(new RCRequest(Plat.OFFICEID), new com.cheerslife.interfaces.Callback<List<P_RemindData>>() {
+                    @Override
+                    public void onSuccess(List<P_RemindData> p_remindData) {
+                        List<P_RemindData> list = p_remindData.stream().filter(p -> p.getInHosID().equals(inHosId) && p.getInHosTimes() == inHosTimes
+                                && Plat.OFFICEID.equals(p.getOfficeID()) && p.getPeriodID().equals(periodId)
+                                && p.getItemID().equals(itemId) && p.getTimeRecord().getTime() > TimeUtils.getNowTime()).sorted((o1, o2) -> {
+                            if (o1.getTimeRecord().getTime() > o2.getTimeRecord().getTime()) {
+                                return 1;
+                            }
+                            return -1;
+                        }).collect(Collectors.toList());
+                        if (list != null)
+                            list = Lists.newLinkedList();
+                        callback.onSuccess(list);
+                    }
+
+                    @Override
+                    public void onFailure(Throwable t) {
+                        callback.onFailure(t);
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                callback.onFailure(t);
+            }
+        });
+    }
 }

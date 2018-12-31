@@ -446,12 +446,12 @@ public abstract class Jzvd extends FrameLayout implements View.OnClickListener, 
                 return;
             }
             if (currentState == CURRENT_STATE_NORMAL) {
-                if (!jzDataSource.getCurrentUrl().toString().startsWith("file") && !
-                        jzDataSource.getCurrentUrl().toString().startsWith("/") &&
-                        !JZUtils.isWifiConnected(getContext()) && !WIFI_TIP_DIALOG_SHOWED) {
-                    showWifiDialog();
-                    return;
-                }
+//                if (!jzDataSource.getCurrentUrl().toString().startsWith("file") && !
+//                        jzDataSource.getCurrentUrl().toString().startsWith("/") &&
+//                        !JZUtils.isWifiConnected(getContext()) && !WIFI_TIP_DIALOG_SHOWED) {
+//                    showWifiDialog();
+//                    return;
+//                }
                 startVideo();
                 onEvent(JZUserAction.ON_CLICK_START_ICON);//开始的事件应该在播放之后，此处特殊
             } else if (currentState == CURRENT_STATE_PLAYING) {
@@ -1182,9 +1182,9 @@ public abstract class Jzvd extends FrameLayout implements View.OnClickListener, 
     public void onSeekComplete() {
 
     }
-
-    public void showWifiDialog() {
-    }
+//
+//    public void showWifiDialog() {
+//    }
 
     public void showProgressDialog(float deltaX,
                                    String seekTime, long seekTimePosition,

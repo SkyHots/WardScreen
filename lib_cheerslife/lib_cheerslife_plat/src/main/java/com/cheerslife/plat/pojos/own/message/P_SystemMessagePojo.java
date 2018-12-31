@@ -1,6 +1,7 @@
 package com.cheerslife.plat.pojos.own.message;
 
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.api.TimeUtils;
 
 import io.realm.RealmObject;
 
@@ -10,7 +11,8 @@ public class P_SystemMessagePojo extends RealmObject {
     private String title = "";
     private String content = "";
     private long time;
-
+    boolean isNew = true;
+    long object = TimeUtils.getNowTime();
     public P_SystemMessagePojo() {
     }
 

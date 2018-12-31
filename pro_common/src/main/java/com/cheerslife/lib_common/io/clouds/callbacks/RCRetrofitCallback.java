@@ -68,7 +68,8 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             } catch (Exception e) {
             }
             if ((s1 - s2) > 10) {
-                voidCallback.onFailure(null);
+                if (voidCallback != null)
+                    voidCallback.onFailure(null);
                 voidCallback = null;
             }
             init_num.remove();
@@ -77,8 +78,8 @@ public class RCRetrofitCallback<T extends RCRespone> implements
         return true;
     }
 
-    private static boolean isMonitoring() {
-        if (INIT_NUM.get() == null || isScheduleHttp())
+    private static boolean isMonitoring(Request request) {
+        if (INIT_NUM.get() == null || !isScheduleHttp(request))
             return false;
         short num = 0;
         try {
@@ -97,19 +98,28 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     }
 
     private static VoidCallback voidCallback;
-    private static final ThreadLocal<Short> INIT_NUM = new ThreadLocal<Short>();
+    public static final ThreadLocal<Short> INIT_NUM = new ThreadLocal<Short>();
     private static final ThreadLocal<Short> init_num = new ThreadLocal<Short>();
 
-    private static boolean isScheduleHttp() {
+    private static boolean isScheduleHttp(Request req) {
+//        RestfulService.Init_Request_Url
+        String url = req.url().toString();
+        if (RestfulService.Init_Request_Url.containsKey(url)) {
+            if (!RestfulService.Init_Request_Url.get(url)) {
+                RestfulService.Init_Request_Url.put(url, true);
+                if (LogLevel.LOG2)
+                    VLog.i("20181224", url + "-------------------");
+                return true;
+            }
+        }
         return false;
     }
 
 
     @Override
     public void onResponse(Call<T> call, Response<T> response) {
-        boolean isMonitor = isMonitoring();
         Request request = call.request();
-        VLog.i("20181224", request.toString());
+        boolean isMonitor = isMonitoring(request);
         if (isMonitor) {
             boolean isSuccess = response.isSuccessful();
             if (!isSuccess) {
@@ -146,7 +156,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
 
     @Override
     public void onFailure(Call<T> call, Throwable t) {
-        boolean isMonitor = isMonitoring();
+        boolean isMonitor = isMonitoring(call.request());
         if (isMonitor) {
             endTrsaction();
         }

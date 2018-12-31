@@ -373,12 +373,12 @@
                 android:gravity="center"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
-                android:text="今天"
+                android:text="@string/sch_DaySch_Time_NowDay"
                 android:textColor="@color/libui_102"
                 android:textSize="8sp" />
 
             <TextView
-                android:visibility="gone"
+                android:id="@+id/sch_DaySch_WeekSch"
                 android:layout_width="wrap_content"
                 android:layout_height="14dp"
                 android:layout_gravity="center"

@@ -12,8 +12,10 @@ import com.cheerslife.plat.dao.Test;
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.ToastUtils;
 
 import io.realm.Realm;
+import io.realm.RealmChangeListener;
 import io.realm.RealmConfiguration;
 import io.realm.RealmQuery;
 import io.realm.RealmResults;
@@ -46,6 +48,7 @@ public abstract class Plat extends RootPlat {
         OFFICENAME = prefs.getString("OFFICENAME", "");
         DEFAULT_HOST = prefs.getString("DEFAULT_HOST", "");
         DEFAULT_PORT = prefs.getInt("DEFAULT_PORT", 0);
+        ServerOpt.set(DEFAULT_HOST,DEFAULT_PORT);
         iconTypeFace = Typeface.createFromAsset(app.getAssets(), "fonts/icomoon.ttf");
         ContextIniter.init(app);
 
@@ -60,7 +63,13 @@ public abstract class Plat extends RootPlat {
             synchronized (Plat.class) {
                 if (mRealm == null)
                     mRealm = Realm.getDefaultInstance();
-
+                mRealm.addChangeListener(realm -> {
+//                    for (Class clazz : HttpRestCloudService.allRealmPojos) {
+//                        RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
+//                        realmResults.deleteAllFromRealm();
+//                    }
+                    ToastUtils.showShort(new String("clear false"));
+                });
             }
         }
         return mRealm;

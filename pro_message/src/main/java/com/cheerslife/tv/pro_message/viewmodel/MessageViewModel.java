@@ -10,6 +10,7 @@ import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
 import com.cheerslife.lib_common.rabbit.SubscriberManager;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
+import com.cheerslife.lib_message_observable.MessageRealmData;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.message.P_IOTMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_NotifyMessagePojo;
@@ -61,7 +62,8 @@ public class MessageViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            RealmResults<P_NurseMessagePojo> nurseMessagePojos = Plat.getRealm().where(P_NurseMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
+            RealmResults<P_NurseMessagePojo> nurseMessagePojos = MessageRealmData.getInstance().getNurseMessageResult().sort("time", Sort.DESCENDING);
+//            RealmResults<P_NurseMessagePojo> nurseMessagePojos = Plat.getRealm().where(P_NurseMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
             postValue(nurseMessagePojos);
             nurseMessagePojos.addChangeListener((pojos, changeSet) -> {
                 Log.d(TAG, "onActive: " + pojos.size());
@@ -70,7 +72,7 @@ public class MessageViewModel extends AbsAndroidViewModel {
                     return;
                 }
                 Plat.getRealm().executeTransaction(realm -> {
-                    RealmResults<P_NurseMessagePojo> all = realm.where(P_NurseMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
+                    RealmResults<P_NurseMessagePojo> all = realm.where(P_NurseMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
                     for (int i = MAX_MESSAGE_LIST_SIZE; i < all.size(); i++) {
                         P_NurseMessagePojo pojo = all.get(i);
                         if (pojo != null) {
@@ -89,7 +91,7 @@ public class MessageViewModel extends AbsAndroidViewModel {
 // TODO: 2018/12/11 Test
             insertTestIOT();
 
-            RealmResults<P_IOTMessagePojo> messagePojos = Plat.getRealm().where(P_IOTMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
+            RealmResults<P_IOTMessagePojo> messagePojos = Plat.getRealm().where(P_IOTMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
             setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
@@ -97,7 +99,7 @@ public class MessageViewModel extends AbsAndroidViewModel {
                     return;
                 }
                 Plat.getRealm().executeTransaction(realm -> {
-                    RealmResults<P_IOTMessagePojo> all = realm.where(P_IOTMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
+                    RealmResults<P_IOTMessagePojo> all = realm.where(P_IOTMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
                     for (int i = MAX_MESSAGE_LIST_SIZE; i < all.size(); i++) {
                         P_IOTMessagePojo pojo = all.get(i);
                         if (pojo != null) {
@@ -124,7 +126,7 @@ public class MessageViewModel extends AbsAndroidViewModel {
             super.onActive();
             insertTestNotify();
 
-            RealmResults<P_NotifyMessagePojo> messagePojos = Plat.getRealm().where(P_NotifyMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
+            RealmResults<P_NotifyMessagePojo> messagePojos = Plat.getRealm().where(P_NotifyMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
             setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
@@ -132,7 +134,7 @@ public class MessageViewModel extends AbsAndroidViewModel {
                     return;
                 }
                 Plat.getRealm().executeTransaction(realm -> {
-                    RealmResults<P_NotifyMessagePojo> all = realm.where(P_NotifyMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
+                    RealmResults<P_NotifyMessagePojo> all = realm.where(P_NotifyMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
                     for (int i = MAX_MESSAGE_LIST_SIZE; i < all.size(); i++) {
                         P_NotifyMessagePojo pojo = all.get(i);
                         if (pojo != null) {
@@ -156,7 +158,7 @@ public class MessageViewModel extends AbsAndroidViewModel {
             super.onActive();
             insertTestSystem();
 
-            RealmResults<P_SystemMessagePojo> messagePojos = Plat.getRealm().where(P_SystemMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
+            RealmResults<P_SystemMessagePojo> messagePojos = Plat.getRealm().where(P_SystemMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
             setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
@@ -164,7 +166,7 @@ public class MessageViewModel extends AbsAndroidViewModel {
                     return;
                 }
                 Plat.getRealm().executeTransaction(realm -> {
-                    RealmResults<P_SystemMessagePojo> all = realm.where(P_SystemMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
+                    RealmResults<P_SystemMessagePojo> all = realm.where(P_SystemMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
                     for (int i = MAX_MESSAGE_LIST_SIZE; i < all.size(); i++) {
                         P_SystemMessagePojo pojo = all.get(i);
                         if (pojo != null) {

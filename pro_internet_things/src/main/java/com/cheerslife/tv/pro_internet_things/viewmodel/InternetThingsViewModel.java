@@ -43,7 +43,7 @@ public class InternetThingsViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            RealmResults<P_BindPatient> patients = Plat.getRealm().where(P_BindPatient.class).findAll().sort("BedNo");
+            RealmResults<P_BindPatient> patients = Plat.getRealm().where(P_BindPatient.class).equalTo("isNew",true).findAll().sort("BedNo");
             setValue(patients);
         }
     };
@@ -66,7 +66,7 @@ public class InternetThingsViewModel extends AbsAndroidViewModel {
             filterType = P_BindPatient.FILTER_VITAL_SIGNS;
 
         }
-        Stream<P_BindPatient> stream = Plat.getRealm().where(P_BindPatient.class).findAll().stream();
+        Stream<P_BindPatient> stream = Plat.getRealm().where(P_BindPatient.class).equalTo("isNew",true).findAll().stream();
         if (stream == null) {
             Log.w(TAG, "onCheckChanged: the data is null");
             return;

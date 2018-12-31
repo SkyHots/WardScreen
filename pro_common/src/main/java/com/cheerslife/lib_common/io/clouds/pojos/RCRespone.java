@@ -10,15 +10,13 @@ import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
-import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
+import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
@@ -36,7 +34,6 @@ import com.cheerslife.plat.pojos.own.schedule.P_SchedulingInfo;
 import com.cheerslife.plat.pojos.own.schedule.P_WeekSchedule;
 import com.cheerslife.pojos.IJsonPojo;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.google.common.collect.Lists;
 
 import java.util.List;
 import java.util.Map;
@@ -186,7 +183,7 @@ public class RCRespone implements IJsonPojo {
 
     public static class NurseItemExeRecordInfoRes extends RCRespone {
         @JsonProperty
-        public List<P_NurseItemExeRecord> DATA;
+        public List<P_RemindData> DATA;
     }
 
     public static class BindInternetThingsPatient extends RCRespone {

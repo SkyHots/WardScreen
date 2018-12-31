@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.fxc.roundcornerlayout.RoundCornerLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/dimen_80_px"
+    android:animateLayoutChanges="true"
+    android:orientation="horizontal"
+    app:roundBottomRight="true"
+    app:roundTopRight="true"
+    app:roundedCornerRadius="@dimen/dimen_5_px">
+
+    <RelativeLayout
+        android:id="@+id/item_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/alert_7b_blue"
+        android:orientation="horizontal"
+        android:paddingLeft="@dimen/dimen_20_px"
+        android:paddingTop="@dimen/dimen_14_px"
+        android:paddingRight="@dimen/dimen_30_px"
+        android:paddingBottom="@dimen/dimen_14_px">
+
+        <com.cheerslife.ui.view.FontIconView
+            android:id="@+id/icon"
+            android:layout_width="@dimen/dimen_28_px"
+            android:layout_height="@dimen/dimen_30_px"
+            android:layout_marginTop="@dimen/dimen_4_px"
+            android:layout_marginRight="@dimen/dimen_12_px"
+            app:iconColor="@color/libui_White" />
+
+        <TextView
+            android:id="@+id/alert_title"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/dimen_34_px"
+            android:layout_alignBottom="@id/icon"
+            android:layout_marginTop="0dp"
+            android:layout_toRightOf="@id/icon"
+            android:gravity="bottom"
+            android:includeFontPadding="false"
+            android:padding="0dp"
+            android:textColor="@color/libui_White"
+            android:textSize="@dimen/dimen_for_sp_24_px" />
+
+        <TextView
+            android:id="@+id/alert_content"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/dimen_28_px"
+            android:layout_alignBottom="@id/alert_title"
+            android:layout_marginLeft="@dimen/dimen_20_px"
+            android:layout_toRightOf="@id/alert_title"
+            android:gravity="bottom"
+            android:textColor="@color/libui_White"
+            android:textSize="@dimen/dimen_for_sp_20_px" />
+
+        <TextView
+            android:id="@+id/alert_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/alert_title"
+            android:layout_alignLeft="@id/alert_title"
+            android:layout_marginTop="@dimen/dimen_4_px"
+            android:textColor="@color/libui_White"
+            android:textSize="@dimen/dimen_for_sp_12_px" />
+
+        <com.cheerslife.ui.view.FontIconView
+            android:id="@+id/alert_cancel"
+            android:layout_width="@dimen/dimen_24_px"
+            android:layout_height="@dimen/dimen_24_px"
+            android:layout_centerVertical="true"
+            android:layout_marginLeft="@dimen/dimen_30_px"
+            android:layout_toRightOf="@id/alert_content"
+            android:visibility="gone"
+            app:iconColor="@color/libui_White"
+            app:iconRes="&#xe94a;" />
+    </RelativeLayout>
+
+</com.fxc.roundcornerlayout.RoundCornerLinearLayout>

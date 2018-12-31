@@ -17,16 +17,14 @@ import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.concurrent.TimeoutException;
 
-import static com.cheerslife.lib_common.rabbit.ReconnectHelper.reconnect;
-
 public class ReceiveService implements IMQService {
     private ShutdownListener mConnectionListener = cause -> {
         Log.w(TAG, "ReceiveService: mConnection has shutdown");
-        reconnect();
+//        reconnect();
     };
     private ShutdownListener mChannelListener = cause -> {
         Log.w(TAG, "ReceiveService: mChannel has shutdown");
-        reconnect();
+//        reconnect();
     };
 
     private static final String TAG = "ReceiveService";

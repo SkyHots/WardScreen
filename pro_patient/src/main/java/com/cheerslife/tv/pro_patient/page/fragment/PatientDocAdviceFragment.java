@@ -21,6 +21,7 @@ import com.cheerslife.tv.pro_patient.viewmodel.PatientViewModel;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -187,6 +188,12 @@ public class PatientDocAdviceFragment extends BaseFragment {
             };
             detail_docadvice_listview.setAdapter(adapter);
         } else {
+            filterList.sort((o1, o2) -> {
+                if (o1.getStartDateTime().getTime() > o2.getStartDateTime().getTime()) {
+                    return -1;
+                } else
+                    return 1;
+            });
             adapter.notifyDataSetChanged();
         }
 

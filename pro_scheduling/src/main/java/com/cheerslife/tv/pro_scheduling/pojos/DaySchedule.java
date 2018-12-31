@@ -40,10 +40,10 @@ public class DaySchedule {
             if (schedulingInfo == null)
                 return;
             P_ResponsibilityGroup groups = Plat.getRealm().where(P_ResponsibilityGroup.class).equalTo("OfficeID", Plat.OFFICEID)
-                    .equalTo("ResponsibilityID", schedulingInfo.getResponsibilityID()).findFirst();
+                    .equalTo("ResponsibilityID", schedulingInfo.getResponsibilityID()).equalTo("isNew",true).findFirst();
             if (groups != null && groups.getBedRelationList() != null) {
                 for (P_ResponsibilityBedRelation bedRelation : groups.getBedRelationList()) {
-                    P_Bed bed = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", bedRelation.getHISBedNo())
+                    P_Bed bed = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", bedRelation.getHISBedNo()).equalTo("isNew",true)
                             .equalTo("OfficeID", Plat.OFFICEID).findFirst();
                     if (bed != null)
                         beds.add(bed);

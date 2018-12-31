@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -18,6 +19,8 @@ import io.realm.RealmModel;
  * des:
  */
 public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, Comparable {
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
 
@@ -51,6 +54,7 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
 
     @JsonProperty
     private short TotalMembers;//总数
+
 
     @JsonProperty
     private List<P_WeekSchedule> ChildGroups;//子分组
@@ -98,7 +102,7 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
         return GroupMembersVMs;
     }
 
-    class P_GroupMembersVMs {
+    public static class P_GroupMembersVMs implements IJsonPojo, Serializable {
         @JsonProperty
         private String GroupMembeID;//分组名称
         @JsonProperty
@@ -114,11 +118,13 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
         @JsonProperty
         private String Gender;//女
         @JsonProperty
+        private String Line;//线级
+        @JsonProperty
         private String Position;//职位
         @JsonProperty
         private short Age;//年龄
         @JsonProperty
-        private List<P_SchedulingInfoRecordVMs> p_SchedulingInfoRecordVMs;
+        private List<P_SchedulingInfoRecordVMs> SchedulingInfoRecordVMs;
 
         public String getGroupMembeID() {
             return GroupMembeID;
@@ -126,6 +132,10 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
 
         public String getOfficeID() {
             return OfficeID;
+        }
+
+        public String getLine() {
+            return Line;
         }
 
         public String getUserGroupID() {
@@ -157,11 +167,11 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
         }
 
         public List<P_SchedulingInfoRecordVMs> getP_SchedulingInfoRecordVMs() {
-            return p_SchedulingInfoRecordVMs;
+            return SchedulingInfoRecordVMs;
         }
     }
 
-    class P_SchedulingInfoRecordVMs {
+    public static class P_SchedulingInfoRecordVMs implements IJsonPojo, Serializable {
         @JsonProperty
         private String OfficeID;
         @JsonProperty
@@ -173,7 +183,9 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
         @JsonProperty
         private short WorkHours;//工作时间
         @JsonProperty
-        private List<P_SchedulingModels> p_SchedulingModels;
+        private String LeaveNumbersOfDay;//LeaveType时间
+        @JsonProperty
+        private List<P_SchedulingModels> SchedulingModels;
 
         public String getOfficeID() {
             return OfficeID;
@@ -187,6 +199,10 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
             return Type;
         }
 
+        public String getLeaveNumbersOfDay() {
+            return LeaveNumbersOfDay;
+        }
+
         public String getLeaveType() {
             return LeaveType;
         }
@@ -196,11 +212,11 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
         }
 
         public List<P_SchedulingModels> getP_SchedulingModels() {
-            return p_SchedulingModels;
+            return SchedulingModels;
         }
     }
 
-    class P_SchedulingModels {
+    public static class P_SchedulingModels implements IJsonPojo, Serializable {
         @JsonProperty
         private String SchedulingInfoRecordID;//ID
         @JsonProperty

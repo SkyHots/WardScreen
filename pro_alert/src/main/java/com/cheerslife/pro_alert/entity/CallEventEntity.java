@@ -1,0 +1,61 @@
+package com.cheerslife.pro_alert.entity;
+
+import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.JsonUtils;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+public class CallEventEntity implements IJsonPojo, Serializable {
+    @JsonProperty
+    private CallEventHeaderEntity header = new CallEventHeaderEntity();
+    @JsonProperty
+    private String body = "";
+
+    public CallEventHeaderEntity getHeader() {
+        return header;
+    }
+
+    public void setHeader(CallEventHeaderEntity header) {
+        this.header = header;
+    }
+
+    public CallEventBodyEntity getBody() {
+        try {
+            return JsonUtils.json2Pojo(body, CallEventBodyEntity.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public void setBody(CallEventBodyEntity body) {
+        try {
+            this.body = JsonUtils.pojo2Json(body);
+        } catch (Exception e) {
+            this.body = "";
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "WrapperEntity{" +
+                "header=" + header +
+                ", body='" + body + '\'' +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CallEventEntity that = (CallEventEntity) o;
+        return Objects.equals(body, that.body);
+    }
+
+    @Override
+    public int hashCode() {
+
+        return Objects.hash(body);
+    }
+}

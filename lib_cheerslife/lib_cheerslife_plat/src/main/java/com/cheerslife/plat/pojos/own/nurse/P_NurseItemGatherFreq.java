@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
 
@@ -21,7 +22,8 @@ public class P_NurseItemGatherFreq implements RealmModel, Initialization, IJsonP
 
     @PrimaryKey
     private int UUID;
-
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(PeriodID).hashCode();

@@ -1,5 +1,7 @@
 package com.cheerslife.tv.ui;
 
+import android.content.ComponentName;
+import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.Fragment;
@@ -93,11 +95,22 @@ public class HomePage extends BaseFragment {
         for (int i = 0; i < layout.getChildCount(); i++) {
             int finalI = i;
             layout.getChildAt(i).setOnClickListener(v -> {
-                home_viewpager.setCurrentItem(finalI);
+                if (finalI == 7) {
+                    startWhiteBoard();
+                } else {
+                    home_viewpager.setCurrentItem(finalI);
+                }
             });
         }
 
 
+    }
+
+    private void startWhiteBoard() {
+//        Intent intent = new Intent();
+//        intent.setComponent(new ComponentName("com.cvte.maxhub.whiteboard",
+//                "com.cvte.maxhub.whiteboard.activity.PlainWhiteboardActivity"));
+//        startActivity(intent);
     }
 
     @Override

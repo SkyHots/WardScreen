@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -29,7 +30,8 @@ public class P_ThreePlanSchedule implements IJsonPojo, Serializable {
     private short OrderIndex;//排序
     @JsonProperty
     private String OfficeID;//科室编号
-
+    boolean isNew = true;
+    long object = TimeUtils.getNowTime();
 
     public Date getAppDate() {
         return AppDate;

@@ -1,0 +1,125 @@
+package com.cheerslife.pro_alert.adapter;
+
+import android.graphics.Color;
+import android.support.annotation.NonNull;
+import android.text.TextUtils;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.pro_alert.CallHelpTypeCons;
+import com.cheerslife.pro_alert.R;
+import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
+import com.cheerslife.pro_alert.entity.CallEventEntity;
+import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
+import com.cheerslife.ui.view.FontIconView;
+
+import static com.cheerslife.pro_alert.CallHelpTypeCons.NONE;
+
+public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEventAdapter.ViewHolder> {
+    private static final String TAG = "CallEventAdapter";
+
+    @Override
+    public boolean isAvailable(CallEventEntity entity) {
+        CallEventHeaderEntity header = entity.getHeader();
+        if (header == null) {
+            return false;
+        }
+        if (header.getActionType() != 1) {
+            return false;
+        }
+        return header.getMessageType() == 1
+                || header.getMessageType() == 2
+                || header.getMessageType() == 3
+                || header.getMessageType() == 4;
+    }
+
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.alert_call_item, parent, false));
+    }
+
+    @Override
+    public void onBindViewHolder(ViewHolder holder, CallEventEntity entity, int position) {
+        super.onBindViewHolder(holder, entity, position);
+        if (entity == null || entity.getBody() == null) {
+            Log.w(TAG, "onBindViewHolder: the entity is null");
+            return;
+        }
+        CallEventBodyEntity body = entity.getBody();
+        CallHelpTypeCons callHelpType = body.getCallHelpType();
+        if (callHelpType == NONE) {
+            holder.iconView.setVisibility(View.GONE);
+            holder.itemType.setVisibility(View.GONE);
+            setBackground(holder, body.getBedNo());
+        } else {
+            holder.iconView.setVisibility(View.VISIBLE);
+            holder.itemType.setVisibility(View.VISIBLE);
+            setIcon(holder, callHelpType);
+            setCallType(holder, callHelpType);
+            setBackground(holder, callHelpType);
+        }
+        holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getHisBedNo()));
+    }
+
+    private void setBackground(ViewHolder holder, String bedNo) {
+        int color;
+        int defaultColor = Color.BLUE;
+        if (TextUtils.isEmpty(bedNo)) {
+            color = defaultColor;
+            holder.itemContainer.setBackgroundColor(color);
+            return;
+        }
+        P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bedNo).findFirst();
+        if (patient == null) {
+            color = defaultColor;
+            holder.itemContainer.setBackgroundColor(color);
+            return;
+        }
+        try {
+            color = Color.parseColor(patient.getLevelColor());
+        } catch (Exception e) {
+            color = defaultColor;
+        }
+        holder.itemContainer.setBackgroundColor(color);
+    }
+    private void setBackground(ViewHolder holder, CallHelpTypeCons callHelpType) {
+        holder.itemContainer.setBackgroundColor(callHelpType.color());
+    }
+
+    private void setCallType(ViewHolder holder, CallHelpTypeCons callHelpType) {
+        if (TextUtils.isEmpty(callHelpType.text())) {
+            holder.itemType.setVisibility(View.GONE);
+        } else {
+            holder.itemType.setVisibility(View.VISIBLE);
+            holder.itemType.setText(callHelpType.text());
+        }
+    }
+
+    private void setIcon(ViewHolder holder, CallHelpTypeCons callHelpType) {
+        if (TextUtils.isEmpty(callHelpType.icon())) {
+            holder.iconView.setVisibility(View.GONE);
+        } else {
+            holder.iconView.setIcon(callHelpType.icon());
+        }
+    }
+
+    class ViewHolder extends BaseViewHolder {
+        private View itemContainer;
+        private TextView itemAlert;
+        private TextView itemType;
+        private FontIconView iconView;
+
+        public ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            itemContainer = itemView.findViewById(R.id.item_container);
+            itemAlert = itemView.findViewById(R.id.alert_name);
+            itemType = itemView.findViewById(R.id.alert_type);
+            iconView = itemView.findViewById(R.id.icon);
+        }
+    }
+}

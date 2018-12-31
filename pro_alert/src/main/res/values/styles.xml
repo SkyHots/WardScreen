@@ -1,0 +1,14 @@
+<resources>
+
+   <style name="alert_CenterAlertDialogStyle" parent="@android:style/android:Theme.DeviceDefault.Light.Dialog">
+       <item name="android:windowIsTranslucent">true</item>
+       <item name="android:windowBackground">@android:color/transparent</item>
+       <item name="android:windowNoTitle">true</item>
+       <item name="android:background">@android:color/transparent</item>
+       <item name="android:horizontalSpacing">@dimen/dimen_0_px</item>
+       <item name="android:windowContentOverlay">@null</item>
+       <item name="android:windowFrame">@null</item>
+       <item name="android:backgroundDimEnabled">false</item>
+   </style>
+
+</resources>

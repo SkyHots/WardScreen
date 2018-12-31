@@ -1,10 +1,8 @@
 package cn.jzvd;
 
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Color;
@@ -268,12 +266,12 @@ public class JzvdStd extends Jzvd {
                 return;
             }
             if (currentState == CURRENT_STATE_NORMAL) {
-                if (!jzDataSource.getCurrentUrl().toString().startsWith("file") &&
-                        !jzDataSource.getCurrentUrl().toString().startsWith("/") &&
-                        !JZUtils.isWifiConnected(getContext()) && !WIFI_TIP_DIALOG_SHOWED) {
-                    showWifiDialog();
-                    return;
-                }
+//                if (!jzDataSource.getCurrentUrl().toString().startsWith("file") &&
+//                        !jzDataSource.getCurrentUrl().toString().startsWith("/") &&
+//                        !JZUtils.isWifiConnected(getContext()) && !WIFI_TIP_DIALOG_SHOWED) {
+//                    showWifiDialog();
+//                    return;
+//                }
                 startVideo();
                 onEvent(JZUserActionStd.ON_CLICK_START_THUMB);//开始的事件应该在播放之后，此处特殊
             } else if (currentState == CURRENT_STATE_AUTO_COMPLETE) {
@@ -336,12 +334,12 @@ public class JzvdStd extends Jzvd {
                 Toast.makeText(getContext(), getResources().getString(R.string.no_url), Toast.LENGTH_SHORT).show();
                 return;
             }
-            if (!jzDataSource.getCurrentUrl().toString().startsWith("file") && !
-                    jzDataSource.getCurrentUrl().toString().startsWith("/") &&
-                    !JZUtils.isWifiConnected(getContext()) && !WIFI_TIP_DIALOG_SHOWED) {
-                showWifiDialog();
-                return;
-            }
+//            if (!jzDataSource.getCurrentUrl().toString().startsWith("file") && !
+//                    jzDataSource.getCurrentUrl().toString().startsWith("/") &&
+//                    !JZUtils.isWifiConnected(getContext()) && !WIFI_TIP_DIALOG_SHOWED) {
+//                showWifiDialog();
+//                return;
+//            }
             initTextureView();//和开始播放的代码重复
             addTextureView();
             JZMediaManager.setDataSource(jzDataSource);
@@ -350,24 +348,24 @@ public class JzvdStd extends Jzvd {
         }
     }
 
-    @Override
-    public void showWifiDialog() {
-        super.showWifiDialog();
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setMessage(getResources().getString(R.string.tips_not_wifi));
-        builder.setPositiveButton(getResources().getString(R.string.tips_not_wifi_confirm), (dialog, which) -> {
-            dialog.dismiss();
-            onEvent(JZUserActionStd.ON_CLICK_START_WIFIDIALOG);
-            startVideo();
-            WIFI_TIP_DIALOG_SHOWED = true;
-        });
-        builder.setNegativeButton(getResources().getString(R.string.tips_not_wifi_cancel), (dialog, which) -> {
-            dialog.dismiss();
-            clearFloatScreen();
-        });
-        builder.setOnCancelListener(DialogInterface::dismiss);
-        builder.create().show();
-    }
+//    @Override
+//    public void showWifiDialog() {
+//        super.showWifiDialog();
+//        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+//        builder.setMessage(getResources().getString(R.string.tips_not_wifi));
+//        builder.setPositiveButton(getResources().getString(R.string.tips_not_wifi_confirm), (dialog, which) -> {
+//            dialog.dismiss();
+//            onEvent(JZUserActionStd.ON_CLICK_START_WIFIDIALOG);
+//            startVideo();
+//            WIFI_TIP_DIALOG_SHOWED = true;
+//        });
+//        builder.setNegativeButton(getResources().getString(R.string.tips_not_wifi_cancel), (dialog, which) -> {
+//            dialog.dismiss();
+//            clearFloatScreen();
+//        });
+//        builder.setOnCancelListener(DialogInterface::dismiss);
+//        builder.create().show();
+//    }
 
     @Override
     public void onStartTrackingTouch(SeekBar seekBar) {

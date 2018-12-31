@@ -1,6 +1,7 @@
 package com.cheerslife.plat.pojos.own.message;
 
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.api.TimeUtils;
 
 import io.realm.RealmObject;
 import io.realm.annotations.Required;
@@ -12,7 +13,8 @@ public class P_IOTMessagePojo extends RealmObject {
     private String bedNo = "";
     private String icon = "";
     private long time;
-
+    boolean isNew = true;
+    long object = TimeUtils.getNowTime();
     public P_IOTMessagePojo() {
     }
 

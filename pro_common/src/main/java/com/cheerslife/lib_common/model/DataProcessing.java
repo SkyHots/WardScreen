@@ -35,7 +35,7 @@ public class DataProcessing {
         List<P_Patient> patients = Lists.newLinkedList();
         for (P_Bed bed : bedList) {
             P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bed.getBedNo())
-                    .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                    .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew",true).findFirst();
             if (patient != null)
                 patients.add(patient);
         }
@@ -65,18 +65,19 @@ public class DataProcessing {
             return cNurseItems;
         RealmResults<P_NurseItemRecord> itemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("InHosID", patient.getInHosID())
                 .equalTo("InHosTimes", patient.getInHosTimes()).equalTo("OfficeID", Plat.OFFICEID)
+                .equalTo("isNew",true)
                 .findAll();
         if (itemRecords != null) {
             for (P_NurseItemRecord itemRecord : itemRecords) {
                 P_NurseItemSub results = Plat.getRealm().where(P_NurseItemSub.class).equalTo("PeriodID", itemRecord.getPeriodID())
-                        .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                        .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew",true).findFirst();
                 if (results != null) {
                     C_NurseItem c_nurseItem = new C_NurseItem();
                     c_nurseItem.isTemp = false;
                     c_nurseItem.pNurseItemRecord = itemRecord;
                     c_nurseItem.pnurseItemSub = results;
                     P_NurseItemRecordDetail detail = Plat.getRealm().where(P_NurseItemRecordDetail.class).equalTo("DetailId", itemRecord.getDetailID())
-                            .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew",true).findFirst();
                     c_nurseItem.pNurseItemRecordDetail = detail;
                     cNurseItems.add(c_nurseItem);
                 }
@@ -84,11 +85,13 @@ public class DataProcessing {
         }
         RealmResults<P_NurseTempItemCondition> tempRecords = Plat.getRealm().where(P_NurseTempItemCondition.class).equalTo("InHosID", patient.getInHosID())
                 .equalTo("InHosTimes", patient.getInHosTimes()).equalTo("OfficeID", Plat.OFFICEID)
+                .equalTo("isNew",true)
                 .findAll();
         if (tempRecords != null) {
             for (P_NurseTempItemCondition condition : tempRecords) {
                 P_NurseTempItem tempItem = Plat.getRealm().where(P_NurseTempItem.class).equalTo("FrequencyID", condition.getConditionID())
                         .equalTo("OfficeID", Plat.OFFICEID)
+                        .equalTo("isNew",true)
                         .findFirst();
                 if (tempItem != null) {
                     C_NurseItem c_nurseItem = new C_NurseItem();

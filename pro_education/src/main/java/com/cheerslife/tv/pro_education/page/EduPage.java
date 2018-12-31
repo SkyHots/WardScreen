@@ -165,11 +165,10 @@ public class EduPage extends HeadPage {
             }
             setValue(hotEduFileItem.get(position), my, position);
             view.setOnClickListener(v -> {
-                Bundle bundle = new Bundle();
 //                bundle.putString("id", hotEduFileItem.get(position).getEducationID());
 //                UIService.getInstance().postPage(EduPageKey.EduOfficeShowPage, bundle);
-                bundle.putParcelable("eduFileItem", hotEduFileItem.get(position));
-                UIService.getInstance().postPage(EduPageKey.EduOfficeShowPage, bundle);
+                EducationItem educationItem = hotEduFileItem.get(position);
+                startEduDetailPage(educationItem);
             });
             return view;
         }
@@ -204,6 +203,20 @@ public class EduPage extends HeadPage {
         class MyView {
             TextView num, title, classes, filetype, docname, preview, praise;
             ImageView fileImg, docHead;
+        }
+    }
+
+    private void startEduDetailPage(EducationItem educationItem) {
+        Bundle bundle = new Bundle();
+        bundle.putParcelable("eduFileItem", educationItem);
+
+        switch (educationItem.edu.getFileType()) {
+            case "文件":
+                UIService.getInstance().postPage(EduPageKey.EduPdfShowPage, bundle);
+                break;
+            case "视频":
+                UIService.getInstance().postPage(EduPageKey.EduVideoShowPage, bundle);
+                break;
         }
     }
 
@@ -276,19 +289,7 @@ public class EduPage extends HeadPage {
 
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_viewnum)).setText(eduFileItem.edu.getBrowseTimes() + "");
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_praise)).setText(eduFileItem.edu.getPraiseTimes() + "");
-            viewHolder.itemView.setOnClickListener(v -> {
-                Bundle bundle = new Bundle();
-                bundle.putParcelable("eduFileItem", eduFileItem);
-                switch (eduFileItem.edu.getFileType()) {
-                    case "文件":
-                        UIService.getInstance().postPage(EduPageKey.EduPdfShowPage, bundle);
-                        break;
-                    case "视频":
-                        UIService.getInstance().postPage(EduPageKey.EduVideoShowPage, bundle);
-                        break;
-                }
-
-            });
+            viewHolder.itemView.setOnClickListener(v -> startEduDetailPage(eduFileItem));
         }
 
         @Override

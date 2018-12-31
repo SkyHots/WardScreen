@@ -45,11 +45,13 @@ import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.R2;
 import com.cheerslife.tv.pro_nursing.pojos.own.ExchangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
+import com.cheerslife.tv.pro_nursing.view.MainPopueWindow;
 import com.cheerslife.tv.pro_nursing.view.NurseMainDataView;
 import com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear;
 import com.cheerslife.tv.pro_nursing.view.NurseUnMainRecycleView;
 import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
 import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
@@ -696,7 +698,6 @@ public class NursePage extends HeadPage {
             } else {
                 return 1;
             }
-
         }
 
         @NonNull
@@ -731,7 +732,8 @@ public class NursePage extends HeadPage {
                 } finally {
                 }
                 try {
-                    LinkedList<P_Patient> patients = umImportantContent.unimportant_data.get(0).p_patients;
+                    NurseItem.NurseItemContent itemContent = umImportantContent.unimportant_data.get(0);
+                    LinkedList<P_Patient> patients = itemContent.p_patients;
                     CircleTextView circle = viewHolder.itemView.findViewById(R.id.maindata_item_circletv);
                     circle.setBackgroundColor(Color.parseColor("#829DA7"));
                     circle.setText(String.valueOf(patients.size()));
@@ -750,6 +752,11 @@ public class NursePage extends HeadPage {
                         textView1.setTextSize(12);
                         textView1.setPadding(dtp(3), dtp(5), 0, dtp(5));
                         textView1.setText(patient.getBedNO());
+                        if (!"消息提醒".equals(itemContent.p_nurseItem.getItemType()))
+                            textView1.setOnClickListener(textview -> {
+                                if (!ButtonUtils.isButtonLock())
+                                    MainPopueWindow.show(getContext(), textview, patient.getUUID(), itemContent,nurseItemViewModel);
+                            });
                         grdview.addView(textView1);
                     }
                 } catch (Exception e) {

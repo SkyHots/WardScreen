@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dimen_260_px">
+
+    <com.fxc.roundcornerlayout.RoundCornerLinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/dimen_260_px"
+        android:layout_gravity="center"
+        app:roundBottomLeft="true"
+        app:roundBottomRight="true"
+        app:roundTopLeft="true"
+        app:roundTopRight="true"
+        app:roundedCornerRadius="@dimen/dimen_10_px">
+
+        <LinearLayout
+            android:id="@+id/alert_container"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@color/colorAccent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/dimen_50_px"
+            android:paddingRight="@dimen/dimen_50_px">
+
+
+            <com.cheerslife.ui.view.FontIconView
+                android:id="@+id/alert_icon"
+                android:layout_width="@dimen/dimen_120_px"
+                android:layout_height="@dimen/dimen_120_px"
+                app:iconColor="@color/libui_White" />
+
+            <TextView
+                android:id="@+id/alert_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/dimen_30_px"
+                android:singleLine="true"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_for_sp_100_px" />
+
+            <TextView
+                android:id="@+id/alert_type"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/dimen_30_px"
+                android:singleLine="true"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_for_sp_100_px" />
+        </LinearLayout>
+
+    </com.fxc.roundcornerlayout.RoundCornerLinearLayout>
+</FrameLayout>

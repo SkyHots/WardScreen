@@ -5,6 +5,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -19,9 +20,9 @@ import io.realm.annotations.RealmClass;
  * des:病人 费用信息表
  */
 @RealmClass
-
-public class P_PatientCost implements RealmModel, Initialization, IJsonPojo, Serializable {
-
+public class P_PatientCost implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable {
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
     public int getUUID() {
         return UUID;
     }
@@ -84,5 +85,11 @@ public class P_PatientCost implements RealmModel, Initialization, IJsonPojo, Ser
 
     public String getContactPhone() {
         return ContactPhone;
+    }
+
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
     }
 }

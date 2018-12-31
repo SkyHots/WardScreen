@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.util.Log;
 
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.api.TimeUtils;
 
 import io.realm.RealmObject;
 import io.realm.annotations.Required;
@@ -13,7 +14,8 @@ public class P_NurseMessagePojo extends RealmObject {
     private static final int OUT_HOSP = 1;
     private static final int DOCTOR_ORDER = 2;
     private static final int NURSE = 3;
-    private static final int OTHER = 4;
+    private static final int ALARM = 4;
+    private static final int OTHER = -1;
     private static final String TAG = "P_NurseMessagePojo";
     private int type;
     @Required
@@ -22,10 +24,10 @@ public class P_NurseMessagePojo extends RealmObject {
     private String bedNo = "";
 
     private long time;
-
+    boolean isNew = true;
+    long object = TimeUtils.getNowTime();
     public P_NurseMessagePojo() {
     }
-
     private P_NurseMessagePojo(Insert builder) {
         setType(builder.type);
         setTitle(builder.title);
@@ -52,6 +54,8 @@ public class P_NurseMessagePojo extends RealmObject {
                 return NurseMessageType.DOCTOR_ORDER;
             case NURSE:
                 return NurseMessageType.NURSE;
+            case ALARM:
+                return NurseMessageType.ALARM;
             default:
                 return NurseMessageType.OUT_HOSP;
         }
@@ -133,6 +137,7 @@ public class P_NurseMessagePojo extends RealmObject {
         OUT_HOSP(P_NurseMessagePojo.OUT_HOSP, "#26AE60", "出"),
         DOCTOR_ORDER(P_NurseMessagePojo.DOCTOR_ORDER, "#E67E23", "嘱"),
         NURSE(P_NurseMessagePojo.NURSE, "#E67E23", "护"),
+        ALARM(P_NurseMessagePojo.ALARM, "#E84C3C", "&#xe9a8;"),
         OTHER(P_NurseMessagePojo.OTHER, "#ffffff", "他");
 
         private int type;

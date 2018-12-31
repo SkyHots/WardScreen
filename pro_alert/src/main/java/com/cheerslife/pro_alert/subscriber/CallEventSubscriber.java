@@ -1,0 +1,148 @@
+package com.cheerslife.pro_alert.subscriber;
+
+import android.util.Log;
+
+import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
+import com.cheerslife.pro_alert.entity.CallEventEntity;
+import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
+import com.cheerslife.utils.JsonUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity> {
+    private static final String TAG = "CallEventSubscriber";
+
+    private List<CallEventEntity> mCurrentCalling = new ArrayList<>();
+
+    public void setCallEventListener(ICallEventListener callEventListener) {
+        this.iCallEventListener = callEventListener;
+    }
+
+    private ICallEventListener iCallEventListener;
+
+    @Override
+    public boolean isAvailable(String message) {
+        try {
+            JsonUtils.json2Pojo(message, CallEventEntity.class);
+        } catch (Exception e) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public CallEventEntity format(String message) {
+        try {
+            return JsonUtils.json2Pojo(message, CallEventEntity.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @Override
+    public void dispatch(CallEventEntity entities) {
+        Log.i(TAG, "dispatch: " + entities);
+        if (entities == null) {
+            Log.w(TAG, "dispatch: the CallEventEntity is null.");
+            return;
+        }
+        if (iCallEventListener == null) {
+            Log.w(TAG, "dispatch: the event listener is null");
+            return;
+        }
+        CallEventHeaderEntity header = entities.getHeader();
+        if (header == null) {
+            Log.w(TAG, "dispatch: the header is null");
+            return;
+        }
+        if (!isCallEvent(header)) {
+            Log.w(TAG, "dispatch: this event is not a call event");
+            return;
+        }
+        if (isNormal(header)) {
+            onNormalCallEvent(entities, header);
+        }
+        if (isSOS(header)) {
+            onSOSEvent(entities, header);
+        }
+
+    }
+
+    private boolean isSosCancel(CallEventHeaderEntity header) {
+        return header.getMessageType() == 6;
+    }
+
+    private boolean isSosRinging(CallEventHeaderEntity header) {
+        return header.getMessageType() == 5;
+    }
+
+    private void onSOSEvent(CallEventEntity entities, CallEventHeaderEntity header) {
+        if (isSosRinging(header)) {
+            onCallRinging(entities);
+        } else if (isSosCancel(header)) {
+            onCallCancel(entities);
+        }
+    }
+
+    private void onCallCancel(CallEventEntity entities) {
+        if (mCurrentCalling.contains(entities)) {
+            mCurrentCalling.remove(entities);
+            iCallEventListener.onCallCancel(entities);
+        }
+    }
+
+    private boolean isSOS(CallEventHeaderEntity header) {
+        return header.getMessageType() == 5
+                || header.getMessageType() == 6;
+    }
+
+    private boolean isNormal(CallEventHeaderEntity header) {
+        return header.getMessageType() == 1
+                || header.getMessageType() == 2
+                || header.getMessageType() == 3
+                || header.getMessageType() == 4;
+    }
+
+    private boolean isCallCancel(CallEventHeaderEntity header) {
+        int messageType = header.getMessageType();
+        return messageType == 2 || messageType == 3 || messageType == 4;
+    }
+
+    private boolean isCallRinging(CallEventHeaderEntity header) {
+        return header.getMessageType() == 1;
+    }
+
+    private boolean isCallEvent(CallEventHeaderEntity header) {
+        return header.getActionType() == 1;
+    }
+
+    private void onNormalCallEvent(CallEventEntity entities, CallEventHeaderEntity header) {
+        if (isCallRinging(header)) {
+            onCallRinging(entities);
+        } else if (isCallCancel(header)) {
+            onCallCancel(entities);
+        }
+    }
+
+    private void onCallRinging(CallEventEntity entities) {
+        if (mCurrentCalling.contains(entities)) {
+            iCallEventListener.onCallRepeat(entities);
+            if (entities.getBody() == null) {
+                return;
+            }
+            updateCallType(entities);
+        } else {
+            mCurrentCalling.add(entities);
+            iCallEventListener.onNewCallEnter(entities);
+        }
+    }
+
+    private void updateCallType(CallEventEntity entities) {
+        int index = mCurrentCalling.indexOf(entities);
+        CallEventEntity callEventEntity = mCurrentCalling.get(index);
+        if (callEventEntity.getBody().getCallHelpType() != entities.getBody().getCallHelpType()) {
+            iCallEventListener.onCallTypeChanged(entities);
+        }
+    }
+}

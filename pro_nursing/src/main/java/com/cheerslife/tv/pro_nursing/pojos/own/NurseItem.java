@@ -132,6 +132,16 @@ public class NurseItem {
             }
             return color;
         }
+
+        @Override
+        public String getSubId() {
+            return p_nurseItemSub.getPeriodID();
+        }
+
+        @Override
+        public String getItemId() {
+            return p_nurseItemSub.getItemID();
+        }
     }
 
     public static class NurseTempItemContent implements NurseItemInterface {
@@ -180,6 +190,16 @@ public class NurseItem {
             }
             return color;
         }
+
+        @Override
+        public String getSubId() {
+            return p_nurseTempItem.getFrequencyID();
+        }
+
+        @Override
+        public String getItemId() {
+            return p_nurseTempItem.getItemID();
+        }
     }
 
     public interface NurseItemInterface {
@@ -195,5 +215,8 @@ public class NurseItem {
 
         int getBedColor();
 
+        String getSubId();
+
+        String getItemId();
     }
 }

@@ -7,12 +7,15 @@ import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
 
+import io.realm.Realm;
 import io.realm.RealmModel;
+import io.realm.RealmObject;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 import io.realm.annotations.Required;
@@ -23,13 +26,16 @@ import io.realm.annotations.Required;
  * des:
  */
 @RealmClass
-public class P_Patient implements RealmModel, Initialization, IJsonPojo, Serializable, Comparable<P_Patient> {
+public class P_Patient implements RealmModel, Initialization, IJsonPojo, Serializable, Comparable<P_Patient>, Cloneable {
     @PrimaryKey
     private int UUID;
 
     public int getUUID() {
         return UUID;
     }
+
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
 
     @Override
     public void init(Context cx, Object... params) {
@@ -132,7 +138,7 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     }
 
     public String getDoctor() {
-        return Doctor != null ? Doctor : "";
+        return Doctor != null ? Doctor : " ";
     }
 
     public String getDescription() {
@@ -144,7 +150,7 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     }
 
     public String getNurse() {
-        return Nurse;
+        return Nurse != null ? Nurse : " ";
     }
 
     public String getLeaveHospitalState() {
@@ -243,9 +249,14 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
      * 获取护理颜色
      */
     public String getLevelColor() {
-        P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", getNurseLevel()).findFirst();
+        P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", getNurseLevel()).equalTo("isNew", true).findFirst();
         if (colorConfig != null)
             return colorConfig.getFirstColor();
         return null;
+    }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
     }
 }

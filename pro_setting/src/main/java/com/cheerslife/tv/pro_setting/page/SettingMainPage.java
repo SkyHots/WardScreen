@@ -402,9 +402,11 @@ public class SettingMainPage extends HeadPage {
                             IsLockScreen = false;
 
                             dialog.dismiss();
-//                            if (IsPreview) {
-//
-//                            }
+                            if (IsPreview) {
+                                IsPreview = false;
+                                CreateScreenSaveImage(false);
+                                PreferenceUtils.setString("ScreenSaveImageData", ChooseScreenSaveImage);
+                            }
                         } else {
                             SetLockPassEntity();
                             ToastUtils.showShort(R.string.set_LockScreen_UnLock_Fail);
@@ -477,7 +479,9 @@ public class SettingMainPage extends HeadPage {
                     ShowLockScreen();
                     return;
                 } else if (IsPreview) {
-
+                    IsPreview = false;
+                    CreateScreenSaveImage(false);
+                    PreferenceUtils.setString("ScreenSaveImageData", ChooseScreenSaveImage);
                 }
                 dialog.dismiss();
             }
@@ -575,6 +579,7 @@ public class SettingMainPage extends HeadPage {
         GetSaveScreenSaveImage(image12, IsExistenceIndex(image12));
 
     }
+
 
     //获取保存的屏保图片
     private void GetSaveScreenSaveImage(View v, boolean isChoose) {

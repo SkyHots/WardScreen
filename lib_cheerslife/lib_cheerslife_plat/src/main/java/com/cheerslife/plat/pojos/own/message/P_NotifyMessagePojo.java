@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.util.Log;
 
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.api.TimeUtils;
 
 import io.realm.RealmObject;
 
@@ -15,7 +16,8 @@ public class P_NotifyMessagePojo extends RealmObject {
     private String from = "";
     private String color = "";
     private long time;
-
+    boolean isNew = true;
+    long object = TimeUtils.getNowTime();
     public P_NotifyMessagePojo() {
     }
 

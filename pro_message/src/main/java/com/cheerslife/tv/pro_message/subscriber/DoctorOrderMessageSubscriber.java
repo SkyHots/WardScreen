@@ -43,7 +43,7 @@ public class DoctorOrderMessageSubscriber implements IDelegateSubscriber<List<Do
         P_NurseMessagePojo messagePojo = new P_NurseMessagePojo();
         RealmQuery<P_Patient> realmQuery = Plat.getRealm().where(P_Patient.class)
                 .equalTo("InHosID", pojo.getInhosId())
-                .equalTo("InHosTimes", pojo.getInhosTimes());
+                .equalTo("InHosTimes", pojo.getInhosTimes()).equalTo("isNew",true);
         P_Patient patient = realmQuery.findFirst();
         if (patient == null) {
             Log.d(TAG, "dispatch: do not have this patient " + pojo.getInhosId());

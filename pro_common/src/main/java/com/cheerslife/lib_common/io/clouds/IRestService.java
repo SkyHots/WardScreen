@@ -239,6 +239,18 @@ public interface IRestService {
 
 
     /**
+     * 保存护理项目提醒数据
+     **/
+    @PUT(api_visualCenter + "/NurseItem/InsertReturnExeID")
+    Call<RCRespone> InsertReturnExeID(@Body RequestBody requestBody);
+    /**
+     * 删除护理项目提醒数据
+     **/
+    @Headers({"Content-Type: application/json"})
+    @HTTP(method = "DELETE",path = api_visualCenter + "/NurseItem/DeleteExeTime",hasBody = true)
+    Call<RCRespone> DeleteExeTime(@Body RequestBody requestBody);
+
+    /**
      * 获取某个患者的医嘱信息
      **/
     @GET(api_visualCenter + "/Patient/QueryMedordByInhosId")

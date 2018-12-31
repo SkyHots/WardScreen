@@ -5,6 +5,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -23,7 +24,8 @@ import io.realm.annotations.Required;
 public class P_PatientChangeBed implements RealmModel, Initialization, IJsonPojo, Serializable {
     @PrimaryKey
     private int UUID;
-
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(TranID + OfficeID).hashCode();

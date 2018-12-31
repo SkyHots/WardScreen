@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
 
@@ -17,7 +18,9 @@ import io.realm.annotations.RealmClass;
  * des:病房信息
  */@RealmClass
 public class P_Ward implements RealmModel,Initialization, IJsonPojo, Serializable {
-    @PrimaryKey
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
+     @PrimaryKey
     private int UUID;
 
     @Override

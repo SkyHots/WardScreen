@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.collect.Lists;
 
@@ -30,7 +31,8 @@ public class P_UserGroup implements RealmModel, Initialization, IJsonPojo, Seria
     public int getUUID() {
         return UUID;
     }
-
+    boolean isNew = true;
+    long object = TimeUtils.getNowTime();
     @PrimaryKey
     private int UUID;
 

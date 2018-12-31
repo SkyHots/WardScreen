@@ -16,7 +16,7 @@ import java.util.Date;
  * des:
  */
 public class LineCircleView extends View {
-    public LineCircleView(Context context, String[] data) {
+    public LineCircleView(Context context, Object[] data) {
         super(context);
 
         width = data.length * 60;
@@ -41,7 +41,7 @@ public class LineCircleView extends View {
 
     private int width;
     private int height = 50;
-    private String[] data;
+    private Object[] data;
 
 //    @Override
 //    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
@@ -62,10 +62,10 @@ public class LineCircleView extends View {
         canvas.drawLine(0 + 20, height / 2 - 10, width - 25, height / 2 - 10, mPaint_Gray);
         for (int i = 0; i < data.length; i++) {
             int start = i * 60;
-            canvas.drawText(data[i], start, height, mPaint);
+            canvas.drawText((String) data[i], start, height, mPaint);
 
             String[] current = TimeUtils.SDF_HOUR_MINITES.format(new Date(TimeUtils.getNowTime())).split(":");
-            String[] strings = data[i].split(":");
+            String[] strings = ((String)data[i]).split(":");
             mPaint_Gray.setColor(Color.parseColor("#C6CBDE"));
             mPaint_Dark.setColor(Color.parseColor("#898D9D"));
             if (Integer.parseInt(current[0]) < Integer.parseInt(strings[0])) {

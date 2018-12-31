@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
 
@@ -19,7 +20,8 @@ import io.realm.annotations.RealmClass;
 @RealmClass
 
 public class P_NurseTempEvent implements RealmModel, Initialization, IJsonPojo, Serializable {
-
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
     @PrimaryKey
     private int UUID;
 

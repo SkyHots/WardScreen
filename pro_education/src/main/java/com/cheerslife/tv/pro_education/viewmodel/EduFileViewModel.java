@@ -66,7 +66,7 @@ public class EduFileViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).
+            nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew",true).
                     sort("BrowseTimes",Sort.DESCENDING).findAllAsync();
             nurseEdusasd.addChangeListener(p_nurseEdus -> {
                 if (p_nurseEdus == null || p_nurseEdus.size() == 0) {
@@ -79,6 +79,7 @@ public class EduFileViewModel extends AbsAndroidViewModel {
                         String create = edu.getCreatedBy();
                         if (!StringUtils.isNullOrEmpty(create)) {
                             P_Doctor doctor = Plat.getRealm().where(P_Doctor.class).equalTo("DoctorID", create)
+                                    .equalTo("isNew",true)
                                     .findFirst();
                             item.doctor = doctor;
                         }

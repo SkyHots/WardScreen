@@ -8,6 +8,7 @@ import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
 import com.cheerslife.plat.Plat;
@@ -17,6 +18,7 @@ import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityBedRelation;
 import com.cheerslife.plat.pojos.own.schedule.P_ResponsibilityGroup;
 import com.cheerslife.plat.pojos.own.schedule.P_ScheduleType;
 import com.cheerslife.plat.pojos.own.schedule.P_SchedulingInfo;
+import com.cheerslife.plat.pojos.own.schedule.P_WeekSchedule;
 import com.cheerslife.tv.pro_scheduling.pojos.DaySchedule;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
@@ -24,6 +26,7 @@ import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.EventListener;
 import java.util.LinkedList;
@@ -33,6 +36,7 @@ import java.util.TreeSet;
 
 import io.realm.RealmChangeListener;
 import io.realm.RealmResults;
+import retrofit2.Call;
 
 /**
  * Author:rent
@@ -56,34 +60,40 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
     private AbsMutableLiveData<DaySchedule> dayLiveData = new AbsMutableLiveData<DaySchedule>();
     RealmResults<P_SchedulingInfo> schedulingInfos;
 
+    private AbsMutableLiveData<List<P_WeekSchedule>> weekLiveData = new AbsMutableLiveData<List<P_WeekSchedule>>();
+
+    public AbsMutableLiveData<List<P_WeekSchedule>> getWeekLiveData(short querytype) {
+        HttpRestCloudService.FindSchedulingRecordVMs(querytype, new Callback<List<P_WeekSchedule>>() {
+            @Override
+            public void onSuccess(List<P_WeekSchedule> p_weekSchedules) {
+                weekLiveData.postValue(p_weekSchedules);
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                List<P_WeekSchedule> schedule = new ArrayList<>();
+                weekLiveData.postValue(schedule);
+            }
+        });
+        return weekLiveData;
+    }
+
     // date  yyyy-MM-dd 类型
     public AbsMutableLiveData<DaySchedule> getDayLiveData(String date) {
-        if (StringUtils.isBlank(date) || TimeUtils.getNowTimeToString(TimeUtils.SDF_DATE).equals(date)) {
-            schedulingInfos = Plat.getRealm().where(P_SchedulingInfo.class).equalTo("OfficeID", Plat.OFFICEID).findAll();
-            if (schedulingInfos != null) {
-                DaySchedule daySchedule = fillDayData(schedulingInfos);
-                dayLiveData.postValue(daySchedule);
-                EventUtils.postEvent(new Event.DutyGroupEvent(daySchedule.clone()));
-            } else {
+
+        HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(new RCRequest(Plat.OFFICEID), date, new Callback<List<P_SchedulingInfo>>() {
+            @Override
+            public void onSuccess(List<P_SchedulingInfo> p_schedulingInfos) {
+                dayLiveData.postValue(fillDayData(p_schedulingInfos));
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
                 DaySchedule daySchedule = new DaySchedule();
                 dayLiveData.postValue(daySchedule);
-                EventUtils.postEvent(new Event.DutyGroupEvent(daySchedule.clone()));
             }
-        } else {
-            HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(new RCRequest(Plat.OFFICEID), date, new Callback<List<P_SchedulingInfo>>() {
-                @Override
-                public void onSuccess(List<P_SchedulingInfo> p_schedulingInfos) {
-                    dayLiveData.postValue(fillDayData(p_schedulingInfos));
-                }
 
-                @Override
-                public void onFailure(Throwable t) {
-                    DaySchedule daySchedule = new DaySchedule();
-                    dayLiveData.postValue(daySchedule);
-                }
-            });
-        }
-
+        });
         return dayLiveData;
     }
 
@@ -100,11 +110,14 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
 
         for (P_SchedulingInfo info : p_schedulingInfos) {
             P_ScheduleType scheduleType = Plat.getRealm().where(P_ScheduleType.class).equalTo("ScheTypeID", info.getScheTypeID())
+                    .equalTo("isNew", true)
                     .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+
             if (scheduleType != null) {
                 DaySchedule.BanCi banCi;
-                String typeName = scheduleType.getTypeName();
-                if ("白班".equals(typeName)) {
+
+                String typeName = scheduleType.getScheduleType();
+                if ("A".equalsIgnoreCase(typeName)) {
                     if (banCiTreeMap.containsKey(scheduleType.getScheName())) {
                         banCi = banCiTreeMap.get(scheduleType.getScheName());
                     } else {
@@ -113,27 +126,26 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
                         banCiTreeMap.put(scheduleType.getScheName(), banCi);
                     }
                     P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", info.getUserID())
-                            .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
                     if (nurse != null)
                         banCi.nurses.add(nurse);
-                } else if ("晚班".equals(typeName)) {
-                    if ("小夜".equals(scheduleType.getScheName())) {
-                        P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", info.getUserID())
-                                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
-                        if (nurse != null) {
-                            smallBanCi.schedulingInfo = scheduleType;
-                            smallBanCi.nurses.add(nurse);
-                        }
-                    } else if ("大夜".equals(scheduleType.getScheName())) {
-                        P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", info.getUserID())
-                                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
-                        if (nurse != null) {
-                            BigBanCi.schedulingInfo = scheduleType;
-                            BigBanCi.nurses.add(nurse);
-                        }
+                } else if ("P".equalsIgnoreCase(typeName)) {
+                    P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", info.getUserID())
+                            .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                    if (nurse != null) {
+                        smallBanCi.schedulingInfo = scheduleType;
+                        smallBanCi.nurses.add(nurse);
+                    }
+                } else if ("N".equalsIgnoreCase(typeName)) {
+                    P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", info.getUserID())
+                            .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                    if (nurse != null) {
+                        BigBanCi.schedulingInfo = scheduleType;
+                        BigBanCi.nurses.add(nurse);
                     }
                 }
             }
+
         }
         for (DaySchedule.BanCi banCi1 : daySchedule.banCiTreeMap.values()) {
             banCi1.init(null);

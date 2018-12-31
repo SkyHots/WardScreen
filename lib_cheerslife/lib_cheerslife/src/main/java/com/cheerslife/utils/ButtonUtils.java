@@ -15,9 +15,10 @@ public class ButtonUtils {
         return isButtonLock(1500);
     }
 
+    static Timer timer = new Timer();
+
     public static boolean isButtonLock(int millisecond) {
         if (!ButtonLock) {
-            Timer timer = new Timer();
             timer.schedule(new TimerTask() {
                 @Override
                 public void run() {

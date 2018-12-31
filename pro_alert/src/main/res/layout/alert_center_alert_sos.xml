@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dimen_260_px">
+
+    <com.fxc.roundcornerlayout.RoundCornerLinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/dimen_260_px"
+        android:layout_gravity="center"
+        android:gravity="center_vertical"
+        app:roundBottomLeft="true"
+        app:roundBottomRight="true"
+        app:roundTopLeft="true"
+        app:roundTopRight="true"
+        app:roundedCornerRadius="@dimen/dimen_10_px">
+
+        <TextView
+            android:id="@+id/alert_content"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@color/alert_e7_red"
+            android:gravity="center"
+            android:paddingLeft="@dimen/dimen_50_px"
+            android:paddingRight="@dimen/dimen_50_px"
+            android:singleLine="true"
+            android:text="@string/alert_sos_alert_text"
+            android:textColor="@color/libui_White"
+            android:textSize="@dimen/dimen_for_sp_100_px" />
+    </com.fxc.roundcornerlayout.RoundCornerLinearLayout>
+</FrameLayout>

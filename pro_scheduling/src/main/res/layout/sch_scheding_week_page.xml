@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:layout_marginBottom="40dp"
+        android:background="@drawable/sch_shape_view_week_background"
+        android:layout_marginStart="7.5dp"
+        android:layout_marginTop="7.5dp"
+        android:layout_marginEnd="7.5dp"  >
+        <!--标题-->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:orientation="horizontal"
+            android:layout_height="25dp">
+            <TextView
+                android:layout_width="115dp"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Grouping"
+                android:textSize="12sp"
+                android:background="@drawable/sch_shape_view_week_left_title"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Name"
+                android:textSize="12sp"
+                android:background="@color/libui_106"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Level"
+                android:textSize="12sp"
+                android:background="@color/libui_106"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Monday"
+                android:textSize="12sp"
+                android:background="@color/libui_106"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Tuesday"
+                android:textSize="12sp"
+                android:background="@color/libui_106"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Wednesday"
+                android:textSize="12sp"
+                android:background="@color/libui_106"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Thursday"
+                android:textSize="12sp"
+                android:background="@color/libui_106"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Friday"
+                android:textSize="12sp"
+                android:background="@color/libui_106"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Saturday"
+                android:textSize="12sp"
+                android:background="@color/libui_106"
+                android:textColor="@color/libui_White"
+                android:layout_marginEnd="0.5dp"/>
+            <TextView
+                android:layout_width="81dp"
+                android:layout_weight="1"
+                android:layout_height="25dp"
+                android:gravity="center"
+                android:text="@string/sch_Week_Title_Sunday"
+                android:textSize="12sp"
+                android:background="@drawable/sch_shape_view_week_right_title"
+                android:textColor="@color/libui_White" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/sch_WeekSch_Group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@color/libui_White">
+
+        </LinearLayout>
+    </LinearLayout>
+
+    <!--时间筛选-->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_gravity="bottom"
+        android:background="#fff">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center">
+
+            <LinearLayout
+                android:id="@+id/sch_WeekSch_LastWeek"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/libcom_home_filter"
+                android:paddingStart="7.5dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="7.5dp"
+                android:paddingBottom="5dp">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp"
+                    android:text="@string/sch_Bottom_Time_Last_Icon"
+                    android:textColor="@color/libui_102"
+                    android:textSize="8sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sch_WeekSch_Time_LastWeek"
+                    android:textColor="@color/libui_102"
+                    android:textSize="8sp" />
+            </LinearLayout>
+            <!--日期范围-->
+            <TextView
+                android:id="@+id/sch_WeekSch_Date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginStart="7.5dp"
+                android:text="2018-4-3"
+                android:textColor="@color/libui_text002"
+                android:textSize="8sp" />
+            <LinearLayout
+                android:id="@+id/sch_WeekSch_NextWeek"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7.5dp"
+                android:background="@drawable/libcom_home_filter"
+                android:paddingStart="7.5dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="7.5dp"
+                android:paddingBottom="5dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sch_WeekSch_Time_NextWeek"
+                    android:textColor="@color/libui_102"
+                    android:textSize="8sp" />
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="@string/sch_Bottom_Time_Next_Icon"
+                    android:textColor="@color/libui_102"
+                    android:textSize="8sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/sch_WeekSch_NowWeek"
+                android:layout_width="wrap_content"
+                android:layout_height="14dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="7.5dp"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="@string/sch_WeekSch_Time_NowWeek"
+                android:textColor="@color/libui_102"
+                android:textSize="8sp" />
+
+            <TextView
+                android:id="@+id/sch_WeekSch_DaySch"
+                android:layout_width="wrap_content"
+                android:layout_height="14dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="7.5dp"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="@string/sch_WeekSch_Time_DaySch"
+                android:textColor="@color/libui_102"
+                android:textSize="8sp" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

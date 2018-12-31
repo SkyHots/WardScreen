@@ -5,6 +5,7 @@ import android.content.Context;
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -21,7 +22,8 @@ import io.realm.annotations.RealmClass;
 @RealmClass
 public class P_NurseDocRelationBed implements RealmModel, Initialization, IJsonPojo, Serializable {
 
-
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
     @JsonProperty
     private String UserID;
     @JsonProperty

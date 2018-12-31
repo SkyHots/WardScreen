@@ -5,6 +5,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
 
@@ -18,7 +19,8 @@ import io.realm.annotations.RealmClass;
  * des: 病人注意事项
  */@RealmClass
 public class P_PatientNotice implements RealmModel,Initialization, IJsonPojo, Serializable {
-
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
     @PrimaryKey
     private int UUID;
 

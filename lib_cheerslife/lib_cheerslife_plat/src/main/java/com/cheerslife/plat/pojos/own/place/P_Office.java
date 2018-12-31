@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -21,6 +22,8 @@ import io.realm.annotations.RealmModule;
  */
 @RealmClass
 public class P_Office implements RealmModel, Initialization, IJsonPojo, Serializable {
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
     @PrimaryKey
     private int UUID;
 

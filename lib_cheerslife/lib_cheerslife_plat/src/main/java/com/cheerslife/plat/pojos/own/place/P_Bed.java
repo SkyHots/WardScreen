@@ -6,6 +6,7 @@ import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -20,10 +21,12 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializable {
+public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable {
 
     @PrimaryKey
     private int UUID;
+    boolean isNew = true;
+    long time = TimeUtils.getNowTime();
 
     @Override
     public void init(Context cx, Object... params) {
@@ -88,7 +91,7 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
 
     public P_Patient getPatient() {
         P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", BedNo)
-                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
         return patient;
     }
 
@@ -98,5 +101,11 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
             return null;
         else
             return patient.getLevelColor();
+
+    }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
     }
 }

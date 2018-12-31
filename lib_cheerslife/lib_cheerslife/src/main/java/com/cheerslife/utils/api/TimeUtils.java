@@ -218,6 +218,8 @@ public final class TimeUtils {
      * 根据生日获取年龄
      */
     public static short getAge(Date birthDay) {
+        if (birthDay == null)
+            return 0;
         Calendar cal = Calendar.getInstance();
         if (cal.before(birthDay)) {
             throw new IllegalArgumentException(

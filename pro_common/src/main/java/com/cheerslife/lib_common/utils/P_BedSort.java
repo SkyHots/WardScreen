@@ -20,8 +20,10 @@ public class P_BedSort {
     public static LinkedList<P_Patient> sortByPBed(LinkedList<P_Patient> p_patients) {
         p_patients.sort((o1, o2) -> {
             P_Bed p_bed_o1 = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", o1.getBedNO()).equalTo("OfficeID", Plat.OFFICEID)
+                    .equalTo("isNew",true)
                     .findFirst();
             P_Bed p_bed_o2 = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", o1.getBedNO()).equalTo("OfficeID", Plat.OFFICEID)
+                    .equalTo("isNew",true)
                     .findFirst();
             if (p_bed_o1 != null && p_bed_o2 != null) {
                 if (p_bed_o1.getOrderindex() > p_bed_o2.getOrderindex()) {

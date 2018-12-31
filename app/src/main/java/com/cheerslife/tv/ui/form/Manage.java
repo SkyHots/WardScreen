@@ -15,6 +15,10 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
+import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.tv.R;
 import com.cheerslife.utils.api.DisplayUtils;
@@ -23,9 +27,12 @@ import com.cheerslife.utils.third.EventUtils;
 import com.cheerslife.utils.third.QRCodeUtil;
 
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import am.widget.wraplayout.WrapLayout;
+import io.realm.Realm;
+import io.realm.RealmResults;
 
 /**
  * Author:rent
@@ -303,7 +310,40 @@ public class Manage {
         if (minute != Old_Minute) {
             Old_Minute = (short) minute;
 //            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
+            Plat.getRealm().executeTransaction(realm -> {
+                for (Class clazz : HttpRestCloudService.allRealmPojos) {
+                    RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
+                    if (realmResults != null) {
+                        realmResults.deleteAllFromRealm();
+                    }
+                }
+            });
+
             HttpRestCloudService.ModelHttp.refresh();
+
+            RealmResults<P_RemindData> remindDatas = Plat.getRealm().where(P_RemindData.class).greaterThan("TimeRecord", new Date(TimeUtils.getNowTime()))
+                    .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true)
+                    .equalTo("isInsertToObserver", false).findAll();
+            if (remindDatas != null && remindDatas.size() > 0) {
+                for (P_RemindData remindData : remindDatas) {
+                    P_NurseMessagePojo.Insert insert = new P_NurseMessagePojo.Insert();
+                    P_Patient patient = Plat.getRealm().where(P_Patient.class)
+                            .equalTo("InHosID", remindData.getInHosID())
+                            .equalTo("InHosTimes", remindData.getInHosTimes())
+                            .equalTo("OfficeID", Plat.OFFICEID)
+                            .equalTo("isNew", true).findFirst();
+                    P_NurseItemSub itemSub = Plat.getRealm().where(P_NurseItemSub.class).equalTo("OfficeID", Plat.OFFICEID)
+                            .equalTo("ItemID", remindData.getItemID())
+                            .equalTo("PeriodID", remindData.getPeriodID())
+                            .equalTo("OfficeID", Plat.OFFICEID)
+                            .equalTo("isNew", true)
+                            .findFirst();
+//                    itemSub.getPeriodName()
+//                    insert.bedNo(patient.getBedNO());
+//                    insert.title(patient.getBedNO() + " " + patient.getPatientName() + " " +);
+                }
+            }
+
         }
 
         int second = calendar.get(Calendar.SECOND);
@@ -320,7 +360,7 @@ public class Manage {
     }
 
 
-    public static int dtp(float dpValue) {
+    static int dtp(float dpValue) {
         return DisplayUtils.dip2px(Plat.app, dpValue);
     }
 }

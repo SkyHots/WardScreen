@@ -1,7 +1,6 @@
 package com.cheerslife.tv.pro_message.adapter;
 
 import android.content.res.Resources;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
@@ -15,9 +14,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.tv.pro_internet_things.R;
-import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
+import com.cheerslife.ui.view.FontIconView;
 
 import io.realm.OrderedRealmCollection;
 
@@ -46,7 +46,7 @@ public class NurseMessageAdapter extends RealmRecyclerViewAdapter<P_NurseMessage
         }
         P_NurseMessagePojo.NurseMessageType type = entity.getType();
         setTitle(holder, entity);
-        holder.msgIcon.setText(type.getText());
+        holder.msgIcon.setIcon(type.getText());
         setIconBg(holder, type);
         setContent(holder, entity);
         setTime(holder, entity);
@@ -89,7 +89,7 @@ public class NurseMessageAdapter extends RealmRecyclerViewAdapter<P_NurseMessage
     }
 
     class ViewHolder extends RecyclerView.ViewHolder {
-        private TextView msgIcon;
+        private FontIconView msgIcon;
         private View msgIconBg;
         private TextView msgTitle;
         private TextView msgContent;

@@ -28,6 +28,7 @@ import static com.cheerslife.utils.api.TimeUtils.dateFormat;
 public class NotifyMessageAdapter extends RealmRecyclerViewAdapter<P_NotifyMessagePojo, NotifyMessageAdapter.ViewHolder> {
 
     private static final String TAG = "IOTMessageAdapter";
+    private int opened = -1, lastOpened = -1;
 
     public NotifyMessageAdapter(@Nullable OrderedRealmCollection<P_NotifyMessagePojo> data) {
         super(data, true, true);
@@ -51,6 +52,22 @@ public class NotifyMessageAdapter extends RealmRecyclerViewAdapter<P_NotifyMessa
         holder.msgFrom.setText(item.getFrom());
         holder.msgFrom.setTextColor(item.getColor());
         holder.msgTime.setText(dateFormat(item.getTime(), "HH:mm yyyy/M/d"));
+        if (opened == i) {
+            holder.msgContent.setVisibility(View.VISIBLE);
+            holder.msgArrow.setRotation(90f);
+        } else {
+            holder.msgContent.setVisibility(View.GONE);
+            holder.msgArrow.setRotation(0f);
+        }
+        holder.itemView.setOnClickListener(v -> {
+            if (opened == holder.getAdapterPosition()) {
+                return;
+            }
+            lastOpened = opened;
+            opened = holder.getAdapterPosition();
+            notifyItemChanged(opened);
+            notifyItemChanged(lastOpened);
+        });
     }
 
     private void setTitle(@NonNull ViewHolder holder, P_NotifyMessagePojo item) {

@@ -12,28 +12,22 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListAdapter;
 import android.widget.ListView;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.lib_common.view.LineCircleView;
-import com.cheerslife.lib_common.view.MenuCustomLinear;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseItemExeRecord;
+import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.tv.pro_nursedoc.R;
-import com.cheerslife.tv.pro_nursedoc.pojos.Patient;
-import com.cheerslife.tv.pro_nursedoc.pojos.Plan;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 
-import org.w3c.dom.Text;
 
 import java.util.List;
 import java.util.TreeSet;
@@ -172,8 +166,8 @@ public class PatientMenuLinear extends LinearLayout {
 
         TextView detail = view.findViewById(R.id.item1_itmcontent);
         if (item.itemRecordDetail != null) {
-            String detailContent = item.itemRecordDetail.getDetailContent();
-            detail.setText(detailContent);
+//            String detailContent = item.itemRecordDetail.getDetailContent();
+//            detail.setText(detailContent);
 //            mInflate.inflate(R.layout.nudoc_patient_lilstview_item3, )
         }
         LinearLayout layout = view.findViewById(R.id.item1_itmcontent_linear);
@@ -181,12 +175,12 @@ public class PatientMenuLinear extends LinearLayout {
 //        layout.addView(view1, 1);
         if (item.itemExeRecord != null && item.itemExeRecord.size() > 0) {
             List<String> array = Lists.newArrayList();
-            for (P_NurseItemExeRecord itemExeRecord : item.itemExeRecord) {
+            for (P_RemindData itemExeRecord : item.itemExeRecord) {
                 if (itemExeRecord.getTimeRecord() != null)
                     if (DateUtils.isToday(itemExeRecord.getTimeRecord().getTime()))
                         array.add(TimeUtils.SDF_HOUR_MINITES.format(itemExeRecord.getTimeRecord()));
             }
-            String[] strings = (String[]) array.toArray();
+            Object[] strings = array.toArray();
             if (strings != null && strings.length > 0) {
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(strings.length * 60, 50);
                 LineCircleView circleTextView = new LineCircleView(getContext(), strings);

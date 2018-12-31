@@ -1,19 +1,20 @@
 package com.cheerslife.plat.pojos.own.internet_things;
 
-import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.realm.RealmObject;
 import io.realm.annotations.PrimaryKey;
 
-public class P_BindPatient extends RealmObject implements IJsonPojo {
+public class P_BindPatient extends RealmObject {
 
     public static final int FILTER_ALL = 0;
     public static final int FILTER_TEMPERATURE = 1;
     public static final int FILTER_MATTRESS = 2;
     public static final int FILTER_INFUSION = 3;
     public static final int FILTER_VITAL_SIGNS = 4;
-
+    boolean isNew = true;
+    long object = TimeUtils.getNowTime();
     @JsonProperty
     @PrimaryKey
     private String BedNo = "";

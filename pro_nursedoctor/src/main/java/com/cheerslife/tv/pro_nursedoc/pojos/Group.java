@@ -46,7 +46,8 @@ public class Group {
         if (beds == null || !beds.containsValue(bed))
             return null;
         P_Patient patient = beds.get(bed);
-        P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", patient.getNurseLevel()).findFirst();
+        P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", patient.getNurseLevel())
+                .equalTo("isNew",true).findFirst();
         return colorConfig.getFirstColor();
     }
 }

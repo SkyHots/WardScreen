@@ -3,6 +3,7 @@ package com.cheerslife.plat.pojos.own.internet_things;
 import android.text.TextUtils;
 
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.realm.RealmObject;
@@ -15,7 +16,8 @@ public class P_ElectronicClinicalThermometer extends RealmObject implements IJso
      * BatteryPercentage : 12
      * Message : 血压110.87 mmgH  呼吸 18次/分
      */
-
+    boolean isNew = true;
+    long object = TimeUtils.getNowTime();
     @JsonProperty
     private String LotDeviceTypeName = "";
     @JsonProperty

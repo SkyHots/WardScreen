@@ -84,7 +84,11 @@ public class JZMediaManager implements TextureView.SurfaceTextureListener {
     }
 
     public static void start() {
-        instance().jzMediaInterface.start();
+        if (!instance().jzMediaInterface.isPlaying()) {
+            instance().jzMediaInterface.start();
+        } else {
+            Log.w(TAG, "start: the player's status not allow to start.");
+        }
     }
 
     public static boolean isPlaying() {

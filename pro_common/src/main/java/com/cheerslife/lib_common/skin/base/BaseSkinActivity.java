@@ -46,7 +46,8 @@ public abstract class BaseSkinActivity extends AppCompatActivity implements ISki
     @Override
     public View onCreateView(View parent, String name, Context context, AttributeSet attrs)
     {
-
+        if(true)
+            return super.onCreateView(parent,name,context,attrs);
         LayoutInflater layoutInflater = getLayoutInflater();
         AppCompatDelegate delegate = getDelegate();
         View view = null;

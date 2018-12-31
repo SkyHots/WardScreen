@@ -12,13 +12,11 @@ import com.rabbitmq.client.ShutdownListener;
 import java.io.IOException;
 import java.util.concurrent.TimeoutException;
 
-import static com.cheerslife.lib_common.rabbit.ReconnectHelper.reconnect;
-
 public class SenderService implements IMQService {
     private static final String TAG = "SenderService";
     private ShutdownListener mConnectionListener = cause -> {
         Log.w(TAG, "SenderService: mConnection has shutdown");
-        reconnect();
+//        reconnect();
     };
 
     private Connection connection;
