@@ -232,7 +232,7 @@ public class MainActivity extends BaseActivity {
         if (animatorOut == null) {
             ObjectAnimator moveOut = ObjectAnimator.ofFloat(navigation_frame, "translationY",
                     navigation_frame.getTranslationY(), 0);
-            ObjectAnimator fadeOut = ObjectAnimator.ofFloat(navigation_frame, "alpha", 1f, 0f);
+            ObjectAnimator fadeOut = ObjectAnimator.ofFloat(navigation_frame, "alpha", 1f, 1f);
 
             animatorOut = new AnimatorSet();
             animatorOut.play(moveOut).with(fadeOut);
