@@ -159,7 +159,8 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     }
 
     public String getThumbnail() {
-        return Thumbnail;
+        return Thumbnail != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
+                + Thumbnail) : " ";
     }
 
     public String getIntroduction() {

@@ -38,4 +38,20 @@ public class P_PatientRecord implements RealmModel, Initialization, IJsonPojo, S
     private String RecordTime;//
     @JsonProperty
     private String NurseName;//
+
+    public String getSignsName() {
+        return SignsName;
+    }
+
+    public String getSignsValue() {
+        return SignsValue;
+    }
+
+    public String getRecordTime() {
+        return RecordTime != null ? RecordTime : "";
+    }
+
+    public String getNurseName() {
+        return NurseName;
+    }
 }

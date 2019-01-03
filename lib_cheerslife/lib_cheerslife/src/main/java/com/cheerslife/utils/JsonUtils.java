@@ -1,13 +1,16 @@
 package com.cheerslife.utils;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
 
 /**
@@ -61,6 +64,36 @@ public class JsonUtils {
                                               Class<?>... elementClasses) {
         return omMapper.getTypeFactory().constructParametricType(
                 collectionClass, elementClasses);
+    }
+
+    //json转map<String,String>
+    public static Map jsonStrToMap(String json) {
+        try {
+            return omMapper.readValue(json, HashMap.class);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    //json转map<String,Pojo>
+    public static Map jsonPojoToMap(String json, Class clazz) {
+        JavaType jvt = omMapper.getTypeFactory().constructParametricType(HashMap.class, String.class, clazz);
+        try {
+            return omMapper.readValue(json, jvt);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    //map转json
+    public static String mapToJson(Map map) {
+        try {
+            return omMapper.writeValueAsString(map);
+        } catch (JsonProcessingException e) {
+        }
+        return null;
     }
 
 

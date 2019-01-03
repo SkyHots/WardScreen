@@ -4,6 +4,7 @@ package com.cheerslife.lib_common.io.clouds;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.support.annotation.NonNull;
 import android.widget.Toast;
 
 import com.cheerslife.LogLevel;
@@ -60,6 +61,7 @@ import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -225,8 +227,8 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    synchronized static public Call<RCRespone.FindSchedulingRecordVMs> FindSchedulingRecordVMs(short queryType, Callback<List<P_WeekSchedule>> callback) {
-        Call<RCRespone.FindSchedulingRecordVMs> call = iClouder.FindSchedulingRecordVMs(Plat.OFFICEID, queryType);
+    synchronized static public Call<RCRespone.FindSchedulingRecordVMs> FindSchedulingRecordVMs(short queryType, Callback<List<P_WeekSchedule>> callback, @NonNull String startDateTime, @NonNull String endDateTime) {
+        Call<RCRespone.FindSchedulingRecordVMs> call = iClouder.FindSchedulingRecordVMs(Plat.OFFICEID, queryType, startDateTime, endDateTime);
         call.enqueue(new RCRetrofitCallback<RCRespone.FindSchedulingRecordVMs>(callback) {
             @Override
             public void afterSuccess(RCRespone.FindSchedulingRecordVMs itemRes, Realm r) {
@@ -353,8 +355,19 @@ public class HttpRestCloudService extends AbsService {
 
     synchronized public static void InsertReturnExeID(RCRequest.NurseRemindData remindData, Callback callback) {
         String json = null;
+        String date = null, date2 = null;
+        try {
+            date = TimeUtils.SDF_DATE_2_HOUR_MIN_SEC.format(remindData.remindData.getTimeRecord());
+            date2 = TimeUtils.SDF_DATE_2_HOUR_MIN_SEC.format(remindData.remindData.getCreateTime());
+        } catch (Exception e) {
+        }
+
         try {
             json = JsonUtils.pojo2Json(remindData.remindData);
+            Map map = JsonUtils.jsonStrToMap(json);
+            map.put("TimeRecord", date);
+            map.put("CreateTime", date2);
+            json = JsonUtils.mapToJson(map);
         } catch (Exception e) {
             callback.onFailure(null);
             return;
@@ -365,13 +378,9 @@ public class HttpRestCloudService extends AbsService {
     }
 
     synchronized public static void DeleteExeTime(String excID, Callback callback) {
-        String json = null;
-        try {
-            json = JsonUtils.pojo2Json(excID);
-        } catch (Exception e) {
-            callback.onFailure(null);
-            return;
-        }
+        Map map = new HashMap<String, String>();
+        map.put("ExeID", excID);
+        String json = JsonUtils.mapToJson(map);
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
         Call<RCRespone> call = iClouder.DeleteExeTime(body);
         call.enqueue(new RCRetrofitCallback<>(callback));
@@ -780,11 +789,11 @@ public class HttpRestCloudService extends AbsService {
                     if (callback != null)
                         callback.onSuccess(itemRes.DATA);
                     Plat.getRealm().beginTransaction();
-                    doFalseAllRealm(realm, P_RemindData.class);
+                    doFalseAllRealm(Plat.getRealm(), P_RemindData.class);
                     for (P_RemindData itemExeRecord : itemRes.DATA) {
                         itemExeRecord.init(null);
                     }
-                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    Plat.getRealm().copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                     Plat.getRealm().commitTransaction();
                 } else {
                     doFalseAllRealm(realm, P_RemindData.class);

@@ -3,20 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:paddingStart="7.5dp"
-    android:paddingBottom="7.5dp"
+    android:paddingStart="@dimen/dimen_8_px"
+    android:paddingBottom="@dimen/dimen_8_px"
     android:orientation="vertical"
     >
 
     <FrameLayout
-        android:layout_width="33dp"
+        android:layout_width="@dimen/dimen_33_px"
         android:layout_height="wrap_content">
         <!--护士头像-->
         <com.cheerslife.lib_common.view.RoundImageView
             android:id="@+id/sch_group_nurse_image"
-            android:layout_width="33dp"
-            android:layout_height="33dp"
-            app:libcom_radius="5dp"
+            android:layout_width="@dimen/dimen_33_px"
+            android:layout_height="@dimen/dimen_33_px"
+            app:libcom_radius="@dimen/dimen_5_px"
             app:libcom_type="round"
             android:background="@drawable/sch_shape_view_day_nurse_image" />
         <!--是否是护士长-->
@@ -25,13 +25,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="right|bottom"
-            android:layout_marginEnd="2.5dp"
-            android:layout_marginBottom="2.5dp"
+            android:layout_marginEnd="@dimen/dimen_3_px"
+            android:layout_marginBottom="@dimen/dimen_3_px"
             android:background="@drawable/sch_shape_view_day_headnurse_icon"
             android:gravity="center"
             android:text="@string/sch_DaySch_Nurse_Group_HeadNurse_Icon"
             android:textColor="@color/sch_Day_Group_Nurse_Head_Icon"
-            android:textSize="8sp"
+            android:textSize="@dimen/dimen_for_sp_8_px"
             android:visibility="gone" />
     </FrameLayout>
 
@@ -39,7 +39,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="@dimen/dimen_5_px"
         android:orientation="horizontal">
         <!--护士名-->
         <TextView
@@ -49,19 +49,19 @@
             android:layout_gravity="center"
             android:gravity="center"
             android:textColor="@color/libui_text002"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
         <!--护士实习-->
         <TextView
             android:id="@+id/sch_group_nurse_statue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginStart="1dp"
-            android:layout_marginTop="1dp"
+            android:layout_marginStart="@dimen/dimen_1_px"
+            android:layout_marginTop="@dimen/dimen_1_px"
             android:gravity="bottom"
             android:text="@string/sch_DaySch_BaiBan_Nurse_Post"
             android:textColor="@color/sch_Day_Group_Nurse_Statue"
-            android:textSize="6sp"
+            android:textSize="@dimen/dimen_for_sp_6_px"
             android:visibility="gone" />
     </LinearLayout>
 

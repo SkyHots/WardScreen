@@ -7,25 +7,25 @@
     android:orientation="horizontal">
 
     <LinearLayout
-        android:layout_width="105dp"
+        android:layout_width="@dimen/dimen_105_px"
         android:layout_height="match_parent"
         android:background="#fff8f8f8"
         android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="147dp"
+            android:layout_height="@dimen/dimen_147_px"
             android:background="@color/libui_102"
             android:orientation="vertical">
 
             <com.cheerslife.lib_common.view.RoundImageView
                 android:id="@+id/doctor_headurl"
-                android:layout_width="81dp"
-                android:layout_height="81dp"
+                android:layout_width="@dimen/dimen_81_px"
+                android:layout_height="@dimen/dimen_81_px"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="11dp"
+                android:layout_marginTop="@dimen/dimen_11_px"
                 android:scaleType="centerCrop"
-                app:libcom_radius="5dp"
+                app:libcom_radius="@dimen/dimen_5_px"
                 app:libcom_type="round" />
 
             <TextView
@@ -33,53 +33,53 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="10dp"
-                android:textSize="13sp" />
+                android:layout_marginTop="@dimen/dimen_10_px"
+                android:textSize="@dimen/dimen_for_sp_13_px" />
 
             <TextView
                 android:id="@+id/doctor_position"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="@dimen/dimen_2_px"
                 android:textColor="#c9d1dc"
-                android:textSize="9sp" />
+                android:textSize="@dimen/dimen_for_sp_9_px" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/doctor_index1"
             android:layout_width="match_parent"
-            android:layout_height="25dp"
+            android:layout_height="@dimen/dimen_25_px"
             android:gravity="center"
             android:text="@string/nudoc_docinfor"
             android:textColor="@color/libui_text002"
-            android:textSize="9sp" />
+            android:textSize="@dimen/dimen_for_sp_9_px" />
 
         <TextView
             android:id="@+id/doctor_index2"
             android:layout_width="match_parent"
-            android:layout_height="25dp"
-            android:layout_marginTop="5dp"
+            android:layout_height="@dimen/dimen_25_px"
+            android:layout_marginTop="@dimen/dimen_5_px"
             android:gravity="center"
             android:text="@string/nudoc_patient_plan"
             android:textColor="@color/libui_text002"
-            android:textSize="9sp" />
+            android:textSize="@dimen/dimen_for_sp_9_px" />
 
         <TextView
             android:id="@+id/doctor_index3"
             android:layout_width="match_parent"
-            android:layout_height="25dp"
-            android:layout_marginTop="5dp"
+            android:layout_height="@dimen/dimen_25_px"
+            android:layout_marginTop="@dimen/dimen_5_px"
             android:gravity="center"
             android:text="@string/nudoc_arrange"
             android:textColor="@color/libui_text002"
-            android:textSize="9sp" />
+            android:textSize="@dimen/dimen_for_sp_9_px" />
     </LinearLayout>
 
     <FrameLayout
         android:id="@+id/fragment_nudoc"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="10dp"
-        android:layout_marginEnd="10dp" />
+        android:layout_marginStart="@dimen/dimen_10_px"
+        android:layout_marginEnd="@dimen/dimen_10_px" />
 </LinearLayout>

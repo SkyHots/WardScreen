@@ -10,36 +10,36 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginLeft="40dp"
-        android:layout_marginRight="40dp"
+        android:layout_marginLeft="@dimen/dimen_40_px"
+        android:layout_marginRight="@dimen/dimen_40_px"
         android:orientation="vertical">
 
         <com.github.barteksc.pdfviewer.PDFView
             android:id="@+id/pdf_view"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:layout_height="@dimen/dimen_0_px"
             android:layout_weight="1"
             android:background="@android:color/transparent" />
 
         <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/edu_bottom_icon_size"
-            android:layout_marginTop="50dp"
-            android:layout_marginBottom="50dp"
+            android:layout_height="@dimen/dimen_56_px"
+            android:layout_marginTop="@dimen/dimen_50_px"
+            android:layout_marginBottom="@dimen/dimen_50_px"
             android:orientation="horizontal">
 
             <com.cheerslife.ui.view.FontIconView
                 android:id="@+id/previous"
-                android:layout_width="@dimen/edu_bottom_icon_size"
-                android:layout_height="@dimen/edu_bottom_icon_size"
+                android:layout_width="@dimen/dimen_56_px"
+                android:layout_height="@dimen/dimen_56_px"
                 android:visibility="gone"
                 app:iconColor="@color/edu_a2_grey"
                 app:iconRes="&#xe98e;" />
 
             <com.cheerslife.ui.view.FontIconView
                 android:id="@+id/next"
-                android:layout_width="@dimen/edu_bottom_icon_size"
-                android:layout_height="@dimen/edu_bottom_icon_size"
+                android:layout_width="@dimen/dimen_56_px"
+                android:layout_height="@dimen/dimen_56_px"
                 android:layout_toRightOf="@id/previous"
                 android:visibility="gone"
                 app:iconColor="@color/edu_a2_grey"
@@ -47,44 +47,44 @@
 
             <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/edu_bottom_icon_size"
+                android:layout_height="@dimen/dimen_56_px"
                 android:layout_alignParentRight="true"
                 android:orientation="horizontal">
 
                 <com.cheerslife.ui.view.FontIconView
                     android:id="@+id/single_page"
-                    android:layout_width="@dimen/edu_bottom_icon_size"
-                    android:layout_height="@dimen/edu_bottom_icon_size"
+                    android:layout_width="@dimen/dimen_56_px"
+                    android:layout_height="@dimen/dimen_56_px"
                     android:visibility="gone"
                     app:iconColor="@color/edu_a2_grey"
                     app:iconRes="&#xe990;" />
 
                 <com.cheerslife.ui.view.FontIconView
                     android:id="@+id/two_page"
-                    android:layout_width="@dimen/edu_bottom_icon_size"
-                    android:layout_height="@dimen/edu_bottom_icon_size"
+                    android:layout_width="@dimen/dimen_56_px"
+                    android:layout_height="@dimen/dimen_56_px"
                     android:visibility="gone"
                     app:iconColor="@color/edu_a2_grey"
                     app:iconRes="&#xe991;" />
 
                 <com.cheerslife.ui.view.FontIconView
                     android:id="@+id/full_screen"
-                    android:layout_width="@dimen/edu_bottom_icon_size"
-                    android:layout_height="@dimen/edu_bottom_icon_size"
+                    android:layout_width="@dimen/dimen_56_px"
+                    android:layout_height="@dimen/dimen_56_px"
                     app:iconColor="@color/edu_a2_grey"
                     app:iconRes="&#xe988;" />
 
                 <com.cheerslife.ui.view.FontIconView
                     android:id="@+id/like"
-                    android:layout_width="@dimen/edu_bottom_icon_size"
-                    android:layout_height="@dimen/edu_bottom_icon_size"
+                    android:layout_width="@dimen/dimen_56_px"
+                    android:layout_height="@dimen/dimen_56_px"
                     app:iconColor="@color/edu_a2_grey"
                     app:iconRes="&#xe9ba;" />
 
                 <TextView
                     android:id="@+id/like_count"
                     android:layout_width="wrap_content"
-                    android:layout_height="@dimen/edu_bottom_icon_size"
+                    android:layout_height="@dimen/dimen_56_px"
                     android:layout_gravity="center"
                     android:gravity="bottom"
                     android:text="@string/edu_zero"

@@ -20,7 +20,7 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_Note implements RealmModel, Initialization, IJsonPojo, Serializable {
+public class P_Note implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable {
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
     @PrimaryKey
@@ -85,4 +85,12 @@ public class P_Note implements RealmModel, Initialization, IJsonPojo, Serializab
         OfficeID = officeID;
     }
 
+    public void setMemoContent(String memoContent) {
+        MemoContent = memoContent;
+    }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
+    }
 }

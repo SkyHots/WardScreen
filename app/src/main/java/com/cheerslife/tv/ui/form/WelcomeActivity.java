@@ -186,6 +186,7 @@ public class WelcomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Log.i(Plat.BuildConfig.INIT_TAG,"WelcomeActivity onCreate");
         RestfulService.getInstance().init(getApplication());
 //        RestfulService.getInstance().setDefaultHost(
 //                serverOpt.getRestfulBaseUrl());

@@ -8,30 +8,31 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
         android:orientation="horizontal"
-        android:paddingStart="7dp"
-        android:paddingEnd="7dp">
+        android:paddingStart="@dimen/dimen_7_px"
+        android:paddingEnd="@dimen/dimen_7_px">
 
         <android.support.v7.widget.RecyclerView
             android:id="@+id/fragment_education_recyc"
-            android:layout_width="0dp"
+            android:layout_width="@dimen/dimen_0_px"
             android:layout_height="match_parent"
             android:layout_weight="2.6"
             android:overScrollMode="never" />
 
         <View
-            android:layout_width="5dp"
-            android:layout_height="5dp" />
+            android:layout_width="@dimen/dimen_5_px"
+            android:layout_height="@dimen/dimen_5_px" />
 
         <com.cheerslife.tv.pro_education.view.HotEduLinear
             android:id="@+id/fragment_education_hotlinear"
-            android:layout_width="0dp"
-            android:layout_height="460dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_460_px"
             android:layout_weight="1"
             android:orientation="vertical"
             app:libcom_text="@string/edu_hot"
-            app:libcom_textmargintop="4dp"
-            app:libcom_textsize="14sp"
+            app:libcom_textmargintop="@dimen/dimen_4_px"
+            app:libcom_textsize="@dimen/dimen_for_sp_14_px"
             app:libcom_titlebgcolor="@drawable/edu_shape_meue_title_orange" />
 
     </LinearLayout>
@@ -39,95 +40,95 @@
     <LinearLayout
         android:id="@+id/home_recycle_filter"
         android:layout_width="match_parent"
-        android:layout_height="29dp"
-        android:layout_marginTop="9dp"
+        android:layout_height="@dimen/dimen_29_px"
+        android:layout_marginTop="@dimen/dimen_9_px"
         android:background="@color/libcom_theme_menuecontentbg_cheers_skin"
         android:gravity="center_vertical">
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="5dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_5_px"
             android:layout_weight="572" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:background="@drawable/libcom_home_filter"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:tag="1"
             android:text="@string/edu_filter_all"
             android:textColor="@color/libui_102"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="5dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_5_px"
             android:layout_weight="10" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:background="@drawable/edu_selector_filter"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/edu_filter_doc"
             android:textColor="@color/libui_text004"
-            android:textSize="9sp" />
+            android:textSize="@dimen/dimen_for_sp_9_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="5dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_5_px"
             android:layout_weight="10" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:background="@drawable/edu_selector_filter"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/edu_filter_ppt"
             android:textColor="@color/libui_text004"
-            android:textSize="9sp" />
+            android:textSize="@dimen/dimen_for_sp_9_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="5dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_5_px"
             android:layout_weight="10" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:background="@drawable/edu_selector_filter"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/edu_filter_pdf"
             android:textColor="@color/libui_text004"
-            android:textSize="9sp" />
+            android:textSize="@dimen/dimen_for_sp_9_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="5dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_5_px"
             android:layout_weight="10" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:background="@drawable/edu_selector_filter"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/edu_filter_video"
             android:textColor="@color/libui_text004"
-            android:textSize="9sp" />
+            android:textSize="@dimen/dimen_for_sp_9_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="5dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_5_px"
             android:layout_weight="572" />
     </LinearLayout>
 </LinearLayout>

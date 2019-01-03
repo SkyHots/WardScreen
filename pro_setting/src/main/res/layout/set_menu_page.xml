@@ -14,19 +14,20 @@
         <TextView
             android:id="@+id/set_tv_prompt"
             android:layout_width="wrap_content"
-            android:layout_height="45dp"
-            android:layout_marginStart="15dp"
+            android:layout_height="@dimen/dimen_45_px"
+            android:layout_marginStart="@dimen/dimen_27_px"
             android:gravity="center_vertical"
             android:text="@string/set_ScreenProtect_Text"
             android:textColor="@color/set_Text_Color"
-            android:textSize="9sp" />
+            android:textSize="@dimen/dimen_for_sp_9_px" />
 
         <!--锁屏和屏保的内容-->
         <FrameLayout
             android:id="@+id/set_fl_content"
+            android:layout_weight="1"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginBottom="45dp">
+            android:layout_marginStart="@dimen/dimen_5_px">
             <!--屏保-->
             <include layout="@layout/set_screensave_page" />
             <!--锁屏-->
@@ -35,9 +36,8 @@
         <!--底部菜單-->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="@dimen/dimen_35_px"
             android:layout_gravity="center_vertical|bottom"
-            android:layout_marginTop="-45dp"
             android:background="#ffffff"
             android:gravity="center_horizontal"
             android:orientation="horizontal">
@@ -46,29 +46,29 @@
                 android:id="@+id/ScreenProtectButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="35dp"
-                android:layout_marginBottom="10dp"
+                android:layout_marginTop="@dimen/dimen_10_px"
+                android:layout_marginEnd="@dimen/dimen_35_px"
+                android:layout_marginBottom="@dimen/dimen_10_px"
                 android:background="@drawable/set_shape_view_menu_button"
                 android:checked="true"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
+                android:paddingLeft="@dimen/dimen_10_px"
+                android:paddingRight="@dimen/dimen_10_px"
                 android:text="@string/set_ScreenProtect"
                 android:textColor="@color/libcom_theme_titlebarbg_cheers_skin"
-                android:textSize="15sp" />
+                android:textSize="@dimen/dimen_for_sp_10_px" />
 
             <CheckedTextView
                 android:id="@+id/ScreenLockButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp"
+                android:layout_marginTop="@dimen/dimen_10_px"
+                android:layout_marginBottom="@dimen/dimen_10_px"
                 android:checked="false"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
+                android:paddingLeft="@dimen/dimen_10_px"
+                android:paddingRight="@dimen/dimen_10_px"
                 android:text="@string/set_LockScreen"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="15sp" />
+                android:textSize="@dimen/dimen_for_sp_10_px" />
         </LinearLayout>
     </LinearLayout>
     <!--<include layout="@layout/set_screensave_preview_page"></include>-->

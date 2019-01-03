@@ -3,6 +3,7 @@ package com.cheerslife.tv.ui.form;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Looper;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 import android.view.View;
@@ -16,19 +17,24 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.tv.R;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.cheerslife.utils.third.QRCodeUtil;
 
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.logging.ConsoleHandler;
+import java.util.logging.Handler;
 
 import am.widget.wraplayout.WrapLayout;
 import io.realm.Realm;
@@ -318,32 +324,9 @@ public class Manage {
                     }
                 }
             });
-
             HttpRestCloudService.ModelHttp.refresh();
-
-            RealmResults<P_RemindData> remindDatas = Plat.getRealm().where(P_RemindData.class).greaterThan("TimeRecord", new Date(TimeUtils.getNowTime()))
-                    .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true)
-                    .equalTo("isInsertToObserver", false).findAll();
-            if (remindDatas != null && remindDatas.size() > 0) {
-                for (P_RemindData remindData : remindDatas) {
-                    P_NurseMessagePojo.Insert insert = new P_NurseMessagePojo.Insert();
-                    P_Patient patient = Plat.getRealm().where(P_Patient.class)
-                            .equalTo("InHosID", remindData.getInHosID())
-                            .equalTo("InHosTimes", remindData.getInHosTimes())
-                            .equalTo("OfficeID", Plat.OFFICEID)
-                            .equalTo("isNew", true).findFirst();
-                    P_NurseItemSub itemSub = Plat.getRealm().where(P_NurseItemSub.class).equalTo("OfficeID", Plat.OFFICEID)
-                            .equalTo("ItemID", remindData.getItemID())
-                            .equalTo("PeriodID", remindData.getPeriodID())
-                            .equalTo("OfficeID", Plat.OFFICEID)
-                            .equalTo("isNew", true)
-                            .findFirst();
-//                    itemSub.getPeriodName()
-//                    insert.bedNo(patient.getBedNO());
-//                    insert.title(patient.getBedNO() + " " + patient.getPatientName() + " " +);
-                }
-            }
-
+//            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
+            updateRemindData();
         }
 
         int second = calendar.get(Calendar.SECOND);
@@ -359,6 +342,66 @@ public class Manage {
         }
     }
 
+
+    static android.os.Handler hanler = new android.os.Handler(Looper.getMainLooper());
+
+    private static void updateRemindData() {
+        RealmResults<P_RemindData> remindDatas = Plat.getRealm().where(P_RemindData.class).greaterThan("TimeRecord", new Date(TimeUtils.getNowTime()))
+                .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true)
+                .equalTo("isInsertToObserver", false).findAll();
+        if (remindDatas != null && remindDatas.size() > 0) {
+            for (P_RemindData remindData : remindDatas) {
+                if (remindData.isAddRemin())
+                    continue;
+                try {
+                    P_NurseMessagePojo.Insert insert = new P_NurseMessagePojo.Insert();
+                    P_Patient patient = Plat.getRealm().where(P_Patient.class)
+                            .equalTo("InHosID", remindData.getInHosID())
+                            .equalTo("InHosTimes", remindData.getInHosTimes())
+                            .equalTo("OfficeID", Plat.OFFICEID)
+                            .equalTo("isNew", true).findFirst();
+                    P_NurseItem item = Plat.getRealm().where(P_NurseItem.class).equalTo("OfficeID", Plat.OFFICEID)
+                            .equalTo("ItemID", remindData.getItemID()).equalTo("isNew", true)
+                            .findFirst();
+                    if (item == null)
+                        continue;
+                    Plat.getRealm().executeTransaction(realm -> remindData.setAddRemin(true));
+
+                    insert.bedNo(patient.getBedNO());
+                    boolean isImportant = item.isImportantShow();
+                    String itemType = item.getItemType();
+                    String iteName = item.getItemName();
+                    if ("体温提示".equals(itemType)) {
+                        P_NurseTempItem tempItem = Plat.getRealm().where(P_NurseTempItem.class).equalTo("OfficeID", Plat.OFFICEID)
+                                .equalTo("ItemID", remindData.getItemID()).equalTo("isNew", true).findFirst();
+                        String str = "";
+                        if (tempItem == null)
+                            continue;
+                        str = tempItem.getFrequencyName();
+                        insert.title(patient.getBedNO() + " " + patient.getPatientName() + " " + iteName + "  (" + str + ")");
+                    } else {
+                        P_NurseItemSub itemSub = Plat.getRealm().where(P_NurseItemSub.class).equalTo("OfficeID", Plat.OFFICEID)
+                                .equalTo("ItemID", remindData.getItemID())
+                                .equalTo("PeriodID", remindData.getPeriodID())
+                                .equalTo("OfficeID", Plat.OFFICEID)
+                                .equalTo("isNew", true)
+                                .findFirst();
+                        if (itemSub == null)
+                            continue;
+                        if (!isImportant) {
+                            insert.title(patient.getBedNO() + " " + patient.getPatientName() + " " + itemSub.getPeriodName());
+                        } else {
+                            insert.title(patient.getBedNO() + " " + patient.getPatientName() + " " + iteName + "  (" + itemSub.getPeriodName() + ")");
+                        }
+                    }
+                    insert.type(P_NurseMessagePojo.ALARM);
+                    insert.insert();
+                } catch (Exception e) {
+                    ToastUtils.showShort(new String("错误日志收集1019"));
+                }
+            }
+        }
+    }
 
     static int dtp(float dpValue) {
         return DisplayUtils.dip2px(Plat.app, dpValue);

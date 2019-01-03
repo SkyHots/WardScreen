@@ -18,6 +18,8 @@ public class JZMediaSystem extends JZMediaInterface implements MediaPlayer.OnPre
 
     public MediaPlayer mediaPlayer;
 
+    private boolean isInit = false;
+
     @Override
     public void start() {
         mediaPlayer.start();
@@ -45,6 +47,7 @@ public class JZMediaSystem extends JZMediaInterface implements MediaPlayer.OnPre
 //                method.invoke(mediaPlayer, currentDataSource.toString(), null);
 //            }
             mediaPlayer.prepareAsync();
+            isInit = true;
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -60,6 +63,10 @@ public class JZMediaSystem extends JZMediaInterface implements MediaPlayer.OnPre
         return mediaPlayer.isPlaying();
     }
 
+    public boolean isInit() {
+        return isInit;
+    }
+
     @Override
     public void seekTo(long time) {
         try {
@@ -71,8 +78,10 @@ public class JZMediaSystem extends JZMediaInterface implements MediaPlayer.OnPre
 
     @Override
     public void release() {
-        if (mediaPlayer != null)
+        if (mediaPlayer != null) {
+            isInit = false;
             mediaPlayer.release();
+        }
     }
 
     @Override

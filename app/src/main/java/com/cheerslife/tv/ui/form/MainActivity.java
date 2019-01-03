@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -24,6 +25,7 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
 //import com.cheerslife.pro_alert.AlertWindowManager;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.tv.R;
 import com.cheerslife.ui.anim.Rotate3dAnimation;
@@ -46,6 +48,9 @@ public class MainActivity extends BaseActivity {
     };
 
     private void initAlertWindowManager() {
+//        if (!AlertWindowManager.getInstance().hasInit()) {
+//            AlertWindowManager.getInstance().init(RootPlat.app);
+//        }
         if (!AlertWindowManager.getInstance().hasInit() && Settings.canDrawOverlays(this)) {
             AlertWindowManager.getInstance().init(RootPlat.app, this);
         }
@@ -55,10 +60,12 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Log.i(Plat.BuildConfig.INIT_TAG, "MainActivity onCreate");
         nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         super.onCreate(savedInstanceState);
         initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
                 Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET});
+
         initOverlayPermission();
 
         (getWindow().findViewById(Window.ID_ANDROID_CONTENT)).
@@ -113,8 +120,9 @@ public class MainActivity extends BaseActivity {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
-        Manage.doEvent(event, lastTimes);
-    }
+        Plat.handler.post(() -> {
+            Manage.doEvent(event, lastTimes);
+        });    }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {

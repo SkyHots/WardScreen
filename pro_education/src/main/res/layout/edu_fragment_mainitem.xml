@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="130dp"
-    android:layout_height="150dp"
+    android:layout_width="@dimen/dimen_130_px"
+    android:layout_height="@dimen/dimen_150_px"
     android:orientation="vertical">
 
     <com.cheerslife.lib_common.view.RoundImageView
         android:id="@+id/edu_recycle_item_img"
         android:layout_width="match_parent"
-        android:layout_height="87dp"
+        android:layout_height="@dimen/dimen_87_px"
         android:scaleType="centerCrop"
-        app:libcom_radius="5dp"
+        app:libcom_radius="@dimen/dimen_5_px"
         app:libcom_radtype="left_top|right_top"
         app:libcom_type="round" />
 

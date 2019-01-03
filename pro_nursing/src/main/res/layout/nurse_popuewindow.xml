@@ -112,7 +112,7 @@
             <com.cheerslife.ui.view.IconTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/libui_del"
+                android:text="@string/libui_add"
                 android:textColor="@color/libui_102"
                 android:textSize="10sp" />
 
@@ -131,14 +131,15 @@
         android:id="@+id/popue_gradlayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:columnCount="3"
+        android:columnCount="4"
         android:minHeight="@dimen/dimen_15_px"
-        android:paddingTop="@dimen/dimen_5_px"/>
+        android:paddingTop="@dimen/dimen_5_px" />
 
     <LinearLayout
         android:id="@+id/popue_gtimer"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dimen_50_px">
+        android:layout_height="@dimen/dimen_50_px"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -151,14 +152,16 @@
                 android:layout_width="0dp"
                 android:layout_height="@dimen/dimen_50_px"
                 android:layout_weight="1"
-                android:visibility="gone" />
+                android:focusable="true"
+                android:focusableInTouchMode="true" />
 
             <NumberPicker
                 android:id="@+id/wheelview_min"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/dimen_50_px"
                 android:layout_weight="1"
-                android:visibility="gone" />
+                android:focusable="true"
+                android:focusableInTouchMode="true" />
 
         </LinearLayout>
 
@@ -174,8 +177,7 @@
                 android:layout_height="wrap_content"
                 android:text="确定"
                 android:textColor="@color/libui_102"
-                android:textSize="13sp"
-                android:visibility="gone" />
+                android:textSize="13sp" />
 
             <View
                 android:layout_width="3px"
@@ -188,8 +190,7 @@
                 android:layout_height="wrap_content"
                 android:text="取消"
                 android:textColor="@color/libui_102"
-                android:textSize="13sp"
-                android:visibility="gone" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 

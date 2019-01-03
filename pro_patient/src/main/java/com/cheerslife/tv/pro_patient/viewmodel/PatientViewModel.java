@@ -37,14 +37,21 @@ import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import io.realm.Realm;
 import io.realm.RealmChangeListener;
@@ -329,15 +336,55 @@ public class PatientViewModel extends AbsAndroidViewModel {
     /**
      * 获取病人护理记录单子
      */
-    public void getPatientRecords(String inhosid, Callback callback) {
-        HttpRestCloudService.GetAllSignsDetailRecord(Plat.OFFICEID, "2018030164", "2018-12-17", new Callback() {
+    public void getPatientRecords(String inhosid, Callback<String[][]> callback) {
+        HttpRestCloudService.GetAllSignsDetailRecord(Plat.OFFICEID, "2018028079", "2018-12-11", new Callback<List<P_PatientRecord>>() {
             @Override
-            public void onSuccess(Object o) {
+            public void onSuccess(List<P_PatientRecord> data) {
+                Map<String, List<P_PatientRecord>> mapdata = data.stream().collect(Collectors.groupingBy(P_PatientRecord::getRecordTime));
+                Map<String, List<P_PatientRecord>> temp = data.stream().collect(Collectors.groupingBy(P_PatientRecord::getSignsName));
+                TreeSet<String> settitle = Sets.newTreeSet((o1, o2) -> {
+                    if (o1.length() > o2.length())
+                        return 1;
+                    else
+                        return -1;
+                });
+                if (temp != null) {
+                    settitle.addAll(temp.keySet());
+                }
+
+                String[][] map_str = new String[mapdata.size()+1][settitle.size() + 1];
+                if (mapdata.size() > 0 && settitle.size() > 0) {
+                    String[] title = map_str[0];
+                    String[] tem = new String[settitle.size()];
+                    settitle.toArray(tem);
+                    for (int i = 0; i < title.length; i++) {
+                        if (i == 0) {
+                            title[0] = "记录时间";
+                        } else {
+                            title[i] = tem[i - 1];
+                        }
+                    }
+                    int i = 0;
+                    for (Map.Entry<String, List<P_PatientRecord>> entry : mapdata.entrySet()) {
+                        i++;
+                        Map<String, String> itemMap = entry.getValue().stream().collect(Collectors.toMap(P_PatientRecord::getSignsName, P_PatientRecord::getSignsValue));
+                        for (int j = 0; j < map_str[i].length; j++) {
+                            if (j == 0) {
+                                map_str[i][j] = entry.getKey();
+                            } else {
+                                if (itemMap.containsKey(map_str[0][j])) {
+                                    map_str[i][j] = itemMap.get(map_str[0][j]);
+                                }
+                            }
+                        }
+                    }
+                }
+                callback.onSuccess(map_str);
             }
 
             @Override
             public void onFailure(Throwable t) {
-
+                callback.onFailure(null);
             }
         });
     }

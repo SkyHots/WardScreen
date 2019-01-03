@@ -3,15 +3,15 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
-    android:paddingStart="10dp"
-    android:paddingEnd="20dp"
-    android:paddingBottom="25dp">
+    android:paddingStart="@dimen/dimen_10_px"
+    android:paddingEnd="@dimen/dimen_20_px"
+    android:paddingBottom="@dimen/dimen_25_px">
 
 
 
     <View
-        android:layout_width="0dp"
-        android:layout_height="10dp"
+        android:layout_width="@dimen/dimen_0_px"
+        android:layout_height="@dimen/dimen_10_px"
         android:layout_weight="1" />
 
     <LinearLayout
@@ -22,33 +22,33 @@
         <RelativeLayout
             android:id="@+id/office_show_webview"
             android:layout_width="match_parent"
-            android:layout_height="430dp"/>
+            android:layout_height="@dimen/dimen_589_px"/>
 
 
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp">
+            android:layout_marginTop="@dimen/dimen_18_px">
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/office_show_last"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
-                android:layout_marginEnd="25dp"
+                android:layout_marginEnd="@dimen/dimen_25_px"
                 android:text="@string/libui_right_arrow"
                 android:textColor="@color/libui_bg203"
-                android:textSize="24sp" />
+                android:textSize="@dimen/dimen_for_sp_24_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/office_show_next"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
+                android:layout_marginStart="@dimen/dimen_15_px"
                 android:layout_toEndOf="@id/office_show_last"
                 android:text="@string/libui_left_arrow"
                 android:textColor="@color/libui_bg203"
-                android:textSize="24sp" />
+                android:textSize="@dimen/dimen_for_sp_24_px" />
 
 
             <com.cheerslife.ui.view.IconTextView
@@ -56,40 +56,40 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
-                android:layout_marginStart="580dp"
+                android:layout_marginStart="@dimen/dimen_580_px"
                 android:text="@string/libui_full_screen"
                 android:textColor="@color/libui_bg203"
-                android:textSize="24sp" />
+                android:textSize="@dimen/dimen_for_sp_24_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/office_show_down"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
+                android:layout_marginStart="@dimen/dimen_15_px"
                 android:layout_toEndOf="@id/office_show_full"
                 android:text="@string/libui_download"
                 android:textColor="@color/libui_bg203"
-                android:textSize="24sp" />
+                android:textSize="@dimen/dimen_for_sp_24_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/office_show_phrais"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
+                android:layout_marginStart="@dimen/dimen_15_px"
                 android:layout_toEndOf="@id/office_show_down"
                 android:text="@string/libui_praise"
                 android:textColor="@color/libui_bg203"
-                android:textSize="24sp" />
+                android:textSize="@dimen/dimen_for_sp_24_px" />
 
             <TextView
                 android:id="@+id/office_show_phraisenum"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignBaseline="@id/office_show_phrais"
-                android:layout_marginStart="3dp"
+                android:layout_marginStart="@dimen/dimen_3_px"
                 android:layout_toEndOf="@id/office_show_phrais"
                 android:textColor="@color/libui_bg203"
-                android:textSize="15sp" />
+                android:textSize="@dimen/dimen_15_px" />
         </RelativeLayout>
     </LinearLayout>
 </LinearLayout>

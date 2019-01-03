@@ -5,26 +5,27 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:layout_weight="1"
         android:layout_width="match_parent"
-        android:layout_height="460dp"
+        android:layout_height="@dimen/dimen_460_px"
         android:orientation="horizontal"
-        android:paddingStart="7dp"
-        android:paddingEnd="7dp">
+        android:paddingStart="@dimen/dimen_7_px"
+        android:paddingEnd="@dimen/dimen_7_px">
 
         <android.support.v7.widget.RecyclerView
             android:id="@+id/fragment_nudoc_recyc"
-            android:layout_width="0dp"
+            android:layout_width="@dimen/dimen_0_px"
             android:layout_height="match_parent"
             android:layout_weight="5.345"
             android:baselineAligned="false"
             android:overScrollMode="never" />
 
         <View
-            android:layout_width="7dp"
-            android:layout_height="5dp" />
+            android:layout_width="@dimen/dimen_7_px"
+            android:layout_height="@dimen/dimen_5_px" />
 
         <ScrollView
-            android:layout_width="0dp"
+            android:layout_width="@dimen/dimen_0_px"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fadingEdge="none"
@@ -45,159 +46,159 @@
     <LinearLayout
         android:id="@+id/home_recycle_filter"
         android:layout_width="match_parent"
-        android:layout_height="29dp"
-        android:layout_marginTop="9dp"
+        android:layout_height="@dimen/dimen_29_px"
+        android:layout_marginTop="@dimen/dimen_9_px"
         android:background="@color/libcom_theme_menuecontentbg_cheers_skin"
         android:gravity="center_vertical"
-        android:paddingStart="160dp"
-        android:paddingEnd="160dp">
+        android:paddingStart="@dimen/dimen_160_px"
+        android:paddingEnd="@dimen/dimen_160_px">
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:background="@drawable/libcom_home_filter"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:tag="0"
             android:text="@string/nudoc_all"
             android:textColor="@color/libui_102"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_director"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_dupdirector"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_charge"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_n0"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_n1"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_n2"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_n3"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_n4"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="3dp"
+            android:layout_width="@dimen/dimen_0_px"
+            android:layout_height="@dimen/dimen_3_px"
             android:layout_weight="1" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="14dp"
+            android:layout_height="@dimen/dimen_14_px"
             android:gravity="center"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="@dimen/dimen_10_px"
+            android:paddingEnd="@dimen/dimen_10_px"
             android:text="@string/nudoc_n5"
             android:textColor="@color/libui_text003"
-            android:textSize="8sp" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
 
 
     </LinearLayout>

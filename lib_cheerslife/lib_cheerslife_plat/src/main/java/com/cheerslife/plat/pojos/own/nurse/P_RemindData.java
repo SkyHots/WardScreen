@@ -127,4 +127,30 @@ public class P_RemindData implements RealmModel, Initialization, IJsonPojo, Seri
         return TimeRange != null ? TimeRange : " ";
     }
 
+    private boolean isAddRemin;//是否已加入提醒
+
+    public boolean isAddRemin() {
+        return isAddRemin;
+    }
+
+    public void setAddRemin(boolean addRemin) {
+        isAddRemin = addRemin;
+    }
+
+    @JsonProperty
+    private String CreatedBy;//建人
+    @JsonProperty
+    private Date CreateTime = new Date();//创建时间
+
+    public Date getCreateTime() {
+        return CreateTime;
+    }
+
+    @JsonProperty
+    private String ModifiedBy;//修改人
+    @JsonProperty
+    private Date ModifyTime;//修改时间2
+    @JsonProperty
+    private boolean IsDeleted;//是否删除
+
 }

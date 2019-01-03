@@ -1,5 +1,7 @@
 package com.cheerslife.lib_common.io.clouds;
 
+import android.support.annotation.NonNull;
+
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 
@@ -272,6 +274,6 @@ public interface IRestService {
      * 获取周排班
      */
     @GET(api_visualCenter + "/OrderClass/FindSchedulingRecordVMs")
-    Call<RCRespone.FindSchedulingRecordVMs> FindSchedulingRecordVMs(@Query("officeId") String officeid, @Query("queryType") short queryType);
+    Call<RCRespone.FindSchedulingRecordVMs> FindSchedulingRecordVMs(@Query("officeId") String officeid, @Query("queryType") short queryType, @Query("startDateTime") @NonNull String startDateTime,@Query("endDateTime") @NonNull String endDateTime);
 
 }

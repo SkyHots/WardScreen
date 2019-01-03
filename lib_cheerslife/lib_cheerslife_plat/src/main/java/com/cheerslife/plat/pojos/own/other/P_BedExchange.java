@@ -21,7 +21,7 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_BedExchange implements RealmModel, Initialization, IJsonPojo, Serializable {
+public class P_BedExchange implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable  {
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
     @PrimaryKey
@@ -114,5 +114,10 @@ public class P_BedExchange implements RealmModel, Initialization, IJsonPojo, Ser
 
     public String getFormOfficeID() {
         return FormOfficeID;
+    }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
     }
 }

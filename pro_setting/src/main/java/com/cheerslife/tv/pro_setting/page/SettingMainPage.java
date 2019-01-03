@@ -26,6 +26,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.events.ConnectionModeChangedEvent;
 import com.cheerslife.lib_common.Event;
+import com.cheerslife.lib_common.dialog.WindowDialog;
 import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.tv.pro_setting.R;
@@ -152,7 +153,7 @@ public class SettingMainPage extends HeadPage {
         ScreenLockButton = (CheckedTextView) mRootView.findViewById(R.id.ScreenLockButton);
         Promaptext = (TextView) mRootView.findViewById(R.id.set_tv_prompt);
         FLContent = (FrameLayout) mRootView.findViewById(R.id.set_fl_content);
-        dialog = new Dialog(SettingMainPage.this.getActivity(), R.style.set_dialog_fullscreen);
+        dialog = new WindowDialog(SettingMainPage.this.getActivity(), R.style.set_dialog_fullscreen);
         //创建屏保图片
         CreateScreenSaveImage(true);
 
@@ -1140,22 +1141,4 @@ public class SettingMainPage extends HeadPage {
     String date;
     int ScreenSaveImageIndex = 0;
 
-    @Subscribe()
-    public void onEvent(Event.DateTimeEvent event) {
-        if (event != null && !StringUtils.isNullOrEmpty(event.time)) {
-            if (date == null || !event.time.equals(date)) {
-                date = event.time;
-                if (ChooseScreenSaveImage != null && ChooseScreenSaveImage.length() > 0 && IsScreenSave) {
-                    RoundImageView imageView = (RoundImageView) dialog.findViewById(R.id.set_riv_ShowScreenSaveImage);
-                    if (ChooseScreenSaveImage.length() > 1) {
-                        if (++ScreenSaveImageIndex >= ChooseScreenSaveImage.length()) {
-                            ScreenSaveImageIndex = 0;
-                        }
-                        CreateImage(imageView, "set_image" + ChooseScreenSaveImage.split(",")[ScreenSaveImageIndex] + ".png");
-                    }
-                    GetSaveImageDate();
-                }
-            }
-        }
-    }
 }

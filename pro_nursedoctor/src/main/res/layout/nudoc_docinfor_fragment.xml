@@ -9,28 +9,28 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="15dp"
-        android:layout_marginBottom="15dp"
+        android:layout_marginStart="@dimen/dimen_10_px"
+        android:layout_marginTop="@dimen/dimen_15_px"
+        android:layout_marginBottom="@dimen/dimen_15_px"
         android:text="@string/nudoc_docinfor"
         android:textColor="@color/libui_text001"
-        android:textSize="11sp" />
+        android:textSize="@dimen/dimen_for_sp_11_px" />
 
     <com.cheerslife.tv.pro_nursedoc.view.DoctorInforationMenu
         android:id="@+id/fragment_nudoc_docinfor"
-        android:layout_width="195dp"
+        android:layout_width="@dimen/dimen_195_px"
         android:layout_height="match_parent"
-        android:layout_marginStart="10dp"
-        android:layout_marginBottom="15dp"
+        android:layout_marginStart="@dimen/dimen_10_px"
+        android:layout_marginBottom="@dimen/dimen_15_px"
         android:orientation="vertical"
         app:libcom_botlevation="false"
         app:libcom_content_bg="@color/libui_White"
         app:libcom_text="@string/nudoc_basicinfo"
         app:libcom_textcolor="@color/libui_102"
-        app:libcom_textmarginleft="10dp"
-        app:libcom_textmargintop="8dp"
-        app:libcom_textsize="9sp"
+        app:libcom_textmarginleft="@dimen/dimen_10_px"
+        app:libcom_textmargintop="@dimen/dimen_8_px"
+        app:libcom_textsize="@dimen/dimen_for_sp_9_px"
         app:libcom_titlebgcolor="@drawable/nudoc_shape_meue_title"
-        app:libcom_titleheight="25dp" />
+        app:libcom_titleheight="@dimen/dimen_25_px" />
 </LinearLayout>
 

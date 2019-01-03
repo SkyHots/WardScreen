@@ -14,6 +14,8 @@ import com.tencent.bugly.crashreport.CrashReport;
 
 import java.util.ArrayList;
 
+import static com.cheerslife.plat.Plat.OFFICEID;
+
 
 /**
  * Created by Gaopingdong on 2018/1/11.
@@ -45,9 +47,11 @@ public abstract class BaseApplication extends Application {
 
     private void initRabbit() {
         ArrayList<String> routKey = new ArrayList<>();
-        routKey.add("lifescreen.datacenter.nurseitem.O000000003");
-        routKey.add("lifescreen.datacenter.patientinfo.O000000003");
-        routKey.add("lifescreen.datacenter.medorder.O000000003");
+        routKey.add("lifescreen.datacenter.nurseitem." + OFFICEID);
+        routKey.add("lifescreen.datacenter.patientinfo.O000000003." + OFFICEID);
+        routKey.add("lifescreen.datacenter.medorder.O000000003." + OFFICEID);
+        routKey.add("CallControl." + OFFICEID + ".#");
+        routKey.add("CallEvent." + OFFICEID + ".#");
         RabbitConfig config = new RabbitConfig.Builder()
                 .host("192.168.200.144")
                 .rotingKeyArray(routKey)

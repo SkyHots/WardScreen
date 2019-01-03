@@ -9,48 +9,51 @@
     <!--左-->
     <com.cheerslife.ui.view.IconTextView
         android:id="@+id/set_itv_preview_left"
-        android:layout_width="75dp"
+        android:layout_width="@dimen/dimen_75_px"
         android:layout_height="match_parent"
         android:gravity="center"
         android:text="@string/set_ScreenSave_Preview_Left"
         android:textColor="@color/set_screensaveimage_preview_notimage"
-        android:textSize="60sp" />
+        android:textSize="@dimen/dimen_for_sp_60_px" />
 
     <!--显示区-->
     <LinearLayout
-        android:layout_width="810dp"
+        android:layout_weight="1"
+        android:layout_width="@dimen/dimen_810_px"
         android:layout_height="match_parent"
+        android:layout_marginBottom="@dimen/dimen_20_px"
         android:orientation="vertical">
         <LinearLayout
-            android:layout_width="810dp"
-            android:layout_height="457dp"
-            android:layout_marginTop="30dp"
+            android:layout_weight="1"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_457_px"
+            android:layout_marginTop="@dimen/dimen_30_px"
             android:orientation="vertical">
             <include layout="@layout/set_screensave_image_page" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="@dimen/dimen_10_px"
             android:gravity="end">
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_preview_choose"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="@dimen/dimen_26_px"
+                android:layout_height="@dimen/dimen_26_px"
                 android:text="@string/set_ScreenSave_Preview_Choose"
                 android:background="@drawable/set_shape_view_screensavepreview_chooseorcanel"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="20sp"
+                android:textSize="@dimen/dimen_for_sp_20_px"
                 android:gravity="center"
-                android:layout_marginEnd="26dp"/>
+                android:layout_marginEnd="@dimen/dimen_26_px"/>
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_preview_cancel"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="@dimen/dimen_26_px"
+                android:layout_height="@dimen/dimen_26_px"
                 android:text="@string/set_ScreenSave_Preview_Cancel"
                 android:background="@drawable/set_shape_view_screensavepreview_chooseorcanel"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="20sp"
+                android:textSize="@dimen/dimen_for_sp_20_px"
                 android:gravity="center"/>
         </LinearLayout>
     </LinearLayout>
@@ -58,10 +61,10 @@
     <!--右-->
     <com.cheerslife.ui.view.IconTextView
         android:id="@+id/set_itv_preview_right"
-        android:layout_width="75dp"
+        android:layout_width="@dimen/dimen_75_px"
         android:layout_height="match_parent"
         android:gravity="center"
         android:text="@string/set_ScreenSave_Preview_Right"
         android:textColor="@color/set_screensaveimage_preview_notimage"
-        android:textSize="60sp" />
+        android:textSize="@dimen/dimen_for_sp_60_px" />
 </LinearLayout>

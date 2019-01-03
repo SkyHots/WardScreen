@@ -9,7 +9,7 @@
         android:orientation="horizontal">
 
         <LinearLayout
-            android:layout_width="115dp"
+            android:layout_width="@dimen/dimen_115_px"
             android:layout_height="match_parent"
             android:orientation="horizontal">
             <TextView
@@ -18,10 +18,10 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:minWidth="57.5dp"
+                android:minWidth="@dimen/dimen_58_px"
                 android:textColor="@color/libui_102"
                 android:background="@drawable/sch_shape_view_week_radius"
-                android:textSize="12sp" />
+                android:textSize="@dimen/dimen_for_sp_12_px" />
             <LinearLayout
                 android:id="@+id/sch_WeekSch_ChildGroup"
                 android:layout_width="wrap_content"
@@ -31,7 +31,7 @@
             </LinearLayout>
         </LinearLayout>
         <GridLayout
-            android:layout_marginStart="0.5dp"
+            android:layout_marginStart="@dimen/dimen_1_px"
             android:layout_weight="1"
             android:id="@+id/sch_WeekSch_Grid"
             android:layout_width="match_parent"

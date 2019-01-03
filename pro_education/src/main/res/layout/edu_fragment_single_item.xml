@@ -4,29 +4,29 @@
     android:layout_height="wrap_content"
     android:layout_gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingBottom="6dp"
-    android:paddingTop="6dp">
+    android:paddingBottom="@dimen/dimen_6_px"
+    android:paddingTop="@dimen/dimen_6_px">
 
     <TextView
         android:id="@+id/single_num"
-        android:layout_width="15dp"
+        android:layout_width="@dimen/dimen_15_px"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="0dp"
+        android:layout_marginEnd="@dimen/dimen_0_px"
         android:textColor="@color/libui_text002"
-        android:textSize="11sp" />
+        android:textSize="@dimen/dimen_for_sp_11_px" />
 
     <TextView
         android:id="@+id/single_name"
-        android:layout_width="200dp"
+        android:layout_width="@dimen/dimen_200_px"
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:lines="1"
         android:textColor="@color/libui_text001"
-        android:textSize="11sp" />
+        android:textSize="@dimen/dimen_for_sp_11_px" />
 
     <View
-        android:layout_width="0dp"
-        android:layout_height="1px"
+        android:layout_width="@dimen/dimen_0_px"
+        android:layout_height="@dimen/dimen_1_px"
         android:layout_weight="1" />
 
     <TextView
@@ -34,5 +34,5 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="@color/libui_text001"
-        android:textSize="9sp" />
+        android:textSize="@dimen/dimen_for_sp_9_px" />
 </LinearLayout>

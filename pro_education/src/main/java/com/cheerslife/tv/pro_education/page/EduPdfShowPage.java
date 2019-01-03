@@ -37,6 +37,8 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 
+import static com.cheerslife.plat.Plat.DEFAULT_HOST;
+
 public class EduPdfShowPage extends HeadPage {
     @BindView(R2.id.office_show_fileImg)
     RoundImageView officeShowFileImg;
@@ -117,7 +119,7 @@ public class EduPdfShowPage extends HeadPage {
             backToPre();
             return;
         }
-        Glide.with(this).load("http://192.168.2.250:802" + eduFileItem.getFileImg())
+        Glide.with(this).load("http://" + DEFAULT_HOST+ ":802" + eduFileItem.getFileImg())
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(officeShowFileImg);
         officeShowTitle.setText(eduFileItem.getTitle());
@@ -127,7 +129,7 @@ public class EduPdfShowPage extends HeadPage {
         officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
         DownloadManager.getInstance()
-                .download("http://192.168.2.250:802" + eduFileItem.getUrl(),
+                .download("http://" + DEFAULT_HOST+ ":802" + eduFileItem.getUrl(),
                         eduFileItem.edu.getFileName(),
                         new OnDownloadListener() {
                             @Override
@@ -186,6 +188,7 @@ public class EduPdfShowPage extends HeadPage {
     }
 
     private boolean isLiked = false;
+
     private void likeLesson() {
         if (isLiked) {
             Log.w(TAG, "likeLesson: already had like this lesson.");

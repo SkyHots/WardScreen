@@ -23,6 +23,7 @@ import com.cheerslife.tv.pro_patient.PatientPageKey;
 import com.cheerslife.tv.pro_scheduling.SchedulePageKey;
 import com.cheerslife.tv.pro_setting.SettingPageKey;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.api.ToastUtils;
 
 import java.util.Random;
 
@@ -90,6 +91,23 @@ public class HomePage extends BaseFragment {
                 return 9;
             }
         });
+        home_viewpager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+            @Override
+            public void onPageScrolled(int i, float v, int i1) {
+
+            }
+
+            @Override
+            public void onPageSelected(int i) {
+                if (i == 7)
+                    return;
+            }
+
+            @Override
+            public void onPageScrollStateChanged(int i) {
+
+            }
+        });
 
         LinearLayout layout = mRootView.getRootView().findViewById(R.id.navigation_layout_linear);
         for (int i = 0; i < layout.getChildCount(); i++) {
@@ -107,10 +125,10 @@ public class HomePage extends BaseFragment {
     }
 
     private void startWhiteBoard() {
-//        Intent intent = new Intent();
-//        intent.setComponent(new ComponentName("com.cvte.maxhub.whiteboard",
-//                "com.cvte.maxhub.whiteboard.activity.PlainWhiteboardActivity"));
-//        startActivity(intent);
+        Intent intent = new Intent();
+        intent.setComponent(new ComponentName("com.cvte.maxhub.whiteboard",
+                "com.cvte.maxhub.whiteboard.activity.PlainWhiteboardActivity"));
+        startActivity(intent);
     }
 
     @Override

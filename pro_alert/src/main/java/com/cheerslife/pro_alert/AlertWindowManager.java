@@ -190,7 +190,7 @@ public class AlertWindowManager {
 
         @Override
         public void onActivityPaused(Activity activity) {
-
+            mViewHolder.forwardTouchEvent(null);
         }
 
         @Override

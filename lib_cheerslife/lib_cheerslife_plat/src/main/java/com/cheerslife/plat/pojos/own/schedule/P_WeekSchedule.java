@@ -3,6 +3,7 @@ package com.cheerslife.plat.pojos.own.schedule;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -116,6 +117,8 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
         @JsonProperty
         private String UserName;//姓名
         @JsonProperty
+        private String WorkPhoto;//头像
+        @JsonProperty
         private String Gender;//女
         @JsonProperty
         private String Line;//线级
@@ -126,6 +129,10 @@ public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, 
         @JsonProperty
         private List<P_SchedulingInfoRecordVMs> SchedulingInfoRecordVMs;
 
+         public String getWorkPhoto(){
+            return WorkPhoto != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
+                    + WorkPhoto) : " ";
+        }
         public String getGroupMembeID() {
             return GroupMembeID;
         }

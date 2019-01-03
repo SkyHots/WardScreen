@@ -62,7 +62,7 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
 
     private AbsMutableLiveData<List<P_WeekSchedule>> weekLiveData = new AbsMutableLiveData<List<P_WeekSchedule>>();
 
-    public AbsMutableLiveData<List<P_WeekSchedule>> getWeekLiveData(short querytype) {
+    public AbsMutableLiveData<List<P_WeekSchedule>> getWeekLiveData(short querytype,@NonNull String startDateTime,@NonNull String endDateTime) {
         HttpRestCloudService.FindSchedulingRecordVMs(querytype, new Callback<List<P_WeekSchedule>>() {
             @Override
             public void onSuccess(List<P_WeekSchedule> p_weekSchedules) {
@@ -74,7 +74,7 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
                 List<P_WeekSchedule> schedule = new ArrayList<>();
                 weekLiveData.postValue(schedule);
             }
-        });
+        },startDateTime,endDateTime);
         return weekLiveData;
     }
 

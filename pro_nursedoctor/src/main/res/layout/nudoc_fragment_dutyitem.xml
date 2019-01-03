@@ -6,10 +6,10 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     app:libcom_botlevation="false"
-    app:libcom_content_margin="0dp"
-    app:libcom_content_padStart="0dp"
-    app:libcom_content_padEnd="0dp"
-    app:libcom_textmargintop="4dp"
-    app:libcom_textsize="13sp"
+    app:libcom_content_margin="@dimen/dimen_0_px"
+    app:libcom_content_padStart="@dimen/dimen_0_px"
+    app:libcom_content_padEnd="@dimen/dimen_0_px"
+    app:libcom_textmargintop="@dimen/dimen_4_px"
+    app:libcom_textsize="@dimen/dimen_for_sp_13_px"
     app:libcom_titlebgcolor="@drawable/nudoc_shape_meue_title_lightgray"
-    app:libcom_titleheight="22dp" />
+    app:libcom_titleheight="@dimen/dimen_22_px" />

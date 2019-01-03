@@ -3,7 +3,11 @@ package com.cheerslife.tv.pro_nursing.viewmodel;
 import android.app.Application;
 import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
+import android.graphics.Paint;
 import android.support.annotation.NonNull;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.NumberPicker;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.VoidCallback;
@@ -33,6 +37,7 @@ import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.tv.pro_nursing.cloud.NurseRespone;
 import com.cheerslife.tv.pro_nursing.pojos.NurseItem123;
 import com.cheerslife.tv.pro_nursing.pojos.NurseSubItem;
+import com.cheerslife.tv.pro_nursing.pojos.own.BedPatient;
 import com.cheerslife.tv.pro_nursing.pojos.own.ChangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.DutyDoctor;
 import com.cheerslife.tv.pro_nursing.pojos.own.ExchangeBed;
@@ -45,6 +50,7 @@ import com.cheerslife.utils.api.ResourcesUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -89,6 +95,19 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         if (LogLevel.LOG3) {
             VLog.i("20181112", this + " mNurseItemCall.cancel() " + mNurseItemCall);
         }
+    }
+
+    public List<BedPatient> getAllBedPatient() {
+        List<BedPatient> data = Lists.newLinkedList();
+        List<P_Bed> beds = Plat.getRealm().where(P_Bed.class).equalTo("OfficeID", Plat.OFFICEID)
+                .equalTo("isNew", true).findAll();
+        for (P_Bed bed : beds) {
+            BedPatient bedPatient = new BedPatient();
+            bedPatient.bed = bed;
+            bedPatient.init(null);
+            data.add(bedPatient);
+        }
+        return data;
     }
 
     /**
@@ -354,11 +373,16 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
     public void addNote(String content, com.cheerslife.interfaces.Callback callback) {
         P_Note note = new P_Note();
         note.setOfficeID(Plat.OFFICEID);
+        note.setMemoContent(content);
         HttpRestCloudService.insertMemorandum(note, callback);
     }
 
 
-    public void updateNote(String entityId, com.cheerslife.interfaces.Callback callback) {
+    public void updateNote(P_Note note, com.cheerslife.interfaces.Callback callback) {
+        HttpRestCloudService.updateMemorandum(note, callback);
+    }
+
+    public void delNote(String entityId, com.cheerslife.interfaces.Callback callback) {
         HttpRestCloudService.deleteMemorandum(entityId, callback);
     }
 
@@ -370,6 +394,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                               Date TimeRecord, String TimeRange, com.cheerslife.interfaces.Callback<List<P_RemindData>> callback) {
         RCRequest.NurseRemindData remindData = new RCRequest.NurseRemindData();
         remindData.remindData.setInHosID(inHosId);
+        remindData.remindData.setOfficeID(Plat.OFFICEID);
         remindData.remindData.setInHosTimes(inHosTimes);
         remindData.remindData.setItemID(itemId);
         remindData.remindData.setPeriodID(periodId);
@@ -389,7 +414,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                             }
                             return -1;
                         }).collect(Collectors.toList());
-                        if (list != null)
+                        if (list == null)
                             list = Lists.newLinkedList();
                         callback.onSuccess(list);
                     }
@@ -411,7 +436,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
     /**
      * 删除定时提醒数据
      */
-    public void deleteRemindData(String excId, String inHosId, short inHosTimes, String itemId, String periodId,com.cheerslife.interfaces.Callback callback) {
+    public void deleteRemindData(String excId, String inHosId, short inHosTimes, String itemId, String periodId, com.cheerslife.interfaces.Callback callback) {
         HttpRestCloudService.DeleteExeTime(excId, new com.cheerslife.interfaces.Callback() {
             @Override
             public void onSuccess(Object o) {
@@ -426,7 +451,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                             }
                             return -1;
                         }).collect(Collectors.toList());
-                        if (list != null)
+                        if (list == null)
                             list = Lists.newLinkedList();
                         callback.onSuccess(list);
                     }

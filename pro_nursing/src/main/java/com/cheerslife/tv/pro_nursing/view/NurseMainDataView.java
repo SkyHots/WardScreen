@@ -15,6 +15,8 @@ import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
+import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
+import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 
 import java.util.List;
@@ -55,10 +57,12 @@ public class NurseMainDataView extends ScrollView {
     }
 
     List<NurseItem.NurseItemInterface> itemContentList;
+    NurseItemViewModel viewModel;
 
-    public void setDataShow(List<NurseItem.NurseItemInterface> nurseItemList) {
+    public void setDataShow(List<NurseItem.NurseItemInterface> nurseItemList, NurseItemViewModel model) {
         if (nurseItemList == null)
             return;
+        viewModel = model;
         this.itemContentList = nurseItemList;
         mLayout.removeAllViews();
         boolean isFirst = true;
@@ -129,6 +133,11 @@ public class NurseMainDataView extends ScrollView {
             maindata_item_layout.addView(textView);
             textView.setText(patient.getBedNO());
             textView.setTextColor(item.getBedColor());
+            textView.setOnClickListener(view -> {
+                if (!ButtonUtils.isButtonLock())
+                    MainPopueWindow.show(getContext(), view, patient.getUUID(), item, viewModel);
+            });
+
         }
     }
 

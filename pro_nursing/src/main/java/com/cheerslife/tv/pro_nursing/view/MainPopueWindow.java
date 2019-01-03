@@ -1,7 +1,10 @@
 package com.cheerslife.tv.pro_nursing.view;
 
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.res.Resources;
+import android.graphics.Paint;
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -9,6 +12,7 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.NumberPicker;
@@ -36,6 +40,7 @@ import com.google.common.collect.Lists;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.lang.reflect.Field;
 import java.util.Calendar;
 import java.util.List;
 
@@ -46,7 +51,7 @@ import java.util.List;
  */
 public class MainPopueWindow {
 
-    public static MainPopueWindow show(Context ctx, View view, int UUID, NurseItem.NurseItemContent itemContent, NurseItemViewModel viewModel) {
+    public static MainPopueWindow show(Context ctx, View view, int UUID, NurseItem.NurseItemInterface itemContent, NurseItemViewModel viewModel) {
         return new MainPopueWindow(ctx, view, UUID, itemContent, viewModel);
     }
 
@@ -57,16 +62,18 @@ public class MainPopueWindow {
     NurseItem.NurseItemInterface itemContent;
     LayoutInflater inflater;
     NurseItemViewModel viewModel;
+    Resources res;
 
     MainPopueWindow(Context ctx, View dest, int UUID, NurseItem.NurseItemInterface item, NurseItemViewModel viewModel) {
         EventUtils.regist(this);
         this.viewModel = viewModel;
         mCtx = ctx;
+        res = mCtx.getResources();
         inflater = LayoutInflater.from(mCtx);
         destView = dest;
         itemContent = item;
         popupWindow = new PopupWindow(initView(mCtx),
-                (int) ctx.getResources().getDimension(R.dimen.dimen_175_px),
+                (int) ctx.getResources().getDimension(R.dimen.dimen_185_px),
                 LinearLayout.LayoutParams.WRAP_CONTENT, true);
 //        popupWindow.showAsDropDown(destView);
         popupWindow.setOnDismissListener(() -> EventUtils.unregist(MainPopueWindow.this));
@@ -113,7 +120,7 @@ public class MainPopueWindow {
     NumberPicker wheelview_hour, wheelview_min;
 
     private void update() {
-        Resources res = mCtx.getResources();
+
         StringBuffer str = new StringBuffer();
         str.append(patient.getBedNO());
         int n1 = str.length();
@@ -141,16 +148,18 @@ public class MainPopueWindow {
         }
         StringBuffer descContent = new StringBuffer();
         String perId = itemContent.getSubId();
+        C_Patient.PlanPatientItem cur_item = null;
         if (perId != null) {
             for (C_Patient.PlanPatientItem item : patientItem.items) {
                 if (perId.equals(item.itemRecord.getPeriodID())) {
+                    cur_item = item;
                     for (P_NurseItemRecordDetail detail : item.itemRecordDetail) {
                         if (StringUtils.isNotBlank(detail.getDetailContent())) {
                             descContent.append(detail.getDetailContent().replace("\n", "") + "\n");
                         }
                     }
-                    GridLayout.LayoutParams params=new GridLayout.LayoutParams();
-                    params.setMargins(15,0,0,0);
+                    GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+                    params.setMargins(15, 0, 0, 0);
                     for (P_RemindData remindData : item.itemExeRecord) {
                         TextView textView = new TextView(mCtx);
                         textView.setTextColor(res.getColor(R.color.libui_text003, null));
@@ -177,12 +186,9 @@ public class MainPopueWindow {
 
         });
         popue_nurselinear.setOnClickListener(v -> {
-            add.setVisibility(View.VISIBLE);
-            del.setVisibility(View.VISIBLE);
+            popue_gtimer.setVisibility(View.VISIBLE);
             popue_nurselinear.setVisibility(View.GONE);
             popue_gradlayout.setVisibility(View.GONE);
-            wheelview_hour.setVisibility(View.VISIBLE);
-            wheelview_min.setVisibility(View.VISIBLE);
             Calendar calendar = Calendar.getInstance();
             calendar.setTimeInMillis(TimeUtils.getNowTime());
             int cur_hour = calendar.get(Calendar.HOUR_OF_DAY);
@@ -193,43 +199,46 @@ public class MainPopueWindow {
             wheelview_min.setMaxValue(59);
 
         });
+        setNumberPickerTextColor(wheelview_min,res.getColor(R.color.libui_text002,null));
+        setNumberPickerTextColor(wheelview_hour,res.getColor(R.color.libui_text002,null));
+        if (cur_item.itemExeRecord != null) {
+            updateRemindData(cur_item.itemExeRecord);
+        }
 
-        add.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int hour = wheelview_hour.getValue();
-                int min = wheelview_min.getValue();
-                Calendar calendar = Calendar.getInstance();
-                calendar.set(Calendar.HOUR_OF_DAY, hour);
-                calendar.set(Calendar.MINUTE, min);
-
-                viewModel.addRemindData(patient.getInHosID(), patient.getInHosTimes()
-                        , itemContent.getItemId(), itemContent.getSubId(), calendar.getTime(),
-                        TimeUtils.SDF_HOUR_MINITES.format(calendar.getTime()), new Callback<List<P_RemindData>>() {
-
-                            @Override
-                            public void onSuccess(List<P_RemindData> p_remindData) {
-
-                            }
-
-                            @Override
-                            public void onFailure(Throwable t) {
-                                ToastUtils.showShort(new String("添加失败"));
-                            }
-                        });
+        add.setOnClickListener(v -> {
+            int hour = wheelview_hour.getValue();
+            int min = wheelview_min.getValue();
+            Calendar calendar = Calendar.getInstance();
+            if (hour <= calendar.get(Calendar.HOUR_OF_DAY)
+                    && min - calendar.get(Calendar.MINUTE) < 2) {
+                ToastUtils.showShort(new String("请选择大于当前时间一分钟"));
+                return;
             }
+            calendar.set(Calendar.HOUR_OF_DAY, hour);
+            calendar.set(Calendar.MINUTE, min);
+
+            viewModel.addRemindData(patient.getInHosID(), patient.getInHosTimes()
+                    , itemContent.getItemId(), itemContent.getSubId(), calendar.getTime(),
+                    TimeUtils.SDF_HOUR_MINITES.format(calendar.getTime()), new Callback<List<P_RemindData>>() {
+
+                        @Override
+                        public void onSuccess(List<P_RemindData> p_remindData) {
+                            updateRemindData(p_remindData);
+                        }
+
+                        @Override
+                        public void onFailure(Throwable t) {
+                            ToastUtils.showShort(new String("添加失败"));
+                        }
+                    });
         });
 
         del.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                add.setVisibility(View.GONE);
-                del.setVisibility(View.GONE);
-                popue_nurselinear.setVisibility(View.VISIBLE);
+                popue_gtimer.setVisibility(View.GONE);
                 popue_nurselinear.setVisibility(View.VISIBLE);
                 popue_gradlayout.setVisibility(View.VISIBLE);
-                wheelview_hour.setVisibility(View.GONE);
-                wheelview_min.setVisibility(View.GONE);
             }
         });
 
@@ -237,5 +246,73 @@ public class MainPopueWindow {
         popupWindow.showAsDropDown(destView);
     }
 
+    private View.OnLongClickListener delLongListeren = new View.OnLongClickListener() {
+        @Override
+        public boolean onLongClick(View v) {
+            String excId = (String) v.getTag();
+            //添加"Yes"按钮
+            AlertDialog alertDialog2 = new AlertDialog.Builder(mCtx, AlertDialog.THEME_TRADITIONAL)
+                    .setMessage("是否删除？")
+                    .setPositiveButton("确定", (dialogInterface, i) -> viewModel.deleteRemindData(excId, patient.getInHosID(), patient.getInHosTimes()
+                            , itemContent.getItemId(), itemContent.getSubId(), new Callback<List<P_RemindData>>() {
+                                @Override
+                                public void onSuccess(List<P_RemindData> o) {
+                                    updateRemindData(o);
+                                }
 
+                                @Override
+                                public void onFailure(Throwable t) {
+                                    ToastUtils.showShort("删除失败");
+                                }
+                            }))
+
+                    .setNegativeButton("取消", null).create();
+            alertDialog2.show();
+            return false;
+        }
+    };
+
+    private void updateRemindData(List<P_RemindData> p_remindData) {
+
+        popue_gtimer.setVisibility(View.GONE);
+        popue_nurselinear.setVisibility(View.VISIBLE);
+        popue_gradlayout.setVisibility(View.VISIBLE);
+        popue_gradlayout.removeAllViews();
+        for (P_RemindData remindData : p_remindData) {
+            TextView textView = new TextView(mCtx);
+            textView.setText(remindData.getTimeRange());
+            textView.setTag(remindData.getExeID());
+            textView.setPadding(10, 10, 15, 0);
+            textView.setTextColor(res.getColor(R.color.libui_104, null));
+            textView.setOnLongClickListener(delLongListeren);
+            popue_gradlayout.addView(textView);
+        }
+    }
+
+
+    public static boolean setNumberPickerTextColor(NumberPicker numberPicker, int color) {
+        boolean result = false;
+        final int count = numberPicker.getChildCount();
+        for (int i = 0; i < count; i++) {
+            View child = numberPicker.getChildAt(i);
+            if (child instanceof EditText) {
+                try {
+                    Field selectorWheelPaintField = numberPicker.getClass()
+                            .getDeclaredField("mSelectorWheelPaint");
+                    selectorWheelPaintField.setAccessible(true);
+                    ((Paint) selectorWheelPaintField.get(numberPicker)).setColor(color);
+                    ((EditText) child).setTextColor(color);
+                    numberPicker.invalidate();
+                    result = true;
+                } catch (NoSuchFieldException e) {
+                    e.printStackTrace();
+                } catch (IllegalAccessException e) {
+                    e.printStackTrace();
+                } catch (IllegalArgumentException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return result;
+    }
 }

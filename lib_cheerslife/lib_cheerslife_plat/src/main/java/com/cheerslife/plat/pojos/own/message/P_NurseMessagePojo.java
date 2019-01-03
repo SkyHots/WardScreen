@@ -14,7 +14,7 @@ public class P_NurseMessagePojo extends RealmObject {
     private static final int OUT_HOSP = 1;
     private static final int DOCTOR_ORDER = 2;
     private static final int NURSE = 3;
-    private static final int ALARM = 4;
+    public static final int ALARM = 4;
     private static final int OTHER = -1;
     private static final String TAG = "P_NurseMessagePojo";
     private int type;

@@ -29,6 +29,7 @@ import cn.jzvd.JzvdStd;
 
 import static cn.jzvd.Jzvd.CURRENT_STATE_PAUSE;
 import static cn.jzvd.Jzvd.CURRENT_STATE_PLAYING;
+import static com.cheerslife.plat.Plat.DEFAULT_HOST;
 
 public class EduVideoShowPage extends HeadPage {
     @BindView(R2.id.office_show_fileImg)
@@ -166,8 +167,8 @@ public class EduVideoShowPage extends HeadPage {
         officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
 
-        String url = "http://2449.vod.myqcloud.com/2449_22ca37a6ea9011e5acaaf51d105342e3.f20.mp4";
-//        String url = "http://192.168.2.250:802" + eduFileItem.getUrl();
+//        String url = "http://2449.vod.myqcloud.com/2449_22ca37a6ea9011e5acaaf51d105342e3.f20.mp4";
+        String url = "http://" + DEFAULT_HOST + ":802" + eduFileItem.getUrl();
 
         player.setUp(url, "", JzvdStd.SCREEN_WINDOW_NORMAL);
         player.startVideo();
@@ -187,8 +188,15 @@ public class EduVideoShowPage extends HeadPage {
     }
 
     @Override
+    public void onPause() {
+        super.onPause();
+        player.pause();
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
+        player.release();
         unbinder.unbind();
     }
 

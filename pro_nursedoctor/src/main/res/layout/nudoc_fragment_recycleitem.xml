@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="80dp"
+    android:layout_width="@dimen/dimen_80_px"
     android:layout_height="wrap_content"
     android:background="@drawable/nudoc_shape_mainitem_bg"
     android:orientation="vertical">
 
     <com.cheerslife.lib_common.view.RoundImageView
         android:id="@+id/nudoc_recycle_item_img"
-        android:layout_width="80dp"
-        android:layout_height="80dp"
+        android:layout_width="@dimen/dimen_80_px"
+        android:layout_height="@dimen/dimen_80_px"
         android:scaleType="centerCrop"
-        app:libcom_radius="5dp"
+        app:libcom_radius="@dimen/dimen_5_px"
         app:libcom_radtype="left_top|right_top"
         app:libcom_type="round" />
 
@@ -20,17 +20,17 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="3dp"
+        android:layout_marginTop="@dimen/dimen_8_px"
+        android:layout_marginBottom="@dimen/dimen_3_px"
         android:textColor="@color/libui_text002"
-        android:textSize="11sp" />
+        android:textSize="@dimen/dimen_for_sp_11_px" />
 
     <TextView
         android:id="@+id/nudoc_recycle_item_level"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="@dimen/dimen_8_px"
         android:textColor="@color/libui_102"
-        android:textSize="9sp" />
+        android:textSize="@dimen/dimen_for_sp_9_px" />
 </LinearLayout>

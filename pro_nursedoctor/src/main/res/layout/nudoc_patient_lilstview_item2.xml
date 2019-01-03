@@ -2,12 +2,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="21dp"
+    android:minHeight="@dimen/dimen_21_px"
     android:orientation="horizontal"
-    android:paddingStart="5dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="5dp"
-    android:paddingBottom="7dp">
+    android:paddingStart="@dimen/dimen_5_px"
+    android:paddingTop="@dimen/dimen_8_px"
+    android:paddingEnd="@dimen/dimen_5_px"
+    android:paddingBottom="@dimen/dimen_7_px">
 
     <TextView
         android:id="@+id/item2_itemname"
@@ -16,11 +16,11 @@
         android:layout_gravity="center_vertical"
         android:gravity="center_vertical"
         android:textColor="@color/libui_text002"
-        android:textSize="9sp" />
+        android:textSize="@dimen/dimen_for_sp_9_px" />
 
     <View
-        android:layout_width="0dp"
-        android:layout_height="3dp"
+        android:layout_width="@dimen/dimen_0_px"
+        android:layout_height="@dimen/dimen_3_px"
         android:layout_weight="1" />
 
     <LinearLayout

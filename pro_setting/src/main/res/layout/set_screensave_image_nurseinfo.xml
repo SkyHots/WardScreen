@@ -4,14 +4,14 @@
     android:layout_height="wrap_content">
 <com.cheerslife.lib_common.view.RoundImageView
     android:id="@+id/set_riv_nurse_img"
-    android:layout_width="71dp"
-    android:layout_height="71dp"
+    android:layout_width="@dimen/dimen_71_px"
+    android:layout_height="@dimen/dimen_71_px"
     android:background="@drawable/set_shape_view_screensave_image_radius"
-    android:layout_marginEnd="15dp"/>
+    android:layout_marginEnd="@dimen/dimen_15_px"/>
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="5dp"
+        android:layout_marginStart="@dimen/dimen_50_px"
         android:orientation="vertical"
         android:layout_gravity="bottom">
         <TextView
@@ -19,13 +19,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#ddd"
-            android:textSize="28sp"/>
+            android:textSize="@dimen/dimen_for_sp_28_px"/>
         <TextView
             android:id="@+id/set_riv_nurse_position"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#ddd"
-            android:textSize="18sp"/>
+            android:textSize="@dimen/dimen_for_sp_8_px"/>
 
     </LinearLayout>
 </LinearLayout>

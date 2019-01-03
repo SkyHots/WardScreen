@@ -2,13 +2,13 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginEnd="15dp"
-    android:maxWidth="134dp"
-    android:minHeight="38dp">
+    android:layout_marginEnd="@dimen/dimen_15_px"
+    android:maxWidth="@dimen/dimen_134_px"
+    android:minHeight="@dimen/dimen_38_px">
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="1dp"
+        android:layout_height="@dimen/dimen_1_px"
         android:layout_gravity="center_vertical"
         android:background="#C6CADB" />
 
@@ -25,8 +25,8 @@
             android:orientation="vertical">
 
             <com.cheerslife.lib_common.view.CircleTextView
-                android:layout_width="15dp"
-                android:layout_height="15dp"
+                android:layout_width="@dimen/dimen_15_px"
+                android:layout_height="@dimen/dimen_15_px"
                 android:text="1"
                 android:textColor="#898E9D" />
 
@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:text="10:00"
                 android:textColor="#9F9F9F"
-                android:textSize="8sp" />
+                android:textSize="@dimen/dimen_for_sp_8_px" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

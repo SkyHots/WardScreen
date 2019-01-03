@@ -15,43 +15,43 @@
 
             <TextView
                 android:id="@+id/set_LS_PW_Lock_Text1"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="@dimen/dimen_30_px"
+                android:layout_height="@dimen/dimen_30_px"
                 android:layout_gravity="top"
-                android:layout_marginStart="5dp"
-                android:layout_marginEnd="15dp"
+                android:layout_marginStart="@dimen/dimen_5_px"
+                android:layout_marginEnd="@dimen/dimen_15_px"
                 android:gravity="center"
                 android:textColor="@color/libui_White"
-                android:textSize="25sp" />
+                android:textSize="@dimen/dimen_for_sp_25_px" />
 
             <TextView
                 android:id="@+id/set_LS_PW_Lock_Text2"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="@dimen/dimen_30_px"
+                android:layout_height="@dimen/dimen_30_px"
                 android:layout_gravity="top"
-                android:layout_marginEnd="15dp"
+                android:layout_marginEnd="@dimen/dimen_15_px"
                 android:gravity="center"
                 android:textColor="@color/libui_White"
-                android:textSize="25sp" />
+                android:textSize="@dimen/dimen_for_sp_25_px" />
 
             <TextView
                 android:id="@+id/set_LS_PW_Lock_Text3"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="@dimen/dimen_30_px"
+                android:layout_height="@dimen/dimen_30_px"
                 android:layout_gravity="top"
-                android:layout_marginEnd="15dp"
+                android:layout_marginEnd="@dimen/dimen_15_px"
                 android:gravity="center"
                 android:textColor="@color/libui_White"
-                android:textSize="25sp" />
+                android:textSize="@dimen/dimen_for_sp_25_px" />
 
             <TextView
                 android:id="@+id/set_LS_PW_Lock_Text4"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="@dimen/dimen_30_px"
+                android:layout_height="@dimen/dimen_30_px"
                 android:layout_gravity="top"
                 android:gravity="center"
                 android:textColor="@color/libui_White"
-                android:textSize="25sp" />
+                android:textSize="@dimen/dimen_for_sp_25_px" />
         </LinearLayout>
         <!--键盘-->
         <GridLayout
@@ -63,171 +63,171 @@
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv1"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="0"
                 android:layout_column="0"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
+                android:layout_marginEnd="@dimen/dimen_20_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="1"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv2"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="0"
                 android:layout_column="1"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
+                android:layout_marginEnd="@dimen/dimen_20_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="2"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv3"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="0"
                 android:layout_column="2"
-                android:layout_marginTop="15dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="3"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv4"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="1"
                 android:layout_column="0"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
+                android:layout_marginEnd="@dimen/dimen_20_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="4"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv5"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="1"
                 android:layout_column="1"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
+                android:layout_marginEnd="@dimen/dimen_20_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="5"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv6"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="1"
                 android:layout_column="2"
-                android:layout_marginTop="15dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="6"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv7"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="2"
                 android:layout_column="0"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
+                android:layout_marginEnd="@dimen/dimen_20_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="7"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv8"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="2"
                 android:layout_column="1"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
+                android:layout_marginEnd="@dimen/dimen_20_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="8"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv9"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="2"
                 android:layout_column="2"
-                android:layout_marginTop="15dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:shadowColor="@color/libui_Transparent"
                 android:shadowRadius="0"
                 android:text="9"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_delete"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="3"
                 android:layout_column="0"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
+                android:layout_marginEnd="@dimen/dimen_20_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="@string/set_LockScreen_Delete"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_tv0"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="3"
                 android:layout_column="1"
-                android:layout_marginTop="15dp"
-                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
+                android:layout_marginEnd="@dimen/dimen_20_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:shadowColor="@color/libui_Transparent"
                 android:shadowRadius="0"
                 android:text="0"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/set_itv_Lock_finish"
-                android:layout_width="45dp"
-                android:layout_height="45dp"
+                android:layout_width="@dimen/dimen_45_px"
+                android:layout_height="@dimen/dimen_45_px"
                 android:layout_row="3"
                 android:layout_column="2"
-                android:layout_marginTop="15dp"
+                android:layout_marginTop="@dimen/dimen_15_px"
                 android:background="@drawable/set_shape_view_lockscreen_all_radius"
                 android:gravity="center"
                 android:text="@string/set_LockScreen_Notarize"
                 android:textColor="@color/set_menu_uncheck"
-                android:textSize="28sp" />
+                android:textSize="@dimen/dimen_for_sp_28_px" />
         </GridLayout>
     </LinearLayout>
 </FrameLayout>

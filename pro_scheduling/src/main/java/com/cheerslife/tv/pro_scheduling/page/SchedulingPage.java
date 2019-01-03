@@ -36,6 +36,7 @@ import com.cheerslife.tv.pro_scheduling.pojos.DaySchedule;
 import com.cheerslife.tv.pro_scheduling.viewmodel.ScheduleViewModel;
 import com.cheerslife.ui.view.IconTextView;
 
+import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
@@ -43,6 +44,8 @@ import com.google.common.collect.Lists;
 import org.w3c.dom.Entity;
 import org.w3c.dom.Text;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -71,6 +74,7 @@ public class SchedulingPage extends HeadPage {
     }
 
     int Day = 0;
+    int Weeknum = 0;
 
     @Override
     protected void initWidget() {
@@ -87,34 +91,37 @@ public class SchedulingPage extends HeadPage {
         LastDay.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Calendar calendar = Calendar.getInstance(); //得到日历
-                calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历 
-                int day = Day;
-                if (v.getTag() == null) {
-                    day--;
-                    calendar.add(Calendar.DAY_OF_MONTH, day); //设置为前一天
-                    Date time = calendar.getTime();
-                    if (time == new Date()) {
-                        Update(null);
-                    } else {
-                        Update(TimeUtils.SDF_DATE.format(time));
-                    }
-                    Date.setText(TimeUtils.SDF_DATE.format(time));
-                    Week.setText(TimeUtils.getWeek(calendar));
-                    v.setTag(day);
-
-                } else {
-                    //day=Integer.parseInt(v.getTag().toString());
-                    day--;
+                if (!ButtonUtils.isButtonLock(2000)) {
+                    Calendar calendar = Calendar.getInstance(); //得到日历
                     calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
-                    calendar.add(Calendar.DAY_OF_MONTH, day); //设置为前一天
-                    Date time = calendar.getTime();
-                    Update(TimeUtils.SDF_DATE.format(time));
-                    Date.setText(TimeUtils.SDF_DATE.format(time));
-                    Week.setText(TimeUtils.getWeek(calendar));
-                    v.setTag(day);
+                    int day = Day;
+                    if (v.getTag() == null) {
+                        day--;
+                        calendar.add(Calendar.DAY_OF_MONTH, day); //设置为前一天
+                        Date time = calendar.getTime();
+                        if (time == new Date()) {
+                            Update(null);
+                        } else {
+                            Update(TimeUtils.SDF_DATE.format(time));
+                        }
+                        Date.setText(TimeUtils.SDF_DATE.format(time));
+                        Week.setText(TimeUtils.getWeek(calendar));
+                        v.setTag(day);
+
+                    } else {
+                        //day=Integer.parseInt(v.getTag().toString());
+                        day--;
+                        calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                        calendar.add(Calendar.DAY_OF_MONTH, day); //设置为前一天
+                        Date time = calendar.getTime();
+                        Update(TimeUtils.SDF_DATE.format(time));
+                        Date.setText(TimeUtils.SDF_DATE.format(time));
+                        Week.setText(TimeUtils.getWeek(calendar));
+                        v.setTag(day);
+                    }
+                    Day = day;
                 }
-                Day = day;
+
             }
         });
         //后一天 
@@ -122,34 +129,37 @@ public class SchedulingPage extends HeadPage {
         NextDay.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Calendar calendar = Calendar.getInstance(); //得到日历
-                calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历 
-                int day = Day;
-                if (v.getTag() == null) {
-                    day++;
-                    calendar.add(Calendar.DAY_OF_MONTH, day); //设置为后一天
-                    Date time = calendar.getTime();
-                    if (time == new Date()) {
-                        Update(null);
-                    } else {
-                        Update(TimeUtils.SDF_DATE.format(time));
-                    }
-                    Date.setText(TimeUtils.SDF_DATE.format(time));
-                    Week.setText(TimeUtils.getWeek(calendar));
-                    v.setTag(day);
-
-                } else {
-                    //day=Integer.parseInt(v.getTag().toString());
-                    day++;
+                if (!ButtonUtils.isButtonLock(2000)) {
+                    Calendar calendar = Calendar.getInstance(); //得到日历
                     calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
-                    calendar.add(Calendar.DAY_OF_MONTH, day); //设置为后一天
-                    Date time = calendar.getTime();
-                    Update(TimeUtils.SDF_DATE.format(time));
-                    Date.setText(TimeUtils.SDF_DATE.format(time));
-                    Week.setText(TimeUtils.getWeek(calendar));
-                    v.setTag(day);
+                    int day = Day;
+                    if (v.getTag() == null) {
+                        day++;
+                        calendar.add(Calendar.DAY_OF_MONTH, day); //设置为后一天
+                        Date time = calendar.getTime();
+                        if (time == new Date()) {
+                            Update(null);
+                        } else {
+                            Update(TimeUtils.SDF_DATE.format(time));
+                        }
+                        Date.setText(TimeUtils.SDF_DATE.format(time));
+                        Week.setText(TimeUtils.getWeek(calendar));
+                        v.setTag(day);
+
+                    } else {
+                        //day=Integer.parseInt(v.getTag().toString());
+                        day++;
+                        calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                        calendar.add(Calendar.DAY_OF_MONTH, day); //设置为后一天
+                        Date time = calendar.getTime();
+                        Update(TimeUtils.SDF_DATE.format(time));
+                        Date.setText(TimeUtils.SDF_DATE.format(time));
+                        Week.setText(TimeUtils.getWeek(calendar));
+                        v.setTag(day);
+                    }
+                    Day = day;
                 }
-                Day = day;
+
             }
         });
         //今天 
@@ -157,14 +167,17 @@ public class SchedulingPage extends HeadPage {
         NowDay.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Calendar calendar = Calendar.getInstance();
-                calendar.setTime(new Date(TimeUtils.getNowTime()));
-                NextDay.setTag(null);
-                LastDay.setTag(null);
-                Date.setText(TimeUtils.SDF_DATE.format(new Date()));
-                Week.setText(TimeUtils.getWeek(calendar));
-                Day = 0;
-                Update(null);
+                if (!ButtonUtils.isButtonLock(2000)) {
+                    Calendar calendar = Calendar.getInstance();
+                    calendar.setTime(new Date(TimeUtils.getNowTime()));
+                    Update(null);
+                    NextDay.setTag(null);
+                    LastDay.setTag(null);
+                    Date.setText(TimeUtils.SDF_DATE.format(new Date()));
+                    Week.setText(TimeUtils.getWeek(calendar));
+                    Day = 0;
+                }
+
             }
         });
         //一周排班
@@ -172,10 +185,29 @@ public class SchedulingPage extends HeadPage {
         weeksch.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                FrameLayout frameLayout = (FrameLayout) mRootView.findViewById(R.id.sch_home_page);
-                frameLayout.getChildAt(0).setVisibility(View.GONE);
-                frameLayout.getChildAt(1).setVisibility(View.VISIBLE);
-                UpdateWeek((short) 2);
+                if (!ButtonUtils.isButtonLock(2000)) {
+                    FrameLayout frameLayout = (FrameLayout) mRootView.findViewById(R.id.sch_home_page);
+                    frameLayout.getChildAt(0).setVisibility(View.GONE);
+                    frameLayout.getChildAt(1).setVisibility(View.VISIBLE);
+                    Weeknum = 0;
+                    Calendar calendar = Calendar.getInstance(); //得到日历
+                    calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                    Date time = calendar.getTime();
+                    String weektime = getTimeInterval(time);
+                    String array[] = weektime.split(",");
+                    String start_time = array[0];//本周第一天
+                    String end_time = array[1];
+                    try {
+                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                        SetWeekTitleMouth(sdf.parse(start_time), sdf.parse(end_time));
+                    } catch (ParseException e) {
+                        e.printStackTrace();
+                    }
+                    TextView WeekDate = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Date);
+                    WeekDate.setText(start_time + " - " + end_time);
+                    UpdateWeek((short) 2, null, null);
+                }
+
             }
         });
         //每日排班
@@ -183,52 +215,174 @@ public class SchedulingPage extends HeadPage {
         daysch.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                FrameLayout frameLayout = (FrameLayout) mRootView.findViewById(R.id.sch_home_page);
-                frameLayout.getChildAt(0).setVisibility(View.VISIBLE);
-                frameLayout.getChildAt(1).setVisibility(View.GONE);
-                Calendar calendar = Calendar.getInstance();
-                calendar.setTime(new Date(TimeUtils.getNowTime()));
-                NextDay.setTag(null);
-                LastDay.setTag(null);
-                Date.setText(TimeUtils.SDF_DATE.format(new Date()));
-                Week.setText(TimeUtils.getWeek(calendar));
-                Day = 0;
-                Update(null);
+                if (!ButtonUtils.isButtonLock(2000)) {
+                    FrameLayout frameLayout = (FrameLayout) mRootView.findViewById(R.id.sch_home_page);
+                    frameLayout.getChildAt(0).setVisibility(View.VISIBLE);
+                    frameLayout.getChildAt(1).setVisibility(View.GONE);
+                    Calendar calendar = Calendar.getInstance();
+                    calendar.setTime(new Date(TimeUtils.getNowTime()));
+                    Update(null);
+                    NextDay.setTag(null);
+                    LastDay.setTag(null);
+                    Date.setText(TimeUtils.SDF_DATE.format(new Date()));
+                    Week.setText(TimeUtils.getWeek(calendar));
+                    Day = 0;
+                }
             }
         });
+        //上一周
         LinearLayout LastWeek = (LinearLayout) mRootView.findViewById(R.id.sch_WeekSch_LastWeek);
         LastWeek.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                UpdateWeek((short) 1);
+                if (!ButtonUtils.isButtonLock(2000)) {
+                    Weeknum -= 7;
+                    Calendar calendar = Calendar.getInstance(); //得到日历
+                    calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                    calendar.add(Calendar.DAY_OF_MONTH, Weeknum);
+                    Date time = calendar.getTime();
+                    String weektime = getTimeInterval(time);
+                    String array[] = weektime.split(",");
+                    String start_time = array[0];//本周第一天
+                    String end_time = array[1];  //本周最后一天//周排班的时间范围
+                    try {
+                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                        SetWeekTitleMouth(sdf.parse(start_time), sdf.parse(end_time));
+                    } catch (ParseException e) {
+                        e.printStackTrace();
+                    }
+                    TextView WeekDate = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Date);
+                    WeekDate.setText(start_time + " - " + end_time);
+                    UpdateWeek((short) 1, start_time, end_time);
+                }
             }
         });
+        //下一周
         LinearLayout NextWeek = (LinearLayout) mRootView.findViewById(R.id.sch_WeekSch_NextWeek);
         NextWeek.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                UpdateWeek((short) 3);
+                if (!ButtonUtils.isButtonLock(2000)) {
+                    Calendar calendar = Calendar.getInstance(); //得到日历
+                    calendar.setTime(new Date(TimeUtils.getNowTime()));//把当前时间赋给日历
+                    Weeknum = 7;
+                    calendar.add(Calendar.DAY_OF_MONTH, Weeknum);
+                    Date time = calendar.getTime();
+                    String weektime = getTimeInterval(time);
+                    String array[] = weektime.split(",");
+                    String start_time = array[0];//本周第一天
+                    String end_time = array[1];  //本周最后一天
+                    try {
+                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                        SetWeekTitleMouth(sdf.parse(start_time), sdf.parse(end_time));
+                    } catch (ParseException e) {
+                        e.printStackTrace();
+                    }
+                    //周排班的时间范围
+                    TextView WeekDate = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Date);
+                    WeekDate.setText(start_time + " - " + end_time);
+                    UpdateWeek((short) 3, null, null);
+                }
             }
         });
+        //本周
         TextView NowWeek = (TextView) mRootView.findViewById(R.id.sch_WeekSch_NowWeek);
         NowWeek.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                UpdateWeek((short) 2);
+                if (!ButtonUtils.isButtonLock(2000)) {
+                    Weeknum = 0;
+                    String weektime = getTimeInterval(new Date());
+                    String array[] = weektime.split(",");
+                    String start_time = array[0];//本周第一天
+                    String end_time = array[1];  //本周最后一天
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                    try {
+                        SetWeekTitleMouth(sdf.parse(start_time), sdf.parse(end_time));
+                    } catch (ParseException e) {
+                        e.printStackTrace();
+                    }
+                    TextView WeekDate = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Date);
+                    WeekDate.setText(start_time + " - " + end_time);
+                    UpdateWeek((short) 2, null, null);
+                }
             }
         });
         Update(null);
     }
 
+    private void SetWeekTitleMouth(Date dBegin, Date dEnd) {
+        List<Date> mouths = findDates(dBegin, dEnd);
+        SimpleDateFormat sdf = new SimpleDateFormat("MM-dd");
+        TextView Monday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Monday);
+        Monday.setText(sdf.format(mouths.get(0)));
+        TextView Tuesday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Tuesday);
+        Tuesday.setText(sdf.format(mouths.get(1)));
+        TextView Wednesday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Wednesday);
+        Wednesday.setText(sdf.format(mouths.get(2)));
+        TextView Thursday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Thursday);
+        Thursday.setText(sdf.format(mouths.get(3)));
+        TextView Friday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Friday);
+        Friday.setText(sdf.format(mouths.get(4)));
+        TextView Saturday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Saturday);
+        Saturday.setText(sdf.format(mouths.get(5)));
+        TextView Sunday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Sunday);
+        Sunday.setText(sdf.format(mouths.get(6)));
+    }
+    //根据周一和周末获取一周的日期
+    public static List<Date> findDates(Date dBegin, Date dEnd) {
+        List lDate = new ArrayList();
+        lDate.add(dBegin);
+        Calendar calBegin = Calendar.getInstance();
+        // 使用给定的 Date 设置此 Calendar 的时间
+        calBegin.setTime(dBegin);
+        Calendar calEnd = Calendar.getInstance();
+        // 使用给定的 Date 设置此 Calendar 的时间
+        calEnd.setTime(dEnd);
+        // 测试此日期是否在指定日期之后
+        while (dEnd.after(calBegin.getTime())) {
+            // 根据日历的规则，为给定的日历字段添加或减去指定的时间量
+            calBegin.add(Calendar.DAY_OF_MONTH, 1);
+            lDate.add(calBegin.getTime());
+        }
+        return lDate;
+    }
+    //根据指定的日期故去周一和周末
+    public String getTimeInterval(Date date) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        // 判断要计算的日期是否是周日，如果是则减一天计算周六的，否则会出问题，计算到下一周去了
+        int dayWeek = cal.get(Calendar.DAY_OF_WEEK);// 获得当前日期是一个星期的第几天
+        if (1 == dayWeek) {
+            cal.add(Calendar.DAY_OF_MONTH, -1);
+        }
+        // System.out.println("要计算日期为:" + sdf.format(cal.getTime())); // 输出要计算日期
+        // 设置一个星期的第一天，按中国的习惯一个星期的第一天是星期一
+        cal.setFirstDayOfWeek(Calendar.MONDAY);
+        // 获得当前日期是一个星期的第几天
+        int day = cal.get(Calendar.DAY_OF_WEEK);
+        // 根据日历的规则，给当前日期减去星期几与一个星期第一天的差值
+        cal.add(Calendar.DATE, cal.getFirstDayOfWeek() - day);
+        String imptimeBegin = sdf.format(cal.getTime());
+        // System.out.println("所在周星期一的日期：" + imptimeBegin);
+        cal.add(Calendar.DATE, 6);
+        String imptimeEnd = sdf.format(cal.getTime());
+        // System.out.println("所在周星期日的日期：" + imptimeEnd);
+        return imptimeBegin + "," + imptimeEnd;
+    }
+
     //周排班数据
-    private void UpdateWeek(@NonNull short date) {
+    private void UpdateWeek(@NonNull short date, @NonNull String startDateTime, @NonNull String endDateTime) {
         ScheduleViewModel scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
-        scheduleViewModel.getWeekLiveData(date).observe(this, weekscheduling -> {
+        AbsMutableLiveData<List<P_WeekSchedule>> livedata = scheduleViewModel.getWeekLiveData(date, startDateTime, endDateTime);
+        livedata.setValue(Lists.newArrayList());
+        livedata.observe(this, weekscheduling -> {
             weekSchedule = weekscheduling;
             updateweeklayout();
         });
     }
-
+    //周排班布局
     private void updateweeklayout() {
         if (weekSchedule != null) {
             LinearLayout sch_WeekSch_Group = (LinearLayout) mRootView.findViewById(R.id.sch_WeekSch_Group);
@@ -239,10 +393,6 @@ public class SchedulingPage extends HeadPage {
                 }
             }
             for (P_WeekSchedule weekschedule : weekSchedule) {
-                //周排班的时间范围
-                TextView WeekDate = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Date);
-                WeekDate.setText(TimeUtils.SDF_DATE.format(weekschedule.getStartDateTime()) + " - " + TimeUtils.SDF_DATE.format(weekschedule.getEndDateTime()));
-
                 //大组
                 LinearLayout weekgroup = (LinearLayout) FindView(R.layout.sch_scheding_week_groupname, null);
                 //组名
@@ -279,12 +429,17 @@ public class SchedulingPage extends HeadPage {
             }
         }
     }
+
     //添加护士及排班信息
     private void UpdateNurseSchedlingData(List<P_WeekSchedule.P_GroupMembersVMs> GroupMembersVMs, GridLayout gridLayout, @NonNull int rowcountstart, boolean ischild) {
 
         for (int i = 0; i < GroupMembersVMs.size(); i++) {
             //添加护士名
-            GridLayout nurse = (GridLayout) FindView(R.layout.sch_scheding_week_nursehead, null);
+            LinearLayout nurse = (LinearLayout) FindView(R.layout.sch_scheding_week_nursehead, null);
+            RoundImageView nursehead = (RoundImageView) nurse.findViewById(R.id.sch_week_nurse_image);
+            Glide.with(SchedulingPage.this).load(GroupMembersVMs.get(i).getWorkPhoto())
+                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                    .into(nursehead);
             TextView nursename = (TextView) nurse.findViewById(R.id.sch_week_nurse_name);
             nursename.setText(GroupMembersVMs.get(i).getUserName());
             GridLayout.LayoutParams paramsname;
@@ -362,8 +517,9 @@ public class SchedulingPage extends HeadPage {
     //天排班数据
     private void Update(@NonNull String date) {
         ScheduleViewModel scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
-
-        scheduleViewModel.getDayLiveData(date).observe(this, dayscheduling -> {
+        AbsMutableLiveData<DaySchedule> livedata=scheduleViewModel.getDayLiveData(date);
+        livedata.setValue(new DaySchedule());
+        livedata.observe(this, dayscheduling -> {
             daySchedules = dayscheduling;
             daySchedulesDayBanList.clear();
             daySchedulesDayBanList.addAll(new LinkedList<>(daySchedules.banCiTreeMap.values()));
@@ -473,7 +629,7 @@ public class SchedulingPage extends HeadPage {
             for (P_Nurse nurse : daySchedules.bigBanCi.nurses) {
                 View view = FindView(R.layout.sch_group_nurse_info, null);
                 RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
-                Glide.with(SchedulingPage.this).load(nurse.getThumbnail())
+                Glide.with(SchedulingPage.this).load(nurse.getWorkPhoto())
                         .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nruseimage);
                 //是否是护士长

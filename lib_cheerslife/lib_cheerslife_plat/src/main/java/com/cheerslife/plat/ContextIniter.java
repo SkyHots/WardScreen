@@ -4,6 +4,7 @@ import android.app.Application;
 import android.content.Context;
 
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
+import com.cheerslife.plat.service.CrashLogService;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.api.PreferenceUtils;
 import com.cheerslife.utils.api.ResourcesUtils;
@@ -29,7 +30,7 @@ public class ContextIniter {
         ToastUtils.init(cx);
         ResourcesUtils.init(cx);
         PreferenceUtils.init(cx);
-
+        CrashLogService.getInstance().init(cx);
 
         Realm.init(cx);
         RealmConfiguration realmConfig = new RealmConfiguration

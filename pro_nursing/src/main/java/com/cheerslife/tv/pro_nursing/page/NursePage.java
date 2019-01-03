@@ -10,6 +10,7 @@ import android.support.v7.widget.GridLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,6 +35,7 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.lib_common.view.CircleTextView;
+import com.cheerslife.lib_common.view.DropEditText;
 import com.cheerslife.lib_common.view.MenuTabLayout;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
@@ -43,6 +45,7 @@ import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.R2;
+import com.cheerslife.tv.pro_nursing.pojos.own.BedPatient;
 import com.cheerslife.tv.pro_nursing.pojos.own.ExchangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
 import com.cheerslife.tv.pro_nursing.view.MainPopueWindow;
@@ -140,19 +143,24 @@ public class NursePage extends HeadPage {
                 VLog.e("2018121212", "dutyDoctor " + p_doctorDuties.size());
 
             mDutyDoc.clear();
-            mDutyDoc.addAll(p_doctorDuties);
+            mDutyDoc.addAll(Plat.getRealm().copyFromRealm(p_doctorDuties));
             updateDutyDoc();
         });
 
         nurseItemViewModel.changeBed.observe(this, bedList -> {
             mBed.clear();
+            for (ExchangeBed bed : bedList) {
+                bed.bedExchange = Plat.getRealm().copyFromRealm(bed.bedExchange);
+                bed.oldBed = Plat.getRealm().copyFromRealm(bed.oldBed);
+                bed.newBed = Plat.getRealm().copyFromRealm(bed.newBed);
+            }
             mBed.addAll(bedList);
             updateChangeBed();
         });
 
         nurseItemViewModel.noteLiveData.observe(this, p_notes -> {
             mNote.clear();
-            mNote.addAll(p_notes);
+            mNote.addAll(Plat.getRealm().copyFromRealm(p_notes));
             updateNote();
         });
 
@@ -253,6 +261,41 @@ public class NursePage extends HeadPage {
                     return position;
                 }
 
+                private void edittext(DropEditText edit) {
+                    List<BedPatient> bedPatients = nurseItemViewModel.getAllBedPatient();
+                    edit.setAdapter(new BaseAdapter() {
+                        @Override
+                        public int getCount() {
+                            return bedPatients.size();
+                        }
+
+                        @Override
+                        public Object getItem(int position) {
+                            return bedPatients.get(position).bed.getBedNo();
+                        }
+
+                        @Override
+                        public long getItemId(int position) {
+                            return position;
+                        }
+
+                        @Override
+                        public View getView(int position, View convertView, ViewGroup parent) {
+                            TextView textView = (TextView) mInflater.inflate(R.layout.nurse_home_menu_item_bed_edit, parent, false);
+                            textView.setText(bedPatients.get(position).bed.getBedNo());
+                            textView.setTextSize(getContext().getResources().getDimension(R.dimen.dimen_for_sp_10_px));
+                            String str_color = bedPatients.get(position).color;
+                            if (StringUtils.isNotBlank(str_color))
+                                textView.setTextColor(Color.parseColor(str_color));
+                            else {
+                                textView.setText(bedPatients.get(position).bed.getBedNo() + " 空");
+                                textView.setTextColor(Color.parseColor("#000000"));
+                            }
+                            return textView;
+                        }
+                    });
+
+                }
 
                 //
                 @Override
@@ -261,8 +304,8 @@ public class NursePage extends HeadPage {
                     LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_bed, null, false);
                     TextView oldBed = layout.findViewById(R.id.item_bed_oldbed);
                     TextView newBed = layout.findViewById(R.id.item_bed_newbed);
-                    EditText oldBedEdt = layout.findViewById(R.id.item_bed_oldbed_edit);
-                    EditText newBedEdt = layout.findViewById(R.id.item_bed_newbed_edit);
+                    DropEditText oldBedEdt = layout.findViewById(R.id.item_bed_oldbed_edit);
+                    DropEditText newBedEdt = layout.findViewById(R.id.item_bed_newbed_edit);
                     IconTextView bedPigeon = layout.findViewById(R.id.item_bed_pigeon);
                     if (optBed[0] == 0) {
                         P_Bed p_old = mBed.get(position).oldBed;
@@ -281,11 +324,14 @@ public class NursePage extends HeadPage {
                             oldBedEdt.setVisibility(View.VISIBLE);
                             newBedEdt.setVisibility(View.VISIBLE);
                             bedPigeon.setVisibility(View.VISIBLE);
+                            edittext(oldBedEdt);
+                            edittext(newBedEdt);
                             bedPigeon.setTextColor(getResources().getColor(R.color.libui_LawnGreen, null));
                             bedPigeon.setOnClickListener(view -> {
                                 String oldbed = oldBedEdt.getText().toString();
                                 String newbed = newBedEdt.getText().toString();
-                                if (StringUtils.isNotBlank(oldbed) && StringUtils.isNotBlank(newbed)) {
+                                if (StringUtils.isNotBlank(oldbed) && StringUtils.isNotBlank(newbed)
+                                        && !oldbed.equals(newbed)) {
                                     nurseItemViewModel.addBed(oldbed, newbed, new Callback() {
                                         @Override
                                         public void onSuccess(Object o) {
@@ -328,10 +374,13 @@ public class NursePage extends HeadPage {
                             oldBedEdt.setText(oldBed.getText());
                             newBedEdt.setVisibility(View.VISIBLE);
                             newBedEdt.setText(newBed.getText());
+                            edittext(oldBedEdt);
+                            edittext(newBedEdt);
                             bedPigeon.setOnClickListener(view -> {
                                 String oldbed = oldBedEdt.getText().toString();
                                 String newbed = newBedEdt.getText().toString();
-                                if (StringUtils.isNotBlank(oldbed) && StringUtils.isNotBlank(newbed)) {
+                                if (StringUtils.isNotBlank(oldbed) && StringUtils.isNotBlank(newbed)
+                                        && !oldbed.equals(newbed)) {
                                     nurseItemViewModel.addBed(TranID.bedExchange, oldbed, newbed, new Callback() {
                                         @Override
                                         public void onSuccess(Object o) {
@@ -356,7 +405,7 @@ public class NursePage extends HeadPage {
                             newBed.setVisibility(View.VISIBLE);
                             str1 = newBedEdt.getText().toString();
                             if (StringUtils.isBlank(str1))
-                                str1 = (String) oldBed.getText();
+                                str1 = (String) newBed.getText();
                             newBed.setText(str1);
                             oldBedEdt.setVisibility(View.GONE);
                             newBedEdt.setVisibility(View.GONE);
@@ -512,7 +561,8 @@ public class NursePage extends HeadPage {
                             textView.setVisibility(View.GONE);
                             editText.setVisibility(View.VISIBLE);
                             iconText.setOnClickListener(view -> {
-                                nurseItemViewModel.updateNote(note.getMemoID(), new Callback() {
+                                note.setMemoContent(editText.getText().toString());
+                                nurseItemViewModel.updateNote(note, new Callback() {
                                     @Override
                                     public void onSuccess(Object o) {
                                         ToastUtils.showShort(R.string.nurse_note_updatesuc);
@@ -537,7 +587,7 @@ public class NursePage extends HeadPage {
                         iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
                         textView.setText(mNote.get(position).getMemoContent());
                         iconText.setOnClickListener(v -> {
-                            nurseItemViewModel.delBed(mNote.get(position).getMemoID(), new Callback() {
+                            nurseItemViewModel.delNote(mNote.get(position).getMemoID(), new Callback() {
                                 @Override
                                 public void onSuccess(Object o) {
                                     ToastUtils.showShort(R.string.nurse_note_delsuc);
@@ -608,7 +658,7 @@ public class NursePage extends HeadPage {
         @NonNull
         @Override
         public Object instantiateItem(@NonNull ViewGroup view, int position) {
-            mNurseMainDataView.get(position).setDataShow(getTreeMap(position, important));
+            mNurseMainDataView.get(position).setDataShow(getTreeMap(position, important), nurseItemViewModel);
             view.addView(mNurseMainDataView.get(position));
             return mNurseMainDataView.get(position);
         }
@@ -755,7 +805,7 @@ public class NursePage extends HeadPage {
                         if (!"消息提醒".equals(itemContent.p_nurseItem.getItemType()))
                             textView1.setOnClickListener(textview -> {
                                 if (!ButtonUtils.isButtonLock())
-                                    MainPopueWindow.show(getContext(), textview, patient.getUUID(), itemContent,nurseItemViewModel);
+                                    MainPopueWindow.show(getContext(), textview, patient.getUUID(), itemContent, nurseItemViewModel);
                             });
                         grdview.addView(textView1);
                     }

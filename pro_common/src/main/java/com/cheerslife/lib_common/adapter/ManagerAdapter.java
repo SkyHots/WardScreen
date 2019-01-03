@@ -5,8 +5,6 @@ import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.ViewGroup;
 
-import com.cheerslife.plat.pojos.own.message.P_IOTMessagePojo;
-
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -14,7 +12,7 @@ import java.util.List;
 
 public class ManagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final String TAG = "ManagerAdapter";
-    private List data = new ArrayList<>();
+    private MonitorArrayList data = new MonitorArrayList<>();
     private List<DelegateWrapper> delegateAdapters = new ArrayList<>();
 
     public <T, VH extends RecyclerView.ViewHolder> void addDelegate(IDelegateAdapter<T, VH> adapter) {
@@ -30,7 +28,7 @@ public class ManagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
     }
 
-    public List getData() {
+    public MonitorArrayList getData() {
         return data;
     }
 
