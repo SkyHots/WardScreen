@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.SystemClock;
+import android.support.annotation.MainThread;
 import android.support.annotation.NonNull;
 import android.util.Log;
 
@@ -23,6 +24,9 @@ import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
+import java.util.Arrays;
 
 /**
  * Author:rent
@@ -65,6 +69,16 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
                 date = event.time;
             }
         }
+    }
+
+    int i = 0;
+
+    @Subscribe(threadMode = ThreadMode.BACKGROUND)
+    public void onEvent(Event.HttpRefreshEvent event) {
+        i++;
+        String[] strings=date.split(",");
+        strings[2]=strings[2]+"__"+i;
+        getmYearLD().postValue(Arrays.toString(strings));
     }
 
 

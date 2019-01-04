@@ -8,12 +8,14 @@ import android.support.annotation.NonNull;
 import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.exceptions.ExceptionHelper;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.Helper;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.third.EventUtils;
 
 import java.net.ConnectException;
 import java.util.Objects;
@@ -210,6 +212,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                 mRealm.commitTransaction();
                 init_num.remove();
                 INIT_NUM.remove();
+                EventUtils.postEvent(new Event.HttpRefreshEvent());
             }
 
         });

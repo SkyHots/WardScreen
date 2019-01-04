@@ -28,6 +28,10 @@ public class Event {
         }
     }
 
+    public static class HttpRefreshEvent{
+        public HttpRefreshEvent() {
+        }
+    }
     /**
      * 定时
      */

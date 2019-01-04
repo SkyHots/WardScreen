@@ -38,7 +38,7 @@ public abstract class Plat extends RootPlat {
     public static int DEFAULT_PORT;
 
     public static class BuildConfig {
-        public static String INIT_TAG = "init_tag";//启动tag标志
+        public static String INIT_TAG = "INIT_TAG";//启动tag标志
         public static int HTTP_TIMEOUT = 15 * 1000;//http超时 40s
         public static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟
         public static short POLLING = 2 * 1000;//2秒心跳

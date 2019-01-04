@@ -96,7 +96,7 @@ public class NurseItem {
         @Override
         public short getRowLines() {
             if (p_nurseItemSub != null)
-                return p_nurseItemSub.getMaxLine() <= 0 ? p_nurseItemSub.getMaxLine() : 1;
+                return p_nurseItemSub.getMaxLine() > 0 ? p_nurseItemSub.getMaxLine() : 1;
             else
                 return 1;
         }

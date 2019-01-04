@@ -1,14 +1,19 @@
 package com.cheerslife.tv.ui.form;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Looper;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
+import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -402,6 +407,47 @@ public class Manage {
             }
         }
     }
+
+    static View layout;
+
+    public static void addWelComeWindow() {
+        LayoutInflater inflater = LayoutInflater.from(Plat.app);
+        layout = inflater.inflate(R.layout.welcome_layout, null);
+        WindowManager mWindowManager = (WindowManager) Plat.app.getApplicationContext().getSystemService(Context.WINDOW_SERVICE);
+        //设置LayoutParams(全局变量）相关参数
+        WindowManager.LayoutParams wmParams = new WindowManager.LayoutParams();
+
+        wmParams.type = WindowManager.LayoutParams.TYPE_PHONE;     // 系统提示类型,重要
+        wmParams.format = 1;
+        wmParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE; // 不能抢占聚焦点
+        wmParams.flags = wmParams.flags | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
+        wmParams.flags = wmParams.flags | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS; // 排版不受限制
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {//6.0
+//            wmParams.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+//        } else {
+//            wmParams.type = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
+//        }
+        wmParams.alpha = 1.0f;
+
+        wmParams.gravity = Gravity.LEFT | Gravity.TOP;   //调整悬浮窗口至左上角
+        //以屏幕左上角为原点，设置x、y初始值
+        wmParams.x = 0;
+        wmParams.y = 0;
+
+        //设置悬浮窗口长宽数据
+        wmParams.width = 1920;
+        wmParams.height = 1080;
+
+        //显示myFloatView图像
+        mWindowManager.addView(layout, wmParams);
+
+    }
+
+    public static void delWelComeWindow() {
+        WindowManager mWindowManager = (WindowManager) Plat.app.getApplicationContext().getSystemService(Context.WINDOW_SERVICE);
+        mWindowManager.removeView(layout);
+    }
+
 
     static int dtp(float dpValue) {
         return DisplayUtils.dip2px(Plat.app, dpValue);

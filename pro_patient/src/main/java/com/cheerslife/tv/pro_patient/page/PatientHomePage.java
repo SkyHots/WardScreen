@@ -15,6 +15,7 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -26,6 +27,7 @@ import com.cheerslife.tv.pro_patient.R2;
 import com.cheerslife.tv.pro_patient.pojos.BedPatientListItem;
 import com.cheerslife.tv.pro_patient.viewmodel.PatientViewModel;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
@@ -114,12 +116,14 @@ public class PatientHomePage extends HeadPage {
         class ViewHolder extends RecyclerView.ViewHolder {
             TextView patientitem_num, patientitem_name, patientitem_age, patientitem_desc,
                     patientitem_iot, patientitem_type, patientitem_doc;
+            GridLayout patientitem_gridcontent;
 
             ViewHolder(@NonNull View itemView) {
                 super(itemView);
                 patientitem_num = itemView.findViewById(R.id.patientitem_num);
                 patientitem_name = itemView.findViewById(R.id.patientitem_name);
                 patientitem_desc = itemView.findViewById(R.id.patientitem_desc);
+                patientitem_gridcontent = itemView.findViewById(R.id.patientitem_gridcontent);
                 patientitem_iot = itemView.findViewById(R.id.patientitem_iot);
                 patientitem_type = itemView.findViewById(R.id.patientitem_type);
 
@@ -154,7 +158,26 @@ public class PatientHomePage extends HeadPage {
 
             holder.patientitem_name.setText(info.patName);
             holder.patientitem_desc.setText(info.desc);
-            holder.patientitem_iot.setText("IOT");
+            holder.patientitem_gridcontent.removeAllViews();
+            if (info.eventList != null) {
+                for (P_PatientEvent event : info.eventList) {
+                    IconTextView iconTextView = (IconTextView) PatientHomePage.this.mInflater.inflate(R.layout.pat_patientitem_event_item, holder.patientitem_gridcontent, false);
+                    iconTextView.setText(event.getIcon());
+                    holder.patientitem_gridcontent.addView(iconTextView);
+                    iconTextView.setOnClickListener(view -> {
+                        for (int index = 0; index < holder.patientitem_gridcontent.getChildCount(); index++) {
+                            IconTextView textview = (IconTextView) holder.patientitem_gridcontent.getChildAt(index);
+                            if (view != textview) {
+                                textview.setTextColor(Color.parseColor("#636363"));
+                            } else {
+                                holder.patientitem_iot.setText(event.getContent());
+                                textview.setTextColor(PatientHomePage.this.getContext().getColor(R.color.libui_104));
+                            }
+                        }
+                    });
+                }
+            }
+            holder.patientitem_iot.setText("");
             holder.patientitem_type.setText(info.costDes);
 
             StringBuilder buidler = new StringBuilder();

@@ -229,6 +229,46 @@ public class NursePage extends HeadPage {
     private short[] optBed = new short[]{0};
     ListView bedList;
     ExchangeBed TranID;
+    String OldChengeBed;
+    String NewChengeBed;
+    public TextWatcher changeOld = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            if (s != null)
+                OldChengeBed = s.toString();
+            else
+                OldChengeBed = "";
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {
+
+        }
+    };
+    public TextWatcher chengeNew = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            if (s != null)
+                NewChengeBed = s.toString();
+            else
+                NewChengeBed = "";
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {
+
+        }
+    };
 
     private void updateChangeBed() {
         NurseMenuCustomLinear<ExchangeBed> nurseMenuCustomLinear = mRootView.findViewById(R.id.fragment_home_bed);
@@ -307,7 +347,7 @@ public class NursePage extends HeadPage {
                     DropEditText oldBedEdt = layout.findViewById(R.id.item_bed_oldbed_edit);
                     DropEditText newBedEdt = layout.findViewById(R.id.item_bed_newbed_edit);
                     IconTextView bedPigeon = layout.findViewById(R.id.item_bed_pigeon);
-                    if (optBed[0] == 0) {
+                    if (optBed[0] == 0) {//
                         P_Bed p_old = mBed.get(position).oldBed;
                         P_Bed n_new = mBed.get(position).newBed;
                         if (p_old != null)
@@ -317,7 +357,7 @@ public class NursePage extends HeadPage {
                         return layout;
                     }
 
-                    if (optBed[0] == 1) {
+                    if (optBed[0] == 1) {//add
                         if (mBed.size() == position) {
                             oldBed.setVisibility(View.GONE);
                             newBed.setVisibility(View.GONE);
@@ -326,6 +366,12 @@ public class NursePage extends HeadPage {
                             bedPigeon.setVisibility(View.VISIBLE);
                             edittext(oldBedEdt);
                             edittext(newBedEdt);
+                            if (OldChengeBed != null)
+                                oldBedEdt.setText(OldChengeBed);
+                            if (NewChengeBed != null)
+                                newBedEdt.setText(NewChengeBed);
+                            oldBedEdt.addTextChangedListener(changeOld);
+                            newBedEdt.addTextChangedListener(chengeNew);
                             bedPigeon.setTextColor(getResources().getColor(R.color.libui_LawnGreen, null));
                             bedPigeon.setOnClickListener(view -> {
                                 String oldbed = oldBedEdt.getText().toString();
@@ -337,6 +383,8 @@ public class NursePage extends HeadPage {
                                         public void onSuccess(Object o) {
                                             ToastUtils.showShort(R.string.nurse_exbed_suc);
                                             HttpRestCloudService.findTransBedRecordByToDay(new RCRequest(Plat.OFFICEID), null);
+                                            OldChengeBed = "";
+                                            NewChengeBed = "";
                                         }
 
                                         @Override
@@ -357,7 +405,7 @@ public class NursePage extends HeadPage {
                         }
                         return layout;
                     }
-                    if (optBed[0] == 2) {
+                    if (optBed[0] == 2) {//xiugai
                         P_Bed p_old = mBed.get(position).oldBed;
                         P_Bed n_new = mBed.get(position).newBed;
                         if (p_old != null)
@@ -413,7 +461,7 @@ public class NursePage extends HeadPage {
                         return layout;
                     }
 
-                    if (optBed[0] == 3) {
+                    if (optBed[0] == 3) {//shanchu
                         P_Bed p_old = mBed.get(position).oldBed;
                         P_Bed n_new = mBed.get(position).newBed;
                         if (p_old != null)
@@ -462,6 +510,7 @@ public class NursePage extends HeadPage {
     private BaseAdapter noteBaseAdapter;
     P_Note editNote;
     String editTexting;
+    String addTexting;
     private TextWatcher noteTextWather = new TextWatcher() {
         @Override
         public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -474,6 +523,25 @@ public class NursePage extends HeadPage {
                 editTexting = s.toString();
             else
                 editTexting = "";
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {
+
+        }
+    };
+    private TextWatcher noteTextWatherAdd = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            if (s != null)
+                addTexting = s.toString();
+            else
+                addTexting = "";
         }
 
         @Override
@@ -528,6 +596,9 @@ public class NursePage extends HeadPage {
                             ((TextView) layout.findViewById(R.id.item_bed_newnote)).setText(mNote.get(position).getMemoContent());
                         } else {
                             editText.setVisibility(View.VISIBLE);
+                            if (addTexting != null)
+                                editText.setText(addTexting);
+                            editText.addTextChangedListener(noteTextWatherAdd);
                             iconText.setText(getResources().getString(R.string.libui_pigeon));
                             iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
                             iconText.setOnClickListener(view -> {
@@ -538,6 +609,7 @@ public class NursePage extends HeadPage {
                                             ToastUtils.showShort(R.string.nurse_note_suc);
                                             HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
                                                     null);
+                                            addTexting = "";
                                         }
 
                                         @Override
@@ -568,6 +640,12 @@ public class NursePage extends HeadPage {
                                         ToastUtils.showShort(R.string.nurse_note_updatesuc);
                                         HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
                                                 null);
+                                        editNote = null;
+                                        textView.setVisibility(View.VISIBLE);
+                                        editText.setVisibility(View.GONE);
+                                        iconText.setText(getResources().getString(R.string.libui_edit));
+                                        iconText.setTextColor(getResources().getColor(R.color.libui_text003, null));
+                                        textView.setText(mNote.get(position).getMemoContent());
                                     }
 
                                     @Override

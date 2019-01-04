@@ -89,6 +89,24 @@ public class P_Note implements RealmModel, Initialization, IJsonPojo, Serializab
         MemoContent = memoContent;
     }
 
+    public void setMemoID(String memoID){
+        MemoID=memoID;
+    }
+
+    public void setFontSize(short fontSize){
+        FontSize=fontSize;
+    }
+
+    public void setMemoType(String memoType){
+        MemoType=memoType;
+    }
+
+    public void setStartTime(Date startTime){
+        StartTime=startTime;
+    }
+    public void setEndTime(Date endTime){
+        EndTime=endTime;
+    }
     @Override
     public Object clone() throws CloneNotSupportedException {
         return super.clone();

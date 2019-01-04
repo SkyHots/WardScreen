@@ -588,6 +588,11 @@ public class SchedulingPage extends HeadPage {
                     smallbed.removeViewAt(i);
                 }
             }
+            IconTextView smalltitle = mRootView.findViewById(R.id.sch_yeban_small_title_icon);
+            if(daySchedules.smallBanCi.beds.size()==0)
+                smalltitle.setVisibility(View.GONE);
+            else
+                smalltitle.setVisibility(View.VISIBLE);
             for (P_Bed bed : daySchedules.smallBanCi.beds) {
                 View view = FindView(R.layout.sch_group_nurse_bed, null);
                 TextView bedno = (TextView) view.findViewById(R.id.sch_group_bed_no);
@@ -597,11 +602,10 @@ public class SchedulingPage extends HeadPage {
                     bedno.setBackground(GetBackgroundDrwwable());
                 else
                     bedno.setBackground(GetBackgroundDrwwable(color));
-                view.setVisibility(View.VISIBLE);
+                smallbed.setVisibility(View.VISIBLE);
                 smallbed.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
                 smallbed.addView(view);
             }
-            IconTextView smalltitle = mRootView.findViewById(R.id.sch_yeban_small_title_icon);
 
             smalltitle.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -657,7 +661,11 @@ public class SchedulingPage extends HeadPage {
                     bigbed.removeViewAt(i);
                 }
             }
-
+            IconTextView bigtitle = mRootView.findViewById(R.id.sch_yeban_big_title_icon);
+            if(daySchedules.bigBanCi.beds.size()==0)
+                bigtitle.setVisibility(View.GONE);
+            else
+                bigtitle.setVisibility(View.VISIBLE);
             for (P_Bed bed : daySchedules.bigBanCi.beds) {
                 View view = FindView(R.layout.sch_group_nurse_bed, null);
                 TextView bedno = (TextView) view.findViewById(R.id.sch_group_bed_no);
@@ -671,7 +679,6 @@ public class SchedulingPage extends HeadPage {
                 smallbed.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
                 smallbed.addView(view);
             }
-            IconTextView bigtitle = mRootView.findViewById(R.id.sch_yeban_big_title_icon);
             bigtitle.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Up_Icon));
             bigtitle.setTag("false");
             bigtitle.setOnClickListener(new View.OnClickListener() {
@@ -774,6 +781,10 @@ public class SchedulingPage extends HeadPage {
                     holder.sch_group_bed.removeViewAt(j);
                 }
             }
+            if(daySchedule.beds.size()==0)
+                holder.sch_group_title_icon.setVisibility(View.GONE);
+            else
+                holder.sch_group_title_icon.setVisibility(View.VISIBLE);
             for (P_Bed bed : daySchedule.beds) {
                 View view = FindView(R.layout.sch_group_nurse_bed, null);
                 TextView bedno = (TextView) view.findViewById(R.id.sch_group_bed_no);

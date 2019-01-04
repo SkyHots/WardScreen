@@ -167,15 +167,17 @@ public class NurseMenuCustomLinear<E> extends MenuCustomLinear {
         add.setTextColor(getResources().getColor(R.color.libui_Black_7, null));
         add.setOnClickListener(onClickListener);
         layout.addView(add);
-        update = new IconTextView(getContext());
-        update.setTag("update");
-        update.setLayoutParams(new LinearLayout.LayoutParams(prams));
-        update.setPadding(paddding, paddding, paddding, paddding);
-        update.setText(getResources().getString(R.string.libui_edit));
-        update.setTextSize(10);
-        update.setTextColor(getResources().getColor(R.color.libui_Black_7, null));
-        update.setOnClickListener(onClickListener);
-        layout.addView(update);
+        if (list == null) {
+            update = new IconTextView(getContext());
+            update.setTag("update");
+            update.setLayoutParams(new LinearLayout.LayoutParams(prams));
+            update.setPadding(paddding, paddding, paddding, paddding);
+            update.setText(getResources().getString(R.string.libui_edit));
+            update.setTextSize(10);
+            update.setTextColor(getResources().getColor(R.color.libui_Black_7, null));
+            update.setOnClickListener(onClickListener);
+            layout.addView(update);
+        }
         del = new IconTextView(getContext());
         del.setTag("del");
         del.setLayoutParams(new LinearLayout.LayoutParams(prams));

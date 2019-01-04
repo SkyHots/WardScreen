@@ -82,96 +82,12 @@
             android:textSize="7sp" />
 
         <GridLayout
+            android:id="@+id/patientitem_gridcontent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
-            android:columnCount="5"
-            android:rowCount="2">
+            android:columnCount="5">
 
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:text="@string/libui_drop"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:text="@string/libui_drop"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:text="@string/libui_heart"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:text="@string/libui_mattress"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:text="@string/libui_temp"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_marginTop="3dp"
-                android:text="@string/libui_palm"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_marginTop="3dp"
-                android:text="@string/libui_smile"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_marginTop="3dp"
-                android:text="@string/libui_tumble"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_marginTop="3dp"
-                android:text="@string/libui_fund"
-                android:textColor="#636363"
-                android:textSize="12sp" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_columnWeight="1"
-                android:layout_marginTop="3dp"
-                android:text="@string/libui_critically"
-                android:textColor="#636363"
-                android:textSize="12sp" />
 
         </GridLayout>
     </LinearLayout>
@@ -204,6 +120,7 @@
             android:layout_marginEnd="3dp"
             android:text="@string/libui_rightbtn"
             android:textColor="@color/libui_White"
+            android:visibility="gone"
             android:textSize="6sp" />
     </RelativeLayout>
 

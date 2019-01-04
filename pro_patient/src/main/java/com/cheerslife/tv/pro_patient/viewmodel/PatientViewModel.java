@@ -110,7 +110,7 @@ public class PatientViewModel extends AbsAndroidViewModel {
             if (LogLevel.LOG3)
                 VLog.i(TAG, "MutableLiveData<List<PatientListItem>>  onInactive ");
             mPatientsResult.removeChangeListener(mPatientsChangeListeren);
-
+            mPatientsEvent.removeChangeListener(mPatientsEventChangeListeren);
             mPatientCostResult.removeChangeListener(mPatientCostChangeListeren);
         }
     };
@@ -121,15 +121,7 @@ public class PatientViewModel extends AbsAndroidViewModel {
 
     RealmResults<P_Patient> mPatientsResult;
     private final RealmChangeListener<RealmResults<P_Patient>> mPatientsChangeListeren = (p_patients) -> {
-        if (LogLevel.LOG2) {
-            VLog.i(TAG, "RealmResults<P_Patient> changed " + p_patients.size());
-        }
-        long time = 0;
-        if (LogLevel.LOG3)
-            time = SystemClock.uptimeMillis();
         producePatientListItem();
-        if (LogLevel.LOG3)
-            VLog.i(TAG, "producePatientListItem()用时 " + (SystemClock.uptimeMillis() - time));
     };
     RealmResults<P_PatientCost> mPatientCostResult;
     private final RealmChangeListener<RealmResults<P_PatientCost>> mPatientCostChangeListeren = (p_patientCosts) -> {
@@ -152,15 +144,13 @@ public class PatientViewModel extends AbsAndroidViewModel {
         RealmResults<P_Bed> beds = Plat.getRealm().where(P_Bed.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findAll();
         if (beds != null)
             for (P_Bed bed : beds) {
-                BedPatientListItem bedPatientListItem = new BedPatientListItem();
-                bedPatientListItem.bedNo = bed.getBedNo();
-                bedPatientListItemList.add(bedPatientListItem);
-                P_ColorConfig colorConfig1 = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level",
-                        "特级护理").equalTo("isNew", true).findFirst();
                 P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO",
                         bed.getBedNo()).equalTo("isNew", true).findFirst();
                 if (patient == null)
                     continue;
+                BedPatientListItem bedPatientListItem = new BedPatientListItem();
+                bedPatientListItem.bedNo = bed.getBedNo();
+                bedPatientListItemList.add(bedPatientListItem);
                 P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level",
                         patient.getNurseLevel()).equalTo("isNew", true).findFirst();
                 if (colorConfig != null) {
@@ -173,10 +163,14 @@ public class PatientViewModel extends AbsAndroidViewModel {
                         equalTo("UUID", patient.getUUID()).equalTo("isNew", true).findFirst();
                 if (p_patientCost != null)
                     bedPatientListItem.cloneFromPatient(p_patientCost);
-                RealmResults<P_PatientEvent> patientEvents = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", patient.getInHosID())
+                RealmResults<P_PatientEvent> patientEvents = Plat.getRealm().where(P_PatientEvent.class)
+                        .equalTo("InHosID", patient.getInHosID())
                         .equalTo("InHosTimes", patient.getInHosTimes())
-                        .equalTo("OfficeID", patient.getOfficeID()).equalTo("IsStop", false)
-                        .equalTo("isNew", true).findAll();
+                        .equalTo("OfficeID", patient.getOfficeID())
+                        .equalTo("isNew", true)
+                        .notEqualTo("icon","-1")
+                        .distinct("content")
+                        .sort("order", Sort.ASCENDING).findAll();
                 bedPatientListItem.setEventList(patientEvents);
             }
         RealmResults<P_Patient> patients = Plat.getRealm().where(P_Patient.class).
@@ -193,9 +187,13 @@ public class PatientViewModel extends AbsAndroidViewModel {
                             .equalTo("isNew", true).findFirst();
                     bedPatientListItem.cloneFromPatient(p_patientCost);
                     RealmResults<P_PatientEvent> patientEvents = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", patient.getInHosID())
+                            .equalTo("InHosID", patient.getInHosID())
                             .equalTo("InHosTimes", patient.getInHosTimes())
                             .equalTo("isNew", true)
-                            .equalTo("OfficeID", patient.getOfficeID()).equalTo("IsStop", false).findAll();
+                            .equalTo("OfficeID", patient.getOfficeID())
+                            .notEqualTo("icon","-1")
+                            .distinct("content")
+                            .sort("order", Sort.ASCENDING).findAll();
                     bedPatientListItem.setEventList(patientEvents);
                     bedPatientListItemList.add(bedPatientListItem);
                 }
@@ -352,7 +350,7 @@ public class PatientViewModel extends AbsAndroidViewModel {
                     settitle.addAll(temp.keySet());
                 }
 
-                String[][] map_str = new String[mapdata.size()+1][settitle.size() + 1];
+                String[][] map_str = new String[mapdata.size() + 1][settitle.size() + 1];
                 if (mapdata.size() > 0 && settitle.size() > 0) {
                     String[] title = map_str[0];
                     String[] tem = new String[settitle.size()];

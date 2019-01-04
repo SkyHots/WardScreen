@@ -18,6 +18,7 @@ import android.view.ViewTreeObserver;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -186,7 +187,7 @@ public class WelcomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Log.i(Plat.BuildConfig.INIT_TAG,"WelcomeActivity onCreate");
+        Log.i(Plat.BuildConfig.INIT_TAG, "WelcomeActivity onCreate");
         RestfulService.getInstance().init(getApplication());
 //        RestfulService.getInstance().setDefaultHost(
 //                serverOpt.getRestfulBaseUrl());
@@ -209,21 +210,28 @@ public class WelcomeActivity extends AppCompatActivity {
             // TODO Auto-generated method stub
             RelativeLayout relativeLayout = findViewById(R.id.welcome_layout_content);
             relativeLayout.getViewTreeObserver().removeOnGlobalLayoutListener(listener);
-
+            ((ProgressBar) findViewById(R.id.progressBarHorizontal)).setProgress(0);
             TVApp app = (TVApp) Plat.app;
             long time = TimeUtils.getNowTime();
             Plat.init(app);//
+            int off = (int) (TimeUtils.getNowTime() - time);
+            ((ProgressBar) findViewById(R.id.progressBarHorizontal)).setProgress(off > 1500 ? 1500 : off, true);
             HttpRestCloudService.initRestfulApi();
+            off = (int) (TimeUtils.getNowTime() - time);
+            ((ProgressBar) findViewById(R.id.progressBarHorizontal)).setProgress(off > 1500 ? 1500 : off, true);
             if (LogLevel.LOG2)
                 Log.i(Plat.BuildConfig.INIT_TAG, TimeUtils.getNowTime() - time + "  Plat.init(app)");
-            time = TimeUtils.getNowTime();
             app.initThrid();//
+            off = (int) (TimeUtils.getNowTime() - time);
+            ((ProgressBar) findViewById(R.id.progressBarHorizontal)).setProgress(off > 1500 ? 1500 : off, true);
             Log.i(Plat.BuildConfig.INIT_TAG, TimeUtils.getNowTime() - time + "  app.initThrid()");
-            time = TimeUtils.getNowTime();
             app.initModule();//
+            off = (int) (TimeUtils.getNowTime() - time);
+            ((ProgressBar) findViewById(R.id.progressBarHorizontal)).setProgress(off > 1500 ? 1500 : off, true);
             Log.i(Plat.BuildConfig.INIT_TAG, TimeUtils.getNowTime() - time + "  app.initModule();");
-            time = TimeUtils.getNowTime();
             app.startUI();//
+            off = (int) (TimeUtils.getNowTime() - time);
+            ((ProgressBar) findViewById(R.id.progressBarHorizontal)).setProgress(off > 1500 ? 1500 : off, true);
             Log.i(Plat.BuildConfig.INIT_TAG, TimeUtils.getNowTime() - time + "  app.startUI();");
         }
     };
@@ -241,6 +249,7 @@ public class WelcomeActivity extends AppCompatActivity {
             finish();
         } else {
             ((TextView) findViewById(R.id.welcome_layout_content_text)).setText("启动失败");
+            ((ProgressBar) findViewById(R.id.progressBarHorizontal)).setVisibility(View.INVISIBLE);
         }
     }
 

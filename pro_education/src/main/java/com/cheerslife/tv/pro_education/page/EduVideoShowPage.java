@@ -157,7 +157,8 @@ public class EduVideoShowPage extends HeadPage {
             backToPre();
             return;
         }
-        Glide.with(this).load("http://192.168.2.250:802" + eduFileItem.getFileImg())
+        //"http://192.168.2.250:802" +
+        Glide.with(this).load(eduFileItem.getFileImg())
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(officeShowFileImg);
         officeShowTitle.setText(eduFileItem.getTitle());

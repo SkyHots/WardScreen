@@ -61,6 +61,8 @@ import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -278,6 +280,11 @@ public class HttpRestCloudService extends AbsService {
     synchronized static public Call<RCRespone> insertMemorandum(P_Note note, Callback callback) {
         try {
             String json = JsonUtils.pojo2Json(note);
+            Map map=JsonUtils.jsonStrToMap(json);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            map.put("StartTime",sdf.format(note.getStartTime()));
+            map.put("EndTime","2049-12-12");
+            json=JsonUtils.mapToJson(map);
             RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
             Call<RCRespone> call = iClouder.InsertMemorandum(body);
             call.enqueue(new RCRetrofitCallback<>(callback));
@@ -293,6 +300,11 @@ public class HttpRestCloudService extends AbsService {
     synchronized static public Call<RCRespone> updateMemorandum(P_Note note, Callback callback) {//?
         try {
             String json = JsonUtils.pojo2Json(note);
+            Map map=JsonUtils.jsonStrToMap(json);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            map.put("StartTime",sdf.format(new Date()));
+            map.put("EndTime","2049-12-12");
+            json=JsonUtils.mapToJson(map);
             RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
             Call<RCRespone> call = iClouder.UpdateMemorandum(body);
             call.enqueue(new RCRetrofitCallback<>(callback));
@@ -518,8 +530,10 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void afterSuccess(RCRespone.PatientEventRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_PatientEvent.class);
+                int index = 0;
                 for (P_PatientEvent event : itemRes.DATA) {
-                    event.init(null, request.officeID);
+                    event.init(null, itemRes.DATA, index);
+                    index++;
                 }
                 realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
             }

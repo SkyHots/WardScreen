@@ -45,6 +45,8 @@ public class P_NurseItemRecord implements RealmModel, Initialization, IJsonPojo,
     @JsonProperty
     private Date CollectDate;//记录时间
     @JsonProperty
+    private String BedID;//消息提示  现住 次数
+    @JsonProperty
     private String ItemID;//项目编号
     @JsonProperty
     private String ItemType;//项目类别

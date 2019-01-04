@@ -94,7 +94,7 @@ public class EduPage extends HeadPage {
                 if (recycleEduFileItem.size() <= 10) {
                     hotEduFileItem = recycleEduFileItem;
                 } else {
-                    hotEduFileItem = recycleEduFileItem.subList(0, 9);
+                    hotEduFileItem = recycleEduFileItem.subList(0, 10);
                 }
             } else {
                 hotEduFileItem.clear();
@@ -174,7 +174,7 @@ public class EduPage extends HeadPage {
         }
 
         private void setValue(EducationItem eduFileItem, MyView my, int pos) {
-            my.num.setText(String.valueOf(pos));
+            my.num.setText(String.valueOf(pos+1));
             my.title.setText(eduFileItem.getTitle());
             my.docname.setText(eduFileItem.getDocNmae());
             if (pos <= 2) {
@@ -274,10 +274,10 @@ public class EduPage extends HeadPage {
             ImageView docHead = viewHolder.itemView.findViewById(R.id.edu_recycle_item_dochead);
             EducationItem eduFileItem = recycleEduFileItem_Filter.get(i);
             Glide.with(EduPage.this).load(eduFileItem.getFileImg())
-                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).fitCenter())
                     .into(img);
             Glide.with(EduPage.this).load(eduFileItem.getDocImg())
-                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
+                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).fitCenter())
                     .into(docHead);
 
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_name)).setText(eduFileItem.getTitle());

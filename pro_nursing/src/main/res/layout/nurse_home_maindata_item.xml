@@ -29,6 +29,7 @@
             android:layout_centerVertical="true"
             android:gravity="center"
             android:textColor="@color/libui_White"
+            android:visibility="gone"
             android:textSize="8sp" />
     </RelativeLayout>
 

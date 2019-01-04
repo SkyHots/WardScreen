@@ -189,7 +189,7 @@ public interface IRestService {
     /**
      * 新增便签信息
      */
-    @GET(api_visualCenter + "/Memorandum/InsertMemorandum")
+    @PUT(api_visualCenter + "/Memorandum/InsertMemorandum")
     Call<RCRespone> InsertMemorandum(@Body RequestBody requestBody);
 
     /**

@@ -1,15 +1,24 @@
 package com.cheerslife.plat.pojos.own.patient;
 
 
+import android.annotation.TargetApi;
 import android.content.Context;
+import android.os.Build;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
@@ -31,8 +40,11 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(RecordId).hashCode();
+        initEventIconAndText((List<P_PatientEvent>) params[0]);
+        order = (int) params[1];
     }
 
+    private int order;
     @JsonProperty
     private String RecordId;//记录编号
     @JsonProperty
@@ -158,5 +170,98 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
 
     public String getDoctorAdviceType() {
         return DoctorAdviceType;
+    }
+
+    private String icon="-1";//图标
+    private String content;//事件类型  不同类型事件 最好不同值
+    private String grade;//评分
+
+    public String getIcon() {
+        return icon != null ? icon : null;
+    }
+
+    public String getContent() {
+        return content != null ? content : " ";
+    }
+
+    public String getGrade() {
+        return grade;
+    }
+
+    @TargetApi(Build.VERSION_CODES.N)
+    private void initEventIconAndText(List<P_PatientEvent> list) {
+        if ("入科".equals(EventName)) {
+            icon = "\ue905";
+            content = "今日入院";
+        } else if ("转入".equals(EventName)) {
+            icon = "\ue916";
+            content = "今日入院";
+        } else if ("出院".equals(EventName)) {
+            icon = "\ue90b";
+            content = "今日出院";
+        } else if ("转出".equals(EventName)) {
+            icon = "\ue917";
+            content = "今日出院";
+        } else if ("手术".equals(EventName)) {
+            icon = "\ue910";
+            content = "今日手术";
+        } else if ("过敏".equals(EventName)) {
+            icon = "\ue97f";
+            content = "过敏";
+        } else if ("饮食".equals(EventName) && "禁饮食".equals(EventContent)) {
+            icon = "\ue907";
+            content = "禁饮食";
+        } else if ("导管高危".equals(EventName)) {
+            icon = "\ue902";
+            List<P_PatientEvent> events = list.stream().filter(p -> p.InHosID.equals(InHosID) && p.InHosTimes == InHosTimes && Plat.OFFICEID.equals(p.OfficeID)
+                    && "导管评分".equals(p.EventName)).collect(Collectors.toList());
+            if (events != null && events.size() > 0) {
+                grade = events.get(0).EventContent;
+            }
+            content = "导管高危" + grade;
+        } else if ("压疮高危".equals(EventName)) {
+            icon = "\ue912";
+            List<P_PatientEvent> events = list.stream().filter(p -> p.InHosID.equals(InHosID) && p.InHosTimes == InHosTimes && Plat.OFFICEID.equals(p.OfficeID)
+                    && "压疮评分".equals(p.EventName)).collect(Collectors.toList());
+            if (events != null && events.size() > 0) {
+                grade = events.get(0).EventContent;
+            }
+            content = "压疮高危" + grade;
+        } else if ("跌倒坠床".equals(EventName)) {
+            icon = "\ue906";
+            List<P_PatientEvent> events = list.stream().filter(p -> p.InHosID.equals(InHosID) && p.InHosTimes == InHosTimes && Plat.OFFICEID.equals(p.OfficeID)
+                    && "跌倒坠床评分".equals(p.EventName)).collect(Collectors.toList());
+            if (events != null && events.size() > 0) {
+                grade = events.get(0).EventContent;
+            }
+            content = "跌倒坠床" + grade;
+        } else if ("情绪评分".equals(EventName)) {
+            int value = 0;
+            icon = "\ue90d";
+            try {
+                value = Integer.parseInt(EventContent);
+                grade = String.valueOf(value);
+            } catch (Exception e) {
+            }
+            if (value < 2) {
+                icon = "\ue96f";
+                content = "情绪-无痛";
+            } else if (value < 4) {
+                icon = "\ue970";
+                content = "情绪-轻微疼痛";
+            } else if (value < 6) {
+                icon = "\ue971";
+                content = "情绪-轻度疼痛";
+            } else if (value < 8) {
+                icon = "\ue972";
+                content = "情绪-中度疼痛";
+            } else if (value < 10) {
+                icon = "\ue973";
+                content = "情绪-重度疼痛";
+            } else {
+                icon = "\ue974";
+                content = "情绪-重度疼痛";
+            }
+        }
     }
 }

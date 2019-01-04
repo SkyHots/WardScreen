@@ -1,17 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/welcome_layout_content"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:id="@+id/welcome_layout_content"
-    android:background="@color/libui_Black_7"
+    android:background="@color/libui_102"
     android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/dimen_130_px"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/dimen_10_px"
+            android:gravity="center_horizontal">
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:src="@mipmap/logo_xicoo" />
+
+            <View
+                android:layout_width="20dp"
+                android:layout_height="5dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="希科医疗"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_for_sp_30_px" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="智慧护理  一触即达"
+            android:textColor="@color/libui_White"
+            android:textSize="@dimen/dimen_for_sp_40_px" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/welcome_layout_content_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:text="正在进入，，稍等123123"
-        android:textColor="@color/libui_White"
-        android:textSize="20sp" />
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="@dimen/dimen_100_px"
+        android:text="开启智慧护理"
+        android:textColor="@color/libui_text001"
+        android:textSize="@dimen/dimen_for_sp_18_px" />
+
+    <ProgressBar
+        android:id="@+id/progressBarHorizontal"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="@dimen/dimen_150_px"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_centerHorizontal="true"
+        android:layout_marginBottom="@dimen/dimen_80_px"
+        android:max="1500"
+        android:min="0"
+        android:progress="50" />
 </RelativeLayout>

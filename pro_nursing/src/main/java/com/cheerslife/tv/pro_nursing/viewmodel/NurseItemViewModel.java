@@ -51,6 +51,8 @@ import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
 import java.lang.reflect.Field;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -374,6 +376,16 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         P_Note note = new P_Note();
         note.setOfficeID(Plat.OFFICEID);
         note.setMemoContent(content);
+        note.setFontSize((short)18);
+        note.setMemoID("");
+        note.setMemoType("1");
+        note.setStartTime(new Date());
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        try {
+            note.setEndTime(sdf.parse("2049-12-12"));
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
         HttpRestCloudService.insertMemorandum(note, callback);
     }
 

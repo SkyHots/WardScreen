@@ -75,7 +75,7 @@ public class NurseUnMainRecycleView extends LinearLayout {
         maindata_item_name.setText(item.getName());
         maindata_item_name.setTextColor(item.getTitleColor());
         CircleTextView total = layout.findViewById(R.id.maindata_item_total);
-
+        total.setVisibility(VISIBLE);
         total.setText(String.valueOf(item.getTotalNum()));
         total.setTextColor(getResources().getColor(R.color.libui_White, null));
         total.setBackgroundColor(Color.parseColor("#829BA7"));
