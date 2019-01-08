@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.text.Spannable;
@@ -22,15 +23,18 @@ import android.widget.TextView;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
+import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.tv.pro_nursing.NursePageKey;
 import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
 import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
@@ -43,6 +47,9 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.lang.reflect.Field;
 import java.util.Calendar;
 import java.util.List;
+
+import io.realm.RealmResults;
+import io.realm.Sort;
 
 /**
  * Author:rent
@@ -92,9 +99,11 @@ public class MainPopueWindow {
         popue_showdetail = contentView.findViewById(R.id.popue_showdetail);
         popue_nurselinear = contentView.findViewById(R.id.popue_nurselinear);
         popue_gradlayout = contentView.findViewById(R.id.popue_gradlayout);
+        nurse_detail_gridcontent = contentView.findViewById(R.id.nurse_detail_gridcontent);
         popue_gtimer = contentView.findViewById(R.id.popue_gtimer);
         wheelview_hour = contentView.findViewById(R.id.wheelview_hour);
         wheelview_min = contentView.findViewById(R.id.wheelview_min);
+        nurse_detail_gridcontent_event_name = contentView.findViewById(R.id.nurse_detail_gridcontent_event_name);
         add = contentView.findViewById(R.id.add);
         del = contentView.findViewById(R.id.del);
         return contentView;
@@ -113,9 +122,9 @@ public class MainPopueWindow {
     P_PatientCost cost;
     C_Patient patientItem;
 
-    TextView popue_line, popue_desc, popue_ruke, popue_nursedesc, popue_costtype, popue_doc, popue_showdetail, add, del;
+    TextView popue_line, popue_desc, popue_ruke, popue_nursedesc, popue_costtype, popue_doc, popue_showdetail, add, del, nurse_detail_gridcontent_event_name;
     LinearLayout popue_nurselinear;
-    GridLayout popue_gradlayout;
+    GridLayout popue_gradlayout, nurse_detail_gridcontent;
     LinearLayout popue_gtimer;
     NumberPicker wheelview_hour, wheelview_min;
 
@@ -171,6 +180,27 @@ public class MainPopueWindow {
                 }
             }
         }
+        nurse_detail_gridcontent.removeAllViews();
+        RealmResults<P_PatientEvent> events = setmIcons(patient);
+        for (P_PatientEvent event : events) {
+            IconTextView iconTextView = (IconTextView) inflater.inflate(R.layout.nurse_popuewindow_event, nurse_detail_gridcontent, false);
+            iconTextView.setText(event.getIcon());
+            iconTextView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    for (int i = 0; i < nurse_detail_gridcontent.getChildCount(); i++) {
+                        IconTextView iconTextView1 = (IconTextView) nurse_detail_gridcontent.getChildAt(i);
+                        if (iconTextView1 != v) {
+                            iconTextView1.setTextColor(Color.parseColor("#636363"));
+                        } else {
+                            nurse_detail_gridcontent_event_name.setText(event.getEventContent());
+                            iconTextView1.setTextColor(Color.parseColor("#ffe74c3c"));
+                        }
+                    }
+                }
+            });
+            nurse_detail_gridcontent.addView(iconTextView);
+        }
 
 
         popue_nursedesc.setText(descContent.substring(0, descContent.length() - 2));
@@ -199,8 +229,8 @@ public class MainPopueWindow {
             wheelview_min.setMaxValue(59);
 
         });
-        setNumberPickerTextColor(wheelview_min,res.getColor(R.color.libui_text002,null));
-        setNumberPickerTextColor(wheelview_hour,res.getColor(R.color.libui_text002,null));
+        setNumberPickerTextColor(wheelview_min, res.getColor(R.color.libui_text002, null));
+        setNumberPickerTextColor(wheelview_hour, res.getColor(R.color.libui_text002, null));
         if (cur_item.itemExeRecord != null) {
             updateRemindData(cur_item.itemExeRecord);
         }
@@ -244,6 +274,19 @@ public class MainPopueWindow {
 
 
         popupWindow.showAsDropDown(destView);
+    }
+    //寻找控件
+
+    private RealmResults<P_PatientEvent> setmIcons(P_Patient patient) {
+        RealmResults<P_PatientEvent> patientEvents = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", patient.getInHosID())
+                .equalTo("InHosID", patient.getInHosID())
+                .equalTo("InHosTimes", patient.getInHosTimes())
+                .equalTo("isNew", true)
+                .equalTo("OfficeID", Plat.OFFICEID)
+                .notEqualTo("icon", "-1")
+                .distinct("content")
+                .sort("order", Sort.ASCENDING).findAll();
+        return patientEvents;
     }
 
     private View.OnLongClickListener delLongListeren = new View.OnLongClickListener() {

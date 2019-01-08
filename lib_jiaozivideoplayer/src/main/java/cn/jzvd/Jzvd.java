@@ -630,6 +630,10 @@ public abstract class Jzvd extends FrameLayout implements View.OnClickListener, 
         return CURRENT_STATE_PLAYING == currentState;
     }
 
+    public boolean isPlayingOrPause() {
+        return CURRENT_STATE_PLAYING == currentState || CURRENT_STATE_PAUSE == currentState;
+    }
+
     public void onPrepared() {
         Log.i(TAG, "onPrepared " + " [" + this.hashCode() + "] ");
         onStatePrepared();

@@ -65,6 +65,9 @@ public class NuDocInformationPage extends BaseFragment {
                 bundle.getString("pos"));
         initClickListeren();
         updateRightPannel();
+        if (bundle.get("showindex") != null) {
+            TextClickListeren(doctor_index3, doctor_index1, doctor_index2, 2);
+        }
     }
 
     protected void initViewModel() {
@@ -77,55 +80,32 @@ public class NuDocInformationPage extends BaseFragment {
         doctor_index1.setTextColor(getResources().
                 getColor(com.cheerslife.lib_common.R.color.libui_text001, null));
         doctor_index1.setOnClickListener(view -> {
-            doctor_index1.setBackgroundColor(Color.parseColor("#dae7ed"));
-            doctor_index1.getPaint().setFakeBoldText(true);
-            doctor_index1.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text001, null));
-
-            doctor_index2.setBackgroundColor(Color.parseColor("#00000000"));
-            doctor_index2.getPaint().setFakeBoldText(false);
-            doctor_index2.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text002, null));
-            doctor_index3.setBackgroundColor(Color.parseColor("#00000000"));
-            doctor_index3.getPaint().setFakeBoldText(false);
-            doctor_index3.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text002, null));
-            show(0);
+            TextClickListeren(doctor_index1, doctor_index2, doctor_index3, 0);
         });
         doctor_index2.setOnClickListener(view -> {
-            doctor_index2.setBackgroundColor(Color.parseColor("#dae7ed"));
-            doctor_index2.getPaint().setFakeBoldText(true);
-            doctor_index2.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text001, null));
-
-            doctor_index1.setBackgroundColor(Color.parseColor("#00000000"));
-            doctor_index1.getPaint().setFakeBoldText(false);
-            doctor_index1.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text002, null));
-            doctor_index3.setBackgroundColor(Color.parseColor("#00000000"));
-            doctor_index3.getPaint().setFakeBoldText(false);
-            doctor_index3.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text002, null));
-            show(1);
+            TextClickListeren(doctor_index2, doctor_index1, doctor_index3, 1);
         });
         doctor_index3.setOnClickListener(view -> {
-            doctor_index3.setBackgroundColor(Color.parseColor("#dae7ed"));
-            doctor_index3.getPaint().setFakeBoldText(true);
-            doctor_index3.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text001, null));
-
-            doctor_index1.setBackgroundColor(Color.parseColor("#00000000"));
-            doctor_index1.getPaint().setFakeBoldText(false);
-            doctor_index1.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text002, null));
-            doctor_index2.setBackgroundColor(Color.parseColor("#00000000"));
-            doctor_index2.getPaint().setFakeBoldText(false);
-            doctor_index2.setTextColor(getResources().
-                    getColor(com.cheerslife.lib_common.R.color.libui_text002, null));
-            show(2);
+            TextClickListeren(doctor_index3, doctor_index1, doctor_index2, 2);
         });
     }
 
+    private void TextClickListeren(TextView ChooseText, TextView NotChoose1, TextView NotChoose2, int index) {
+        ChooseText.setBackgroundColor(Color.parseColor("#dae7ed"));
+        ChooseText.getPaint().setFakeBoldText(true);
+        ChooseText.setTextColor(getResources().
+                getColor(com.cheerslife.lib_common.R.color.libui_text001, null));
+
+        NotChoose1.setBackgroundColor(Color.parseColor("#00000000"));
+        NotChoose1.getPaint().setFakeBoldText(false);
+        NotChoose1.setTextColor(getResources().
+                getColor(com.cheerslife.lib_common.R.color.libui_text002, null));
+        NotChoose2.setBackgroundColor(Color.parseColor("#00000000"));
+        NotChoose2.getPaint().setFakeBoldText(false);
+        NotChoose2.setTextColor(getResources().
+                getColor(com.cheerslife.lib_common.R.color.libui_text002, null));
+        show(index);
+    }
 
     private void updateLeftPannel(String head, String name, String pos) {
         Glide.with(NuDocInformationPage.this).load(head)

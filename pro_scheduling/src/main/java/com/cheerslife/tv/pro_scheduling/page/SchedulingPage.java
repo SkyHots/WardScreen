@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
+import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v7.widget.DividerItemDecoration;
 import android.support.v7.widget.GridLayoutManager;
@@ -26,6 +27,7 @@ import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
@@ -34,6 +36,7 @@ import com.cheerslife.tv.pro_scheduling.R;
 import com.cheerslife.tv.pro_scheduling.SchedulePageKey;
 import com.cheerslife.tv.pro_scheduling.pojos.DaySchedule;
 import com.cheerslife.tv.pro_scheduling.viewmodel.ScheduleViewModel;
+import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 
 import com.cheerslife.utils.ButtonUtils;
@@ -394,7 +397,7 @@ public class SchedulingPage extends HeadPage {
             }
             for (P_WeekSchedule weekschedule : weekSchedule) {
                 //大组
-                LinearLayout weekgroup = (LinearLayout) FindView(R.layout.sch_scheding_week_groupname, null);
+                LinearLayout weekgroup = (LinearLayout) FindView(R.layout.sch_scheding_week_groupname, sch_WeekSch_Group);
                 //组名
                 TextView groupname = (TextView) weekgroup.findViewById(R.id.sch_WeekSch_GroupName);
                 groupname.setText(weekschedule.getGroupName());
@@ -412,7 +415,7 @@ public class SchedulingPage extends HeadPage {
                     int rowcount = 0;
                     //添加小组
                     for (P_WeekSchedule child : weekschedule.getChildGroups()) {
-                        TextView childgroupname = (TextView) FindView(R.layout.sch_scheding_week_childgroup_name, null);
+                        TextView childgroupname = (TextView) FindView(R.layout.sch_scheding_week_childgroup_name, childgroup);
                         childgroupname.setText(child.getGroupName());
                         childgroupname.setHeight(52 * child.getGroupMembersVMs().size());
                         //gridLayout.setRowCount(rowcount);
@@ -435,7 +438,12 @@ public class SchedulingPage extends HeadPage {
 
         for (int i = 0; i < GroupMembersVMs.size(); i++) {
             //添加护士名
-            LinearLayout nurse = (LinearLayout) FindView(R.layout.sch_scheding_week_nursehead, null);
+            LinearLayout nurse = (LinearLayout) FindView(R.layout.sch_scheding_week_nursehead, gridLayout);
+            String ID=GroupMembersVMs.get(i).getUserID();
+            String head=GroupMembersVMs.get(i).getWorkPhoto();
+            String name=GroupMembersVMs.get(i).getUserName();
+            String pos=GroupMembersVMs.get(i).getPosition();
+
             RoundImageView nursehead = (RoundImageView) nurse.findViewById(R.id.sch_week_nurse_image);
             Glide.with(SchedulingPage.this).load(GroupMembersVMs.get(i).getWorkPhoto())
                     .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
@@ -461,7 +469,7 @@ public class SchedulingPage extends HeadPage {
 //                                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
 //                                    .into(nurimg);
             //添加护士线级
-            TextView nurseline = (TextView) FindView(R.layout.sch_scheding_week_childgroup_name, null);
+            TextView nurseline=(TextView)LayoutInflater.from(this.getContext()).inflate(R.layout.sch_scheding_week_childgroup_name,gridLayout,false);
             nurseline.setText(GroupMembersVMs.get(i).getLine());
             GridLayout.Spec columnSpecline = GridLayout.spec(1, 1.0f);
             GridLayout.LayoutParams paramsline = new GridLayout.LayoutParams(rowSpec, columnSpecline);
@@ -473,7 +481,7 @@ public class SchedulingPage extends HeadPage {
                     GridLayout.LayoutParams schedulparams = new GridLayout.LayoutParams(rowSpec, columnSpecSchedul);
                     if (GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().size() > 1) {
                         //两条排班数据
-                        LinearLayout schname = (LinearLayout) FindView(R.layout.sch_scheding_week_schedingname, null);
+                        LinearLayout schname = (LinearLayout) FindView(R.layout.sch_scheding_week_schedingname, gridLayout);
                         TextView name1 = (TextView) schname.findViewById(R.id.sch_WeekSch_Schedling_Name1);
                         TextView name2 = (TextView) schname.findViewById(R.id.sch_WeekSch_Schedling_Name2);
                         name1.setText(GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().get(0).getContent());
@@ -489,7 +497,7 @@ public class SchedulingPage extends HeadPage {
                         gridLayout.addView(schname, schedulparams);
                     } else {
                         //只有一条排班数据
-                        TextView Scheduling = (TextView) FindView(R.layout.sch_scheding_week_childgroup_name, null);
+                        TextView Scheduling = (TextView) FindView(R.layout.sch_scheding_week_childgroup_name, gridLayout);
                         if (GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().size() > 0) {
                             Scheduling.setText(GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().get(0).getContent());
                             Scheduling.setTextColor(Color.parseColor(GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().get(0).getColorValue()));
@@ -505,7 +513,7 @@ public class SchedulingPage extends HeadPage {
                 for (int j = 0; j < 7; j++) {
                     GridLayout.Spec columnSpecSchedul = GridLayout.spec(j + 2, 1.0f);
                     GridLayout.LayoutParams schedulparams = new GridLayout.LayoutParams(rowSpec, columnSpecSchedul);
-                    TextView Scheduling = (TextView) FindView(R.layout.sch_scheding_week_childgroup_name, null);
+                    TextView Scheduling = (TextView) FindView(R.layout.sch_scheding_week_childgroup_name, gridLayout);
                     //nurseline.setText(GroupMembersVMs.get(i).getLine());
                     gridLayout.addView(Scheduling, schedulparams);
                 }
@@ -559,10 +567,20 @@ public class SchedulingPage extends HeadPage {
             }
             for (P_Nurse nurse : daySchedules.smallBanCi.nurses) {
                 View view = FindView(R.layout.sch_group_nurse_info, null);
+
                 RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
-                Glide.with(SchedulingPage.this).load(nurse.getThumbnail())
+                Glide.with(SchedulingPage.this).load(nurse.getWorkPhoto())
                         .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nruseimage);
+                view.setOnClickListener(v -> {
+                    Bundle bundle = new Bundle();
+                    bundle.putInt("uuid", nurse.getUUID());
+                    bundle.putString("head",nurse.getWorkPhoto() );
+                    bundle.putString("name", nurse.getName());
+                    bundle.putString("pos", nurse.getPosition());
+                    bundle.putInt("showindex",2);
+                    UIService.getInstance().postPage(SchedulePageKey.NurseDitailPage, bundle);
+                });
                 //是否是护士长
                 if (nurse.getPosition() != null) {
                     IconTextView nurseposion = (IconTextView) view.findViewById(R.id.sch_group_nurse_head);
@@ -636,6 +654,15 @@ public class SchedulingPage extends HeadPage {
                 Glide.with(SchedulingPage.this).load(nurse.getWorkPhoto())
                         .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nruseimage);
+                view.setOnClickListener(v -> {
+                    Bundle bundle = new Bundle();
+                    bundle.putInt("uuid", nurse.getUUID());
+                    bundle.putString("head",nurse.getWorkPhoto() );
+                    bundle.putString("name", nurse.getName());
+                    bundle.putString("pos", nurse.getPosition());
+                    bundle.putInt("showindex",2);
+                    UIService.getInstance().postPage(SchedulePageKey.NurseDitailPage, bundle);
+                });
                 //是否是护士长
                 if (nurse.getPosition() != null) {
                     IconTextView nurseposion = (IconTextView) view.findViewById(R.id.sch_group_nurse_head);
@@ -707,7 +734,7 @@ public class SchedulingPage extends HeadPage {
         if (viewGroup == null) {
             return layoutInflater.inflate(id, null, false);
         } else {
-            return layoutInflater.inflate(id, null);
+            return layoutInflater.inflate(id, viewGroup,false);
         }
     }
 
@@ -755,9 +782,18 @@ public class SchedulingPage extends HeadPage {
             for (P_Nurse nurse : daySchedule.nurses) {
                 View view = FindView(R.layout.sch_group_nurse_info, null);
                 RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
-                Glide.with(SchedulingPage.this).load(nurse.getThumbnail())
+                Glide.with(SchedulingPage.this).load(nurse.getWorkPhoto())
                         .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nruseimage);
+                view.setOnClickListener(v -> {
+                    Bundle bundle = new Bundle();
+                    bundle.putInt("uuid", nurse.getUUID());
+                    bundle.putString("head",nurse.getWorkPhoto() );
+                    bundle.putString("name", nurse.getName());
+                    bundle.putString("pos", nurse.getPosition());
+                    bundle.putInt("showindex",2);
+                    UIService.getInstance().postPage(SchedulePageKey.NurseDitailPage, bundle);
+                });
                 //是否是护士长
                 if (nurse.getPosition() != null) {
                     IconTextView nurseposion = (IconTextView) view.findViewById(R.id.sch_group_nurse_head);

@@ -29,29 +29,38 @@ import io.realm.RealmResults;
  * des:
  */
 public abstract class Plat extends RootPlat {
-    public static final Handler handler=new Handler(Looper.getMainLooper());
+    public static Handler handler = null;
     static public RestfulService restfulService;
     static public String HOSNAME;//医院名称
     static public String OFFICEID;//科室ID
     static public String OFFICENAME;//科室名称
     public static String DEFAULT_HOST;//科室IP
-    public static int DEFAULT_PORT;
+    public static short DEFAULT_PORT;//HTTP端口号
+    public final static short RES_DEFAULT_PORT = 802;
+    public static boolean IsLockScreen = false; //是否锁屏状态
+    public static boolean IsScreenSave = false; //是否屏保状态
+    public static boolean IsSecondPage = false;//是否二级页面
+    public static boolean IsAfterTouchDown = true;//是否距离最后一次触摸10秒
+    public static boolean IsContextInit = false;
+
 
     public static class BuildConfig {
-        public static String INIT_TAG = "INIT_TAG";//启动tag标志
-        public static int HTTP_TIMEOUT = 15 * 1000;//http超时 40s
-        public static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟
-        public static short POLLING = 2 * 1000;//2秒心跳
+        public final static String INIT_TAG = "INIT_TAG";//启动tag标志
+        public final static int HTTP_TIMEOUT = 15 * 1000;//http超时 40s
+        public final static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟
+        public final static short POLLING = 2 * 1000;//2秒心跳
+        public final static short AFTERTOUCHTIME = 10 * 1000;//是否已经超过10秒没触摸
     }
 
     static public void init(Application app) {
+        handler = new Handler(Looper.getMainLooper());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
         HOSNAME = prefs.getString("HOSNAME", "");
         OFFICEID = prefs.getString("OFFICEID", "");
         OFFICENAME = prefs.getString("OFFICENAME", "");
         DEFAULT_HOST = prefs.getString("DEFAULT_HOST", "");
-        DEFAULT_PORT = prefs.getInt("DEFAULT_PORT", 0);
-        ServerOpt.set(DEFAULT_HOST,DEFAULT_PORT);
+        DEFAULT_PORT = (short) prefs.getInt("DEFAULT_PORT", 0);
+        ServerOpt.set(DEFAULT_HOST, DEFAULT_PORT);
         iconTypeFace = Typeface.createFromAsset(app.getAssets(), "fonts/icomoon.ttf");
         ContextIniter.init(app);
 
@@ -59,6 +68,7 @@ public abstract class Plat extends RootPlat {
         RestfulService.getInstance().setDefaultHost(
                 ServerOpt.getRestfulBaseUrl());
         Plat.restfulService = RestfulService.getInstance();
+        IsContextInit = true;
     }
 
     public static Realm getRealm() {
@@ -66,13 +76,6 @@ public abstract class Plat extends RootPlat {
             synchronized (Plat.class) {
                 if (mRealm == null)
                     mRealm = Realm.getDefaultInstance();
-                mRealm.addChangeListener(realm -> {
-//                    for (Class clazz : HttpRestCloudService.allRealmPojos) {
-//                        RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
-//                        realmResults.deleteAllFromRealm();
-//                    }
-                    ToastUtils.showShort(new String("Realm changed"));
-                });
             }
         }
         return mRealm;

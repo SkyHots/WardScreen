@@ -58,7 +58,7 @@ abstract public class HeadPage extends BaseFragment {
     public View onCreateView(LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         if (LogLevel.LOG2) {
-            Log.i(TAG, "onCreateView "+this);
+            Log.i(TAG, "onCreateView " + this);
         }
         mInflater = inflater;
         mRootView = inflater.inflate(R.layout.libcom_head_page, container, false);
@@ -108,6 +108,15 @@ abstract public class HeadPage extends BaseFragment {
             String[] split = mTimeLD.split(",");
             setPageCurrentTime(split[0], split[1],
                     split[2]);
+
+        });
+        viewModel.getRefreshNum().observe(this, mNum -> {
+            TextView textView = new TextView(mActivity);
+            textView.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
+            textView.setTextSize(10);
+            textView.setIncludeFontPadding(false);
+            textView.setText(getPageName() + "__" + mNum);
+            setLeftFrame(textView);
 
         });
     }

@@ -33,13 +33,22 @@ public class Event {
         }
     }
     /**
-     * 定时
+     * 秒定时
      */
     public static class DateTimeEvent {
         public DateTimeEvent(String time) {
             this.time = time;
         }
 
+        public String time;
+    }
+    /**
+     * 分钟定时
+     */
+    public static class MinuteTimeEvent {
+        public MinuteTimeEvent(String time) {
+            this.time = time;
+        }
         public String time;
     }
 

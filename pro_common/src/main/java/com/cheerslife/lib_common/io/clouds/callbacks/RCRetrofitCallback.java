@@ -9,12 +9,14 @@ import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.Event;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.exceptions.ExceptionHelper;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.Helper;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import java.net.ConnectException;
@@ -147,9 +149,15 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             if (!isSuccess) {
                 Helper.onFailure(callback, ExceptionHelper.newRCException(response.code()));
             } else {
-                if (response.body() != null && response.body().CODE == 200)
-                    afterSuccess(response.body(), null);
-                else
+                if (response.body() != null && response.body().CODE == 200) {
+                    if (Plat.IsContextInit) {
+                        Plat.getRealm().beginTransaction();
+                        afterSuccess(response.body(), Plat.getRealm());
+                        Plat.getRealm().commitTransaction();
+                    } else
+                        afterSuccess(response.body(), null);
+
+                } else
                     Helper.onFailure(callback, ExceptionHelper.newRCException(response.code()));
             }
         }
@@ -213,6 +221,18 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                 init_num.remove();
                 INIT_NUM.remove();
                 EventUtils.postEvent(new Event.HttpRefreshEvent());
+                mRealm.executeTransaction(new Realm.Transaction() {
+                    @Override
+                    public void execute(Realm realm) {
+                        for (Class clazz : HttpRestCloudService.allRealmPojos) {
+                            RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
+                            realmResults.deleteAllFromRealm();
+                        }
+                        Plat.handler.post(() -> {
+//                            ToastUtils.showShort(new String("最新数据刷新"));
+                        });
+                    }
+                });
             }
 
         });

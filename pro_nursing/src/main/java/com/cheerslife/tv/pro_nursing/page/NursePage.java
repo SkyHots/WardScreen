@@ -11,6 +11,7 @@ import android.support.v7.widget.RecyclerView;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +20,7 @@ import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.GridLayout;
+import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -322,6 +324,7 @@ public class NursePage extends HeadPage {
                         @Override
                         public View getView(int position, View convertView, ViewGroup parent) {
                             TextView textView = (TextView) mInflater.inflate(R.layout.nurse_home_menu_item_bed_edit, parent, false);
+
                             textView.setText(bedPatients.get(position).bed.getBedNo());
                             textView.setTextSize(getContext().getResources().getDimension(R.dimen.dimen_for_sp_10_px));
                             String str_color = bedPatients.get(position).color;
@@ -490,6 +493,7 @@ public class NursePage extends HeadPage {
                 }
 
             };
+
             nurseMenuCustomLinear.setEditView(bedBaseAdapter, mBed, optBed);
             ((View) bedList.getParent()).setPadding(0, 0, 0, 0);
             bedList.setDivider(getResources().getDrawable(R.drawable.nurse_listview_divider, null));
@@ -843,7 +847,7 @@ public class NursePage extends HeadPage {
                 });
                 return new ViewHolder(view);
             } else {
-                return new ViewHolder(new NurseUnMainRecycleView(getContext()));
+                return new ViewHolder(new NurseUnMainRecycleView(getContext(), nurseItemViewModel));
             }
         }
 
@@ -851,6 +855,7 @@ public class NursePage extends HeadPage {
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
             NurseItem.UmImportantContent umImportantContent = umImportantContents.get(i);
             if (!umImportantContent.isMultiple) {
+                short lines = 7;
                 LinearLayout layout = (LinearLayout) viewHolder.itemView;
                 TextView textView = layout.findViewById(R.id.menu_title_text);
                 try {
@@ -859,40 +864,70 @@ public class NursePage extends HeadPage {
 
                 } finally {
                 }
-                try {
-                    NurseItem.NurseItemContent itemContent = umImportantContent.unimportant_data.get(0);
-                    LinkedList<P_Patient> patients = itemContent.p_patients;
-                    CircleTextView circle = viewHolder.itemView.findViewById(R.id.maindata_item_circletv);
-                    circle.setBackgroundColor(Color.parseColor("#829DA7"));
-                    circle.setText(String.valueOf(patients.size()));
-                    GridLayout grdview = viewHolder.itemView.findViewById(R.id.menu_item_content);
-                    for (P_Patient patient : patients) {
-                        if (patients.indexOf(patient) >= 12)
-                            break;
-                        GridLayout.LayoutParams mLayoutParams = new GridLayout.LayoutParams();
-                        mLayoutParams.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1.0f);
-//                        mLayoutParams.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1.0f);
-                        mLayoutParams.height = dtp(26);
-                        TextView textView1 = new TextView(getContext());
-                        textView1.setLayoutParams(mLayoutParams);
-//                        textView1.setBackgroundColor(Color.LTGRAY);
-                        textView1.setTextColor(Color.parseColor("#636363"));
-                        textView1.setTextSize(12);
-                        textView1.setPadding(dtp(3), dtp(5), 0, dtp(5));
-                        textView1.setText(patient.getBedNO());
-                        if (!"消息提醒".equals(itemContent.p_nurseItem.getItemType()))
-                            textView1.setOnClickListener(textview -> {
-                                if (!ButtonUtils.isButtonLock())
-                                    MainPopueWindow.show(getContext(), textview, patient.getUUID(), itemContent, nurseItemViewModel);
-                            });
-                        grdview.addView(textView1);
-                    }
-                } catch (Exception e) {
+                NurseItem.NurseItemContent itemContent = umImportantContent.unimportant_data.get(0);
+                LinkedList<P_Patient> patients = itemContent.p_patients;
+                CircleTextView circle = viewHolder.itemView.findViewById(R.id.maindata_item_total);
+                GridLayout grdview = viewHolder.itemView.findViewById(R.id.menu_item_content);
+                circle.setBackgroundColor(Color.parseColor("#829DA7"));
+                circle.setText(String.valueOf(patients.size()));
+                circle.setGravity(Gravity.CENTER);
+                circle.setForegroundGravity(Gravity.CENTER);
+                if (patients.size() > lines * 2)
+                    pendContent(patients.subList(0, lines * 2), itemContent, grdview);
+                else
+                    pendContent(patients, itemContent, grdview);
+                short size = (short) patients.size();
 
+                if (size > 0) {
+                    TextView tv1 = layout.findViewById(R.id.maindata_item_circletv);
+                    String sum = String.valueOf((int) Math.ceil((float) size / (lines * 2)));
+                    tv1.setText("1/" + sum);
+                    tv1.setBackgroundColor(itemContent.getTitleColor());
+                    tv1.setTextColor(getContext().getColor(R.color.libui_White));
+                    tv1.setVisibility(View.VISIBLE);
+                    tv1.setTag(0);
+                    tv1.setOnClickListener(v -> {
+                        Integer index = (Integer) v.getTag();
+                        short next_pos = (short) (index + lines * 2);
+                        if (next_pos >= size)
+                            next_pos = 0;
+                        tv1.setTag((int) next_pos);
+                        int cur = next_pos + lines * 2;
+                        if (cur <= patients.size()) {
+                            pendContent(patients.subList(next_pos, cur), itemContent, grdview);
+                        } else {
+                            pendContent(patients.subList(next_pos, patients.size()), itemContent, grdview);
+                        }
+                        int molecule = next_pos / (lines * 2) + 1;
+                        tv1.setText(molecule + "/" + sum);
+                    });
                 }
             } else {
                 NurseUnMainRecycleView recycleView = (NurseUnMainRecycleView) viewHolder.itemView;
                 recycleView.setDataShow(umImportantContent.unimportant_data);
+            }
+        }
+
+        private void pendContent(List<P_Patient> patients, NurseItem.NurseItemContent itemContent, GridLayout grdview) {
+            grdview.removeAllViews();
+            for (P_Patient patient : patients) {
+                GridLayout.LayoutParams mLayoutParams = new GridLayout.LayoutParams();
+                mLayoutParams.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1.0f);
+//                        mLayoutParams.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1.0f);
+                mLayoutParams.height = dtp(26);
+                TextView textView1 = new TextView(getContext());
+                textView1.setLayoutParams(mLayoutParams);
+//                        textView1.setBackgroundColor(Color.LTGRAY);
+                textView1.setTextColor(itemContent.getTitleColor());
+                textView1.setTextSize(12);
+                textView1.setPadding(dtp(3), dtp(5), 0, dtp(5));
+                textView1.setText(patient.getBedNO());
+                if (!"消息提醒".equals(itemContent.p_nurseItem.getItemType()))
+                    textView1.setOnClickListener(textview -> {
+                        if (!ButtonUtils.isButtonLock())
+                            MainPopueWindow.show(getContext(), textview, patient.getUUID(), itemContent, nurseItemViewModel);
+                    });
+                grdview.addView(textView1);
             }
         }
 

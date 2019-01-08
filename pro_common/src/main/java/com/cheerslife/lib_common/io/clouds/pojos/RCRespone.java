@@ -229,4 +229,9 @@ public class RCRespone implements IJsonPojo {
         public List<P_WeekSchedule> DATA;
     }
 
+    public static class GetPdfFormatRes extends RCRespone{
+        @JsonProperty
+        public String DATA;
+    }
+
 }

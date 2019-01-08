@@ -9,6 +9,7 @@ import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
 import com.cheerslife.tv.pro_education.event.PdfPageCallbackEvent;
+import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.FontIconView;
 import com.cheerslife.utils.third.EventUtils;
 import com.github.barteksc.pdfviewer.PDFView;
@@ -23,8 +24,6 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
 
-import static com.cheerslife.tv.pro_education.page.EduPdfShowPage.EXTRA_FILE_PATH;
-import static com.cheerslife.tv.pro_education.page.EduPdfShowPage.EXTRA_PAGE_INDEX;
 
 public class EduPdfFullScreenPage extends BaseFragment {
     @BindView(R2.id.pdf_view)
@@ -66,14 +65,15 @@ public class EduPdfFullScreenPage extends BaseFragment {
             backToPre();
             return;
         }
-        filePath = arguments.getString(EXTRA_FILE_PATH);
-        pageIndex = arguments.getInt(EXTRA_PAGE_INDEX);
+        filePath = arguments.getString(EduPdfShowPage.EXTRA_FILE_PATH);
+        pageIndex = arguments.getInt(EduPdfShowPage.EXTRA_PAGE_INDEX);
+
     }
 
     private void backToPre() {
         if (getActivity() != null) {
             EventUtils.postEvent(new PdfPageCallbackEvent(pageIndex));
-            getActivity().onBackPressed();
+            UIService.getInstance().popBack();
         }
     }
 

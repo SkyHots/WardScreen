@@ -6,8 +6,8 @@ android {
         applicationId "com.cheerslife.tv"
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
-        versionCode 1
-        versionName "1.0"
+        versionCode 1110
+        versionName "1.1.1.0"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
 //    dexOptions {
@@ -36,6 +36,9 @@ android {
         targetCompatibility 1.8
         sourceCompatibility 1.8
     }
+    lintOptions {
+        abortOnError false
+    }
 }
 
 
@@ -44,6 +47,8 @@ android {
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     //    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
+    testImplementation 'junit:junit:4.12'
+    androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
     implementation project(path: ':pro_nursing')
     implementation project(path: ':pro_education')

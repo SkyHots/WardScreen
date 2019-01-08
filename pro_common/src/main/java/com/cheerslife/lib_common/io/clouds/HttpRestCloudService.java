@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.support.annotation.NonNull;
+import android.util.Log;
 import android.widget.Toast;
 
 import com.cheerslife.LogLevel;
@@ -280,11 +281,11 @@ public class HttpRestCloudService extends AbsService {
     synchronized static public Call<RCRespone> insertMemorandum(P_Note note, Callback callback) {
         try {
             String json = JsonUtils.pojo2Json(note);
-            Map map=JsonUtils.jsonStrToMap(json);
+            Map map = JsonUtils.jsonStrToMap(json);
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-            map.put("StartTime",sdf.format(note.getStartTime()));
-            map.put("EndTime","2049-12-12");
-            json=JsonUtils.mapToJson(map);
+            map.put("StartTime", sdf.format(note.getStartTime()));
+            map.put("EndTime", "2049-12-12");
+            json = JsonUtils.mapToJson(map);
             RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
             Call<RCRespone> call = iClouder.InsertMemorandum(body);
             call.enqueue(new RCRetrofitCallback<>(callback));
@@ -300,11 +301,11 @@ public class HttpRestCloudService extends AbsService {
     synchronized static public Call<RCRespone> updateMemorandum(P_Note note, Callback callback) {//?
         try {
             String json = JsonUtils.pojo2Json(note);
-            Map map=JsonUtils.jsonStrToMap(json);
+            Map map = JsonUtils.jsonStrToMap(json);
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-            map.put("StartTime",sdf.format(new Date()));
-            map.put("EndTime","2049-12-12");
-            json=JsonUtils.mapToJson(map);
+            map.put("StartTime", sdf.format(new Date()));
+            map.put("EndTime", "2049-12-12");
+            json = JsonUtils.mapToJson(map);
             RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
             Call<RCRespone> call = iClouder.UpdateMemorandum(body);
             call.enqueue(new RCRetrofitCallback<>(callback));
@@ -350,17 +351,24 @@ public class HttpRestCloudService extends AbsService {
     }
 
 
-    synchronized public static void likeEduLesson(String eduId) {//?
-        Call<RCRespone.LikeEduLesson> call = iClouder.likeEduLesson(eduId);
+    synchronized public static void likeEduLesson(String eduId, Callback callback) {//?
+        String json = "{\"Educationid\":\"" + eduId + "\"}";
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
+        Call<RCRespone.LikeEduLesson> call = iClouder.likeEduLesson(body);
         call.enqueue(new retrofit2.Callback<RCRespone.LikeEduLesson>() {
             @Override
             public void onResponse(Call<RCRespone.LikeEduLesson> call, Response<RCRespone.LikeEduLesson> response) {
                 VLog.i("like " + eduId + " success");
+                if (callback != null)
+                    callback.onSuccess(new Object());
+                RCRequest request = new RCRequest(Plat.OFFICEID);
+                HttpRestCloudService.findAllEducation(request, null);
             }
 
             @Override
             public void onFailure(Call<RCRespone.LikeEduLesson> call, Throwable t) {
                 VLog.i("like " + eduId + " error");
+                callback.onFailure(null);
             }
         });
     }
@@ -396,6 +404,15 @@ public class HttpRestCloudService extends AbsService {
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
         Call<RCRespone> call = iClouder.DeleteExeTime(body);
         call.enqueue(new RCRetrofitCallback<>(callback));
+    }
+
+    synchronized public static void GetPdfFormat(String url) {
+        Call<RCRespone.GetPdfFormatRes> call = iClouder.GetPdfFormat(url);
+        call.enqueue(new RCRetrofitCallback<RCRespone.GetPdfFormatRes>(null) {
+            @Override
+            protected void afterSuccess(RCRespone.GetPdfFormatRes result, Realm realm) {
+            }
+        });
     }
 
 
@@ -565,11 +582,22 @@ public class HttpRestCloudService extends AbsService {
         call.enqueue(new RCRetrofitCallback<RCRespone.EduInfoRes>(callback) {
             @Override
             public void afterSuccess(RCRespone.EduInfoRes itemRes, Realm realm) {
-                doFalseAllRealm(realm, P_NurseEdu.class);
-                for (P_NurseEdu edu : itemRes.DATA) {
-                    edu.init(null);
+                if (realm != null) {
+                    doFalseAllRealm(realm, P_NurseEdu.class);
+                    for (P_NurseEdu edu : itemRes.DATA) {
+                        edu.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                } else {
+                    Plat.getRealm().executeTransaction(realm1 -> {
+                        doFalseAllRealm(realm1, P_NurseEdu.class);
+                        for (P_NurseEdu edu : itemRes.DATA) {
+                            edu.init(null);
+                        }
+                        realm1.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    });
                 }
-                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+
             }
         });
         return call;
@@ -894,10 +922,10 @@ public class HttpRestCloudService extends AbsService {
                 HttpRestCloudService.getAllBindInternetThingsPatient(request, null);
                 while (true) {
                     if (RestfulService.Init_Request_Url.size() > 23) {
-                        ToastUtils.showShort(new String("出现错误呀 " + RestfulService.Init_Request_Url.size()));
+                        ToastUtils.showShort(new String("刷新出现错误呀 " + RestfulService.Init_Request_Url.size()));
                     }
                     if (RestfulService.Init_Request_Url.size() >= 23) {
-                        ToastUtils.showShort(new String("刷新==22"));
+//                        ToastUtils.showShort(new String("刷新==22"));
                         RestfulService.Init_Request_Url.put("isALL", true);
                         break;
                     }

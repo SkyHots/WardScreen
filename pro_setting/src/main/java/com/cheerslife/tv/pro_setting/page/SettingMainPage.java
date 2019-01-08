@@ -28,6 +28,7 @@ import com.cheerslife.events.ConnectionModeChangedEvent;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.dialog.WindowDialog;
 import com.cheerslife.lib_common.view.RoundImageView;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.tv.pro_setting.R;
 import com.cheerslife.lib_common.application.HeadPage;
@@ -133,12 +134,8 @@ public class SettingMainPage extends HeadPage {
             };
     //是否开启锁屏 
     private boolean IsOpenLockScreen = false;
-    //是否锁屏状态 
-    private boolean IsLockScreen = false;
-    //是否预览状态 
+    //是否预览状态
     private boolean IsPreview = false;
-    //是否屏保状态 
-    private boolean IsScreenSave = false;
 
     @Override
     protected int getLayoutId() {
@@ -254,7 +251,7 @@ public class SettingMainPage extends HeadPage {
     private void ShowScreenSaveImage() {
         if (ChooseScreenSaveImage != null && ChooseScreenSaveImage.length() > 0) {
             ScreenSaveImageIndex = 0;
-            IsScreenSave = true;
+            Plat.IsScreenSave = true;
             //对选中的图片编号进行从小到大的排序   冒泡排序
             if (ChooseScreenSaveImage.length() > 1) {
                 String flag = "";
@@ -340,7 +337,7 @@ public class SettingMainPage extends HeadPage {
     //显示锁屏 
     private void ShowLockScreen() {
         if (IsOpenLockScreen) {
-            IsLockScreen = true;
+            Plat.IsLockScreen = true;
             dialog.setContentView(R.layout.set_lockscreen_lock);
             lockpass1 = (TextView) dialog.findViewById(R.id.set_LS_PW_Lock_Text1);
             lockpass2 = (TextView) dialog.findViewById(R.id.set_LS_PW_Lock_Text2);
@@ -400,7 +397,7 @@ public class SettingMainPage extends HeadPage {
                     if (!lockpass1.getText().toString().isEmpty() && !lockpass2.getText().toString().isEmpty() && !lockpass3.getText().toString().isEmpty() && !lockpass4.getText().toString().isEmpty()) {
                         if (Password[0].equals(lockpass1.getText().toString()) && Password[1].equals(lockpass2.getText().toString()) && Password[2].equals(lockpass3.getText().toString()) && Password[3].equals(lockpass4.getText().toString())) {
 
-                            IsLockScreen = false;
+                            Plat.IsLockScreen = false;
 
                             dialog.dismiss();
                             if (IsPreview) {
@@ -466,17 +463,17 @@ public class SettingMainPage extends HeadPage {
         @Override
         public void onClick(View v) {
             if (!IsPreview) {
-                if (IsScreenSave) {
-                    IsScreenSave = false;
-                    if (IsLockScreen) {
+                if (Plat.IsScreenSave) {
+                    Plat.IsScreenSave = false;
+                    if (Plat.IsLockScreen) {
                         ShowLockScreen();
                         return;
                     }
                     dialog.dismiss();
                 }
-            } else if (IsScreenSave) {
-                IsScreenSave = false;
-                if (IsLockScreen) {
+            } else if (Plat.IsScreenSave) {
+                Plat.IsScreenSave = false;
+                if (Plat.IsLockScreen) {
                     ShowLockScreen();
                     return;
                 } else if (IsPreview) {
@@ -868,7 +865,7 @@ public class SettingMainPage extends HeadPage {
         }
         ViewGroup.LayoutParams params = image.getLayoutParams();
         BitmapFactory.Options options = BitmapUtils.readBitmapFromInputStream(inputStream, params.width, params.height);
-        options.inDensity = DisplayMetrics.DENSITY_XXXHIGH;
+        options.inDensity = DisplayMetrics.DENSITY_560;
         options.inTargetDensity = getResources().getDisplayMetrics().densityDpi;
         options.inPreferredConfig = Bitmap.Config.RGB_565;
         //回收图片
@@ -1127,11 +1124,11 @@ public class SettingMainPage extends HeadPage {
     public void onEvent(Event.ScreenLockEvent event) {
         //0 是30分钟锁屏  ，1   00:00点12：00点屏保事件
         if (event.lock == 0) {
-            if (!IsScreenSave)
+            if (!Plat.IsScreenSave)
                 ShowLockScreen();
             else {
                 if (IsOpenLockScreen)
-                    IsLockScreen = true;
+                    Plat.IsLockScreen = true;
             }
         } else if (event.lock == 1) {
             ShowScreenSaveImage();

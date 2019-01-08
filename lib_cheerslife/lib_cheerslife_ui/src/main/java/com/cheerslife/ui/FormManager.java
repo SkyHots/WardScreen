@@ -18,6 +18,8 @@ import com.cheerslife.utils.third.EventUtils;
 import com.google.common.base.Objects;
 import com.google.common.base.Strings;
 
+import java.lang.reflect.Field;
+
 public class FormManager {
 
     private ILayoutLoader loader;
@@ -138,6 +140,17 @@ public class FormManager {
         loader.onPageInActivated(mCurPageKey);
         mCurPageKey = pageKey;
         loader.onPageActivated(mCurPageKey);
-        EventUtils.postEvent(new Event.HomePageEvent("HomePage".equals(pageKey)));
+        try {
+            Class clz = Class.forName("com.cheerslife.plat.Plat");
+            Field field = clz.getDeclaredField("IsSecondPage");
+            field.setAccessible(true);
+            field.set(clz, !"HomePage".equals(pageKey));
+        } catch (ClassNotFoundException e) {
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            e.printStackTrace();
+        }finally {
+            EventUtils.postEvent(new Event.HomePageEvent("HomePage".equals(pageKey)));
+        }
+
     }
 }

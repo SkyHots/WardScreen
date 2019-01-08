@@ -11,6 +11,8 @@ import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
+import com.cheerslife.LogLevel;
+import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.download.DownloadManager;
 import com.cheerslife.lib_common.download.OnDownloadListener;
@@ -23,7 +25,10 @@ import com.cheerslife.tv.pro_education.event.PdfPageCallbackEvent;
 import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.FontIconView;
+import com.cheerslife.utils.FileUtils;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.github.barteksc.pdfviewer.PDFView;
 import com.github.barteksc.pdfviewer.util.FitPolicy;
 import com.shockwave.pdfium.util.SizeF;
@@ -54,6 +59,8 @@ public class EduPdfShowPage extends HeadPage {
     TextView officeShowUploadTime;
     @BindView(R2.id.pdf_view)
     PDFView pdfView;
+    @BindView(R2.id.pdf_view_size)
+    TextView pdf_view_size;
     @BindView(R2.id.previous)
     FontIconView previous;
     @BindView(R2.id.next)
@@ -119,7 +126,7 @@ public class EduPdfShowPage extends HeadPage {
             backToPre();
             return;
         }
-        Glide.with(this).load("http://" + DEFAULT_HOST+ ":802" + eduFileItem.getFileImg())
+        Glide.with(this).load(eduFileItem.getFileImg())
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(officeShowFileImg);
         officeShowTitle.setText(eduFileItem.getTitle());
@@ -128,29 +135,50 @@ public class EduPdfShowPage extends HeadPage {
         officeShowDownRate.setText(String.format("%s0", getResources().getText(R.string.edu_downrate)));
         officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
+        String randomName = eduFileItem.edu.getRandomName();
+        if (StringUtils.isBlank(randomName)) {
+            ToastUtils.showShort(new String("解析文档失败"));
+            return;
+        }
         DownloadManager.getInstance()
-                .download("http://" + DEFAULT_HOST+ ":802" + eduFileItem.getUrl(),
-                        eduFileItem.edu.getFileName(),
+                .download(eduFileItem.getUrl(),
+                        randomName,
                         new OnDownloadListener() {
                             @Override
                             public void onStart() {
-
+                                if (LogLevel.LOG3)
+                                    Log.i(TAG, "onStart: ");
                             }
 
                             @Override
                             public void onProgressUpdated(int progress) {
-                                Log.d(TAG, "onProgressUpdated: " + progress);
+                                pdf_view_size.post(() -> pdf_view_size.setText(progress + "%"));
+
+                                if (LogLevel.LOG3)
+                                    Log.i(TAG, "onProgressUpdated: " + progress);
                             }
 
                             @Override
                             public void onSuccess(String filePath) {
-                                EduPdfShowPage.this.filePath = filePath;
-                                loadPdf(filePath, 0);
+                                if (LogLevel.LOG3)
+                                    Log.i(TAG, "onSuccess: " + filePath);
+                                if (filePath != null) {
+                                    int node = filePath.lastIndexOf(".pdf");
+                                    if (node != -1 && FileUtils.getFileSize(filePath) > 0) {
+                                        loadPdf(filePath, 0);
+                                        pdf_view_size.post(() -> pdf_view_size.setVisibility(View.GONE));
+                                        EduPdfShowPage.this.filePath = filePath;
+                                        return;
+                                    }
+                                }
+                                FileUtils.deleteFile(filePath);
+                                pdf_view_size.post(() -> pdf_view_size.setText("加载pdf失败"));
                             }
 
                             @Override
                             public void onFailed(String reason) {
-
+                                if (LogLevel.LOG3)
+                                    Log.i(TAG, "onFailed: " + reason);
                             }
                         });
     }
@@ -178,10 +206,12 @@ public class EduPdfShowPage extends HeadPage {
             loadPdf(filePath, pageIndex - 1);
         });
         fullScreen.setOnClickListener(v -> {
-            Bundle bundle = new Bundle();
-            bundle.putString(EXTRA_FILE_PATH, filePath);
-            bundle.putInt(EXTRA_PAGE_INDEX, pageIndex);
-            UIService.getInstance().postPage(EduPageKey.EduPdfFullScreenPage, bundle);
+            if (StringUtils.isNotBlank(filePath)) {
+                Bundle bundle = new Bundle();
+                bundle.putString(EXTRA_FILE_PATH, filePath);
+                bundle.putInt(EXTRA_PAGE_INDEX, pageIndex);
+                UIService.getInstance().postPage(EduPageKey.EduPdfFullScreenPage, bundle);
+            }
         });
         like.setOnClickListener(v -> likeLesson());
         likeCount.setOnClickListener(v -> likeLesson());
@@ -195,7 +225,17 @@ public class EduPdfShowPage extends HeadPage {
             return;
         }
         isLiked = true;
-        HttpRestCloudService.likeEduLesson(educationItem.edu.getEducationID());
+        HttpRestCloudService.likeEduLesson(educationItem.edu.getEducationID(), new Callback() {
+            @Override
+            public void onSuccess(Object o) {
+                ToastUtils.showShort("点赞成功");
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                ToastUtils.showShort("操作失败");
+            }
+        });
         like.setIconColor(Color.RED);
         likeCount.setTextColor(Color.RED);
         likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));

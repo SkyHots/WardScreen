@@ -38,7 +38,7 @@ public class TVApp extends BaseApplication {
         super.onCreate();
         Log.i(Plat.BuildConfig.INIT_TAG, "TVApp onCreate");
         CrashLogService.getInstance().setOnCrashedListener(crashedListener);
-        StrictMode();
+//        StrictMode();
 //        startUI();
 //        SkinManager.getInstance().init(this);
     }

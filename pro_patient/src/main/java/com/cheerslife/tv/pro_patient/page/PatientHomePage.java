@@ -115,7 +115,7 @@ public class PatientHomePage extends HeadPage {
     class RecycleItemAdapter extends RecyclerView.Adapter {
         class ViewHolder extends RecyclerView.ViewHolder {
             TextView patientitem_num, patientitem_name, patientitem_age, patientitem_desc,
-                    patientitem_iot, patientitem_type, patientitem_doc;
+                    patientitem_iot, patientitem_type, patientitem_doc,patientitem_statue;
             GridLayout patientitem_gridcontent;
 
             ViewHolder(@NonNull View itemView) {
@@ -130,6 +130,7 @@ public class PatientHomePage extends HeadPage {
 
                 patientitem_age = itemView.findViewById(R.id.patientitem_age);
                 patientitem_doc = itemView.findViewById(R.id.patientitem_doc);
+                patientitem_statue=itemView.findViewById(R.id.patientitem_statue);
             }
         }
 
@@ -201,7 +202,11 @@ public class PatientHomePage extends HeadPage {
             SpannableString spannableString1 = new SpannableString(builder1.toString());
             spannableString1.setSpan(new RelativeSizeSpan(1.4f), 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             holder.patientitem_doc.setText(spannableString1);
-
+            if(info.patientStatus.equals("危"))
+                holder.patientitem_statue.setTextColor(getResources().getColor(R.color.pat_patient_plant_statue_wei,null));
+            else if(info.patientStatus.equals("重"))
+                holder.patientitem_statue.setTextColor(getResources().getColor(R.color.pat_patient_plant_statue_zhong,null));
+            holder.patientitem_statue.setText(info.patientStatus);
             holder.itemView.setOnClickListener(
                     v -> {
                         Bundle bundle = new Bundle();

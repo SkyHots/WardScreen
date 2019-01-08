@@ -78,7 +78,26 @@
         android:text="IOT/Risk"
         android:textColor="@color/libui_text004"
         android:textSize="10sp" />
+    <GridLayout
+        android:id="@+id/nurse_detail_gridcontent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:columnCount="10">
 
+    </GridLayout>
+    <TextView
+        android:id="@+id/nurse_detail_gridcontent_event_name"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_13_px"
+        android:background="@color/libui_bg205"
+        android:layout_marginTop="2dp"
+        android:paddingStart="2dp"
+        android:text=""
+        android:lines="1"
+        android:gravity="center_vertical"
+        android:textColor="@color/libui_text002"
+        android:textSize="7sp" />
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"

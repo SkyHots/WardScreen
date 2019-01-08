@@ -1,5 +1,6 @@
 package com.cheerslife.lib_common.view;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -11,6 +12,8 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
+import android.widget.GridLayout;
+import android.widget.GridView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.PopupWindow;
@@ -26,7 +29,7 @@ public class DropEditText extends android.support.v7.widget.AppCompatEditText im
 
     private Drawable mDrawable; // 显示的图
     private PopupWindow mPopupWindow; // 点击图片弹出的popWindow对象
-    private ListView mPopListView; // popWindow的布局
+    private GridView mPopListView; // popWindow的布局
     private int mDropDrawableResId; // 下拉图标
     private int mRiseDrawableResID; // 上拉图标
 
@@ -45,10 +48,11 @@ public class DropEditText extends android.support.v7.widget.AppCompatEditText im
     }
 
     private void init(Context context) {
-        mPopListView = new ListView(context);
-        mDropDrawableResId = R.mipmap.nurse_drop2; // 设置下拉图标
-        mRiseDrawableResID = R.mipmap.nurse_rise2; // 设置上拉图标
-        showDropDrawable(); // 默认显示下拉图标
+        mPopListView = new GridView(context);
+        mPopListView.setNumColumns(3);
+//        mDropDrawableResId = R.mipmap.nurse_drop2; // 设置下拉图标
+//        mRiseDrawableResID = R.mipmap.nurse_rise2; // 设置上拉图标
+        //showDropDrawable(); // 默认显示下拉图标
         mPopListView.setOnItemClickListener(this);
     }
 
@@ -59,15 +63,13 @@ public class DropEditText extends android.support.v7.widget.AppCompatEditText im
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (event.getAction() == MotionEvent.ACTION_UP) {
-            if (getCompoundDrawables()[2] != null) {
-                int start = getWidth() - getTotalPaddingRight() + getPaddingRight(); // 起始位置
-                int end = getWidth(); // 结束位置
-                boolean available = (event.getX() > start) && (event.getX() < end);
-                if (available) {
-                    closeSoftInput();
-                    showPopWindow();
-                    return true;
-                }
+            int start = 0; // 起始位置
+            int end = getWidth(); // 结束位置
+            boolean available = (event.getX() > start) && (event.getX() < end);
+            if (available) {
+                closeSoftInput();
+                showPopWindow();
+                return true;
             }
         }
         return super.onTouchEvent(event);
@@ -77,7 +79,7 @@ public class DropEditText extends android.support.v7.widget.AppCompatEditText im
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
         if (changed) {
-            mPopupWindow = new PopupWindow(mPopListView, getWidth(), LinearLayout.LayoutParams.WRAP_CONTENT);
+            mPopupWindow = new PopupWindow(mPopListView, 300, 400);
             mPopupWindow.setBackgroundDrawable(new ColorDrawable(Color.WHITE)); // 设置popWindow背景颜色
             mPopupWindow.setFocusable(true); // 让popWindow获取焦点
             mPopupWindow.setOnDismissListener(this);
@@ -86,7 +88,7 @@ public class DropEditText extends android.support.v7.widget.AppCompatEditText im
 
     private void showPopWindow() {
         mPopupWindow.showAsDropDown(this, 0, 5);
-        showRiseDrawable();
+        //showRiseDrawable();
     }
 
     private void showDropDrawable() {
@@ -118,6 +120,6 @@ public class DropEditText extends android.support.v7.widget.AppCompatEditText im
 
     @Override
     public void onDismiss() {
-        showDropDrawable(); // 当popWindow消失时显示下拉图标
+        // showDropDrawable(); // 当popWindow消失时显示下拉图标
     }
 }

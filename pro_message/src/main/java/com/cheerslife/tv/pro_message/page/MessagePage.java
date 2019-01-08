@@ -14,9 +14,9 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
 import com.cheerslife.lib_common.application.HeadPage;
-import com.cheerslife.tv.pro_internet_things.R;
-import com.cheerslife.tv.pro_internet_things.R2;
 import com.cheerslife.tv.pro_message.FixLinearLayoutManager;
+import com.cheerslife.tv.pro_message.R;
+import com.cheerslife.tv.pro_message.R2;
 import com.cheerslife.tv.pro_message.adapter.IOTMessageAdapter;
 import com.cheerslife.tv.pro_message.adapter.NotifyMessageAdapter;
 import com.cheerslife.tv.pro_message.adapter.NurseMessageAdapter;

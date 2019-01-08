@@ -16,7 +16,7 @@ import android.widget.TextView;
 
 import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
-import com.cheerslife.tv.pro_internet_things.R;
+import com.cheerslife.tv.pro_message.R;
 import com.cheerslife.ui.view.FontIconView;
 
 import io.realm.OrderedRealmCollection;

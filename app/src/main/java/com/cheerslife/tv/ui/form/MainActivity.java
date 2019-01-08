@@ -13,7 +13,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
@@ -32,6 +34,7 @@ import com.cheerslife.ui.anim.Rotate3dAnimation;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.api.PreferenceUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -91,6 +94,13 @@ public class MainActivity extends BaseActivity {
         return FORM_KEY;
     }
 
+    @Subscribe
+    public void onEvent(com.cheerslife.events.Event.HomePageEvent event) {
+        if (event.isHomePage)
+            findViewById(R.id.navigation_return_linear).setVisibility(View.GONE);
+        else
+            findViewById(R.id.navigation_return_linear).setVisibility(View.VISIBLE);
+    }
 
     @Override
     protected void init() {
@@ -122,7 +132,12 @@ public class MainActivity extends BaseActivity {
     public void onEvent(Event.DateTimeEvent event) {
         Plat.handler.post(() -> {
             Manage.doEvent(event, lastTimes);
-        });    }
+        });
+    }
+
+    private Runnable runnable = () -> {
+        Plat.IsAfterTouchDown = true;
+    };
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
@@ -131,6 +146,8 @@ public class MainActivity extends BaseActivity {
         float y = event.getY();
 
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            Plat.IsAfterTouchDown = false;
+            Plat.handler.removeCallbacks(runnable);
             short y_offset = (short) (bottomIsShow ? 984 : 1040);
             if (y > y_offset) {
                 super.dispatchTouchEvent(event);
@@ -142,6 +159,7 @@ public class MainActivity extends BaseActivity {
                 return onTouchEvent(event);
             }
         } else if (event.getAction() == MotionEvent.ACTION_UP) {
+            Plat.handler.postDelayed(runnable, Plat.BuildConfig.AFTERTOUCHTIME);
             if (XY != null) {
                 short y_offset = (short) (bottomIsShow ? 984 : 1040);
                 float offsetY = XY[1] - y;
@@ -166,6 +184,8 @@ public class MainActivity extends BaseActivity {
                 }
             }
             XY = null;
+        } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
+            Plat.handler.postDelayed(runnable, Plat.BuildConfig.AFTERTOUCHTIME);
         }
         return super.dispatchTouchEvent(event);
     }
@@ -272,5 +292,15 @@ public class MainActivity extends BaseActivity {
             animatorOut.start();
     }
 
-
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        // TODO Auto-generated method stub
+        if (keyCode == KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
+            if("HomePage".equals(UIService.getInstance().getTop().getCurrentPageKey())){
+                ToastUtils.showShort(new String("退出程序"));
+                android.os.Process.killProcess(android.os.Process.myPid());
+            }
+        }
+        return false;
+    }
 }

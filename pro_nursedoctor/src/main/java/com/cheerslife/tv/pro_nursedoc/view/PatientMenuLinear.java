@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.text.format.DateUtils;
 import android.util.AttributeSet;
@@ -20,8 +21,12 @@ import android.widget.TextView;
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.lib_common.view.LineCircleView;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.tv.pro_nursedoc.R;
+import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
@@ -31,6 +36,9 @@ import com.google.common.collect.Sets;
 
 import java.util.List;
 import java.util.TreeSet;
+
+import io.realm.Sort;
+import io.realm.RealmResults;
 
 /**
  * Author:rent
@@ -132,7 +140,14 @@ public class PatientMenuLinear extends LinearLayout {
             ((TextView) findViewById(R.id.menu_patient_nam)).setText(mPatient.p_patient.getPatientName());
             ((TextView) findViewById(R.id.menu_patient_sexage)).setText(mPatient.p_patient.getGender() + " "
                     + TimeUtils.getAge(mPatient.p_patient.getBirthday()));
+            LinearLayout icons = (LinearLayout) findViewById(R.id.menu_patient_icon);
+            for (P_PatientEvent event :
+                    setmIcons(mPatient.p_patient)) {
+                IconTextView iconTextView = ((IconTextView) FindView(R.layout.nudoc_patient_disease_icon,icons));
+                iconTextView.setText(event.getIcon());
+                icons.addView(iconTextView);
 
+            }
             String color = mPatient.p_patient.getLevelColor();
             if (color != null) {
                 int col = 0;
@@ -151,6 +166,11 @@ public class PatientMenuLinear extends LinearLayout {
         mListView.setListViewHeightBasedOnChildren();
     }
 
+    //寻找控件
+    private View FindView(int id,LinearLayout linearLayout) {
+        LayoutInflater layoutInflater = LayoutInflater.from(this.getContext());
+        return layoutInflater.inflate(id, linearLayout, false);
+    }
 
     private View getView1(C_Patient.PlanPatientItem item) {
         View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item1, mListView, false);
@@ -277,5 +297,15 @@ public class PatientMenuLinear extends LinearLayout {
         }
     }
 
-
+    private RealmResults<P_PatientEvent> setmIcons(P_Patient patient) {
+        RealmResults<P_PatientEvent> patientEvents = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", patient.getInHosID())
+                .equalTo("InHosID", patient.getInHosID())
+                .equalTo("InHosTimes", patient.getInHosTimes())
+                .equalTo("isNew", true)
+                .equalTo("OfficeID", Plat.OFFICEID)
+                .notEqualTo("icon", "-1")
+                .distinct("content")
+                .sort("order", Sort.ASCENDING).findAll();
+        return patientEvents;
+    }
 }

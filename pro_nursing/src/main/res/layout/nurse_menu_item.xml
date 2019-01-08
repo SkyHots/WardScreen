@@ -21,22 +21,33 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <com.cheerslife.lib_common.view.CircleTextView
+            android:id="@+id/maindata_item_total"
+            android:layout_width="13dp"
+            android:layout_height="13dp"
+            android:layout_gravity="center_vertical"
+            android:textColor="@color/libui_White"
+            android:layout_marginStart="5dp"
+            android:text="0"
+            android:gravity="center"
+            android:padding="1dp"
+            android:textSize="8sp" />
+
         <View
             android:layout_width="0dp"
-            android:layout_height="10px"
+            android:layout_height="3dp"
             android:layout_weight="1" />
 
         <com.cheerslife.lib_common.view.CircleTextView
             android:id="@+id/maindata_item_circletv"
-            android:layout_width="12dp"
-            android:layout_height="12dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
             android:gravity="center"
             android:padding="2dp"
-            android:textColor="@color/libui_White"
-            android:textSize="7sp"
-            android:textStyle="bold" />
-
+            android:textColor="@color/libcom_theme_titlebarbg_cheers_skin"
+            android:textSize="6sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <GridLayout
@@ -52,4 +63,5 @@
         android:paddingEnd="4dp">
 
     </GridLayout>
+
 </LinearLayout>

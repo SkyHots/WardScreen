@@ -9,5 +9,5 @@ import com.cheerslife.ui.IPageKey;
  */
 public interface SchedulePageKey extends IPageKey {
     String SchedulingPage = "SchedulingPage";
-
+    String NurseDitailPage="NuDocInformationPage";
 }

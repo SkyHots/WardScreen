@@ -5,6 +5,7 @@ import android.content.Context;
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -105,11 +106,24 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     }
 
     public String getUrl() {
-        return Url;
+        return Url != null ? (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT)
+                + Url) : " ";
+    }
+
+    public String getRandomName() {
+        if (StringUtils.isBlank(getUrl()))
+            return null;
+        try {
+            String[] ss = getUrl().split("/");
+            return ss[ss.length - 1];
+        } catch (Exception e) {
+            return null;
+        }
+
     }
 
     public String getImg() {
-        return Img != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
+        return Img != null ? (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT)
                 + Img) : " ";
     }
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/pat_patientmenu_bg"
@@ -146,15 +147,34 @@
         android:layout_height="1px"
         android:background="#E6E5E5" />
 
-    <TextView
-        android:id="@+id/patientitem_doc"
-        android:layout_width="wrap_content"
-        android:layout_height="19dp"
-        android:layout_gravity="center_vertical"
-        android:layout_marginStart="4dp"
-        android:gravity="center_vertical"
-        android:ellipsize="end"
-        android:lines="1"
-        android:textColor="@color/libui_text004"
-        android:textSize="7sp" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" >
+        <TextView
+            android:id="@+id/patientitem_doc"
+            android:layout_width="wrap_content"
+            android:layout_height="19dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="4dp"
+            android:gravity="center_vertical"
+            android:ellipsize="end"
+            android:lines="1"
+            android:text=""
+            android:textColor="@color/libui_text004"
+            android:textSize="7sp"
+            tools:ignore="SmallSp" />
+
+        <TextView
+            android:id="@+id/patientitem_statue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="right"
+            android:gravity="right"
+            android:textColor="@color/pat_patient_plant_statue_wei"
+            android:text=""
+            android:textSize="20sp"
+            tools:ignore="RtlHardcoded" />
+    </FrameLayout>
+
+
 </LinearLayout>

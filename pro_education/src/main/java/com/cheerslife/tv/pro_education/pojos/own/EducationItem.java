@@ -19,12 +19,11 @@ public class EducationItem implements Parcelable {
     public P_NurseEdu edu;
     public P_Doctor doctor;
 
-    public String getEducationID()
-    {
+    public String getEducationID() {
         if (edu == null)
-            return " ";
+            return "";
         if (StringUtils.isBlank(edu.getEducationID()))
-            return " ";
+            return "";
         return edu.getEducationID();
     }
 
@@ -37,34 +36,30 @@ public class EducationItem implements Parcelable {
         return edu.getImg();
     }
 
-    public short getPraiseTimes()
-    {
+    public short getPraiseTimes() {
         if (edu == null)
             return 0;
         return edu.getPraiseTimes();
     }
 
-    public String getUrl()
-    {
+    public String getUrl() {
         if (edu == null)
-            return " ";
+            return "";
         if (StringUtils.isBlank(edu.getUrl()))
-            return " ";
+            return "";
         return edu.getUrl();
     }
 
-    public int getFileType()
-    {
-        if(edu==null)
+    public int getFileType() {
+        if (edu == null)
             return 0;
-        if(StringUtils.isBlank(edu.getFileType()))
+        if (StringUtils.isBlank(edu.getFileType()))
             return 0;
         return Integer.parseInt(edu.getFileType());
     }
 
-    public short getBrowseTimes()
-    {
-        if(edu==null)
+    public short getBrowseTimes() {
+        if (edu == null)
             return 0;
         return edu.getBrowseTimes();
     }
@@ -89,16 +84,25 @@ public class EducationItem implements Parcelable {
         int iconres = 0;
         if (edu == null || StringUtils.isBlank(edu.getUrl()))
             return iconres;
-        String[] str = edu.getUrl().split("\\.");
-        if (str[1] == null)
+        try {
+
+        } catch (Exception e) {
             return iconres;
-        if (str[1].contains("doc")) {
+        }
+        String str = edu.getUrl().subSequence(edu.getUrl().lastIndexOf(".") + 1, edu.getUrl().length()).toString();
+        if (str == null)
+            return iconres;
+        if (str.contains("doc")) {
             iconres = com.cheerslife.ui.R.string.libui_doc;
-        } else if (str[1].contains("ppt")) {
+        } else if (str.contains("ppt")) {
             iconres = com.cheerslife.ui.R.string.libui_ppt;
-        } else if (str[1].contains("pdf")) {
+        } else if (str.contains("pdf")) {
             iconres = com.cheerslife.ui.R.string.libui_pdf;
-        } else {
+        } else if (str.contains("xls") || str.contains("xps")) {
+            iconres = com.cheerslife.ui.R.string.libui_doc;
+        } else if ("mp4".equalsIgnoreCase(str) || "rmvb".equalsIgnoreCase(str)
+                || "flv".equalsIgnoreCase(str) || "mkv".equalsIgnoreCase(str)
+                || "vob".equalsIgnoreCase(str) || "mpg".equalsIgnoreCase(str)) {
             iconres = com.cheerslife.ui.R.string.libui_vide0;
         }
         return iconres;

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="wrap_content"
+    android:layout_height="60dp"
+    android:gravity="center"
+    android:layout_gravity="center"
+    android:layout_marginBottom="15dp"
+    android:layout_marginEnd="20dp"
+    android:layout_marginStart="20dp">
+    <com.cheerslife.ui.view.IconTextView
+        android:id="@+id/pat_patient_event_icon"
+        android:layout_width="35dp"
+        android:layout_height="35dp"
+        android:background="@drawable/pat_patientdetail_icon_bg"
+        android:text="233"
+        android:gravity="center"
+        android:textColor="@color/libui_White"
+        android:textSize="21sp"/>
+    <View
+        android:layout_width="1dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"/>
+    <TextView
+        android:id="@+id/pat_patient_event_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="跌打评分"
+        android:textColor="@color/libui_text003"
+        android:textSize="12sp"
+        />
+</LinearLayout>

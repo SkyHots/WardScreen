@@ -1,9 +1,11 @@
 package com.cheerslife.tv.pro_nursing.view;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.support.annotation.Nullable;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.GridLayout;
@@ -15,6 +17,8 @@ import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
+import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
+import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 
 import java.util.List;
@@ -27,10 +31,13 @@ import java.util.List;
 public class NurseUnMainRecycleView extends LinearLayout {
     private LayoutInflater layoutInflater;
     private LinearLayout mLayout = this;
-
-    public NurseUnMainRecycleView(Context context) {
+    Resources resources;
+    NurseItemViewModel nurseItemViewModel;
+    public NurseUnMainRecycleView(Context context, NurseItemViewModel viewModel) {
         super(context);
+        resources = context.getResources();
         layoutInflater = LayoutInflater.from(context);
+        nurseItemViewModel=viewModel;
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         setOrientation(LinearLayout.VERTICAL);
@@ -90,7 +97,7 @@ public class NurseUnMainRecycleView extends LinearLayout {
         short size = (short) item.getPatients().size();
         if (size > 0) {
             TextView textView = layout.findViewById(R.id.maindata_item_circletv);
-            String sum = String.valueOf((int) Math.ceil((float) size / (lines * 4)));
+            String sum = String.valueOf((int) Math.ceil((float) size / (lines * 6)));
             textView.setText("1/" + sum);
             textView.setBackgroundColor(getResources().getColor(R.color.libcom_theme_menuetitlebg_cheers_skin, null));
             textView.setTextColor(item.getTitleColor());
@@ -98,12 +105,12 @@ public class NurseUnMainRecycleView extends LinearLayout {
             textView.setTag(0);
             textView.setOnClickListener(v -> {
                 Integer index = (Integer) v.getTag();
-                short next_pos = (short) (index + lines * 4);
-                if (next_pos > size)
+                short next_pos = (short) (index + lines * 6);
+                if (next_pos >= size)
                     next_pos = 0;
                 textView.setTag((int) next_pos);
                 pdateBedContent(item, lines, next_pos, maindata_item_layout);
-                int molecule = next_pos / (lines * 4) + 1;
+                int molecule = next_pos / (lines * 6) + 1;
                 textView.setText(molecule + "/" + sum);
             });
         }
@@ -112,19 +119,26 @@ public class NurseUnMainRecycleView extends LinearLayout {
 
     private void pdateBedContent(NurseItem.NurseItemInterface item, short lines, short start, GridLayout maindata_item_layout) {
         maindata_item_layout.removeAllViews();
-        for (short j = start; j < item.getPatients().size() && j < (start + lines * 4); j++) {
+        for (short j = start; j < item.getPatients().size() && j < (start + lines * 6); j++) {
             P_Patient patient = item.getPatients().get(j);
             short index = (short) item.getPatients().indexOf(patient);
             TextView textView = (TextView) layoutInflater.inflate(R.layout.nurse_maindata_content_gridlayout, maindata_item_layout, false);
             GridLayout.LayoutParams params1 = (GridLayout.LayoutParams) textView.getLayoutParams();
-            params1.width = DisplayUtils.dip2px(getContext(), 55);
-            if ((index + 1) % 4 == 0) {
+            params1.width = DisplayUtils.dip2px(getContext(), 45);
+            if ((index + 1) % 6 == 0) {
                 params1.width = DisplayUtils.dip2px(getContext(), 35);
                 textView.setLayoutParams(params1);
             }
+            if(lines>1)
+                textView.setPadding(0,15,0,0);
+            textView.setGravity(Gravity.CENTER_VERTICAL);
             maindata_item_layout.addView(textView);
             textView.setText(patient.getBedNO());
             textView.setTextColor(item.getBedColor());
+            textView.setOnClickListener(view->{
+                if (!ButtonUtils.isButtonLock())
+                    MainPopueWindow.show(getContext(), textView, patient.getUUID(), item, nurseItemViewModel);
+            });
         }
     }
 }

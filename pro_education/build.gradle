@@ -18,7 +18,9 @@ android {
 
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
 
-
+        ndk {
+            abiFilters "armeabi"
+        }
 //        javaCompileOptions {
 //            annotationProcessorOptions {
 //                arguments = [ eventBusIndex: 'com.cheerslife.MyEventBusIndex'] //eventbus注解特性需要的索引
@@ -65,14 +67,12 @@ android {
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
     api project(path: ':pro_common')
-
-//    api 'cn.jzvd:jiaozivideoplayer:6.4.1'
+    //    api 'cn.jzvd:jiaozivideoplayer:6.4.1'
     implementation project(':lib_jiaozivideoplayer')
     api 'com.github.barteksc:android-pdf-viewer:3.1.0-beta.1'
-
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
-//    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
+    //    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
+    implementation files('libs/tbs_sdk_thirdapp_v3.6.0.1371_43624_sharewithdownload_withoutGame_obfs_20181106_121046.jar')
 }

@@ -23,6 +23,7 @@ import retrofit2.http.Query;
 public interface IRestService {
     String api_visualCenter = "/api/visualCenter";
     String api_iotCenter = "/api/centerManager";
+    String api_rescenter="/api/resourceCenter";
 
 
     /**
@@ -111,6 +112,9 @@ public interface IRestService {
      */
     @GET(api_visualCenter + "/Education/FindNursingEducationByOffice")
     Call<RCRespone.EduInfoRes> FindAllEducation(@Query("OfficeID") String officeID);
+
+    @GET(api_rescenter+"/FileUpload/GetPdfFormat")
+    Call<RCRespone.GetPdfFormatRes> GetPdfFormat(@Query("url") String officeID);
 
 
     /**
@@ -266,8 +270,8 @@ public interface IRestService {
     Call<RCRespone.PatientAllSignDetailRecordInfoRes> GetAllSignsDetailRecord(@Query("officeid") String officeid, @Query("inhosid") String inhosid
             , @Query("StartTime") String StartTime);
 
-    @GET(api_visualCenter + "/Education/ModifyNursingEducationByPraiseNumber")
-    Call<RCRespone.LikeEduLesson> likeEduLesson(@Query("Educationid") String educationId);
+    @PUT(api_visualCenter + "/Education/ModifyNursingEducationByPraiseNumber")
+    Call<RCRespone.LikeEduLesson> likeEduLesson(@Body RequestBody requestBody);
 
 
     /**

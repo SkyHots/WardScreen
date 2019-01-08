@@ -38,7 +38,7 @@ public class DevicePollingReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context cx, Intent i) {
         if (LogLevel.LOG1)
-            Log.i("polling", System.currentTimeMillis() + "  onReceive");
+            Log.i("polling", System.currentTimeMillis() + "  onReceive  " + Plat.IsSecondPage);
         StringBuilder stringBuffer = new StringBuilder();
         stringBuffer.append(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES) + ",")
                 .append(TimeUtils.getNowWeek() + ",")

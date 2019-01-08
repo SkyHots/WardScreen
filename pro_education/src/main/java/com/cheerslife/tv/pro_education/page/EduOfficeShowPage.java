@@ -87,12 +87,6 @@ public class EduOfficeShowPage extends HeadPage {
 
     private void initViewModel(String id) {
         EduFileViewModel eduFileViewModel = ViewModelProviders.of(getActivity()).get(EduFileViewModel.class);
-        eduFileViewModel.getCurrentItem(id).observe(this, new Observer<EduFileItem>() {
-            @Override
-            public void onChanged(@Nullable EduFileItem eduFileItem) {
-//                updateView(eduFileItem);
-            }
-        });
 
     }
 

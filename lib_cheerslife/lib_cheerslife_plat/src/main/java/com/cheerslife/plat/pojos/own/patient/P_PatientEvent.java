@@ -191,28 +191,28 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
     @TargetApi(Build.VERSION_CODES.N)
     private void initEventIconAndText(List<P_PatientEvent> list) {
         if ("入科".equals(EventName)) {
-            icon = "\ue905";
+            icon = "\ue905";//没有
             content = "今日入院";
         } else if ("转入".equals(EventName)) {
-            icon = "\ue916";
+            icon = "\ue916";//没有
             content = "今日入院";
         } else if ("出院".equals(EventName)) {
-            icon = "\ue90b";
+            icon = "\ue90b";//没有
             content = "今日出院";
         } else if ("转出".equals(EventName)) {
-            icon = "\ue917";
+            icon = "\ue917";//没有
             content = "今日出院";
         } else if ("手术".equals(EventName)) {
-            icon = "\ue910";
+            icon = "\ue910";//没有
             content = "今日手术";
         } else if ("过敏".equals(EventName)) {
-            icon = "\ue97f";
+            icon = "\ue966";
             content = "过敏";
         } else if ("饮食".equals(EventName) && "禁饮食".equals(EventContent)) {
-            icon = "\ue907";
+            icon = "\ue95d";
             content = "禁饮食";
         } else if ("导管高危".equals(EventName)) {
-            icon = "\ue902";
+            icon = "\ue906";
             List<P_PatientEvent> events = list.stream().filter(p -> p.InHosID.equals(InHosID) && p.InHosTimes == InHosTimes && Plat.OFFICEID.equals(p.OfficeID)
                     && "导管评分".equals(p.EventName)).collect(Collectors.toList());
             if (events != null && events.size() > 0) {
@@ -220,7 +220,7 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
             }
             content = "导管高危" + grade;
         } else if ("压疮高危".equals(EventName)) {
-            icon = "\ue912";
+            icon = "\ue903";
             List<P_PatientEvent> events = list.stream().filter(p -> p.InHosID.equals(InHosID) && p.InHosTimes == InHosTimes && Plat.OFFICEID.equals(p.OfficeID)
                     && "压疮评分".equals(p.EventName)).collect(Collectors.toList());
             if (events != null && events.size() > 0) {
@@ -228,7 +228,7 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
             }
             content = "压疮高危" + grade;
         } else if ("跌倒坠床".equals(EventName)) {
-            icon = "\ue906";
+            icon = "\ue927";
             List<P_PatientEvent> events = list.stream().filter(p -> p.InHosID.equals(InHosID) && p.InHosTimes == InHosTimes && Plat.OFFICEID.equals(p.OfficeID)
                     && "跌倒坠床评分".equals(p.EventName)).collect(Collectors.toList());
             if (events != null && events.size() > 0) {
@@ -237,13 +237,13 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
             content = "跌倒坠床" + grade;
         } else if ("情绪评分".equals(EventName)) {
             int value = 0;
-            icon = "\ue90d";
+            icon = "\ue90b";
             try {
                 value = Integer.parseInt(EventContent);
                 grade = String.valueOf(value);
             } catch (Exception e) {
             }
-            if (value < 2) {
+            if (value < 2) {    //没有
                 icon = "\ue96f";
                 content = "情绪-无痛";
             } else if (value < 4) {

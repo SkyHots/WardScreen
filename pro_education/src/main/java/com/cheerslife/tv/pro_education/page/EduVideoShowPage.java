@@ -10,17 +10,23 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
+import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
 import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
+import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.FontIconView;
+import com.cheerslife.utils.ButtonUtils;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -78,7 +84,14 @@ public class EduVideoShowPage extends HeadPage {
     }
 
     private void initListener() {
-        fullScreen.setOnClickListener(v -> player.startWindowFullscreen());
+        fullScreen.setOnClickListener(v -> {
+            if (ButtonUtils.isButtonLock())
+                return;
+            if (player.isPlayingOrPause()) {
+                player.startWindowFullscreen();
+            }
+
+        });
         videoSeek.setOnSeekBarChangeListener(player);
         player.setOnProgressListener(progress -> {
             if (player != null) {
@@ -89,7 +102,12 @@ public class EduVideoShowPage extends HeadPage {
 
         playOrPause.setOnClickListener(v -> {
             if (player.isPlaying()) {
-                player.pause();
+                try{
+                    player.pause();
+                }catch (Exception e){
+                    ToastUtils.showShort(new String("视频异常"));
+                }
+
             } else {
                 player.resume();
             }
@@ -117,7 +135,17 @@ public class EduVideoShowPage extends HeadPage {
             return;
         }
         isLiked = true;
-        HttpRestCloudService.likeEduLesson(educationItem.edu.getEducationID());
+        HttpRestCloudService.likeEduLesson(educationItem.edu.getEducationID(), new Callback() {
+            @Override
+            public void onSuccess(Object o) {
+                ToastUtils.showShort(new String("点赞成功！"));
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+
+            }
+        });
         like.setIconColor(Color.RED);
         likeCount.setTextColor(Color.RED);
         likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));
@@ -169,10 +197,14 @@ public class EduVideoShowPage extends HeadPage {
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
 
 //        String url = "http://2449.vod.myqcloud.com/2449_22ca37a6ea9011e5acaaf51d105342e3.f20.mp4";
-        String url = "http://" + DEFAULT_HOST + ":802" + eduFileItem.getUrl();
+        String url = eduFileItem.getUrl();
+        if (StringUtils.isNotBlank(url)) {
+            player.setUp(url, "", JzvdStd.SCREEN_WINDOW_NORMAL);
+            player.startVideo();
+        } else {
+            ToastUtils.showShort(new String("视频地址错误"));
+        }
 
-        player.setUp(url, "", JzvdStd.SCREEN_WINDOW_NORMAL);
-        player.startVideo();
     }
 
     @Override
@@ -191,7 +223,6 @@ public class EduVideoShowPage extends HeadPage {
     @Override
     public void onPause() {
         super.onPause();
-        player.pause();
     }
 
     @Override
@@ -202,8 +233,7 @@ public class EduVideoShowPage extends HeadPage {
     }
 
     private void backToPre() {
-        if (getActivity() != null) {
-            mHandler.post(() -> getActivity().onBackPressed());
-        }
+        ToastUtils.showShort(new String("请选择正确视频"));
+        UIService.getInstance().popBack();
     }
 }

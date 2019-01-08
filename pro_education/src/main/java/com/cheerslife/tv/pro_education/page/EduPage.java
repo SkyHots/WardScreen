@@ -17,7 +17,9 @@ import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
+import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_education.EduPageKey;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
@@ -25,8 +27,11 @@ import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
 import com.cheerslife.tv.pro_education.view.HotEduLinear;
 import com.cheerslife.tv.pro_education.viewmodel.EduFileViewModel;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.google.common.collect.Lists;
+import com.tencent.smtt.sdk.QbSdk;
+import com.tencent.smtt.sdk.TbsListener;
 
 import java.util.List;
 
@@ -75,6 +80,43 @@ public class EduPage extends HeadPage {
         updateHotListView();
         //hotEduFileItem = EduFileItem.test1();
         updateFilter();
+    }
+    public void initTbsX5() {
+        //搜集本地tbs内核信息并上报服务器，服务器返回结果决定使用哪个内核。
+
+        QbSdk.PreInitCallback cb = new QbSdk.PreInitCallback() {
+
+            @Override
+            public void onViewInitFinished(boolean arg0) {
+                //x5內核初始化完成的回调，为true表示x5内核加载成功，否则表示x5内核加载失败，会自动切换到系统内核。
+                if (LogLevel.LOG1)
+                    VLog.i(Plat.BuildConfig.INIT_TAG,"5內核初始化完成 onViewInitFinished is  " + arg0);
+            }
+
+            @Override
+            public void onCoreInitFinished() {
+                if (LogLevel.LOG1)
+                    VLog.i(Plat.BuildConfig.INIT_TAG,"5內核初始化完成 onCoreInitFinished is  " );
+            }
+        };
+        //x5内核初始化接口
+        QbSdk.initX5Environment(Plat.app, cb);
+        QbSdk.setTbsListener(new TbsListener() {
+            @Override
+            public void onDownloadFinish(int i) {
+                VLog.i("QbSdk","onDownloadFinish " +i);
+            }
+
+            @Override
+            public void onInstallFinish(int i) {
+                VLog.i("QbSdk","onInstallFinish " +i);
+            }
+
+            @Override
+            public void onDownloadProgress(int i) {
+                VLog.i("QbSdk","onDownloadProgress " +i);
+            }
+        });
     }
 
     private void initViewModel() {
@@ -174,7 +216,7 @@ public class EduPage extends HeadPage {
         }
 
         private void setValue(EducationItem eduFileItem, MyView my, int pos) {
-            my.num.setText(String.valueOf(pos+1));
+            my.num.setText(String.valueOf(pos + 1));
             my.title.setText(eduFileItem.getTitle());
             my.docname.setText(eduFileItem.getDocNmae());
             if (pos <= 2) {
@@ -209,7 +251,7 @@ public class EduPage extends HeadPage {
     private void startEduDetailPage(EducationItem educationItem) {
         Bundle bundle = new Bundle();
         bundle.putParcelable("eduFileItem", educationItem);
-
+        bundle.putString("id", educationItem.getEducationID());
         switch (educationItem.edu.getFileType()) {
             case "文件":
                 UIService.getInstance().postPage(EduPageKey.EduPdfShowPage, bundle);
@@ -281,8 +323,10 @@ public class EduPage extends HeadPage {
                     .into(docHead);
 
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_name)).setText(eduFileItem.getTitle());
-
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_typeicon)).setText(eduFileItem.iconName());
+            if (eduFileItem.iconName() != 0)
+                ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_typeicon)).setText(eduFileItem.iconName());
+            else
+                ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_typeicon)).setText("");
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_class)).setText(eduFileItem.getClassification()
                     + " " + eduFileItem.getEducationScope());
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_docname)).setText(eduFileItem.getDocNmae());

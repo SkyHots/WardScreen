@@ -51,27 +51,29 @@
 
             <com.cheerslife.ui.view.FontIconView
                 android:id="@+id/full_screen"
-                android:layout_width="@dimen/dimen_56_px"
-                android:layout_height="@dimen/dimen_56_px"
+                android:layout_width="@dimen/dimen_30_px"
+                android:layout_height="@dimen/dimen_30_px"
+                android:layout_marginStart="@dimen/dimen_15_px"
                 app:iconColor="@color/edu_a2_grey"
                 app:iconRes="&#xe988;" />
 
             <com.cheerslife.ui.view.FontIconView
                 android:id="@+id/like"
-                android:layout_width="@dimen/dimen_56_px"
-                android:layout_height="@dimen/dimen_56_px"
+                android:layout_width="@dimen/dimen_30_px"
+                android:layout_height="@dimen/dimen_30_px"
+                android:layout_marginStart="@dimen/dimen_10_px"
                 app:iconColor="@color/edu_a2_grey"
                 app:iconRes="&#xe9ba;" />
 
             <TextView
                 android:id="@+id/like_count"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/dimen_56_px"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:gravity="bottom"
                 android:text="@string/edu_zero"
                 android:textColor="@color/edu_a2_grey"
-                android:textSize="@dimen/dimen_for_sp_30_px" />
+                android:textSize="@dimen/dimen_for_sp_25_px" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

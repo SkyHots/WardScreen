@@ -319,32 +319,44 @@ public class Manage {
         if (Old_Minute == -1)
             Old_Minute = (short) minute;
         if (minute != Old_Minute) {
+            EventUtils.postEvent(new Event.MinuteTimeEvent(event.time));
             Old_Minute = (short) minute;
-//            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
-            Plat.getRealm().executeTransaction(realm -> {
-                for (Class clazz : HttpRestCloudService.allRealmPojos) {
-                    RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
-                    if (realmResults != null) {
-                        realmResults.deleteAllFromRealm();
-                    }
+            if (!Plat.IsScreenSave) {
+                int second = calendar.get(Calendar.SECOND);
+                if ((hour == 0 && minute == 0 && second <= 5)
+                        || (hour == 12 && minute == 0 && second <= 5)) {
+                    EventUtils.postEvent(new Event.ScreenLockEvent((short) 1));
+                    return;
                 }
-            });
-            HttpRestCloudService.ModelHttp.refresh();
+            }
+            if (!Plat.IsLockScreen) {
+                long time = TimeUtils.getNowTime();
+                if (lastTimes[0] != 0 && time - lastTimes[0] > Plat.BuildConfig.SCREEN_LOCK) {
+                    EventUtils.postEvent(new Event.ScreenLockEvent((short) 0));
+                    lastTimes[0] = time;
+                    return;
+                }
+            }
+
 //            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
+            if (!Plat.IsLockScreen && !Plat.IsScreenSave && !Plat.IsSecondPage
+                    && Plat.IsAfterTouchDown) {
+                Plat.getRealm().executeTransaction(realm -> {
+                    for (Class clazz : HttpRestCloudService.allRealmPojos) {
+                        RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
+                        if (realmResults != null) {
+                            realmResults.deleteAllFromRealm();
+                        }
+                    }
+                });
+                HttpRestCloudService.ModelHttp.refresh();
+//            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
+            }
             updateRemindData();
+
         }
 
-        int second = calendar.get(Calendar.SECOND);
-        if ((hour == 0 && minute == 0 && second <= 5)
-                || (hour == 12 && minute == 0 && second <= 5)) {
-            EventUtils.postEvent(new Event.ScreenLockEvent((short) 1));
-            return;
-        }
-        long time = TimeUtils.getNowTime();
-        if (time - lastTimes[0] > Plat.BuildConfig.SCREEN_LOCK) {
-            EventUtils.postEvent(new Event.ScreenLockEvent((short) 0));
-            lastTimes[0] = time;
-        }
+
     }
 
 

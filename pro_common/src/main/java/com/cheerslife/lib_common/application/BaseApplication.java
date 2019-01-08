@@ -26,6 +26,7 @@ public abstract class BaseApplication extends Application {
     public void onCreate() {
         super.onCreate();
         Plat.app = this;
+
 //        Plat.init(this);
 //        initThrid();
 //        initModule();
@@ -65,6 +66,8 @@ public abstract class BaseApplication extends Application {
         RabbitMQManager.getInstance().init(config);
         RabbitMQManager.getInstance().connectMQ();
     }
+
+
 
     public abstract void initModule();
 }

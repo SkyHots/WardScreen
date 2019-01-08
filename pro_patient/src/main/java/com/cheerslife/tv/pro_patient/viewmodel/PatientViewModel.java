@@ -168,10 +168,29 @@ public class PatientViewModel extends AbsAndroidViewModel {
                         .equalTo("InHosTimes", patient.getInHosTimes())
                         .equalTo("OfficeID", patient.getOfficeID())
                         .equalTo("isNew", true)
-                        .notEqualTo("icon","-1")
+                        .notEqualTo("icon", "-1")
                         .distinct("content")
                         .sort("order", Sort.ASCENDING).findAll();
                 bedPatientListItem.setEventList(patientEvents);
+                P_PatientEvent event = Plat.getRealm().where(P_PatientEvent.class)
+                        .equalTo("InHosID", patient.getInHosID())
+                        .equalTo("InHosTimes", patient.getInHosTimes())
+                        .equalTo("OfficeID", patient.getOfficeID())
+                        .equalTo("isNew", true)
+                        .beginGroup()
+                        .equalTo("EventName", "病危")
+                        .or()
+                        .equalTo("EventName", "病重")
+                        .endGroup()
+                        .findFirst();
+                if (event != null) {
+                    if ("病危".equals(event.getEventName()))
+                        bedPatientListItem.patientStatus = "危";
+                    else if ("病重".equals(event.getEventName()))
+                        bedPatientListItem.patientStatus = "重";
+                } else
+                    bedPatientListItem.patientStatus = "";
+
             }
         RealmResults<P_Patient> patients = Plat.getRealm().where(P_Patient.class).
                 equalTo("OfficeID", Plat.OFFICEID)
@@ -191,7 +210,7 @@ public class PatientViewModel extends AbsAndroidViewModel {
                             .equalTo("InHosTimes", patient.getInHosTimes())
                             .equalTo("isNew", true)
                             .equalTo("OfficeID", patient.getOfficeID())
-                            .notEqualTo("icon","-1")
+                            .notEqualTo("icon", "-1")
                             .distinct("content")
                             .sort("order", Sort.ASCENDING).findAll();
                     bedPatientListItem.setEventList(patientEvents);

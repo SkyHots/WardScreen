@@ -184,7 +184,8 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                 userGroups.addChangeListener(p_userGroups -> {
                     groups.clear();
                     for (P_UserGroup userGroup : p_userGroups) {
-                        if (userGroup.getParentID() != null) {
+                        if (userGroup.getGroupMembersList() != null
+                                && userGroup.getGroupMembersList().size() > 0) {
                             Group group = new Group();
                             groups.add(group);
                             group.userGroup = userGroup;

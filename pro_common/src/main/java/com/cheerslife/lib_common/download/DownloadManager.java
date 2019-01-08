@@ -1,7 +1,9 @@
 package com.cheerslife.lib_common.download;
 
+import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.VLog;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -84,7 +86,8 @@ public class DownloadManager implements IProgressListener {
 
                     @Override
                     public void onNext(ResponseBody responseBody) {
-
+                        if (LogLevel.LOG3)
+                            VLog.i("20190106", "12312321312");
                     }
 
                     @Override
@@ -98,7 +101,7 @@ public class DownloadManager implements IProgressListener {
                     @Override
                     public void onComplete() {
                         if (listener != null) {
-                            listener.onSuccess(path);
+                            listener.onSuccess(PathUtils.join(path, fileName));
                             DownloadManager.this.listener = null;
                         }
                     }
@@ -122,7 +125,12 @@ public class DownloadManager implements IProgressListener {
             }
             File file = new File(path, fileName);
             fos = new FileOutputStream(file);
+            int size = is.available();
+            if (LogLevel.LOG3)
+                VLog.i("20190106", "下载size " + size);
             while ((length = is.read(buffer)) != -1) {
+                if (LogLevel.LOG3)
+                    VLog.i("20190106", "progress " + length);
                 fos.write(buffer, 0, length);
             }
             fos.flush();

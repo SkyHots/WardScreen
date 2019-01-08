@@ -154,7 +154,7 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     }
 
     public String getWorkPhoto() {
-        return WorkPhoto != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
+        return WorkPhoto != null ? (String.format("http://%s:%s", Plat.DEFAULT_HOST, "802")
                 + WorkPhoto) : " ";
     }
 

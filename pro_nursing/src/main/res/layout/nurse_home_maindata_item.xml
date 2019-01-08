@@ -30,6 +30,7 @@
             android:gravity="center"
             android:textColor="@color/libui_White"
             android:visibility="gone"
+            android:padding="1dp"
             android:textSize="8sp" />
     </RelativeLayout>
 

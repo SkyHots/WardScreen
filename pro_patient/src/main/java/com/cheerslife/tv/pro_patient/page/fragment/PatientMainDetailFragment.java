@@ -4,29 +4,42 @@ import android.arch.lifecycle.ViewModelProviders;
 import android.content.res.Resources;
 import android.graphics.Outline;
 import android.os.Bundle;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.BaseAdapter;
+import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.tv.pro_patient.R;
 import com.cheerslife.tv.pro_patient.R2;
 import com.cheerslife.tv.pro_patient.page.PatientDetailPage;
 import com.cheerslife.tv.pro_patient.pojos.PatientDetail;
 import com.cheerslife.tv.pro_patient.viewmodel.PatientViewModel;
+import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
+
+import org.w3c.dom.Text;
 
 import java.util.List;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import io.realm.RealmResults;
+import io.realm.Sort;
 
 /**
  * Author:rent
@@ -65,6 +78,7 @@ public class PatientMainDetailFragment extends BaseFragment {
         viewModel.getDetaildLiveData(PatientUUID).observe(this, patientDetail -> {
             updateOneLinear(patientDetail);
             updateNurseItem(patientDetail);
+            updateNurseItemEvent(patientDetail);
         });
     }
 
@@ -150,6 +164,51 @@ public class PatientMainDetailFragment extends BaseFragment {
 
     }
 
+    /**
+     * 护理评估/状态
+     */
+    @BindView(R2.id.main_grid_event)
+    GridLayout main_grid_event;
+
+    private void updateNurseItemEvent(PatientDetail patient) {
+        if (patient == null || patient.patient == null) {
+            return;
+        }
+        main_grid_event.removeAllViews();
+        for (P_PatientEvent event : setmIcons(patient.patient)) {
+            LinearLayout linearLayout = (LinearLayout) FindView(R.layout.pat_patient_detail_event, main_grid_event);
+            IconTextView eventicon = (IconTextView) linearLayout.findViewById(R.id.pat_patient_event_icon);
+            eventicon.setText(event.getIcon());
+            int n1 = event.getGrade() == null ? 0 : event.getGrade().length();
+            String str = event.getContent();// +  (event.getGrade() == null ?"":(" "+event.getGrade()));
+
+            SpannableString spannableString = new SpannableString(str);
+            spannableString.setSpan(new RelativeSizeSpan(1f), 0, str.length() - n1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            spannableString.setSpan(new RelativeSizeSpan(1.6f), str.length() - n1, str.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_102, null)), str.length() - n1, str.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            TextView eventname = (TextView) linearLayout.findViewById(R.id.pat_patient_event_name);
+            eventname.setText(spannableString);
+            main_grid_event.addView(linearLayout);
+        }
+
+    }
+
+    private RealmResults<P_PatientEvent> setmIcons(P_Patient patient) {
+        RealmResults<P_PatientEvent> patientEvents = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", patient.getInHosID())
+                .equalTo("InHosID", patient.getInHosID())
+                .equalTo("InHosTimes", patient.getInHosTimes())
+                .equalTo("isNew", true)
+                .equalTo("OfficeID", Plat.OFFICEID)
+                .notEqualTo("icon", "-1")
+                .distinct("content")
+                .sort("order", Sort.ASCENDING).findAll();
+        return patientEvents;
+    }
+
+    private View FindView(int id, GridLayout gridLayout) {
+        LayoutInflater layoutInflater = LayoutInflater.from(this.getContext());
+        return layoutInflater.inflate(id, gridLayout, false);
+    }
 
     /**
      * 护理项目
@@ -189,14 +248,34 @@ public class PatientMainDetailFragment extends BaseFragment {
                     TextView textView = view.findViewById(R.id.nursedetail_listview);
                     if (position < c_patient.items.size()) {
                         C_Patient.PlanPatientItem items = c_patient.items.get(position);
+                        String str = "";
+                        String itemName = "";
+                        String peroidName = "";
+                        String peroidTask = "";
                         if (items.itemSub.getOwners().get(0).isImportantShow()) {
-                            String itemName = items.itemSub.getOwners().get(0).getItemName();
-                            String peroidName = items.itemSub.getPeriodName();
-                            textView.setText(itemName + "/n" + peroidName);
+                            itemName = items.itemSub.getOwners().get(0).getItemName();
+                            peroidName = items.itemSub.getPeriodName();
+                            peroidTask = items.itemRecordDetail.size() > 0 ? items.itemRecordDetail.get(0).getDetailContent() : "";
+                            str = itemName + "\n" + peroidName + (peroidTask.isEmpty() ? "" : ("\n" + peroidTask));
                         } else {
-                            String peroidName = items.itemSub.getPeriodName();
-                            textView.setText(peroidName);
+                            peroidName = items.itemSub.getPeriodName();
+                            peroidTask = items.itemRecordDetail.size() > 0 ? items.itemRecordDetail.get(0).getDetailContent() : "";
+                            str = peroidName + (peroidTask.isEmpty() ? "" : ("\n" + peroidTask));
                         }
+                        SpannableString spannableString = new SpannableString(str);
+                        if (itemName.length() > 0) {
+                            spannableString.setSpan(new RelativeSizeSpan(2.0f), 0, itemName.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                            spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pat_nurse_items_color, null)), 0, itemName.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                        }
+                        if (peroidName.length() > 0) {
+                            spannableString.setSpan(new RelativeSizeSpan(1.7f), itemName.length()==0?0:itemName.length()+1, str.length() - peroidTask.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                            spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pat_nurse_items_color, null)), itemName.length(), str.length() - peroidTask.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                        }
+                        if (peroidTask.length() > 0) {
+                            spannableString.setSpan(new RelativeSizeSpan(1.0f), str.length() - peroidTask.length(), str.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+//                            spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_102, null)), str.length() - peroidTask.length(), str.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                        }
+                        textView.setText(spannableString);
                     } else {
                         C_Patient.PlanPatietTempItem items = c_patient.itemTemp.get(position);
                         String name = items.tempItemSub.getOwners().get(0).getFrequencyName();
@@ -205,7 +284,8 @@ public class PatientMainDetailFragment extends BaseFragment {
                     return view;
                 }
             };
-        }else{
+            main_linear_three_listview.setAdapter(adapter);
+        } else {
             adapter.notifyDataSetChanged();
         }
     }

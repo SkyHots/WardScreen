@@ -2,11 +2,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
-
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/dimen_10_px"
+    android:paddingBottom="@dimen/dimen_10_px">
+    <View
+        android:layout_width="@dimen/dimen_2_px"
+        android:layout_height="match_parent"
+        android:layout_marginStart="@dimen/dimen_10_px"
+        android:layout_marginEnd="@dimen/dimen_10_px"
+        android:background="#4ebcf0"/>
     <TextView
         android:id="@+id/nursedetail_listview"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="@color/libui_text003"
         android:textSize="12sp" />
 </LinearLayout>

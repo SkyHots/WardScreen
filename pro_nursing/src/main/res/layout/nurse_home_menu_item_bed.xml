@@ -19,13 +19,14 @@
     <com.cheerslife.lib_common.view.DropEditText
         android:id="@+id/item_bed_oldbed_edit"
         android:layout_width="@dimen/dimen_50_px"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/dimen_7_px"
         android:background="@drawable/nurse_main_edittext"
         android:ellipsize="end"
+
         android:gravity="center_vertical"
         android:textColor="@color/libui_text003"
-        android:textSize="@dimen/dimen_12_px"
+        android:textSize="@dimen/dimen_for_sp_12_px"
         android:visibility="gone" />
 
     <com.cheerslife.ui.view.IconTextView
@@ -50,7 +51,7 @@
     <com.cheerslife.lib_common.view.DropEditText
         android:id="@+id/item_bed_newbed_edit"
         android:layout_width="@dimen/dimen_50_px"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:background="@drawable/nurse_main_edittext"
         android:ellipsize="end"
         android:gravity="center_vertical"

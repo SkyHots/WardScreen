@@ -26,6 +26,7 @@ public class BedPatientListItem {
     public String costDes;
     public String docName;
     public String docTime;
+    public String patientStatus;//病危 病重
 
 
     public void setEventList(List<P_PatientEvent> eventList) {
@@ -43,7 +44,7 @@ public class BedPatientListItem {
         this.age = String.valueOf(TimeUtils.getAge(patient.getBirthday()));
         this.sex = patient.getGender();
         this.inHosID = patient.getInHosID();
-        this.desc = patient.getDescription();
+        this.desc = patient.getDiagnosis();
         this.docName = patient.getDoctor();
         this.docTime = TimeUtils.format(patient.getInHosDate(), TimeUtils.SDF_DATE);
 

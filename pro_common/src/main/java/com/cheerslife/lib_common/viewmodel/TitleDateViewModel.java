@@ -21,6 +21,7 @@ import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AlarmUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -49,6 +50,15 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
         return mTimeLD;
     }
 
+    private MutableLiveData<String> mRefresh;
+
+    public MutableLiveData<String> getRefreshNum() {
+        if (mRefresh == null) {
+            mRefresh = new MutableLiveData<>();
+        }
+        return mRefresh;
+    }
+
     @Override
     protected void onCleared() {
         super.onCleared();
@@ -75,10 +85,7 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     public void onEvent(Event.HttpRefreshEvent event) {
-        i++;
-        String[] strings=date.split(",");
-        strings[2]=strings[2]+"__"+i;
-        getmYearLD().postValue(Arrays.toString(strings));
+        mRefresh.postValue(String.valueOf(++i));
     }
 
 

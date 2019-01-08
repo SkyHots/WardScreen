@@ -49,15 +49,6 @@ public class EduFileViewModel extends AbsAndroidViewModel {
 
     @Override
     public void init(Context cx, Object... params) {
-        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                mainItems = EduFileItem.test();
-                hotItems = EduFileItem.test1();
-                getMainData().setValue(mainItems);
-                getHotData().setValue(hotItems);
-            }
-        }, 3000);
     }
 
     public MutableLiveData<List<EducationItem>> itemMutableLiveData = new MutableLiveData<List<EducationItem>>() {
@@ -66,8 +57,8 @@ public class EduFileViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew",true).
-                    sort("BrowseTimes",Sort.DESCENDING).findAllAsync();
+            nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).
+                    sort("BrowseTimes", Sort.DESCENDING).findAllAsync();
             nurseEdusasd.addChangeListener(p_nurseEdus -> {
                 if (p_nurseEdus == null || p_nurseEdus.size() == 0) {
                     postValue(Lists.newArrayList());
@@ -79,7 +70,7 @@ public class EduFileViewModel extends AbsAndroidViewModel {
                         String create = edu.getCreatedBy();
                         if (!StringUtils.isNullOrEmpty(create)) {
                             P_Doctor doctor = Plat.getRealm().where(P_Doctor.class).equalTo("DoctorID", create)
-                                    .equalTo("isNew",true)
+                                    .equalTo("isNew", true)
                                     .findFirst();
                             item.doctor = doctor;
                         }
@@ -99,33 +90,9 @@ public class EduFileViewModel extends AbsAndroidViewModel {
     };
 
     /******************教育资料 监听器************w************************/
-    private MutableLiveData<List<EduFileItem>> mainData = new MutableLiveData<>();
 
-    public MutableLiveData<List<EduFileItem>> getMainData() {
-        if (mainData == null) {
-            mainData = new MutableLiveData<>();
-        }
-        return mainData;
-    }
-
-    private MutableLiveData<List<EduFileItem>> hotData = new MutableLiveData<>();
-
-    public MutableLiveData<List<EduFileItem>> getHotData() {
-        if (hotData == null) {
-            hotData = new MutableLiveData<>();
-        }
-        return hotData;
-    }
-
-
-    private MutableLiveData<EduFileItem> showItms;
-
-    public MutableLiveData<EduFileItem> getCurrentItem(String id) {
-        if (showItms == null) {
-            showItms = new MutableLiveData<>();
-        }
-        showItms.setValue(getById(id));
-        return showItms;
+    public EduFileItem getCurrentItem(String id) {
+        return getById(id);
     }
 
     /******************数据源获取************w网络+数据库+缓存************************/
