@@ -36,7 +36,11 @@ public class P_PatientCost implements RealmModel, Initialization, IJsonPojo, Ser
             OfficeID = (String) params[0];
         }
         UUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
+    @JsonProperty
+    private boolean IsDeleted;
     @JsonProperty
     private String InHosID;//住院号
     @JsonProperty

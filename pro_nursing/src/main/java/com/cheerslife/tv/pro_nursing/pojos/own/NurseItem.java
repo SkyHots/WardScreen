@@ -6,7 +6,6 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -147,7 +146,6 @@ public class NurseItem {
     public static class NurseTempItemContent implements NurseItemInterface {
         public P_NurseTempItem p_nurseTempItem;
         public LinkedList<P_Patient> p_patients = Lists.newLinkedList();
-        public LinkedList<P_NurseTempItemSub> p_nurseTempItemConditions = Lists.newLinkedList();
 
         @Override
         public String getName() {

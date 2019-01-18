@@ -24,7 +24,6 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
@@ -133,8 +132,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 nurseItems = new NurseItem();
                 if (p_nurseItems != null && p_nurseItems.size() > 0) {
                     for (P_NurseItem item : p_nurseItems) {
-                        if (item != null && item.getPeriodItems() != null
-                                && item.getPeriodItems().size() > 0
+                        if (item != null
                                 && StringUtils.isNotBlank(item.getItemType()) && !"自定义提示".equals(item.getItemType())) {
                             if ("体温提示".equals(item.getItemType())) {
                                 LinkedList<NurseItem.NurseItemInterface> list = Lists.newLinkedList();
@@ -145,8 +143,32 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                                             public void onSuccess(List<P_NurseTempItem> p_nurseTempItems) {
                                                 if (p_nurseTempItems != null)
                                                     for (P_NurseTempItem tempItem : p_nurseTempItems) {
-                                                        produceTemp(tempItem, list);
-                                                        HttpRestCloudService.findRecordsByConditionId(Plat.OFFICEID, tempItem.getFrequencyID(), null);
+                                                        HttpRestCloudService.findRecordsByConditionId(Plat.OFFICEID, tempItem.getFrequencyID(), new com.cheerslife.interfaces.Callback<List<P_NurseTempItemCondition>>() {
+                                                            @Override
+                                                            public void onSuccess(List<P_NurseTempItemCondition> p_nurseTempItemConditions) {
+                                                                NurseItem.NurseTempItemContent itemContent = new NurseItem.NurseTempItemContent();
+                                                                list.add(itemContent);
+                                                                itemContent.p_nurseTempItem = tempItem;
+                                                                if (p_nurseTempItemConditions != null) {
+                                                                    for (P_NurseTempItemCondition tempItemCondition : p_nurseTempItemConditions) {
+                                                                        P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("InHosID", tempItemCondition.getInHosID())
+                                                                                .equalTo("InHosTimes", tempItemCondition.getInHosTimes())
+                                                                                .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
+                                                                        if (patient != null) {
+                                                                            itemContent.p_patients.add(patient);
+                                                                        }
+
+                                                                    }
+                                                                }
+                                                            }
+
+                                                            @Override
+                                                            public void onFailure(Throwable t) {
+                                                                NurseItem.NurseTempItemContent itemContent = new NurseItem.NurseTempItemContent();
+                                                                itemContent.p_nurseTempItem = tempItem;
+                                                                list.add(itemContent);
+                                                            }
+                                                        });
                                                     }
                                                 postValue(nurseItems);
                                             }
@@ -184,8 +206,11 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 if (itemSubs != null) {
                     for (P_NurseItemSub sub : itemSubs) {
                         NurseItem.NurseItemContent itemContent = produceNurseItemContent(sub);
-                        if (itemContent != null)
+                        if (itemContent != null) {
+                            itemContent.p_nurseItem = item;
                             itemContentList.add(itemContent);
+                        }
+
                     }
                     itemContentList.sort((o1, o2) -> {
                         if (((NurseItem.NurseItemContent) o1).p_nurseItemSub.getOrder() > ((NurseItem.NurseItemContent) o2).p_nurseItemSub.getOrder()) {
@@ -201,19 +226,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
 
 
         private void produceTemp(P_NurseTempItem item, LinkedList<NurseItem.NurseItemInterface> list) {
-            List<P_NurseTempItemSub> itemConditions = item.getNurseTempItemSubs();
-            if (itemConditions != null) {
-                NurseItem.NurseTempItemContent itemContent = new NurseItem.NurseTempItemContent();
-                itemContent.p_nurseTempItem = item;
-                for (P_NurseTempItemSub tempItemCondition : itemConditions) {
-                    itemContent.p_nurseTempItemConditions.add(tempItemCondition);
-                    P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("InHosID", tempItemCondition.getInHosID())
-                            .equalTo("InHosTimes", tempItemCondition.getInHosTimes())
-                            .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
-                    itemContent.p_patients.add(patient);
-                }
-                list.add(itemContent);
-            }
+
 
         }
 
@@ -221,19 +234,36 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
             if (p_nurseItemSub != null && p_nurseItemSub.getPeriodID() != null) {
                 NurseItem.NurseItemContent itemContent = new NurseItem.NurseItemContent();
                 itemContent.p_nurseItemSub = p_nurseItemSub;
-                List<P_NurseItemRecord> p_nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("OfficeID", Plat.OFFICEID)
-                        .equalTo("PeriodID", p_nurseItemSub.getPeriodID()).equalTo("isNew", true).findAll();
+                List<P_NurseItemRecord> p_nurseItemRecords = null;
+                if ("消息提示".equals(p_nurseItemSub.getOwners().get(0).getItemType()))
+                    p_nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("OfficeID", Plat.OFFICEID)
+                            .equalTo("PeriodID", p_nurseItemSub.getPeriodID()).equalTo("ItemID",p_nurseItemSub.getItemID())
+                            .equalTo("isNew", true).findAll();
+                else
+                    p_nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("OfficeID", Plat.OFFICEID)
+                            .equalTo("ItemID",p_nurseItemSub.getItemID())
+                            .equalTo("PeriodID", p_nurseItemSub.getPeriodID()).equalTo("isNew", true).findAll();
+
                 if (p_nurseItemRecords != null) {
                     if (itemContent.p_nurseItemRecords == null)
                         itemContent.p_nurseItemRecords = Lists.newLinkedList();
+                    itemContent.p_nurseItemRecords.clear();
+                    itemContent.p_nurseItemRecords.addAll(p_nurseItemRecords);
                     if (itemContent.p_patients == null)
                         itemContent.p_patients = Lists.newLinkedList();
+                    itemContent.p_patients.clear();
                     for (P_NurseItemRecord itemRecord : p_nurseItemRecords) {
-                        P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("InHosID", itemRecord.getInHosId())
-                                .equalTo("InHosTimes", itemRecord.getInHosTimes())
-                                .equalTo("OfficeID", itemRecord.getOfficeID()).equalTo("isNew", true).findFirst();
-                        if (patient != null)
+                        if ("消息提示".equals(p_nurseItemSub.getOwners().get(0).getItemType())){
+                            P_Patient patient = new P_Patient();
+                            patient.setBedNO(itemRecord.getBedID());
                             itemContent.p_patients.add(patient);
+                        }else {
+                            P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("InHosID", itemRecord.getInHosId())
+                                    .equalTo("InHosTimes", itemRecord.getInHosTimes())
+                                    .equalTo("OfficeID", itemRecord.getOfficeID()).equalTo("isNew", true).findFirst();
+                            if (patient != null)
+                                itemContent.p_patients.add(patient);
+                        }
                     }
                 }
 //                nurseItem.unimportant_data.add(itemContent);
@@ -269,8 +299,11 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
             doctorDuties.addChangeListener(new OrderedRealmCollectionChangeListener<RealmResults<P_DoctorDuty>>() {
                 @Override
                 public void onChange(RealmResults<P_DoctorDuty> p_doctorDuties, OrderedCollectionChangeSet changeSet) {
-                    if (p_doctorDuties != null)
+                    if (p_doctorDuties != null) {
+
                         postValue(p_doctorDuties);
+                    }
+
                 }
             });
         }
@@ -321,7 +354,14 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
     };
 
     public void addBed(String oldBed, String newBed, com.cheerslife.interfaces.Callback callback) {
-        RCRequest.BedExchangeRequest request = new RCRequest.BedExchangeRequest(oldBed, newBed);
+        P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", newBed).equalTo("isNew", true)
+                .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+        RCRequest.BedExchangeRequest request;
+        if (patient != null)
+            request = new RCRequest.BedExchangeRequest(oldBed, newBed, patient.getInHosID(),
+                    patient.getInHosTimes(), patient.getPatientName());
+        else
+            request = new RCRequest.BedExchangeRequest(oldBed, newBed);
         try {
             HttpRestCloudService.InsertTransBedRecord(request, callback);
         } catch (Exception e) {
@@ -376,7 +416,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         P_Note note = new P_Note();
         note.setOfficeID(Plat.OFFICEID);
         note.setMemoContent(content);
-        note.setFontSize((short)18);
+        note.setFontSize((short) 18);
         note.setMemoID("");
         note.setMemoType("1");
         note.setStartTime(new Date());

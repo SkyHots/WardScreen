@@ -90,11 +90,33 @@ public class RCRequest {
         private String ToOfficeID;
         @JsonProperty
         private String FormOfficeID;
+        @JsonProperty
+        private String TranDate;
 
+        public BedExchangeRequest(String oldId, String newId, String inHosId
+                , short InHosTimes, String PatientName) {
+            super(Plat.OFFICEID);
+            this.OldBedID = oldId;
+            this.NewBedID = newId;
+            this.InHosID = inHosId;
+            this.InHosTimes = InHosTimes;
+
+            this.TranDate = TimeUtils.SDF_DEFAULT.format(new Date(TimeUtils.getNowTime()));
+            this.Commentary = "手动转床";
+            this.PatientName = PatientName;
+            this.ToOfficeID = Plat.OFFICEID;
+            this.FormOfficeID = Plat.OFFICEID;
+
+        }
         public BedExchangeRequest(String oldId, String newId) {
             super(Plat.OFFICEID);
             this.OldBedID = oldId;
             this.NewBedID = newId;
+            this.TranDate = TimeUtils.SDF_DEFAULT.format(new Date(TimeUtils.getNowTime()));
+            this.Commentary = "手动转床";
+            this.ToOfficeID = Plat.OFFICEID;
+            this.FormOfficeID = Plat.OFFICEID;
+
         }
 
         public BedExchangeRequest(String TranID) {
@@ -127,7 +149,7 @@ public class RCRequest {
 
     public static class NurseRemindData extends RCRequest {
 
-        public P_RemindData remindData=new P_RemindData();
+        public P_RemindData remindData = new P_RemindData();
 
         public NurseRemindData() {
             super(Plat.OFFICEID);

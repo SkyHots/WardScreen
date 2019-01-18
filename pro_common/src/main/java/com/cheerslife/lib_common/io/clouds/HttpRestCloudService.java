@@ -15,6 +15,7 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
@@ -30,9 +31,10 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
+import com.cheerslife.plat.pojos.own.nurse.P_NursePosAndLevel;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempInfoRes;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
@@ -41,6 +43,7 @@ import com.cheerslife.plat.pojos.own.patient.P_Advice;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.patient.P_PatientItemRecord;
 import com.cheerslife.plat.pojos.own.patient.P_PatientRecord;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
@@ -63,11 +66,13 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import io.realm.ImportFlag;
 import io.realm.Realm;
@@ -98,13 +103,11 @@ public class HttpRestCloudService extends AbsService {
         return iClouder;
     }
 
+    //     static public IRestService initRestfulApi(String host) {
+//        return Plat.restfulService.createApi(host,IRestService.class);
+//    }
     static public IRestService initRestfulApi() {
-        if (iClouder == null) {
-            synchronized (HttpRestCloudService.class) {
-                if (iClouder == null)
-                    iClouder = Plat.restfulService.createApi(IRestService.class);
-            }
-        }
+        iClouder = Plat.restfulService.createApi(IRestService.class);
         return iClouder;
     }
 
@@ -112,12 +115,13 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.HospitalNameInfoRes> call = iClouder.GetHospitalName();
         call.enqueue(new RCRetrofitCallback<RCRespone.HospitalNameInfoRes>(callback) {
             @Override
-            protected void afterSuccess(RCRespone.HospitalNameInfoRes result, Realm r) {
+            protected boolean afterSuccess(RCRespone.HospitalNameInfoRes result) {
                 P_Hospital hospital = result.DATA;
                 if (hospital == null)
                     callback.onFailure(null);
                 else
                     callback.onSuccess(hospital);
+                return true;
             }
         });
         return call;
@@ -127,12 +131,17 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.OfficeNamesInfoRes> call = iClouder.FindOfficeNames();
         call.enqueue(new RCRetrofitCallback<RCRespone.OfficeNamesInfoRes>(callback) {
             @Override
-            protected void afterSuccess(RCRespone.OfficeNamesInfoRes result, Realm r) {
+            protected boolean afterSuccess(RCRespone.OfficeNamesInfoRes result) {
                 List<P_Hospital> hospital = result.DATA;
                 if (hospital == null)
                     callback.onFailure(null);
-                else
-                    callback.onSuccess(hospital);
+                else {
+                    hospital.stream().forEach(ac -> {
+                        ac.init(null);
+                    });
+                    callback.onSuccess(hospital.stream().filter(P_Hospital::isNew).collect(Collectors.toList()));
+                }
+                return true;
             }
         });
         return call;
@@ -144,9 +153,15 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.DocAdviceInfoRes> call = iClouder.QueryMedordByInhosId(inhosid, inhosTimes, Plat.OFFICEID, methodType);
         call.enqueue(new RCRetrofitCallback<RCRespone.DocAdviceInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.DocAdviceInfoRes itemRes, Realm realm) {
+            public boolean afterSuccess(RCRespone.DocAdviceInfoRes itemRes) {
+                if (itemRes.DATA != null)
+                    itemRes.DATA.forEach(ac -> {
+                        ac.init(null);
+                    });
+
                 if (callback != null)
-                    callback.onSuccess(itemRes.DATA);
+                    callback.onSuccess(itemRes.DATA.stream().filter(P_Advice::isNew).collect(Collectors.toList()));
+                return true;
             }
         });
         return call;
@@ -156,32 +171,24 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.NurseTempItemInfoRes> call = iClouder.FindConditionsItemSetByItemId(officeID, itemID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseTempItemInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseTempItemInfoRes itemRes, Realm r) {
+            public boolean afterSuccess(RCRespone.NurseTempItemInfoRes itemRes) {
                 if (callback != null) {
-                    callback.onSuccess(itemRes.DATA);
+                    itemRes.DATA.forEach(ac -> {
+                        ac.init(null);
+                    });
+                    callback.onSuccess(itemRes.DATA.stream().
+                            filter(P_NurseTempItem::isNew).collect(Collectors.toList()));
                 }
-                Plat.getRealm().executeTransactionAsync(realm -> {
-                    doFalseAllRealm(realm, P_NurseTempItem.class);
-                    doFalseAllRealm(realm, P_NurseTempItemSub.class);
-                    for (P_NurseTempItem entry : itemRes.DATA) {
-                        entry.init(null);
-                        P_NurseTempItem nurseItem = realm.copyToRealmOrUpdate(entry, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                        if (entry.getConditionRule() != null) {
-                            for (P_NurseTempItemSub sub : entry.getConditionRule()) {
-                                P_NurseTempItemSub p_nurseItemSub = realm.copyToRealmOrUpdate(sub, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                                nurseItem.getNurseTempItemSubs().add(p_nurseItemSub);
-                            }
-                        }
-                    }
+                return false;
+            }
 
-                }, () -> {
-                    if (LogLevel.LOG2)
-                        VLog.i("/NurseItem/FindConditionsItemSetByItemId 成功插入完数据快照 " + SystemClock.uptimeMillis());
-                }, onError -> {
-                    if (LogLevel.LOG2)
-                        VLog.i("/NurseItem/FindConditionsItemSetByItemId 失败数据快照更新  " + onError.toString());
-                });
-
+            @Override
+            protected void afterSuccessInTransaction(RCRespone.NurseTempItemInfoRes result, Realm realm) {
+                doFalseAllRealm(realm, P_NurseTempItem.class);
+                for (P_NurseTempItem entry : result.DATA) {
+                    entry.init(null);
+                    realm.copyToRealmOrUpdate(entry, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }
             }
         });
         return call;
@@ -191,26 +198,55 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.NurseTempItemConditionInfoRes> call = iClouder.FindRecordsByConditionId(officeID, FrequencyID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseTempItemConditionInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseTempItemConditionInfoRes itemRes, Realm r) {
+            public boolean afterSuccess(RCRespone.NurseTempItemConditionInfoRes itemRes) {
                 if (callback != null) {
-                    callback.onSuccess(itemRes.DATA);
+                    itemRes.DATA.forEach(ac -> {
+                        ac.init(null);
+                    });
+                    callback.onSuccess(itemRes.DATA.stream().
+                            filter(P_NurseTempItemCondition::isNew).collect(Collectors.toList()));
                 }
-                Plat.getRealm().executeTransactionAsync(realm -> {
-                    doFalseAllRealm(realm, P_NurseTempItemCondition.class);
-                    for (P_NurseTempItemCondition entry : itemRes.DATA) {
-                        entry.init(null);
-                    }
-                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                }, () -> {
-                    if (LogLevel.LOG2)
-                        VLog.i("/NurseItem/FindConditionsItemSetByItemId 成功插入完数据快照 " + SystemClock.uptimeMillis());
-                }, onError -> {
-                    if (LogLevel.LOG2)
-                        VLog.i("/NurseItem/FindConditionsItemSetByItemId 失败数据快照更新  " + onError.toString());
-                });
+                return false;
+            }
+
+            @Override
+            protected void afterSuccessInTransaction(RCRespone.NurseTempItemConditionInfoRes itemRes, Realm realm) {
+                doFalseAllRealm(realm, P_NurseTempItemCondition.class);
+                for (P_NurseTempItemCondition entry : itemRes.DATA) {
+                    entry.init(null);
+                }
+                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
             }
         });
         return call;
+    }
+
+    synchronized static public Call<RCRespone.FindSignsDetailRecordRes> FindSignsDetailRecordRes(String inhosid, int inhostimes, Callback<List<P_NurseTempInfoRes>> callback) {
+        Call<RCRespone.FindSignsDetailRecordRes> call = iClouder.FindSignsDetailRecordRes(inhosid, inhostimes, -2);
+        call.enqueue(new RCRetrofitCallback<RCRespone.FindSignsDetailRecordRes>(callback) {
+            @Override
+            public boolean afterSuccess(RCRespone.FindSignsDetailRecordRes itemRes) {
+                if (callback != null) {
+                    itemRes.DATA.forEach(ac -> {
+                        ac.init(null);
+                    });
+                    callback.onSuccess(itemRes.DATA.stream().
+                            filter(P_NurseTempInfoRes::isNew).collect(Collectors.toList()));
+                }
+                return false;
+            }
+
+            @Override
+            protected void afterSuccessInTransaction(RCRespone.FindSignsDetailRecordRes itemRes, Realm realm) {
+                doFalseAllRealm(realm, P_NurseTempInfoRes.class);
+                for (P_NurseTempInfoRes entry : itemRes.DATA) {
+                    entry.init(null);
+                }
+                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+            }
+        });
+        return call;
+
     }
 
 
@@ -219,12 +255,17 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.PatientAllSignDetailRecordInfoRes> call = iClouder.GetAllSignsDetailRecord(officeid, inhosid, StartTime);
         call.enqueue(new RCRetrofitCallback<RCRespone.PatientAllSignDetailRecordInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.PatientAllSignDetailRecordInfoRes itemRes, Realm r) {
+            public boolean afterSuccess(RCRespone.PatientAllSignDetailRecordInfoRes itemRes) {
                 RCRespone.PatientAllSignDetailRecordInfoRes.Sub data = itemRes.DATA;
-                if (callback != null && data.Table != null)
-                    callback.onSuccess(data.Table);
-                else
+                if (callback != null && data.Table != null) {
+                    data.Table.forEach(ac -> {
+                        ac.init(null);
+                    });
+                    callback.onSuccess(data.Table.stream().
+                            filter(P_PatientRecord::isNew).collect(Collectors.toList()));
+                } else
                     callback.onFailure(null);
+                return true;
             }
         });
         return call;
@@ -234,11 +275,16 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.FindSchedulingRecordVMs> call = iClouder.FindSchedulingRecordVMs(Plat.OFFICEID, queryType, startDateTime, endDateTime);
         call.enqueue(new RCRetrofitCallback<RCRespone.FindSchedulingRecordVMs>(callback) {
             @Override
-            public void afterSuccess(RCRespone.FindSchedulingRecordVMs itemRes, Realm r) {
+            public boolean afterSuccess(RCRespone.FindSchedulingRecordVMs itemRes) {
                 if (itemRes.DATA != null) {
-                    callback.onSuccess(itemRes.DATA);
+                    itemRes.DATA.forEach(ac -> {
+                        ac.init(null);
+                    });
+                    callback.onSuccess(itemRes.DATA.stream().
+                            filter(P_WeekSchedule::isNew).collect(Collectors.toList()));
                 } else
                     callback.onFailure(null);
+                return true;
             }
         });
         return call;
@@ -252,11 +298,14 @@ public class HttpRestCloudService extends AbsService {
                 request.userid, TimeUtils.SDF_DATE.format(request.startTime), TimeUtils.SDF_DATE.format(request.endTime));
         call.enqueue(new RCRetrofitCallback<RCRespone.NursePlanThreeSchedule>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NursePlanThreeSchedule itemRes, Realm realm) {
+            public boolean afterSuccess(RCRespone.NursePlanThreeSchedule itemRes) {
                 if (itemRes.DATA != null && itemRes.DATA.size() > 0) {
-                    callback.onSuccess(itemRes.DATA);
+                    itemRes.DATA.forEach(P_ThreePlanSchedule::init);
+                    callback.onSuccess(itemRes.DATA.stream().
+                            filter(P_ThreePlanSchedule::isNew).collect(Collectors.toList()));
                 } else
                     callback.onFailure(new Throwable("数据为空"));
+                return true;
             }
         });
         return call;
@@ -265,7 +314,9 @@ public class HttpRestCloudService extends AbsService {
     synchronized static public Call<RCRespone> InsertTransBedRecord(RCRequest.BedExchangeRequest request, Callback callback) throws Exception {
 //        String string = JsonUtils.pojo2Json(request);
 //        RequestBody requestBody = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), string);
-        Call<RCRespone> call = iClouder.InsertTransBedRecord(request);
+        String json = JsonUtils.pojo2Json(request);
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
+        Call<RCRespone> call = iClouder.InsertTransBedRecord(body);
         call.enqueue(new RCRetrofitCallback<>(callback));
         return call;
     }
@@ -340,11 +391,15 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.SchedulingInfoRes> call = iClouder.FindSchedilingInfoRecordByDateOfficeID(request.officeID, queryDate);
         call.enqueue(new RCRetrofitCallback<RCRespone.SchedulingInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.SchedulingInfoRes itemRes, Realm realm) {
+            public boolean afterSuccess(RCRespone.SchedulingInfoRes itemRes) {
                 if (callback != null) {
-                    callback.onSuccess(itemRes.DATA);
-                    return;
+                    itemRes.DATA.forEach(ac -> {
+                        ac.init(null);
+                    });
+                    callback.onSuccess(itemRes.DATA.stream()
+                            .filter(P_SchedulingInfo::isNew).collect(Collectors.toList()));
                 }
+                return true;
             }
         });
         return call;
@@ -352,10 +407,11 @@ public class HttpRestCloudService extends AbsService {
 
 
     synchronized public static void likeEduLesson(String eduId, Callback callback) {//?
-        String json = "{\"Educationid\":\"" + eduId + "\"}";
+        String json = "\"" + eduId + "\"";
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
         Call<RCRespone.LikeEduLesson> call = iClouder.likeEduLesson(body);
         call.enqueue(new retrofit2.Callback<RCRespone.LikeEduLesson>() {
+
             @Override
             public void onResponse(Call<RCRespone.LikeEduLesson> call, Response<RCRespone.LikeEduLesson> response) {
                 VLog.i("like " + eduId + " success");
@@ -406,11 +462,32 @@ public class HttpRestCloudService extends AbsService {
         call.enqueue(new RCRetrofitCallback<>(callback));
     }
 
-    synchronized public static void GetPdfFormat(String url) {
+    synchronized public static void GetPdfFormat(String EducationID, String url, Callback<P_NurseEdu> callback) {
         Call<RCRespone.GetPdfFormatRes> call = iClouder.GetPdfFormat(url);
-        call.enqueue(new RCRetrofitCallback<RCRespone.GetPdfFormatRes>(null) {
+        call.enqueue(new RCRetrofitCallback<RCRespone.GetPdfFormatRes>(callback) {
             @Override
-            protected void afterSuccess(RCRespone.GetPdfFormatRes result, Realm realm) {
+            protected boolean afterSuccess(RCRespone.GetPdfFormatRes result) {
+                if (StringUtils.isNotBlank(result.DATA)) {
+                    P_NurseEdu edu = Plat.getRealm().where(P_NurseEdu.class).equalTo("EducationID", EducationID)
+                            .equalTo("OfficeID", Plat.OFFICEID)
+                            .equalTo("isNew", true).findFirst();
+                    P_NurseEdu p_nurseEdu = Plat.getRealm().copyFromRealm(edu);
+                    p_nurseEdu.setPdfUrl(result.DATA);
+                    callback.onSuccess(p_nurseEdu);
+                    return false;
+                } else {
+                    callback.onFailure(null);
+                    return true;
+                }
+
+            }
+
+            @Override
+            protected void afterSuccessInTransaction(RCRespone.GetPdfFormatRes result, Realm realm) {
+                P_NurseEdu edu = Plat.getRealm().where(P_NurseEdu.class).equalTo("EducationID", EducationID)
+                        .equalTo("OfficeID", Plat.OFFICEID)
+                        .equalTo("isNew", true).findFirst();
+                edu.setPdfUrl(result.DATA);
             }
         });
     }
@@ -422,7 +499,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.ConfigInfoRes> call = iClouder.GetConfigInfo();
         call.enqueue(new RCRetrofitCallback<RCRespone.ConfigInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.ConfigInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.ConfigInfoRes itemRes, Realm realm) {
                 Map<String, P_ColorConfig> map = itemRes.DATA;
                 List<P_ColorConfig> list = Lists.newArrayList();
                 for (Map.Entry entry : map.entrySet()) {
@@ -441,7 +518,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.NurseItemInfoRes> call = iClouder.FindNurseItem(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseItemInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseItemInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.NurseItemInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_NurseItem.class);
                 doFalseAllRealm(realm, P_NurseItemSub.class);
                 List<P_NurseItem> list = itemRes.DATA;
@@ -450,6 +527,7 @@ public class HttpRestCloudService extends AbsService {
                     P_NurseItem nurseItem = realm.copyToRealmOrUpdate(entry, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                     if (entry.getItemSubs() != null) {
                         for (P_NurseItemSub sub : entry.getItemSubs()) {
+                            sub.init(null);
                             P_NurseItemSub p_nurseItemSub = realm.copyToRealmOrUpdate(sub, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                             nurseItem.getPeriodItems().add(p_nurseItemSub);
                         }
@@ -465,7 +543,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.NurseItemRecordInfoRes> call = iClouder.FindNurseRecordByOfficeID(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseItemRecordInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseItemRecordInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.NurseItemRecordInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_NurseItemRecord.class);
                 List<P_NurseItemRecord> list = itemRes.DATA;
                 for (P_NurseItemRecord entry : list) {
@@ -481,7 +559,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.NurseItemRecordDetailInfoRes> call = iClouder.FindNursingDetailByOfficeID(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseItemRecordDetailInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseItemRecordDetailInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.NurseItemRecordDetailInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_NurseItemRecordDetail.class);
                 List<P_NurseItemRecordDetail> list = itemRes.DATA;
                 for (P_NurseItemRecordDetail entry : list) {
@@ -497,7 +575,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.OfficeInfoRes> call = iClouder.FindOfficeAll();
         call.enqueue(new RCRetrofitCallback<RCRespone.OfficeInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.OfficeInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.OfficeInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_Office.class);
                 List<P_Office> list = itemRes.DATA;
                 for (P_Office entry : list) {
@@ -514,7 +592,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.BedInfoRes> call = iClouder.FindBedFileAll(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.BedInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.BedInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.BedInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_Bed.class);
                 for (P_Bed bed : itemRes.DATA)
                     bed.init(null, (short) itemRes.DATA.indexOf(bed));
@@ -530,7 +608,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.PatientsInfoRes> call = iClouder.FindAllPatientsInfo(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.PatientsInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.PatientsInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.PatientsInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_Patient.class);
                 for (P_Patient patient : itemRes.DATA) {
                     patient.init(null);
@@ -545,7 +623,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.PatientEventRes> call = iClouder.FindAllPatientsEvent(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.PatientEventRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.PatientEventRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.PatientEventRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_PatientEvent.class);
                 int index = 0;
                 for (P_PatientEvent event : itemRes.DATA) {
@@ -563,7 +641,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.PatientSpendRes> call = iClouder.FindAllPatientsSpend(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.PatientSpendRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.PatientSpendRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.PatientSpendRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_PatientCost.class);
                 for (P_PatientCost cost : itemRes.DATA) {
                     cost.init(null, request.officeID);
@@ -580,22 +658,20 @@ public class HttpRestCloudService extends AbsService {
 
         Call<RCRespone.EduInfoRes> call = iClouder.FindAllEducation(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.EduInfoRes>(callback) {
+
             @Override
-            public void afterSuccess(RCRespone.EduInfoRes itemRes, Realm realm) {
+            protected boolean afterSuccess(RCRespone.EduInfoRes result) {
+                return false;
+            }
+
+            @Override
+            public void afterSuccessInTransaction(RCRespone.EduInfoRes itemRes, Realm realm) {
                 if (realm != null) {
                     doFalseAllRealm(realm, P_NurseEdu.class);
                     for (P_NurseEdu edu : itemRes.DATA) {
                         edu.init(null);
                     }
                     realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                } else {
-                    Plat.getRealm().executeTransaction(realm1 -> {
-                        doFalseAllRealm(realm1, P_NurseEdu.class);
-                        for (P_NurseEdu edu : itemRes.DATA) {
-                            edu.init(null);
-                        }
-                        realm1.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                    });
                 }
 
             }
@@ -607,7 +683,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.DoctorInfoRes> call = iClouder.FindDoctorByAll();
         call.enqueue(new RCRetrofitCallback<RCRespone.DoctorInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.DoctorInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.DoctorInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_Doctor.class);
                 for (P_Doctor edu : itemRes.DATA) {
                     edu.init(null);
@@ -623,7 +699,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.NurseInfoRes> call = iClouder.FindNurseByOffice(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.NurseInfoRes itemRes, Realm realm) {
                 // Helper.onSuccess(callback, itemRes.DATA);
                 doFalseAllRealm(realm, P_Nurse.class);
                 for (P_Nurse edu : itemRes.DATA) {
@@ -641,14 +717,35 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.NurseGroupInfoRes> call = iClouder.FindUserGroupByOfficeId(request.officeID, request.currentDate);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseGroupInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseGroupInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.NurseGroupInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_UserGroup.class);
                 doFalseAllRealm(realm, P_GroupMembers.class);
                 for (P_UserGroup group : itemRes.DATA) {
                     group.init(null, request.currentDate);
                     P_UserGroup userGroup = realm.copyToRealmOrUpdate(group, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    //排序
                     if (group.getGroupMembersList() != null) {
+                        group.getGroupMembersList().sort((o1, o2) -> {
+                            if (o1.isGroupLeader() && o2.isGroupLeader()) {
+                                if (o1.getOrderIndex() > o2.getOrderIndex()) {
+                                    return 1;
+                                } else
+                                    return -1;
+                            } else {
+                                if (!o1.isGroupLeader() && !o2.isGroupLeader()) {
+                                    if (o1.getOrderIndex() > o2.getOrderIndex()) {
+                                        return 1;
+                                    } else
+                                        return -1;
+                                }
+                                if (o2.isGroupLeader())
+                                    return 1;
+                                else
+                                    return -1;
+                            }
+                        });
                         for (P_GroupMembers members : group.getGroupMembersList()) {
+                            members.init(null);
                             P_GroupMembers members1 = realm.copyToRealmOrUpdate(members, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
                             if (members1 != null)
                                 userGroup.getMembers().add(members1);
@@ -667,7 +764,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.NurseBedGroupInfoRes> call = iClouder.FindGroupBedRelationByOfficeID(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseBedGroupInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.NurseBedGroupInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.NurseBedGroupInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_GroupBedRelation.class);
                 for (P_GroupBedRelation group : itemRes.DATA) {
                     group.init(null);
@@ -684,7 +781,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.BedFileByUserInfoRes> call = iClouder.FindBedFileByUserBedOffice(officeID, date);
         call.enqueue(new RCRetrofitCallback<RCRespone.BedFileByUserInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.BedFileByUserInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.BedFileByUserInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_NurseDocRelationBed.class);
                 for (P_NurseDocRelationBed ebd : itemRes.DATA) {
                     ebd.init(null);
@@ -701,7 +798,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.DutyDoctorInfoRes> call = iClouder.FindAllDutyDoctor(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.DutyDoctorInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.DutyDoctorInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.DutyDoctorInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_DoctorDuty.class);
                 for (P_DoctorDuty doctorDuty : itemRes.DATA) {
                     doctorDuty.init(null);
@@ -716,8 +813,14 @@ public class HttpRestCloudService extends AbsService {
     synchronized static public Call<RCRespone.BedExchangeInfoRes> findTransBedRecordByToDay(RCRequest request, Callback<List<P_BedExchange>> callback) {
         Call<RCRespone.BedExchangeInfoRes> call = iClouder.FindTransBedRecordByToDay(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.BedExchangeInfoRes>(callback) {
+
             @Override
-            public void afterSuccess(RCRespone.BedExchangeInfoRes itemRes, Realm realm) {
+            protected boolean afterSuccess(RCRespone.BedExchangeInfoRes result) {
+                return false;
+            }
+
+            @Override
+            public void afterSuccessInTransaction(RCRespone.BedExchangeInfoRes itemRes, Realm realm) {
                 // Helper.onSuccess(callback, itemRes.DATA);
                 if (realm == null) {
                     Plat.getRealm().beginTransaction();
@@ -743,8 +846,14 @@ public class HttpRestCloudService extends AbsService {
     synchronized static public Call<RCRespone.NoteInfoRes> findMemorandumByTime(RCRequest.NoteRequest request, Callback<List<P_Note>> callback) {
         Call<RCRespone.NoteInfoRes> call = iClouder.FindMemorandumByTime(request.officeID, request.time);
         call.enqueue(new RCRetrofitCallback<RCRespone.NoteInfoRes>(callback) {
+
             @Override
-            public void afterSuccess(RCRespone.NoteInfoRes itemRes, Realm realm) {
+            protected boolean afterSuccess(RCRespone.NoteInfoRes result) {
+                return false;
+            }
+
+            @Override
+            public void afterSuccessInTransaction(RCRespone.NoteInfoRes itemRes, Realm realm) {
                 if (realm == null) {
                     Plat.getRealm().beginTransaction();
                     doFalseAllRealm(Plat.getRealm(), P_Note.class);
@@ -771,7 +880,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.ScheduleTypeInfoRes> call = iClouder.FindAllScheTypeByOfficeIDAllHaving(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.ScheduleTypeInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.ScheduleTypeInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.ScheduleTypeInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_ScheduleType.class);
                 for (P_ScheduleType scheduleType : itemRes.DATA) {
                     scheduleType.init(null);
@@ -786,7 +895,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.ResponsibilityGroupInfoRes> call = iClouder.FindResponsibilityGroupByOfficeId(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.ResponsibilityGroupInfoRes>(callback) {
             @Override
-            public void afterSuccess(RCRespone.ResponsibilityGroupInfoRes itemRes, Realm realm) {
+            public void afterSuccessInTransaction(RCRespone.ResponsibilityGroupInfoRes itemRes, Realm realm) {
                 doFalseAllRealm(realm, P_ResponsibilityGroup.class);
                 doFalseAllRealm(realm, P_ResponsibilityBedRelation.class);
                 for (P_ResponsibilityGroup group : itemRes.DATA) {
@@ -810,7 +919,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.BindInternetThingsPatient> call = iClouder.getBindInternetThingsPatient(rcRequest.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.BindInternetThingsPatient>(callback) {
             @Override
-            protected void afterSuccess(RCRespone.BindInternetThingsPatient result, Realm realm) {
+            protected void afterSuccessInTransaction(RCRespone.BindInternetThingsPatient result, Realm realm) {
                 doFalseAllRealm(realm, P_BindPatient.class);
                 realm.copyToRealmOrUpdate(result.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
             }
@@ -824,27 +933,73 @@ public class HttpRestCloudService extends AbsService {
     synchronized public static Call<RCRespone.NurseItemExeRecordInfoRes> getNurseItemExeRecordListByOfficeID(RCRequest request, Callback<List<P_RemindData>> callback) {
         Call<RCRespone.NurseItemExeRecordInfoRes> call = iClouder.GetNurseItemExeRecordListByOfficeID(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.NurseItemExeRecordInfoRes>(callback) {
-            @Override
-            public void afterSuccess(RCRespone.NurseItemExeRecordInfoRes itemRes, Realm realm) {
-                // Helper.onSuccess(callback, itemRes.DATA);
-                if (realm == null) {
-                    if (callback != null)
-                        callback.onSuccess(itemRes.DATA);
-                    Plat.getRealm().beginTransaction();
-                    doFalseAllRealm(Plat.getRealm(), P_RemindData.class);
-                    for (P_RemindData itemExeRecord : itemRes.DATA) {
-                        itemExeRecord.init(null);
-                    }
-                    Plat.getRealm().copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                    Plat.getRealm().commitTransaction();
-                } else {
-                    doFalseAllRealm(realm, P_RemindData.class);
-                    for (P_RemindData itemExeRecord : itemRes.DATA) {
-                        itemExeRecord.init(null);
-                    }
-                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                }
+            boolean isCall;
 
+            @Override
+            public boolean afterSuccess(RCRespone.NurseItemExeRecordInfoRes itemRes) {
+                if (callback != null) {
+                    itemRes.DATA.stream().forEach(ac -> {
+                        ac.init(null);
+                    });
+                    callback.onSuccess(itemRes.DATA.stream().
+                            filter(P_RemindData::isNew).collect(Collectors.toList()));
+                }
+                isCall = true;
+                return !isCall;
+            }
+
+            @Override
+            protected void afterSuccessInTransaction(RCRespone.NurseItemExeRecordInfoRes itemRes, Realm realm) {
+                if (!isCall && callback != null)
+                    callback.onSuccess(itemRes.DATA);
+//                doFalseAllRealm(realm, P_RemindData.class);
+                for (P_RemindData itemExeRecord : itemRes.DATA) {
+                    itemExeRecord.init(null);
+                    if (itemExeRecord.getTimeRecord() != null) {
+                        Calendar calendar = Calendar.getInstance();
+                        calendar.setTime(itemExeRecord.getTimeRecord());
+                        calendar.set(Calendar.SECOND, 0);
+                        itemExeRecord.setTimeRecord(calendar.getTime());
+                    }
+//                    if (itemExeRecord.getTimeRecord() == null
+//                            || itemExeRecord.getTimeRecord().getTime() < TimeUtils.getNowTime()) {
+//                        itemExeRecord.setNew(false);
+//                    } else
+//                        itemExeRecord.setNew(true);
+                }
+                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+            }
+        });
+        return call;
+    }
+
+    synchronized public static Call<RCRespone.FindGenericDictionaryRes> FindGenericDictionaryByType(String classtype) {
+        Call<RCRespone.FindGenericDictionaryRes> call = iClouder.FindGenericDictionaryByType(classtype);
+        call.enqueue(new RCRetrofitCallback<RCRespone.FindGenericDictionaryRes>(null) {
+            @Override
+            protected void afterSuccessInTransaction(RCRespone.FindGenericDictionaryRes itemRes, Realm realm) {
+                allRealmPojos.add(P_NursePosAndLevel.class);
+                RealmResults<P_NursePosAndLevel> realmResults = realm.where(P_NursePosAndLevel.class).equalTo("ClassType", classtype).findAll();
+                realmResults.setBoolean("isNew", false);
+                for (P_NursePosAndLevel nursePosAndLevel : itemRes.DATA) {
+                    nursePosAndLevel.init(null);
+                }
+                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+            }
+        });
+        return call;
+    }
+
+    synchronized public static Call<RCRespone.GetAllSignsNameAsToColumnsRes> GetAllSignsNameAsToColumns() {
+        Call<RCRespone.GetAllSignsNameAsToColumnsRes> call = iClouder.GetAllSignsNameAsToColumns(Plat.OFFICEID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.GetAllSignsNameAsToColumnsRes>(null) {
+            @Override
+            protected void afterSuccessInTransaction(RCRespone.GetAllSignsNameAsToColumnsRes itemRes, Realm realm) {
+                doFalseAllRealm(realm, P_PatientItemRecord.class);
+                for (P_PatientItemRecord nursePosAndLevel : itemRes.DATA) {
+                    nursePosAndLevel.init(null);
+                }
+                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
             }
         });
         return call;
@@ -864,7 +1019,7 @@ public class HttpRestCloudService extends AbsService {
         public static void refresh() {
             boolean startProfile;
             if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE) {
-                startProfile = RCRetrofitCallback.startProfile(new short[22], new VoidCallback() {
+                startProfile = RCRetrofitCallback.startProfile(new short[24], new VoidCallback() {
                     @Override
                     public void onSuccess() {
                         if (LogLevel.LOG2)
@@ -881,7 +1036,7 @@ public class HttpRestCloudService extends AbsService {
                     }
                 });
             } else {
-                startProfile = RCRetrofitCallback.startProfile(new short[22], null);
+                startProfile = RCRetrofitCallback.startProfile(new short[24], null);
             }
             HTTP_REQUEST_TIMES++;
             if (LogLevel.LOG2)
@@ -898,6 +1053,8 @@ public class HttpRestCloudService extends AbsService {
                 HttpRestCloudService.findNurseItem(request, null);
                 HttpRestCloudService.findNurseRecordByOfficeID(request, null);
                 HttpRestCloudService.findDoctorAll(null);
+                HttpRestCloudService.FindGenericDictionaryByType("护士职称");
+                HttpRestCloudService.FindGenericDictionaryByType("护士层级");
                 HttpRestCloudService.findNurseByOffice(request, null);
                 HttpRestCloudService.findUserGroupByOfficeId(new RCRequest.NurseGroupRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
                         null);
@@ -921,10 +1078,10 @@ public class HttpRestCloudService extends AbsService {
                 HttpRestCloudService.getNurseItemExeRecordListByOfficeID(request, null);
                 HttpRestCloudService.getAllBindInternetThingsPatient(request, null);
                 while (true) {
-                    if (RestfulService.Init_Request_Url.size() > 23) {
+                    if (RestfulService.Init_Request_Url.size() > 25) {
                         ToastUtils.showShort(new String("刷新出现错误呀 " + RestfulService.Init_Request_Url.size()));
                     }
-                    if (RestfulService.Init_Request_Url.size() >= 23) {
+                    if (RestfulService.Init_Request_Url.size() >= 25) {
 //                        ToastUtils.showShort(new String("刷新==22"));
                         RestfulService.Init_Request_Url.put("isALL", true);
                         break;

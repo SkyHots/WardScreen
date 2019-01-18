@@ -14,6 +14,7 @@ import java.util.List;
  * des:
  */
 public class BedPatientListItem {
+    public boolean isEmptyBed;
     public int UUID;
     public String bgColor;
     public String bedNo;
@@ -24,9 +25,11 @@ public class BedPatientListItem {
     public String inHosID;
     public String desc;
     public String costDes;
+    public P_PatientCost cost;
     public String docName;
     public String docTime;
-    public String patientStatus;//病危 病重
+    public String patientStatus;//危 重
+//    public String PatientCondition;//病危 病重
 
 
     public void setEventList(List<P_PatientEvent> eventList) {
@@ -41,16 +44,18 @@ public class BedPatientListItem {
         this.bedNo = patient.getBedNO();
         this.patName = patient.getPatientName();
         this.level = patient.getNurseLevel();
-        this.age = String.valueOf(TimeUtils.getAge(patient.getBirthday()));
+        this.age = patient.getAge();
         this.sex = patient.getGender();
         this.inHosID = patient.getInHosID();
         this.desc = patient.getDiagnosis();
         this.docName = patient.getDoctor();
         this.docTime = TimeUtils.format(patient.getInHosDate(), TimeUtils.SDF_DATE);
+//        this.PatientCondition = patient.getPatientCondition();
 
     }
 
     public void cloneFromPatient(P_PatientCost cost) {
+        this.cost = cost;
         this.costDes = cost.getMedicalInsuranceType();
     }
 }

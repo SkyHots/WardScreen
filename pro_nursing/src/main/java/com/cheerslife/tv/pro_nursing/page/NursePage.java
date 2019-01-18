@@ -152,9 +152,12 @@ public class NursePage extends HeadPage {
         nurseItemViewModel.changeBed.observe(this, bedList -> {
             mBed.clear();
             for (ExchangeBed bed : bedList) {
-                bed.bedExchange = Plat.getRealm().copyFromRealm(bed.bedExchange);
-                bed.oldBed = Plat.getRealm().copyFromRealm(bed.oldBed);
-                bed.newBed = Plat.getRealm().copyFromRealm(bed.newBed);
+                if (bed.bedExchange != null)
+                    bed.bedExchange = Plat.getRealm().copyFromRealm(bed.bedExchange);
+                if (bed.oldBed != null)
+                    bed.oldBed = Plat.getRealm().copyFromRealm(bed.oldBed);
+                if (bed.newBed != null)
+                    bed.newBed = Plat.getRealm().copyFromRealm(bed.newBed);
             }
             mBed.addAll(bedList);
             updateChangeBed();
@@ -211,8 +214,8 @@ public class NursePage extends HeadPage {
                     LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) img.getLayoutParams();
                     RequestOptions options = RequestOptions.bitmapTransform(roundedCorners).override(DisplayUtils.dip2px(getActivity(), params.width),
                             DisplayUtils.dip2px(getActivity(), params.height));
-                    options.error(R.mipmap.lib_com_mandoctor_default);
-                    Glide.with(getActivity()).load("").apply(options).into(img);
+                    options.error(R.mipmap.lib_com_man_default);
+                    Glide.with(getActivity()).load(mDutyDoc.get(position).getWorkPhoto()).apply(options).into(img);
                     return layout;
                 }
             };
@@ -924,7 +927,7 @@ public class NursePage extends HeadPage {
                 textView1.setText(patient.getBedNO());
                 if (!"消息提醒".equals(itemContent.p_nurseItem.getItemType()))
                     textView1.setOnClickListener(textview -> {
-                        if (!ButtonUtils.isButtonLock())
+                        if (!ButtonUtils.isButtonLock() && patient.getUUID() != 0)
                             MainPopueWindow.show(getContext(), textview, patient.getUUID(), itemContent, nurseItemViewModel);
                     });
                 grdview.addView(textView1);

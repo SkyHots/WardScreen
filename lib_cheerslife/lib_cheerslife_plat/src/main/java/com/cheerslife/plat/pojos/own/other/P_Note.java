@@ -29,7 +29,11 @@ public class P_Note implements RealmModel, Initialization, IJsonPojo, Serializab
     @Override
     public void init(Context cx, Object... params) {
 
+        if (IsDeleted)
+            isNew = false;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 
     @JsonProperty
     private String MemoID;

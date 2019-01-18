@@ -12,6 +12,7 @@ import com.google.common.collect.Sets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 
 import io.realm.Realm;
 
@@ -22,7 +23,7 @@ import io.realm.Realm;
  */
 public class Group {
     public P_UserGroup userGroup;
-    public Set<P_Nurse> nurses;
+    public TreeSet<P_Nurse> nurses;
     public LinkedHashMap<String, P_Patient> beds;
 
     public Set<P_Nurse> getNurses() {
@@ -43,12 +44,12 @@ public class Group {
     }
 
     public String getLevelColor(String bed) {
-        if (beds == null || !beds.containsValue(bed))
+        if (beds == null || !beds.containsKey(bed) || beds.get(bed) == null)
             return null;
         P_Patient patient = beds.get(bed);
         P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", patient.getNurseLevel())
-                .equalTo("isNew",true).findFirst();
-        return colorConfig.getFirstColor();
+                .equalTo("isNew", true).findFirst();
+        return colorConfig == null ? null : colorConfig.getFirstColor();
     }
 }
 

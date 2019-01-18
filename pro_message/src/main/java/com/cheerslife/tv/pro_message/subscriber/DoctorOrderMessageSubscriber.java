@@ -3,6 +3,7 @@ package com.cheerslife.tv.pro_message.subscriber;
 import android.util.Log;
 
 import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
@@ -43,7 +44,7 @@ public class DoctorOrderMessageSubscriber implements IDelegateSubscriber<List<Do
         P_NurseMessagePojo messagePojo = new P_NurseMessagePojo();
         RealmQuery<P_Patient> realmQuery = Plat.getRealm().where(P_Patient.class)
                 .equalTo("InHosID", pojo.getInhosId())
-                .equalTo("InHosTimes", pojo.getInhosTimes()).equalTo("isNew",true);
+                .equalTo("InHosTimes", pojo.getInhosTimes()).equalTo("isNew", true);
         P_Patient patient = realmQuery.findFirst();
         if (patient == null) {
             Log.d(TAG, "dispatch: do not have this patient " + pojo.getInhosId());
@@ -53,7 +54,11 @@ public class DoctorOrderMessageSubscriber implements IDelegateSubscriber<List<Do
         messagePojo.setBedNo(patient.getBedNO());
         messagePojo.setTime(System.currentTimeMillis());
         messagePojo.setType(DOCTOR_ORDER.type());
-        Plat.getRealm().executeTransaction(realm -> realm.insert(messagePojo));
+        Plat.getRealm().executeTransactionAsync(realm -> realm.insert(messagePojo), () -> {
+            LogFile.saveLog(" 更新数据源 成功 ");
+        }, error -> {
+            LogFile.saveLog(" 更新数据源 失败 "+error);
+        });
     }
 
     @Override

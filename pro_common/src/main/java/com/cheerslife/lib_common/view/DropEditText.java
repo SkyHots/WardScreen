@@ -79,7 +79,7 @@ public class DropEditText extends android.support.v7.widget.AppCompatEditText im
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
         if (changed) {
-            mPopupWindow = new PopupWindow(mPopListView, 300, 400);
+            mPopupWindow = new PopupWindow(mPopListView, 400, 450);
             mPopupWindow.setBackgroundDrawable(new ColorDrawable(Color.WHITE)); // 设置popWindow背景颜色
             mPopupWindow.setFocusable(true); // 让popWindow获取焦点
             mPopupWindow.setOnDismissListener(this);

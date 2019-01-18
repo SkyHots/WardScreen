@@ -19,8 +19,9 @@ import io.realm.annotations.RealmClass;
  * Author:rent
  * date:2018/11/26
  * des:
- */@RealmClass
-public class P_Doctor implements RealmModel, Initialization,IJsonPojo, Serializable {
+ */
+@RealmClass
+public class P_Doctor implements RealmModel, Initialization, IJsonPojo, Serializable {
     @PrimaryKey
     private int UUID;
     boolean isNew = true;
@@ -28,6 +29,8 @@ public class P_Doctor implements RealmModel, Initialization,IJsonPojo, Serializa
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(DoctorID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty
@@ -42,7 +45,7 @@ public class P_Doctor implements RealmModel, Initialization,IJsonPojo, Serializa
     }
 
     public String getName() {
-        return Name;
+        return Name != null ? Name : "";
     }
 
     @JsonProperty
@@ -128,7 +131,7 @@ public class P_Doctor implements RealmModel, Initialization,IJsonPojo, Serializa
     }
 
     public String getWorkPhoto() {
-        return WorkPhoto != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
+        return WorkPhoto != null ? (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
                 + WorkPhoto) : " ";
     }
 

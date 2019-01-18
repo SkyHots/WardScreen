@@ -50,7 +50,7 @@ public class P_BindPatient extends RealmObject {
     }
 
     public String getBedNo() {
-        return BedNo;
+        return BedNo != null ? BedNo : "";
     }
 
     public void setBedNo(String BedNo) {

@@ -5,8 +5,9 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTemp;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
@@ -28,6 +29,7 @@ public class C_Patient {
     public P_Bed p_bed;
     public List<PlanPatientItem> items = Lists.newLinkedList();
     public List<PlanPatietTempItem> itemTemp = Lists.newLinkedList();
+    public String patientStatus;//病危、病重
 
     public static class PlanPatientItem {
         public P_NurseItemRecord itemRecord;
@@ -63,16 +65,19 @@ public class C_Patient {
 
     public static class PlanPatietTempItem {
         public P_NurseTempItemCondition tempItemCondition;
-        public P_NurseTempItemSub tempItemSub;
+        public P_NurseTempItem tempItem;
         public P_NurseItem nurseItem;
+        public List<P_RemindData> itemExeRecord = Lists.newLinkedList();
 
         public void copy(Realm realm) {
             if (tempItemCondition != null)
                 tempItemCondition = realm.copyFromRealm(tempItemCondition);
-            if (tempItemSub != null)
-                tempItemSub = realm.copyFromRealm(tempItemSub);
+            if (tempItem != null)
+                tempItem = realm.copyFromRealm(tempItem);
             if (nurseItem != null)
                 nurseItem = realm.copyFromRealm(nurseItem);
+            if (itemExeRecord != null)
+                itemExeRecord = realm.copyFromRealm(itemExeRecord);
         }
     }
 

@@ -5,5 +5,4 @@
         android:topLeftRadius="@dimen/dimen_10_px"
         android:topRightRadius="@dimen/dimen_10_px" />
     <solid android:color="@color/things_e5_grey" />
-    <size android:height="@dimen/dimen_46_px" />
 </shape>

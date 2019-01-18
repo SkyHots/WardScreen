@@ -4,6 +4,7 @@ package com.cheerslife.lib_common.io.clouds.callbacks;
 import android.os.Handler;
 import android.os.Looper;
 import android.support.annotation.NonNull;
+import android.util.Log;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.Callback;
@@ -11,6 +12,7 @@ import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.exceptions.ExceptionHelper;
 import com.cheerslife.plat.service.RestfulService;
@@ -53,9 +55,13 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     /**
      * RC码正确时的处理 增加数据库支持
      */
-    protected void afterSuccess(T result, Realm realm) {
+    protected boolean afterSuccess(T result) {
         if (callback != null)
             callback.onSuccess(null);
+        return true;
+    }
+
+    protected void afterSuccessInTransaction(T result, Realm realm) {
     }
 
     public static boolean startProfile(short[] num, VoidCallback callback) {
@@ -134,7 +140,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                         //boolean inTran = ;
                         if (!mRealm.isInTransaction())
                             mRealm.beginTransaction();
-                        afterSuccess(response.body(), mRealm);
+                        afterSuccessInTransaction(response.body(), mRealm);
                     });
                 } else
                     Helper.onFailure(callback, ExceptionHelper.newRCException(response.code()));
@@ -151,11 +157,21 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             } else {
                 if (response.body() != null && response.body().CODE == 200) {
                     if (Plat.IsContextInit) {
-                        Plat.getRealm().beginTransaction();
-                        afterSuccess(response.body(), Plat.getRealm());
-                        Plat.getRealm().commitTransaction();
+                        if (!afterSuccess(response.body())){
+                            Log.i("20190116147","executeTransactionAsync");
+                            Plat.getRealm().executeTransactionAsync(realm -> {
+                                afterSuccessInTransaction(response.body(), realm);
+                            }, () -> {
+                                Log.i("20190116147","succe");
+//                                LogFile.saveLog("保存数据源 成功");
+                                LogFile.saveLog("保存数据源成功 " +request.toString());
+                            }, error -> {
+                                Log.i("20190116147","fail");
+                                LogFile.saveLog("保存数据源失败 " + (error != null ? error.getMessage() : ""));
+                            });
+                        }
                     } else
-                        afterSuccess(response.body(), null);
+                        afterSuccess(response.body());
 
                 } else
                     Helper.onFailure(callback, ExceptionHelper.newRCException(response.code()));
@@ -166,6 +182,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
 
     @Override
     public void onFailure(Call<T> call, Throwable t) {
+        LogFile.saveLog("请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString());
         boolean isMonitor = isMonitoring(call.request());
         if (isMonitor) {
             endTrsaction();
@@ -217,22 +234,20 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             }
             init_num.set(++num);
             if (Objects.equals(init_num.get(), INIT_NUM.get())) {
-                mRealm.commitTransaction();
+                try {
+                    mRealm.commitTransaction();
+                    LogFile.saveLog("endTrsaction保存数据源成功 " );
+                } catch (Throwable e) {
+                    LogFile.saveLog("每次刷新保存数据源异常 " + (e != null ? e.getMessage() : ""));
+                    if (mRealm.isInTransaction()) {
+                        mRealm.cancelTransaction();
+                    } else {
+                        LogFile.saveLog("Could not cancel transaction, not currently in a transaction.");
+                    }
+                }
                 init_num.remove();
                 INIT_NUM.remove();
                 EventUtils.postEvent(new Event.HttpRefreshEvent());
-                mRealm.executeTransaction(new Realm.Transaction() {
-                    @Override
-                    public void execute(Realm realm) {
-                        for (Class clazz : HttpRestCloudService.allRealmPojos) {
-                            RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
-                            realmResults.deleteAllFromRealm();
-                        }
-                        Plat.handler.post(() -> {
-//                            ToastUtils.showShort(new String("最新数据刷新"));
-                        });
-                    }
-                });
             }
 
         });

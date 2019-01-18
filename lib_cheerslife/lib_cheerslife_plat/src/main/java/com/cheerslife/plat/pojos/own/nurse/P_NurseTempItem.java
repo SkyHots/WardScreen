@@ -28,17 +28,20 @@ public class P_NurseTempItem implements RealmModel,Initialization, IJsonPojo, Se
     @PrimaryKey
     private int UUID;
     boolean isNew = true;
+
+    public boolean isNew() {
+        return isNew;
+    }
+
     long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(FrequencyID).hashCode();
-        if (ConditionRule != null) {
-            for (P_NurseTempItemSub sub : ConditionRule) {
-                sub.init(null);
-            }
-        }
+        if (IsDeleted)
+            isNew = false;
     }
-
+    @JsonProperty
+    private boolean IsDeleted;//
     @JsonProperty
     private String FrequencyID;//体温周期编号
     @JsonProperty
@@ -68,20 +71,12 @@ public class P_NurseTempItem implements RealmModel,Initialization, IJsonPojo, Se
     @JsonProperty
     private Date ExecTime;//执行时间
 
-    @JsonProperty
-    @Ignore
-    private List<P_NurseTempItemSub> ConditionRule;
-
-    public List<P_NurseTempItemSub> getConditionRule() {
-        return ConditionRule;
-    }
-
-    private RealmList<P_NurseTempItemSub> nurseTempItemSubs;
-
-    public RealmList<P_NurseTempItemSub> getNurseTempItemSubs() {
-        return nurseTempItemSubs;
-    }
-
+//    @JsonProperty
+//    private P_NurseTempItemSub ConditionRule;
+//
+//    public P_NurseTempItemSub getConditionRule() {
+//        return ConditionRule;
+//    }
 
     public String getFrequencyID() {
         return FrequencyID;

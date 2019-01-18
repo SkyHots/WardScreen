@@ -62,7 +62,7 @@ public class InternetThingsPage extends HeadPage {
     }
 
     private void initPatientList() {
-        patientList.setLayoutManager(new StaggeredGridLayoutManager(4, StaggeredGridLayoutManager.VERTICAL));
+        patientList.setLayoutManager(new StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL));
 //        patientList.setAdapter(new PatientAdapter());
     }
 

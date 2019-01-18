@@ -89,7 +89,7 @@ public class P_IOTMessagePojo extends RealmObject {
 
         public void insert() {
             P_IOTMessagePojo pojo = new P_IOTMessagePojo(this);
-            Plat.getRealm().executeTransaction(realm -> realm.insert(pojo));
+            Plat.getRealm().executeTransactionAsync(realm -> realm.insert(pojo));
         }
     }
 }

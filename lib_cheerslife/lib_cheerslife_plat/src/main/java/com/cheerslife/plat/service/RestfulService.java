@@ -90,12 +90,15 @@ public class RestfulService extends AbsService {
         defaultHost = host;
         getAdapter(host);
     }
+    public void setHost(String host) {
+        getAdapter(host);
+    }
 
     public <T> T createApi(Class<T> clazz) {
         return createApi(defaultHost, clazz);
     }
 
-    public <T> T createApi(String host, Class<T> clazz) {
+    private  <T> T createApi(String host, Class<T> clazz) {
         Retrofit adapter = getAdapter(host);
         return adapter.create(clazz);
     }

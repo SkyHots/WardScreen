@@ -1,5 +1,6 @@
 package com.cheerslife.ui.view;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
@@ -11,12 +12,15 @@ import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.ViewTreeObserver;
+import android.widget.TextView;
 
 import com.cheerslife.RootPlat;
 import com.cheerslife.ui.R;
 
 
-public class FontIconView extends AppCompatTextView {
+@SuppressLint("AppCompatCustomView")
+public class FontIconView extends TextView {
 
     private String icon;
     private int iconColor;
@@ -40,12 +44,17 @@ public class FontIconView extends AppCompatTextView {
         initStyle(attrs);
         setGravity(Gravity.CENTER);
 //        getViewTreeObserver().addOnGlobalLayoutListener(() -> setTextSize(Math.min(getWidth(), getHeight())));
-        getViewTreeObserver().addOnPreDrawListener(() -> {
-            setTextSize(Math.min(getWidth(), getHeight()) / 2   );
-            return true;
-        });
+        getViewTreeObserver().addOnPreDrawListener(onPreDrawListener);
 
     }
+    private ViewTreeObserver.OnPreDrawListener onPreDrawListener=new ViewTreeObserver.OnPreDrawListener() {
+        @Override
+        public boolean onPreDraw() {
+            getViewTreeObserver().removeOnPreDrawListener(this);
+            setTextSize(Math.min(getWidth(), getHeight()) / 2   );
+            return true;
+        }
+    };
 
     private void initStyle(AttributeSet attrs) {
         TypedArray array = getContext().obtainStyledAttributes(attrs, R.styleable.FontIconView);

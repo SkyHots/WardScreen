@@ -45,6 +45,8 @@ public class P_UserGroup implements RealmModel, Initialization, IJsonPojo, Seria
                 members.init(null);
             }
         }
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty

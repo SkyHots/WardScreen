@@ -20,7 +20,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.lib_common.utils.P_BedSort;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_patient.PatientPageKey;
 import com.cheerslife.tv.pro_patient.R;
 import com.cheerslife.tv.pro_patient.R2;
@@ -33,6 +37,7 @@ import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
+import java.util.Comparator;
 import java.util.List;
 
 import butterknife.BindView;
@@ -66,6 +71,13 @@ public class PatientHomePage extends HeadPage {
         PatientViewModel viewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
         viewModel.getPatients().observe(this, patientInfos -> {
             mPatients = patientInfos;
+            mPatients.sort((o1, o2) -> {
+                P_Bed bed1=Plat.getRealm().where(P_Bed.class).equalTo("BedNo",o1.bedNo)
+                        .equalTo("OfficeID",Plat.OFFICEID).equalTo("isNew",true).findFirst();
+                P_Bed bed2=Plat.getRealm().where(P_Bed.class).equalTo("BedNo",o2.bedNo)
+                        .equalTo("OfficeID",Plat.OFFICEID).equalTo("isNew",true).findFirst();
+                return P_BedSort.sort2Bed(bed1,bed2);
+            });
             int count = home_recycle_filter.getChildCount();
             for (int in = 0; in < count; in++) {
                 View view1 = home_recycle_filter.getChildAt(in);
@@ -115,7 +127,7 @@ public class PatientHomePage extends HeadPage {
     class RecycleItemAdapter extends RecyclerView.Adapter {
         class ViewHolder extends RecyclerView.ViewHolder {
             TextView patientitem_num, patientitem_name, patientitem_age, patientitem_desc,
-                    patientitem_iot, patientitem_type, patientitem_doc,patientitem_statue;
+                    patientitem_iot, patientitem_type, patientitem_doc, patientitem_statue, patientitem_arrearage;
             GridLayout patientitem_gridcontent;
 
             ViewHolder(@NonNull View itemView) {
@@ -126,11 +138,12 @@ public class PatientHomePage extends HeadPage {
                 patientitem_gridcontent = itemView.findViewById(R.id.patientitem_gridcontent);
                 patientitem_iot = itemView.findViewById(R.id.patientitem_iot);
                 patientitem_type = itemView.findViewById(R.id.patientitem_type);
+                patientitem_arrearage = itemView.findViewById(R.id.patientitem_arrearage);
 
 
                 patientitem_age = itemView.findViewById(R.id.patientitem_age);
                 patientitem_doc = itemView.findViewById(R.id.patientitem_doc);
-                patientitem_statue=itemView.findViewById(R.id.patientitem_statue);
+                patientitem_statue = itemView.findViewById(R.id.patientitem_statue);
             }
         }
 
@@ -149,12 +162,26 @@ public class PatientHomePage extends HeadPage {
                 holder.patientitem_num.setTextSize(11);
             }
             holder.patientitem_num.setText(info.bedNo);
+            GradientDrawable gradientDrawable = new GradientDrawable();
+            gradientDrawable.setCornerRadii(new float[]{DisplayUtils.dip2px(getContext(), 3),
+                    DisplayUtils.dip2px(getContext(), 3), 0, 0, 0, 0, 0, 0});
             if (StringUtils.isNotBlank(info.bgColor)) {
-                GradientDrawable gradientDrawable = new GradientDrawable();
-                gradientDrawable.setCornerRadii(new float[]{DisplayUtils.dip2px(getContext(), 3),
-                        DisplayUtils.dip2px(getContext(), 3), 0, 0, 0, 0, 0, 0});
                 gradientDrawable.setColor(Color.parseColor(info.bgColor));
-                holder.patientitem_num.setBackground(gradientDrawable);
+            } else {
+                gradientDrawable.setColor(PatientHomePage.this.getResources().getColor(R.color.libui_102, null));
+            }
+            holder.patientitem_num.setBackground(gradientDrawable);
+            if (info.isEmptyBed){//如果是空床返回
+                holder.patientitem_name.setText("");
+                holder.patientitem_desc.setText("");
+                holder.patientitem_gridcontent.removeAllViews();
+                holder.patientitem_iot.setText("");
+                holder.patientitem_arrearage.setVisibility(View.GONE);
+                holder.patientitem_type.setText("");
+                holder.patientitem_age.setText("");
+                holder.patientitem_doc.setText("");
+                holder.patientitem_statue.setText("");
+                return;
             }
 
             holder.patientitem_name.setText(info.patName);
@@ -179,10 +206,15 @@ public class PatientHomePage extends HeadPage {
                 }
             }
             holder.patientitem_iot.setText("");
-            holder.patientitem_type.setText(info.costDes);
-
+            holder.patientitem_type.setText(info.costDes != null ? info.costDes : " ");
+            //判断是否是欠费
+            if (info.cost != null && info.cost.getBalanceAmount() < 0) {
+                holder.patientitem_arrearage.setVisibility(View.VISIBLE);
+            } else {
+                holder.patientitem_arrearage.setVisibility(View.GONE);
+            }
             StringBuilder buidler = new StringBuilder();
-            buidler.append(String.valueOf(info.age));
+            buidler.append(info.age);
             buidler.append(" ");
             buidler.append(info.sex);
             buidler.append("    ");
@@ -202,11 +234,13 @@ public class PatientHomePage extends HeadPage {
             SpannableString spannableString1 = new SpannableString(builder1.toString());
             spannableString1.setSpan(new RelativeSizeSpan(1.4f), 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             holder.patientitem_doc.setText(spannableString1);
-            if(info.patientStatus.equals("危"))
-                holder.patientitem_statue.setTextColor(getResources().getColor(R.color.pat_patient_plant_statue_wei,null));
-            else if(info.patientStatus.equals("重"))
-                holder.patientitem_statue.setTextColor(getResources().getColor(R.color.pat_patient_plant_statue_zhong,null));
-            holder.patientitem_statue.setText(info.patientStatus);
+            if (info.patientStatus != null) {
+                if (info.patientStatus.equals("危"))
+                    holder.patientitem_statue.setTextColor(getResources().getColor(R.color.pat_patient_plant_statue_wei, null));
+                else if (info.patientStatus.equals("重"))
+                    holder.patientitem_statue.setTextColor(getResources().getColor(R.color.pat_patient_plant_statue_zhong, null));
+                holder.patientitem_statue.setText(info.patientStatus);
+            }
             holder.itemView.setOnClickListener(
                     v -> {
                         Bundle bundle = new Bundle();
@@ -337,7 +371,7 @@ public class PatientHomePage extends HeadPage {
     private List<BedPatientListItem> filterHeavy() {
         List<BedPatientListItem> listItems = Lists.newArrayList();
         for (BedPatientListItem item : mPatients) {
-            if (getResources().getString(R.string.pat_patlevelheavy).equalsIgnoreCase(item.level))
+            if (getResources().getString(R.string.pat_patlevelheavy_singl).equals(item.patientStatus))
                 listItems.add(item);
         }
         return listItems;
@@ -346,7 +380,7 @@ public class PatientHomePage extends HeadPage {
     private List<BedPatientListItem> filterDange() {
         List<BedPatientListItem> listItems = Lists.newArrayList();
         for (BedPatientListItem item : mPatients) {
-            if (getResources().getString(R.string.pat_patleveldang).equalsIgnoreCase(item.level))
+            if (getResources().getString(R.string.pat_patleveldang_singl).equalsIgnoreCase(item.patientStatus))
                 listItems.add(item);
         }
         return listItems;

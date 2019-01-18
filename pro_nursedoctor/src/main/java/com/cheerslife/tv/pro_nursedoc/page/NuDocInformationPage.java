@@ -66,7 +66,13 @@ public class NuDocInformationPage extends BaseFragment {
         initClickListeren();
         updateRightPannel();
         if (bundle.get("showindex") != null) {
-            TextClickListeren(doctor_index3, doctor_index1, doctor_index2, 2);
+            if (bundle.getInt("showindex") == 2)
+                TextClickListeren(doctor_index3, doctor_index1, doctor_index2, 2);
+            else if (bundle.getInt("showindex") == 1)
+                TextClickListeren(doctor_index2, doctor_index1, doctor_index3, 1);
+            else
+                TextClickListeren(doctor_index1, doctor_index2, doctor_index3, 0);
+
         }
     }
 

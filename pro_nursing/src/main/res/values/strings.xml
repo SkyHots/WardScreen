@@ -1,6 +1,6 @@
 <resources>
     <string name="nurse_app_name">pro_nursing</string>
-    <string name="nurse_home_doctoronduty">值班医生</string>
+    <string name="nurse_home_doctoronduty">今日值班信息</string>
     <string name="nurse_home_changebed">换床</string>
     <string name="nurse_home_note">便签</string>
     <string name="nurse_exbed_suc">换床成功</string>

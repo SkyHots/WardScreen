@@ -36,6 +36,7 @@ public class TVApp extends BaseApplication {
     @Override
     public void onCreate() {
         super.onCreate();
+        Plat.INIT_TIME = TimeUtils.getNowTime();
         Log.i(Plat.BuildConfig.INIT_TAG, "TVApp onCreate");
         CrashLogService.getInstance().setOnCrashedListener(crashedListener);
 //        StrictMode();

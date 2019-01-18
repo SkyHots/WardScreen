@@ -4,24 +4,25 @@
     android:layout_height="wrap_content"
     android:background="@drawable/msg_message_item_bg"
     android:orientation="vertical"
-    android:paddingTop="15dp"
-    android:paddingBottom="15dp">
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="25dp"
-        android:layout_marginLeft="15dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="10dp"
         android:orientation="horizontal">
 
         <RelativeLayout
             android:id="@+id/msg_icon_bg"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
             android:layout_gravity="center_vertical">
 
             <com.cheerslife.ui.view.FontIconView
                 android:id="@+id/msg_icon_text"
                 android:layout_width="match_parent"
+                android:padding="2dp"
                 android:layout_height="match_parent"
                 android:layout_centerInParent="true"
                 android:gravity="center"
@@ -32,29 +33,29 @@
         <TextView
             android:id="@+id/msg_title"
             android:layout_width="match_parent"
-            android:layout_height="25dp"
+            android:layout_height="wrap_content"
             android:layout_marginLeft="10dp"
             android:gravity="bottom"
             android:includeFontPadding="false"
             android:textColor="@color/libui_Black"
-            android:textSize="@dimen/dimen_for_sp_18_px" />
+            android:textSize="@dimen/dimen_for_sp_8_px" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/msg_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="45dp"
+        android:layout_marginLeft="37dp"
         android:layout_marginTop="5dp"
-        android:textColor="@color/libui_Black"
-        android:textSize="@dimen/dimen_for_sp_18_px" />
+        android:textColor="@color/libui_text001"
+        android:textSize="@dimen/dimen_for_sp_8_px" />
 
     <TextView
         android:id="@+id/msg_time"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="45dp"
+        android:layout_marginLeft="37dp"
         android:layout_marginTop="5dp"
-        android:textColor="@color/msg_grey"
-        android:textSize="@dimen/dimen_for_sp_14_px" />
+        android:textColor="@color/libui_text001_1"
+        android:textSize="@dimen/dimen_for_sp_10_px" />
 </LinearLayout>

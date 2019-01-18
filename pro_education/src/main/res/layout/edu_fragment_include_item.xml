@@ -62,15 +62,15 @@
         android:layout_weight="1"
         android:gravity="center_vertical">
 
-        <com.cheerslife.lib_common.view.RoundImageView
-            android:id="@+id/edu_recycle_item_dochead"
-            app:libcom_type="circle"
-            android:layout_width="@dimen/dimen_15_px"
-            android:layout_height="@dimen/dimen_15_px"
-            android:layout_marginStart="@dimen/dimen_5_px" />
+        <!--<com.cheerslife.lib_common.view.RoundImageView-->
+            <!--android:id="@+id/edu_recycle_item_dochead"-->
+            <!--app:libcom_type="circle"-->
+            <!--android:layout_width="@dimen/dimen_15_px"-->
+            <!--android:layout_height="@dimen/dimen_15_px"-->
+            <!--android:layout_marginStart="@dimen/dimen_5_px" />-->
 
         <TextView
-            android:id="@+id/edu_recycle_item_docname"
+            android:id="@+id/edu_recycle_item_UpDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/dimen_5_px"

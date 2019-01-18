@@ -1,19 +1,9 @@
 package com.cheerslife.tv.pro_nursedoc.pojos;
 
-import android.content.Context;
-import android.content.res.Resources;
 
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.plat.pojos.own.P_Nurse;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemSub;
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
-import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.utils.StringUtils;
 import com.google.common.collect.Lists;
 

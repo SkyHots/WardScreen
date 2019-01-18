@@ -1,27 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="horizontal"
-    android:layout_width="wrap_content"
+<GridLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/dimen_62_px"
     android:layout_height="wrap_content"
-    android:gravity="center"
-    android:background="@drawable/sch_shape_view_week_radius"
-    android:layout_weight="1">
+    android:columnCount="2"
+    android:layout_gravity="center_vertical"
+    android:minWidth="@dimen/dimen_62_px"
+    android:background="@drawable/sch_shape_view_week_radius" >
     <TextView
+        android:layout_column="0"
+        android:layout_columnWeight="1"
         android:id="@+id/sch_WeekSch_Schedling_Name1"
         android:layout_width="wrap_content"
+        android:layout_gravity="end|center_vertical"
+        android:gravity="center_vertical"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="right"
-        android:layout_marginEnd="@dimen/dimen_3_px"
+        android:layout_marginEnd="@dimen/dimen_2_px"
         android:textColor="@color/libui_102"
         android:textSize="@dimen/dimen_for_sp_10_px" />
     <TextView
+        android:layout_column="1"
+        android:layout_columnWeight="1"
         android:id="@+id/sch_WeekSch_Schedling_Name2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="left"
-        android:layout_marginStart="@dimen/dimen_3_px"
+        android:layout_gravity="start|center_vertical"
+        android:gravity="center_vertical"
+        android:layout_marginStart="@dimen/dimen_2_px"
         android:textColor="@color/libui_102"
         android:textSize="@dimen/dimen_for_sp_10_px" />
-</LinearLayout>
+</GridLayout>

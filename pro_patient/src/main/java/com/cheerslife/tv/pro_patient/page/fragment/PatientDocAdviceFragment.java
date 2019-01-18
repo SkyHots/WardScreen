@@ -38,6 +38,12 @@ public class PatientDocAdviceFragment extends BaseFragment {
     private String InHosID;//
     private int InHosTimes;//
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        PatientViewModel viewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
+        viewModel.getDetaildLiveData(UUID).removeObservers(this);
+    }
 
     @Override
     protected void initWidget() {
@@ -48,39 +54,42 @@ public class PatientDocAdviceFragment extends BaseFragment {
         UUID = bundle.getInt("UUID");
 
         PatientViewModel viewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
-        P_Patient patient = viewModel.getPatient(UUID);
-        InHosID = patient.getInHosID();
-        InHosTimes = patient.getInHosTimes();
-        viewModel.getDocAdvice(InHosID, InHosTimes, "长期医嘱", new Callback<List<P_Advice>>() {
-            @Override
-            public void onSuccess(List<P_Advice> p_advices) {
-                longAdvices.clear();
-                longAdvices.addAll(p_advices);
-                filterList.clear();
-                filterList.addAll(longAdvices);
-                updateListView();
-            }
+        viewModel.getDetaildLiveData(UUID).observe(this, patientDetail -> {
+            P_Patient patient = patientDetail.patient;
+            InHosID = patient.getInHosID();
+            InHosTimes = patient.getInHosTimes();
+            viewModel.getDocAdvice(InHosID, InHosTimes, "长期医嘱", new Callback<List<P_Advice>>() {
+                @Override
+                public void onSuccess(List<P_Advice> p_advices) {
+                    longAdvices.clear();
+                    longAdvices.addAll(p_advices);
+                    filterList.clear();
+                    filterList.addAll(longAdvices);
+                    update(mIndex);
+                }
 
-            @Override
-            public void onFailure(Throwable t) {
+                @Override
+                public void onFailure(Throwable t) {
 
-            }
-        });
+                }
+            });
 
-        viewModel.getDocAdvice(InHosID, InHosTimes, "临时医嘱", new Callback<List<P_Advice>>() {
-            @Override
-            public void onSuccess(List<P_Advice> p_advices) {
-                shortAdvices.clear();
-                shortAdvices.addAll(p_advices);
-                filterList.clear();
-                filterList.addAll(shortAdvices);
-                updateListView();
-            }
+            viewModel.getDocAdvice(InHosID, InHosTimes, "临时医嘱", new Callback<List<P_Advice>>() {
+                @Override
+                public void onSuccess(List<P_Advice> p_advices) {
+                    shortAdvices.clear();
+                    shortAdvices.addAll(p_advices);
+                    filterList.clear();
+                    filterList.addAll(shortAdvices);
+                    update(mIndex);
+                }
 
-            @Override
-            public void onFailure(Throwable t) {
+                @Override
+                public void onFailure(Throwable t) {
 
-            }
+                }
+            });
+
         });
 
         updateClickListeren();
@@ -210,6 +219,39 @@ public class PatientDocAdviceFragment extends BaseFragment {
     TextView docadvice_stop;
     @BindView(R2.id.docadvice_cancel)
     TextView docadvice_cancel;
+    short mIndex = 0;
+
+    private void update(short index) {
+        if (index == 0) {
+            filterList.clear();
+            filterList.addAll(longAdvices);
+        } else if (index == 1) {
+            filterList.clear();
+            filterList.addAll(shortAdvices);
+        } else if (index == 2) {
+            filterList.clear();
+            if (docadvice_long.getTag() != null)
+                filterList.addAll(longAdvices);
+            else
+                filterList.addAll(shortAdvices);
+        } else if (index == 3) {
+            filterList.clear();
+            if (docadvice_long.getTag() != null) {
+                filterList = longAdvices.stream().filter(p_advice -> p_advice.getDoctorAdviceStatus() == 3).collect(Collectors.toList());
+            } else {
+                filterList = shortAdvices.stream().filter(p_advice -> p_advice.getDoctorAdviceStatus() == 3).collect(Collectors.toList());
+            }
+        } else if (index == 4) {
+            filterList.clear();
+            if (docadvice_long.getTag() != null) {
+                filterList = longAdvices.stream().filter(p_advice -> p_advice.getDoctorAdviceStatus() == 4).collect(Collectors.toList());
+            } else {
+                filterList = shortAdvices.stream().filter(p_advice -> p_advice.getDoctorAdviceStatus() == 4).collect(Collectors.toList());
+            }
+        }
+        updateListView();
+    }
+
     private View.OnClickListener clickListener = v -> {
 
         if (v.getId() == R.id.docadvice_long) {
@@ -227,9 +269,8 @@ public class PatientDocAdviceFragment extends BaseFragment {
                     docadvice_stop.setTag(null);
                     docadvice_cancel.setTag(null);
                 }
-                filterList.clear();
-                filterList.addAll(longAdvices);
-                updateListView();
+                mIndex = 0;
+                update(mIndex);
             }
         } else if (v.getId() == R.id.docadvice_short) {
             if (docadvice_short.getTag() == null) {
@@ -246,9 +287,9 @@ public class PatientDocAdviceFragment extends BaseFragment {
                     docadvice_stop.setTag(null);
                     docadvice_cancel.setTag(null);
                 }
-                filterList.clear();
-                filterList.addAll(shortAdvices);
-                updateListView();
+                mIndex = 1;
+                update(mIndex);
+
             }
         } else if (v.getId() == R.id.docadvice_all) {
             if (docadvice_all.getTag() == null) {
@@ -258,12 +299,8 @@ public class PatientDocAdviceFragment extends BaseFragment {
                 docadvice_all.setTag(new Object());
                 docadvice_stop.setTag(null);
                 docadvice_cancel.setTag(null);
-                filterList.clear();
-                if (docadvice_long.getTag() != null)
-                    filterList.addAll(longAdvices);
-                else
-                    filterList.addAll(shortAdvices);
-                updateListView();
+                mIndex = 2;
+                update(mIndex);
             }
 
         } else if (v.getId() == R.id.docadvice_stop) {
@@ -274,13 +311,8 @@ public class PatientDocAdviceFragment extends BaseFragment {
                 docadvice_stop.setTag(new Object());
                 docadvice_all.setTag(null);
                 docadvice_cancel.setTag(null);
-                filterList.clear();
-                if (docadvice_long.getTag() != null) {
-                    filterList = longAdvices.stream().filter(p_advice -> p_advice.getDoctorAdviceStatus() == 3).collect(Collectors.toList());
-                } else {
-                    filterList = shortAdvices.stream().filter(p_advice -> p_advice.getDoctorAdviceStatus() == 3).collect(Collectors.toList());
-                }
-                updateListView();
+                mIndex = 3;
+                update(mIndex);
             }
         } else if (v.getId() == R.id.docadvice_cancel) {
             if (docadvice_cancel.getTag() == null) {
@@ -290,13 +322,8 @@ public class PatientDocAdviceFragment extends BaseFragment {
                 docadvice_cancel.setTag(new Object());
                 docadvice_stop.setTag(null);
                 docadvice_all.setTag(null);
-                filterList.clear();
-                if (docadvice_long.getTag() != null) {
-                    filterList = longAdvices.stream().filter(p_advice -> p_advice.getDoctorAdviceStatus() == 4).collect(Collectors.toList());
-                } else {
-                    filterList = shortAdvices.stream().filter(p_advice -> p_advice.getDoctorAdviceStatus() == 4).collect(Collectors.toList());
-                }
-                updateListView();
+                mIndex = 4;
+                update(mIndex);
             }
         }
     };

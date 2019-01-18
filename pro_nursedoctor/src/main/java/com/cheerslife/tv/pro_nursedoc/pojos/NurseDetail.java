@@ -15,7 +15,8 @@ public class NurseDetail {
     public String getBirthday() {
         if (nurse == null || nurse.getBirthday() == null)
             return " ";
-        return nurse.isIslunar() ? "农历" : "公历" + TimeUtils.SDF_DATE.format(nurse.getBirthday());
+        return nurse.isIslunar() ? "农历"+ TimeUtils.SDF_DATE.format(nurse.getBirthday())
+                : "公历" + TimeUtils.SDF_DATE.format(nurse.getBirthday());
     }
 
     public String getVocationalTime() {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="@dimen/dimen_114_px"
-    android:layout_height="@dimen/dimen_40_px"
+    android:layout_width="@dimen/dimen_118_px"
+    android:layout_height="@dimen/dimen_45_px"
     android:gravity="center_horizontal"
     android:orientation="vertical">
 

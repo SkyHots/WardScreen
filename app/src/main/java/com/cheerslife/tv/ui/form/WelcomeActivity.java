@@ -7,6 +7,8 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
 import android.support.v7.app.AppCompatActivity;
@@ -39,6 +41,7 @@ import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.Utils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.cheerslife.utils.third.QRCodeUtil;
 import com.google.common.collect.Lists;
@@ -68,8 +71,8 @@ public class WelcomeActivity extends AppCompatActivity {
             step++;
         } else if (step == 1) {//服务验证页面
             String text = ((EditText) findViewById(R.id.welcome_IP)).getText().toString();
-            if (StringUtils.isNullOrEmpty(text) || text.split(":").length != 2
-                    || !Utils.isIPMatching(text.split(":")[0]) || !Utils.isPortMatching(text.split(":")[1]))
+            if (StringUtils.isNullOrEmpty(text) || text.split(":").length != 2)
+//                    || !Utils.isIPMatching(text.split(":")[0]) || !Utils.isPortMatching(text.split(":")[1]))
                 Toast.makeText(WelcomeActivity.this, "请正确填写IP", Toast.LENGTH_SHORT).show();
             else {
                 ServerOpt.set(text.split(":")[0], Integer.parseInt(text.split(":")[1]));

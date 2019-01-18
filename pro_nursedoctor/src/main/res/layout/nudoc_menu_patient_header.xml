@@ -18,7 +18,7 @@
         android:layout_height="match_parent"
         android:background="#E7E8F5"
         android:gravity="center_vertical"
-        android:paddingStart="@dimen/dimen_10_px">
+        android:paddingStart="@dimen/dimen_8_px">
 
         <TextView
             android:id="@+id/menu_patient_nam"
@@ -39,7 +39,7 @@
             android:textColor="#576c8c"
             android:textSize="@dimen/dimen_for_sp_8_px" />
     </RelativeLayout>
-    <ScrollView
+    <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="@dimen/dimen_25_px"
         >
@@ -48,10 +48,10 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/dimen_25_px"
             android:orientation="horizontal"
-            android:layout_gravity="center_vertical|right"
-            android:gravity="center">
+            android:layout_gravity="end"
+            android:gravity="center_vertical|end">
 
 
         </LinearLayout>
-    </ScrollView>
+    </HorizontalScrollView>
 </LinearLayout>

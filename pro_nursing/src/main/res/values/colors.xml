@@ -21,4 +21,7 @@
     <color name="nurse_menue_txt_pressing_cheers_skin_2">#ffFFFFFF</color>
     <color name="nurse_menue_txt_pressing_cheers_skin_3">#ffFFFFFF</color>
     <color name="nurse_menue_txt_pressing_cheers_skin_4">#ffFFFFFF</color>
+
+    <color name="nurse_patient_plant_statue_wei">#e67e22</color>
+    <color name="nurse_patient_plant_statue_zhong">#e74c3c</color>
 </resources>

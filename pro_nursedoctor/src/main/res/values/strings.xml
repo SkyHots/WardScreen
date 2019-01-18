@@ -50,5 +50,6 @@
     <string name="nudoc_todayin_filter">今日入院</string>
     <string name="nudoc_todayout_filter">今日出院</string>
     <string name="nudoc_todayopt_filter">今日手术</string>
-
+    
+    <string name="nudoc_Icon_groupLevenl">\ue971</string>
 </resources>

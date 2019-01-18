@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sch_WeekSch_ChildGroup_Name"
+    android:layout_width="@dimen/dimen_62_px"
+    android:layout_height="match_parent"
+    android:minWidth="@dimen/dimen_62_px"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:textColor="@color/libui_102"
+    android:background="@drawable/sch_shape_view_week_radius"
+    android:textSize="@dimen/dimen_for_sp_10_px" />

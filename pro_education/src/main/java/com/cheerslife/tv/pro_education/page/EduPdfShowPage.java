@@ -18,11 +18,13 @@ import com.cheerslife.lib_common.download.DownloadManager;
 import com.cheerslife.lib_common.download.OnDownloadListener;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.view.RoundImageView;
+import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.tv.pro_education.EduPageKey;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
 import com.cheerslife.tv.pro_education.event.PdfPageCallbackEvent;
 import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
+import com.cheerslife.tv.pro_education.viewmodel.EduFileViewModel;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.FontIconView;
 import com.cheerslife.utils.FileUtils;
@@ -130,18 +132,37 @@ public class EduPdfShowPage extends HeadPage {
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(officeShowFileImg);
         officeShowTitle.setText(eduFileItem.getTitle());
-        officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getDocNmae()));
+        officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getEducationScope()));
         officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_clickrate), String.valueOf(eduFileItem.edu.getBrowseTimes())));
-        officeShowDownRate.setText(String.format("%s0", getResources().getText(R.string.edu_downrate)));
+        officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate),String.valueOf(eduFileItem.edu.getPraiseTimes())));
         officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
-        String randomName = eduFileItem.edu.getRandomName();
+        if (eduFileItem.edu.getPdfUrl() != null && (eduFileItem.edu.getPdfUrl().lastIndexOf(".pdf") != -1
+                || eduFileItem.edu.getPdfUrl().lastIndexOf(".PDF") != -1)) {
+            initPdf(eduFileItem.edu);
+        } else {
+            EduFileViewModel.getPdfUrl(eduFileItem.edu.getEducationID(), eduFileItem.edu.getUrl(), new Callback<P_NurseEdu>() {
+                @Override
+                public void onSuccess(P_NurseEdu o) {
+                    initPdf(o);
+                }
+
+                @Override
+                public void onFailure(Throwable t) {
+                    ToastUtils.showShort("文件解析失败");
+                }
+            });
+        }
+    }
+
+    private void initPdf(P_NurseEdu edu) {
+        String randomName = edu.getRandomName();
         if (StringUtils.isBlank(randomName)) {
             ToastUtils.showShort(new String("解析文档失败"));
             return;
         }
         DownloadManager.getInstance()
-                .download(eduFileItem.getUrl(),
+                .download(edu.getPdfUrl(),
                         randomName,
                         new OnDownloadListener() {
                             @Override

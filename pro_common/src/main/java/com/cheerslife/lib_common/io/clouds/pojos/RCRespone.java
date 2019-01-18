@@ -14,6 +14,8 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
+import com.cheerslife.plat.pojos.own.nurse.P_NursePosAndLevel;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseTempInfoRes;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
@@ -24,6 +26,7 @@ import com.cheerslife.plat.pojos.own.patient.P_Advice;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.patient.P_PatientItemRecord;
 import com.cheerslife.plat.pojos.own.patient.P_PatientRecord;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
@@ -232,6 +235,21 @@ public class RCRespone implements IJsonPojo {
     public static class GetPdfFormatRes extends RCRespone{
         @JsonProperty
         public String DATA;
+    }
+
+    public static class FindGenericDictionaryRes extends RCRespone{
+        @JsonProperty
+        public List<P_NursePosAndLevel> DATA;
+    }
+
+    public static class FindSignsDetailRecordRes extends RCRespone{
+        @JsonProperty
+        public List<P_NurseTempInfoRes> DATA;
+    }
+
+    public static class GetAllSignsNameAsToColumnsRes extends RCRespone {
+        @JsonProperty
+        public List<P_PatientItemRecord> DATA;
     }
 
 }

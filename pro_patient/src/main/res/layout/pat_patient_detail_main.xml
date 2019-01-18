@@ -147,6 +147,32 @@
                 android:lines="1"
                 android:textColor="@color/libui_text003"
                 android:textSize="9sp" />
+            <TextView
+                android:layout_width="@dimen/dimen_63_px"
+                android:layout_height="wrap_content"
+                android:text="过敏史情况"
+                android:textSize="12sp"
+                android:background="@drawable/pat_patient_detalil_allergy"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="25dp"
+                android:layout_marginEnd="5dp"
+                android:gravity="center_vertical"
+                android:textColor="@color/libui_White"
+                android:paddingStart="5dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:paddingEnd="5dp"
+                />
+            <LinearLayout
+                android:id="@+id/patient_deyail_allergy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="@dimen/dimen_13_px"
+                android:layout_marginStart="20dp">
+                <!--<include layout="@layout/pat_patient_detial_allerayevent"/>-->
+                <!--<include layout="@layout/pat_patient_detial_allerayevent"/>-->
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

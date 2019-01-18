@@ -24,11 +24,17 @@ public class P_SchedulingInfo implements RealmModel, Initialization, IJsonPojo, 
     @PrimaryKey
     private int UUID;
     boolean isNew = true;
+
+    public boolean isNew() {
+        return isNew;
+    }
+
     long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(SchedulingInfoRecordID + ToWorkDate + UserID + OfficeID).hashCode();
-        queryDate = (String) params[0];
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty
@@ -94,4 +100,7 @@ public class P_SchedulingInfo implements RealmModel, Initialization, IJsonPojo, 
     public int compareTo(Object o) {
         return 1;
     }
+
+    @JsonProperty
+    private boolean IsDeleted;
 }

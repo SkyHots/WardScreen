@@ -29,8 +29,11 @@ public class P_NurseItemRecordDetail implements RealmModel, Initialization, IJso
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(RecordDetailID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
-
+    @JsonProperty
+    private boolean IsDeleted;
     @JsonProperty
     private String RecordDetailID;//明细编号
     @JsonProperty

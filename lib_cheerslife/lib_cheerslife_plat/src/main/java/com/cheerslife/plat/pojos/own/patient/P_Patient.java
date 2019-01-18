@@ -1,21 +1,30 @@
 package com.cheerslife.plat.pojos.own.patient;
 
 import android.content.Context;
+import android.support.annotation.MainThread;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
+import com.cheerslife.plat.pojos.own.P_Doctor;
+import com.cheerslife.plat.pojos.own.P_Nurse;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
+import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.common.collect.Lists;
 
 import java.io.Serializable;
+import java.nio.file.Path;
 import java.util.Date;
+import java.util.List;
 
 import io.realm.Realm;
 import io.realm.RealmModel;
 import io.realm.RealmObject;
+import io.realm.RealmResults;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 import io.realm.annotations.Required;
@@ -40,6 +49,8 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty
@@ -89,6 +100,8 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     @JsonProperty
     private String PatientState;//病人状态
     @JsonProperty
+    private String Age;//年龄
+    @JsonProperty
     private Date DoctorAdviceOutHosDate;//医嘱出院时间
 
     public String getInHosID() {
@@ -128,6 +141,12 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
             return "无";
         return NurseLevel;
     }
+    public String getAge(){
+        if(Age.isEmpty())
+            return "";
+        else
+            return Age;
+    }
 
     public String getDiagnosis() {
         return Diagnosis != null ? Diagnosis : " ";
@@ -141,6 +160,15 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
         return Doctor != null ? Doctor : " ";
     }
 
+    @MainThread
+    public String getDoctorName() {
+        P_Doctor doctor = Plat.getRealm().where(P_Doctor.class).equalTo("DoctorID", Doctor)
+                .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
+        if (doctor != null)
+            return doctor.getName();
+        return "";
+    }
+
     public String getDescription() {
         return Description;
     }
@@ -149,8 +177,29 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
         return OperateTime;
     }
 
-    public String getNurse() {
-        return Nurse != null ? Nurse : " ";
+    @MainThread
+    public String getHisBedNo() {
+        P_Bed bed = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", getBedNO()).equalTo("OfficeID", Plat.OFFICEID)
+                .equalTo("isNew", true).findFirst();
+        if (bed != null)
+            return bed.getHISBedNo();
+        return "";
+    }
+
+    @MainThread
+    public List<P_Nurse> getNurse() {
+        RealmResults<P_NurseDocRelationBed> docRelationBeds = Plat.getRealm().where(P_NurseDocRelationBed.class).equalTo("HISBedNo", getHisBedNo())
+                .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findAll();
+        List<P_Nurse> nurseList = Lists.newLinkedList();
+        if (docRelationBeds != null) {
+            for (P_NurseDocRelationBed relationBed : docRelationBeds) {
+                P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", relationBed.getUserID()).equalTo("OfficeID", Plat.OFFICEID)
+                        .equalTo("isNew", true).findFirst();
+                if (nurse != null)
+                    nurseList.add(nurse);
+            }
+        }
+        return nurseList;
     }
 
     public String getLeaveHospitalState() {
@@ -158,7 +207,7 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
     }
 
     public String getPatientCondition() {
-        return PatientCondition;
+        return PatientCondition != null ? PatientCondition : "";
     }
 
     public String getPatientFileNO() {
@@ -177,8 +226,12 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
         return LastBedNo;
     }
 
+    public void setBedNO(String bedNO) {
+        BedNO = bedNO;
+    }
+
     public Date getEnterHospitalDate() {
-        return EnterHospitalDate;
+        return EnterHospitalDate != null ? EnterHospitalDate : null;
     }
 
     public String getPatientState() {

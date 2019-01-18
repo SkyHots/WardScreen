@@ -17,10 +17,16 @@ import java.util.Date;
  */
 public class P_Advice implements Initialization, IJsonPojo, Serializable {
     boolean isNew = true;
+
+    public boolean isNew() {
+        return isNew;
+    }
+
     long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
-
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty

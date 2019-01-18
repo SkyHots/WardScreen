@@ -16,11 +16,17 @@ import java.io.Serializable;
  */
 public class P_Hospital implements Initialization, IJsonPojo, Serializable {
     boolean isNew = true;
+    public boolean isNew() {
+        return isNew;
+    }
     long time = TimeUtils.getNowTime();
+
     @Override
     public void init(Context cx, Object... params) {
-
+        if (IsDeleted)
+            isNew = false;
     }
+
 
     public String getHospitalName() {
         return HospitalName != null ? HospitalName : " ";
@@ -40,6 +46,8 @@ public class P_Hospital implements Initialization, IJsonPojo, Serializable {
 
     @JsonProperty
     private String OfficeName;
+    @JsonProperty
+    private boolean IsDeleted;//是否删除
 
     public String getOfficeID() {
         return OfficeID;

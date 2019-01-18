@@ -21,12 +21,19 @@ import io.realm.RealmModel;
  */
 public class P_WeekSchedule implements Initialization, IJsonPojo, Serializable, Comparable {
     boolean isNew = true;
+
+    public boolean isNew() {
+        return isNew;
+    }
+
     long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
-
+        if (IsDeleted)
+            isNew = false;
     }
-
+    @JsonProperty
+    private boolean IsDeleted;
     @Override
     public int compareTo(Object o) {
         return 0;

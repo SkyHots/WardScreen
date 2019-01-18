@@ -30,6 +30,8 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(EducationID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty
@@ -56,6 +58,8 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     private String FileType;//文件类型
     @JsonProperty
     private String Url;//文件路径
+    @JsonProperty
+    private String pdfUrl;//文件转后的PDF路径
     @JsonProperty
     private String Img;//缩略图片
     @JsonProperty
@@ -110,11 +114,19 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
                 + Url) : " ";
     }
 
+    public String getPdfUrl() {
+        return pdfUrl;
+    }
+
+    public void setPdfUrl(String pdfUrl) {
+        this.pdfUrl = pdfUrl;
+    }
+
     public String getRandomName() {
-        if (StringUtils.isBlank(getUrl()))
+        if (StringUtils.isBlank(getPdfUrl()))
             return null;
         try {
-            String[] ss = getUrl().split("/");
+            String[] ss = getPdfUrl().split("/");
             return ss[ss.length - 1];
         } catch (Exception e) {
             return null;

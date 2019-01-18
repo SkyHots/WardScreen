@@ -27,13 +27,21 @@ public class P_NurseTempItemCondition implements RealmModel, Initialization, IJs
     @PrimaryKey
     private int UUID;
     boolean isNew = true;
+
+    public boolean isNew() {
+        return isNew;
+    }
+
     long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(InHosID + InHosTimes).hashCode();
         OfficeID = Plat.OFFICEID;
+        if (IsDeleted)
+            isNew = false;
     }
-
+    @JsonProperty
+    private boolean IsDeleted;//
     @JsonProperty
     private String InHosID;//
 

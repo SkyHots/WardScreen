@@ -8,6 +8,7 @@ import android.util.Log;
 
 import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
 import com.cheerslife.lib_common.rabbit.SubscriberManager;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
 import com.cheerslife.lib_message_observable.MessageRealmData;
@@ -71,14 +72,18 @@ public class MessageViewModel extends AbsAndroidViewModel {
                     Log.i(TAG, "onActive: needn't del data");
                     return;
                 }
-                Plat.getRealm().executeTransaction(realm -> {
-                    RealmResults<P_NurseMessagePojo> all = realm.where(P_NurseMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults<P_NurseMessagePojo> all = realm.where(P_NurseMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
                     for (int i = MAX_MESSAGE_LIST_SIZE; i < all.size(); i++) {
                         P_NurseMessagePojo pojo = all.get(i);
                         if (pojo != null) {
                             pojo.deleteFromRealm();
                         }
                     }
+                }, () -> {
+                    LogFile.saveLog(" 更新数据源 成功");
+                }, error -> {
+                    LogFile.saveLog(" 更新数据源 失败 " + error);
                 });
             });
         }
@@ -91,21 +96,25 @@ public class MessageViewModel extends AbsAndroidViewModel {
 // TODO: 2018/12/11 Test
             insertTestIOT();
 
-            RealmResults<P_IOTMessagePojo> messagePojos = Plat.getRealm().where(P_IOTMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
+            RealmResults<P_IOTMessagePojo> messagePojos = Plat.getRealm().where(P_IOTMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
             setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
                     Log.i(TAG, "onActive: needn't del data");
                     return;
                 }
-                Plat.getRealm().executeTransaction(realm -> {
-                    RealmResults<P_IOTMessagePojo> all = realm.where(P_IOTMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults<P_IOTMessagePojo> all = realm.where(P_IOTMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
                     for (int i = MAX_MESSAGE_LIST_SIZE; i < all.size(); i++) {
                         P_IOTMessagePojo pojo = all.get(i);
                         if (pojo != null) {
                             pojo.deleteFromRealm();
                         }
                     }
+                }, () -> {
+                    LogFile.saveLog(" 更新数据源 成功");
+                }, error -> {
+                    LogFile.saveLog(" 更新数据源 失败 " + error);
                 });
             });
         }
@@ -126,21 +135,25 @@ public class MessageViewModel extends AbsAndroidViewModel {
             super.onActive();
             insertTestNotify();
 
-            RealmResults<P_NotifyMessagePojo> messagePojos = Plat.getRealm().where(P_NotifyMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
+            RealmResults<P_NotifyMessagePojo> messagePojos = Plat.getRealm().where(P_NotifyMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
             setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
                     Log.i(TAG, "onActive: needn't del data");
                     return;
                 }
-                Plat.getRealm().executeTransaction(realm -> {
-                    RealmResults<P_NotifyMessagePojo> all = realm.where(P_NotifyMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults<P_NotifyMessagePojo> all = realm.where(P_NotifyMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
                     for (int i = MAX_MESSAGE_LIST_SIZE; i < all.size(); i++) {
                         P_NotifyMessagePojo pojo = all.get(i);
                         if (pojo != null) {
                             pojo.deleteFromRealm();
                         }
                     }
+                }, () -> {
+                    LogFile.saveLog(" 更新数据源 成功");
+                }, error -> {
+                    LogFile.saveLog(" 更新数据源 失败 " + error);
                 });
             });
         }
@@ -158,21 +171,25 @@ public class MessageViewModel extends AbsAndroidViewModel {
             super.onActive();
             insertTestSystem();
 
-            RealmResults<P_SystemMessagePojo> messagePojos = Plat.getRealm().where(P_SystemMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
+            RealmResults<P_SystemMessagePojo> messagePojos = Plat.getRealm().where(P_SystemMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
             setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
                     Log.i(TAG, "onActive: needn't del data");
                     return;
                 }
-                Plat.getRealm().executeTransaction(realm -> {
-                    RealmResults<P_SystemMessagePojo> all = realm.where(P_SystemMessagePojo.class).equalTo("isNew",true).findAll().sort("time", Sort.DESCENDING);
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    RealmResults<P_SystemMessagePojo> all = realm.where(P_SystemMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
                     for (int i = MAX_MESSAGE_LIST_SIZE; i < all.size(); i++) {
                         P_SystemMessagePojo pojo = all.get(i);
                         if (pojo != null) {
                             pojo.deleteFromRealm();
                         }
                     }
+                }, () -> {
+                    LogFile.saveLog(" 更新数据源 成功");
+                }, error -> {
+                    LogFile.saveLog(" 更新数据源 失败 " + error);
                 });
             });
         }

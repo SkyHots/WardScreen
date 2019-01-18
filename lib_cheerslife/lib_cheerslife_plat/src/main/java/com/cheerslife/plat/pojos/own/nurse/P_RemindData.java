@@ -24,6 +24,12 @@ public class P_RemindData implements RealmModel, Initialization, IJsonPojo, Seri
     @Override
     public void init(Context cx, Object... params) {
 
+        if (IsDeleted)
+            isNew = false;
+    }
+
+    public void setNew(boolean aNew) {
+        isNew = aNew;
     }
 
     boolean isNew = true;
@@ -53,7 +59,6 @@ public class P_RemindData implements RealmModel, Initialization, IJsonPojo, Seri
     @JsonProperty
     private String TimeRange;
 
-    private boolean isInsertToObserver;//是否插入观察者
 
     public void setExeID(String exeID) {
         ExeID = exeID;
@@ -127,15 +132,7 @@ public class P_RemindData implements RealmModel, Initialization, IJsonPojo, Seri
         return TimeRange != null ? TimeRange : " ";
     }
 
-    private boolean isAddRemin;//是否已加入提醒
 
-    public boolean isAddRemin() {
-        return isAddRemin;
-    }
-
-    public void setAddRemin(boolean addRemin) {
-        isAddRemin = addRemin;
-    }
 
     @JsonProperty
     private String CreatedBy;//建人

@@ -32,6 +32,8 @@ public class P_GroupMembers implements RealmModel, Initialization, IJsonPojo, Se
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(GroupMembeID + UserID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty

@@ -13,6 +13,7 @@ import android.net.Uri;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.CheckedTextView;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
@@ -142,8 +143,31 @@ public class SettingMainPage extends HeadPage {
         return R.layout.set_menu_page;
     }
 
+    ViewTreeObserver.OnGlobalLayoutListener mGlobalLayoutListener = new ViewTreeObserver.OnGlobalLayoutListener() {
+        @Override
+        public void onGlobalLayout() {
+            getmContentView().getViewTreeObserver().removeOnGlobalLayoutListener(mGlobalLayoutListener);
+            //创建屏保图片
+            CreateScreenSaveImage(true);
+            //屏保图片的点击事件
+            image1.setOnClickListener(new SettingChooseImageListener());
+            image2.setOnClickListener(new SettingChooseImageListener());
+            image3.setOnClickListener(new SettingChooseImageListener());
+            image4.setOnClickListener(new SettingChooseImageListener());
+            image5.setOnClickListener(new SettingChooseImageListener());
+            image6.setOnClickListener(new SettingChooseImageListener());
+            image7.setOnClickListener(new SettingChooseImageListener());
+            image8.setOnClickListener(new SettingChooseImageListener());
+            image9.setOnClickListener(new SettingChooseImageListener());
+            image10.setOnClickListener(new SettingChooseImageListener());
+            image11.setOnClickListener(new SettingChooseImageListener());
+            image12.setOnClickListener(new SettingChooseImageListener());
+        }
+    };
+
     @Override
     protected void initWidget() {
+        getmContentView().getViewTreeObserver().addOnGlobalLayoutListener(mGlobalLayoutListener);
         initDefaultwidget();
         //菜单
         ScreenProtectButton = (CheckedTextView) mRootView.findViewById(R.id.ScreenProtectButton);
@@ -151,8 +175,7 @@ public class SettingMainPage extends HeadPage {
         Promaptext = (TextView) mRootView.findViewById(R.id.set_tv_prompt);
         FLContent = (FrameLayout) mRootView.findViewById(R.id.set_fl_content);
         dialog = new WindowDialog(SettingMainPage.this.getActivity(), R.style.set_dialog_fullscreen);
-        //创建屏保图片
-        CreateScreenSaveImage(true);
+
 
         //界面布局
         PassLay = (LinearLayout) mRootView.findViewById(R.id.set_ll_setingpass);
@@ -172,13 +195,7 @@ public class SettingMainPage extends HeadPage {
             but.setBackground(getResources().getDrawable(R.drawable.set_shape_view_lockscreen_button_radius, null));
         }
         //获取保存的密码
-        String getPass = PreferenceUtils.getString("SettingPassWordDataString", null);
-        if (!(getPass == null) && getPass.length() == 7) {
-            for (int i = 0; i < 4; i++) {
-                Password[i] = (String) getPass.split(",")[i];
-            }
-        }
-
+        GetSavePassWord();
         //密码框
         pass1 = (TextView) mRootView.findViewById(R.id.set_LS_PW_Text1);
         pass2 = (TextView) mRootView.findViewById(R.id.set_LS_PW_Text2);
@@ -229,22 +246,20 @@ public class SettingMainPage extends HeadPage {
         IsShow.setOnClickListener(new SettingIsShowListener());
         //锁屏开关
         but.setOnClickListener(new SettingSwitchListener());
-        //屏保图片的点击事件
-        image1.setOnClickListener(new SettingChooseImageListener());
-        image2.setOnClickListener(new SettingChooseImageListener());
-        image3.setOnClickListener(new SettingChooseImageListener());
-        image4.setOnClickListener(new SettingChooseImageListener());
-        image5.setOnClickListener(new SettingChooseImageListener());
-        image6.setOnClickListener(new SettingChooseImageListener());
-        image7.setOnClickListener(new SettingChooseImageListener());
-        image8.setOnClickListener(new SettingChooseImageListener());
-        image9.setOnClickListener(new SettingChooseImageListener());
-        image10.setOnClickListener(new SettingChooseImageListener());
-        image11.setOnClickListener(new SettingChooseImageListener());
-        image12.setOnClickListener(new SettingChooseImageListener());
+
         //菜单按钮
         ScreenProtectButton.setOnClickListener(new SettingMainListener());
         ScreenLockButton.setOnClickListener(new SettingMainListener());
+    }
+
+    //获取保存的密码
+    private void GetSavePassWord(){
+        String getPass = PreferenceUtils.getString("SettingPassWordDataString", null);
+        if (!(getPass == null) && getPass.length() == 7) {
+            for (int i = 0; i < 4; i++) {
+                Password[i] = getPass.split(",")[i];
+            }
+        }
     }
 
     //显示屏保图片 
@@ -279,7 +294,7 @@ public class SettingMainPage extends HeadPage {
             //FrameLayout imagelayout = (FrameLayout) dialog.findViewById(R.id.set_fl_screensave_image);
             imageView.setOnClickListener(new SettingQuitScreenSave());
             GetSaveImageDate();
-            CreateImage(imageView, "set_image" + ChooseScreenSaveImage.split(",")[ScreenSaveImageIndex] + ".png");
+            CreateImage(imageView, "set_image" + ChooseScreenSaveImage.split(",")[ScreenSaveImageIndex] + ".png",true);
             LinearLayout nurseLinear = (LinearLayout) dialog.findViewById(R.id.set_ll_nurse_info);
             //标题
             TextView title = (TextView) dialog.findViewById(R.id.set_tv_title);
@@ -396,15 +411,13 @@ public class SettingMainPage extends HeadPage {
 
                     if (!lockpass1.getText().toString().isEmpty() && !lockpass2.getText().toString().isEmpty() && !lockpass3.getText().toString().isEmpty() && !lockpass4.getText().toString().isEmpty()) {
                         if (Password[0].equals(lockpass1.getText().toString()) && Password[1].equals(lockpass2.getText().toString()) && Password[2].equals(lockpass3.getText().toString()) && Password[3].equals(lockpass4.getText().toString())) {
-
                             Plat.IsLockScreen = false;
-
-                            dialog.dismiss();
                             if (IsPreview) {
                                 IsPreview = false;
                                 CreateScreenSaveImage(false);
                                 PreferenceUtils.setString("ScreenSaveImageData", ChooseScreenSaveImage);
                             }
+                            dialog.dismiss();
                         } else {
                             SetLockPassEntity();
                             ToastUtils.showShort(R.string.set_LockScreen_UnLock_Fail);
@@ -462,27 +475,33 @@ public class SettingMainPage extends HeadPage {
     class SettingQuitScreenSave implements View.OnClickListener {
         @Override
         public void onClick(View v) {
-            if (!IsPreview) {
-                if (Plat.IsScreenSave) {
-                    Plat.IsScreenSave = false;
-                    if (Plat.IsLockScreen) {
-                        ShowLockScreen();
-                        return;
-                    }
-                    dialog.dismiss();
-                }
-            } else if (Plat.IsScreenSave) {
+            ClossDialog();
+        }
+    }
+
+    //关闭弹框时
+    private void ClossDialog() {
+        ScreenSaveImageTime = 0;
+        if (!IsPreview) {
+            if (Plat.IsScreenSave) {
                 Plat.IsScreenSave = false;
                 if (Plat.IsLockScreen) {
                     ShowLockScreen();
                     return;
-                } else if (IsPreview) {
-                    IsPreview = false;
-                    CreateScreenSaveImage(false);
-                    PreferenceUtils.setString("ScreenSaveImageData", ChooseScreenSaveImage);
                 }
                 dialog.dismiss();
             }
+        } else if (Plat.IsScreenSave) {
+            Plat.IsScreenSave = false;
+            if (Plat.IsLockScreen) {
+                ShowLockScreen();
+                return;
+            } else if (IsPreview) {
+                IsPreview = false;
+                CreateScreenSaveImage(false);
+                PreferenceUtils.setString("ScreenSaveImageData", ChooseScreenSaveImage);
+            }
+            dialog.dismiss();
         }
     }
 
@@ -503,51 +522,51 @@ public class SettingMainPage extends HeadPage {
                 ChooseScreenSaveImage = new String();
             }
             image1 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image1);
-            CreateImage(image1, "set_image1.png");
+            CreateImage(image1, "set_image1.png",false);
             image1.setTag("1");
 
             image2 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image2);
-            CreateImage(image2, "set_image2.png");
+            CreateImage(image2, "set_image2.png",false);
             image2.setTag("2");
 
             image3 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image3);
-            CreateImage(image3, "set_image3.png");
+            CreateImage(image3, "set_image3.png",false);
             image3.setTag("3");
 
             image4 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image4);
-            CreateImage(image4, "set_image4.png");
+            CreateImage(image4, "set_image4.png",false);
             image4.setTag("4");
 
             image5 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image5);
-            CreateImage(image5, "set_image5.png");
+            CreateImage(image5, "set_image5.png",false);
             image5.setTag("5");
 
             image6 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image6);
-            CreateImage(image6, "set_image6.png");
+            CreateImage(image6, "set_image6.png",false);
             image6.setTag("6");
 
             image7 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image7);
-            CreateImage(image7, "set_image7.png");
+            CreateImage(image7, "set_image7.png",false);
             image7.setTag("7");
 
             image8 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image8);
-            CreateImage(image8, "set_image8.png");
+            CreateImage(image8, "set_image8.png",false);
             image8.setTag("8");
 
             image9 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image9);
-            CreateImage(image9, "set_image9.png");
+            CreateImage(image9, "set_image9.png",false);
             image9.setTag("9");
 
             image10 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image10);
-            CreateImage(image10, "set_image10.png");
+            CreateImage(image10, "set_image10.png",false);
             image10.setTag("10");
 
             image11 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image11);
-            CreateImage(image11, "set_image11.png");
+            CreateImage(image11, "set_image11.png",false);
             image11.setTag("11");
 
             image12 = (RoundImageView) mRootView.findViewById(R.id.set_riv_image12);
-            CreateImage(image12, "set_image12.png");
+            CreateImage(image12, "set_image12.png",false);
             image12.setTag("12");
         }
 //        if (ChooseScreenSaveImage == null)//2018/12/7 报空指针 rent添加
@@ -658,7 +677,7 @@ public class SettingMainPage extends HeadPage {
             dialog.setContentView(R.layout.set_screensave_preview_page);
             preimage = (RoundImageView) dialog.findViewById(R.id.set_riv_ShowScreenSaveImage);
             preimage.setTag(roundImageView.getTag());
-            CreateImage(preimage, "set_image" + roundImageView.getTag().toString() + ".png");
+            CreateImage(preimage, "set_image" + roundImageView.getTag().toString() + ".png",true);
             preimage.setTag(roundImageView.getTag());
             GetSaveImageDate();
             //护士信息
@@ -742,6 +761,7 @@ public class SettingMainPage extends HeadPage {
             //视图显示
             ImagePreview.setVisibility(View.VISIBLE);
             PreviewIsChoose();
+//            ShowScreenSaveImage();
             dialog.show();
         }
     }
@@ -758,7 +778,7 @@ public class SettingMainPage extends HeadPage {
             if (index <= 12 && index >= 1) {
                 iconTextView.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_existimage, null));
                 right.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_existimage, null));
-                CreateImage(preimage, "set_image" + index + ".png");
+                CreateImage(preimage, "set_image" + index + ".png",true);
                 preimage.setTag(index);
                 if (index <= 1) {
                     iconTextView.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_notimage, null));
@@ -793,7 +813,7 @@ public class SettingMainPage extends HeadPage {
             if (index <= 12 && index >= 1) {
                 iconTextView.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_existimage, null));
                 left.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_existimage, null));
-                CreateImage(preimage, "set_image" + index + ".png");
+                CreateImage(preimage, "set_image" + index + ".png",true);
                 preimage.setTag(index);
                 if (index >= 12) {
                     iconTextView.setTextColor(getResources().getColor(R.color.set_screensaveimage_preview_notimage, null));
@@ -852,8 +872,8 @@ public class SettingMainPage extends HeadPage {
         }
     }
 
-    //创建图片
-    private void CreateImage(RoundImageView image, String filename) {
+    //创建图片   isLarge 是否预览 或者全屏显示
+    private void CreateImage(RoundImageView image, String filename, boolean isLarge) {
         InputStream inputStream = null;
         //获取访问assets下文件的对象
         assets = this.getActivity().getAssets();
@@ -865,17 +885,36 @@ public class SettingMainPage extends HeadPage {
         }
         ViewGroup.LayoutParams params = image.getLayoutParams();
         BitmapFactory.Options options = BitmapUtils.readBitmapFromInputStream(inputStream, params.width, params.height);
-        options.inDensity = DisplayMetrics.DENSITY_560;
         options.inTargetDensity = getResources().getDisplayMetrics().densityDpi;
-        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        options.inDensity = DisplayMetrics.DENSITY_360;
+        if (!isLarge)
+            options.inPreferredConfig = Bitmap.Config.RGB_565;
+        else {
+            options.inDensity = DisplayMetrics.DENSITY_HIGH;
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        }
         //回收图片
         BitmapDrawable bitmapDrawable = (BitmapDrawable) image.getDrawable();
         if (bitmapDrawable != null && !bitmapDrawable.getBitmap().isRecycled()) {
             bitmapDrawable.getBitmap().recycle();
         }
-        Bitmap bitmap = BitmapUtils.createBitmapFromStream(inputStream, options);
-        //显示图片 
-        image.setImageBitmap(bitmap);
+        if (!isLarge) {
+            options.inJustDecodeBounds = true;
+            BitmapUtils.createBitmapFromStream(inputStream, options);
+            try {
+                inputStream.reset();
+            } catch (IOException e) {
+            }
+            options.inJustDecodeBounds = false;
+            int whSq = image.getWidth() * image.getHeight();
+            int inSampleSize = BitmapUtils.computeSampleSize(options, -1,
+                    whSq);
+            options.inSampleSize = inSampleSize;
+            //显示图片
+            image.setImageBitmap(BitmapUtils.createBitmapFromStream(inputStream, options));
+        } else
+            image.setImageBitmap(BitmapUtils.createBitmapFromStream(inputStream, options));
+
         //关闭输入流
         if (inputStream != null) {
             try {
@@ -1002,6 +1041,23 @@ public class SettingMainPage extends HeadPage {
                 ToastUtils.showShort(R.string.set_LockScreen_SaveSuccess);
             } else {
                 ToastUtils.showShort(R.string.set_LockScreen_SaveFile);
+                //获取保存的密码
+                GetSavePassWord();
+                //输入保存的密码
+                if(IsShow.getText() == getResources().getText(R.string.set_LockScreen_Eye))
+                {
+                    pass4.setText("*");
+                    pass3.setText("*");
+                    pass2.setText(Password[1]);
+                    pass1.setText(Password[0]);
+                }
+                else
+                {
+                    pass4.setText(Password[3]);
+                    pass3.setText(Password[2]);
+                    pass2.setText(Password[1]);
+                    pass1.setText(Password[0]);
+                }
             }
 
         }
@@ -1120,6 +1176,28 @@ public class SettingMainPage extends HeadPage {
         }
     }
 
+    //切换屏保图片
+    @Subscribe()
+    public void onEvent(Event.MinuteTimeEvent event) {
+        if (event.time == null) {
+            return;
+        } else {
+            if (Plat.IsScreenSave) {
+                if (++ScreenSaveImageTime < 15) {
+                    GetSaveImageDate();
+                    RoundImageView imageView = (RoundImageView) dialog.findViewById(R.id.set_riv_ShowScreenSaveImage);
+                    ScreenSaveImageIndex++;
+                    if (ScreenSaveImageIndex >= ChooseScreenSaveImage.split(",").length)
+                        ScreenSaveImageIndex = 0;
+                    CreateImage(imageView, "set_image" + ChooseScreenSaveImage.split(",")[ScreenSaveImageIndex] + ".png",true);
+                } else {
+                    ClossDialog();
+                }
+            }
+        }
+    }
+
+    //打开屏保或锁屏
     @Subscribe()
     public void onEvent(Event.ScreenLockEvent event) {
         //0 是30分钟锁屏  ，1   00:00点12：00点屏保事件
@@ -1135,7 +1213,7 @@ public class SettingMainPage extends HeadPage {
         }
     }
 
-    String date;
+    int ScreenSaveImageTime = 0;
     int ScreenSaveImageIndex = 0;
 
 }

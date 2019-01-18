@@ -30,8 +30,11 @@ public class P_NurseItemSub implements RealmModel, Initialization, IJsonPojo, Se
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(OfficeID + ItemID + PeriodID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
-
+    @JsonProperty
+    private boolean IsDeleted;
     @JsonProperty
     private String OfficeID;//科室编号
     @JsonProperty

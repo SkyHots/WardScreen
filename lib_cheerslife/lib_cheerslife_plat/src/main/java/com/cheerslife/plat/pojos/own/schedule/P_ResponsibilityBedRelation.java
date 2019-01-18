@@ -31,7 +31,11 @@ public class P_ResponsibilityBedRelation implements RealmModel, Initialization, 
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(ResponsibilityID + OfficeID + HisBedNo).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 
     @JsonProperty
     private String ResponsibilityID;//责任编号

@@ -1,9 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.cheerslife.lib_common.view.RoundImageView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="@dimen/dimen_27_px"
     android:layout_height="@dimen/dimen_27_px"
-    android:layout_marginEnd="@dimen/dimen_5_px"
-    android:scaleType="centerCrop"
-    app:libcom_radius="@dimen/dimen_5_px"
-    app:libcom_type="round" />
+    android:layout_marginStart="@dimen/dimen_4_px"
+    android:layout_marginEnd="@dimen/dimen_4_px"
+    android:layout_marginBottom="@dimen/dimen_4_px"
+    android:layout_marginTop="@dimen/dimen_4_px"
+    android:layout_gravity="center">
+    <!--护士头像-->
+    <com.cheerslife.lib_common.view.RoundImageView
+        android:id="@+id/nudoc_group_nurse_image"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:scaleType="centerCrop"
+        android:layout_marginTop="@dimen/dimen_3_px"
+        app:libcom_radius="@dimen/dimen_5_px"
+        app:libcom_type="round"  />
+    <!--是否是护士长-->
+    <com.cheerslife.ui.view.IconTextView
+        android:id="@+id/nudoc_group_nurse_head"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:text="@string/nudoc_Icon_groupLevenl"
+        android:background="@drawable/nudoc_shape_group_level"
+        android:textColor="@color/nudoc_nurse_group_levenl"
+        android:layout_marginEnd="@dimen/dimen_2_px"
+        android:layout_marginBottom="@dimen/dimen_2_px"
+        android:gravity="center"
+        android:textSize="@dimen/dimen_for_sp_8_px"
+        android:visibility="gone" />
+</FrameLayout>
+
+

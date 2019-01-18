@@ -22,6 +22,7 @@ import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.lib_common.view.LineCircleView;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
@@ -112,6 +113,15 @@ public class PatientMenuLinear extends LinearLayout {
                 if (position == 0) {
                     View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item1, mListView, false);
                     ((TextView) view.findViewById(R.id.item1_itemname)).setText(getResources().getString(R.string.nudoc_beddoctor) + " " + mPatient.p_patient.getPatientName());
+                    if (StringUtils.isNotBlank(mPatient.patientStatus)) {
+                        TextView weizhong = ((TextView) view.findViewById(R.id.patientitem_statue));
+                        weizhong.setVisibility(VISIBLE);
+                        weizhong.setText(mPatient.patientStatus);
+                        if (mPatient.patientStatus.equals("危"))
+                            weizhong.setTextColor(getResources().getColor(R.color.nudoc_patient_plant_statue_wei, null));
+                        else if (mPatient.patientStatus.equals("重"))
+                            weizhong.setTextColor(getResources().getColor(R.color.nudoc_patient_plant_statue_zhong, null));
+                    }
                     return view;
                 }
 
@@ -139,11 +149,12 @@ public class PatientMenuLinear extends LinearLayout {
                 ((TextView) findViewById(R.id.menu_patient_bednum)).setTextSize(10);
             ((TextView) findViewById(R.id.menu_patient_nam)).setText(mPatient.p_patient.getPatientName());
             ((TextView) findViewById(R.id.menu_patient_sexage)).setText(mPatient.p_patient.getGender() + " "
-                    + TimeUtils.getAge(mPatient.p_patient.getBirthday()));
+                    + mPatient.p_patient.getAge());
             LinearLayout icons = (LinearLayout) findViewById(R.id.menu_patient_icon);
+            icons.removeAllViews();
             for (P_PatientEvent event :
                     setmIcons(mPatient.p_patient)) {
-                IconTextView iconTextView = ((IconTextView) FindView(R.layout.nudoc_patient_disease_icon,icons));
+                IconTextView iconTextView = ((IconTextView) FindView(R.layout.nudoc_patient_disease_icon, icons));
                 iconTextView.setText(event.getIcon());
                 icons.addView(iconTextView);
 
@@ -167,7 +178,7 @@ public class PatientMenuLinear extends LinearLayout {
     }
 
     //寻找控件
-    private View FindView(int id,LinearLayout linearLayout) {
+    private View FindView(int id, LinearLayout linearLayout) {
         LayoutInflater layoutInflater = LayoutInflater.from(this.getContext());
         return layoutInflater.inflate(id, linearLayout, false);
     }
@@ -185,11 +196,18 @@ public class PatientMenuLinear extends LinearLayout {
         ((TextView) view.findViewById(R.id.item1_itemname)).setTextColor(getResources().getColor(com.cheerslife.ui.R.color.libui_text002, null));
 
         TextView detail = view.findViewById(R.id.item1_itmcontent);
+        StringBuffer descContent = new StringBuffer();
         if (item.itemRecordDetail != null) {
 //            String detailContent = item.itemRecordDetail.getDetailContent();
 //            detail.setText(detailContent);
 //            mInflate.inflate(R.layout.nudoc_patient_lilstview_item3, )
+            for (P_NurseItemRecordDetail itemRecordDetail : item.itemRecordDetail) {
+                if (StringUtils.isNotBlank(itemRecordDetail.getDetailContent())) {
+                    descContent.append(itemRecordDetail.getDetailContent().replace("\n", "") + "\n");
+                }
+            }
         }
+        detail.setText(descContent.substring(0, descContent.length() - 1));
         LinearLayout layout = view.findViewById(R.id.item1_itmcontent_linear);
 //        View view1 = mInflate.inflate(R.layout.nudoc_patient_lilstview_item3, null, false);
 //        layout.addView(view1, 1);
@@ -217,7 +235,7 @@ public class PatientMenuLinear extends LinearLayout {
 
     private View getView2(C_Patient.PlanPatietTempItem item) {
         View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item2, mListView, false);
-        String name = item.tempItemSub.getOwners().get(0).getFrequencyName();
+        String name = item.tempItem.getFrequencyName();
         ((TextView) view.findViewById(R.id.item2_itemname)).setText(name != null ? name : " ");
 
         if (item.tempItemCondition != null) {
@@ -240,15 +258,34 @@ public class PatientMenuLinear extends LinearLayout {
                 }
                 LinearLayout layout = view.findViewById(R.id.item2_linear);
                 for (String key : set) {
-                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT);
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(25,
+                            25);
                     params.setMargins(dtp(5), 0, dtp(10), 0);
                     CircleTextView circleTextView = new CircleTextView(getContext());
                     circleTextView.setTextSize(9);
                     circleTextView.setTextColor(Color.WHITE);
                     circleTextView.setText(key);
+                    circleTextView.setGravity(Gravity.CENTER);
                     circleTextView.setBackgroundColor(Color.parseColor("#8A8D9E"));
                     layout.addView(circleTextView, params);
+                }
+            }
+            LinearLayout layout = view.findViewById(R.id.item2_itmcontent_linear);
+            if (item.itemExeRecord != null && item.itemExeRecord.size() > 0) {
+                List<String> array = Lists.newArrayList();
+                for (P_RemindData itemExeRecord : item.itemExeRecord) {
+                    if (itemExeRecord.getTimeRecord() != null)
+                        if (DateUtils.isToday(itemExeRecord.getTimeRecord().getTime()))
+                            array.add(TimeUtils.SDF_HOUR_MINITES.format(itemExeRecord.getTimeRecord()));
+                }
+                Object[] strings = array.toArray();
+                if (strings != null && strings.length > 0) {
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(strings.length * 60, 50);
+                    LineCircleView circleTextView = new LineCircleView(getContext(), strings);
+                    params.setMargins(0, 10, 0, 10);
+                    params.gravity = Gravity.END;
+                    circleTextView.setLayoutParams(params);
+                    layout.addView(circleTextView, 0);
                 }
             }
         }

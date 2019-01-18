@@ -7,10 +7,13 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
+import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
+
 
 /**
  * Author:rent
@@ -50,7 +53,7 @@ public class PatientDetail {
         short sizeEnd = (short) builder.length();
         builder.append(patient.getGender() + "  ");
         short start = (short) builder.length();
-        builder.append(String.valueOf(TimeUtils.getAge(patient.getBirthday())) + "岁");
+        builder.append(patient.getAge());
         SpannableString text = new SpannableString(builder.toString());
 
         text.setSpan(new RelativeSizeSpan(1.4f), 0, sizeEnd, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
@@ -64,7 +67,10 @@ public class PatientDetail {
         StringBuilder builder = new StringBuilder();
         builder.append("入院第: ");
         short start = (short) builder.length();
-        builder.append(TimeUtils.getDaysBeforeNow(patient.getEnterHospitalDate()));
+        if (patient.getEnterHospitalDate() != null)
+            builder.append(TimeUtils.getDaysBeforeNow(patient.getEnterHospitalDate())+1);
+        else
+            builder.append("0");
         short end = (short) builder.length();
         builder.append(" 天");
         SpannableString spannableString = new SpannableString(builder.toString());
@@ -87,10 +93,38 @@ public class PatientDetail {
         StringBuilder builder = new StringBuilder();
         builder.append("病情状况: ");
         short start = (short) builder.length();
-        builder.append(patient.getPatientCondition());
+        builder.append(patient.getPatientCondition() == null ? "无" : patient.getPatientCondition());
         short end = (short) builder.length();
         SpannableString spannableString = new SpannableString(builder.toString());
         spannableString.setSpan(new RelativeSizeSpan(1.0f), start, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         return spannableString;
     }
+
+    public SpannableString getFoodStatus(Context context) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("饮食情况: ");
+        short start = (short) builder.length();
+        builder.append(isForBidFood() ? "禁饮食" : "无");
+        short end = (short) builder.length();
+        SpannableString spannableString = new SpannableString(builder.toString());
+        spannableString.setSpan(new RelativeSizeSpan(1.0f), start, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        return spannableString;
+    }
+
+    //是否禁饮食
+    public boolean isForBidFood() {
+        P_PatientEvent event = Plat.getRealm().where(P_PatientEvent.class)
+                .equalTo("InHosID", patient.getInHosID())
+                .equalTo("InHosTimes", patient.getInHosTimes())
+                .equalTo("OfficeID", patient.getOfficeID())
+                .equalTo("EventName", "饮食")
+                .equalTo("EventContent", "禁饮食")
+                .equalTo("isNew", true).findFirst();
+        if (event != null)
+            return true;
+        else
+            return false;
+    }
+
+
 }

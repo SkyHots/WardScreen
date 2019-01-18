@@ -12,6 +12,8 @@ import android.support.annotation.NonNull;
 import com.cheerslife.APPTAG;
 import com.cheerslife.LogLevel;
 import com.cheerslife.RootPlat;
+import com.cheerslife.interfaces.Callback;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_Doctor;
@@ -58,7 +60,7 @@ public class EduFileViewModel extends AbsAndroidViewModel {
         protected void onActive() {
             super.onActive();
             nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).
-                    sort("BrowseTimes", Sort.DESCENDING).findAllAsync();
+                    sort(new String[]{"IsRecommend","PraiseTimes","BrowseTimes"},new Sort[]{Sort.DESCENDING,Sort.DESCENDING,Sort.DESCENDING}).findAllAsync();
             nurseEdusasd.addChangeListener(p_nurseEdus -> {
                 if (p_nurseEdus == null || p_nurseEdus.size() == 0) {
                     postValue(Lists.newArrayList());
@@ -88,6 +90,25 @@ public class EduFileViewModel extends AbsAndroidViewModel {
                 nurseEdusasd.removeAllChangeListeners();
         }
     };
+
+
+    public static void getPdfUrl(String eduId, String url, Callback<P_NurseEdu> callback) {
+        try {
+            if (StringUtils.isNotBlank(url)) {
+                short lastDome = (short) url.lastIndexOf(".");
+                String suffix = url.substring(lastDome + 1, url.length());
+                if ("DOC".equalsIgnoreCase(suffix) || "DOCX".equalsIgnoreCase(suffix)
+                        || "PPT".equalsIgnoreCase(suffix) || "PPTX".equalsIgnoreCase(suffix)
+                        || "XLS".equalsIgnoreCase(suffix) || "XLSX".equalsIgnoreCase(suffix)) {
+                    HttpRestCloudService.GetPdfFormat(eduId, url, callback);
+                    return;
+                }
+            }
+            callback.onFailure(null);
+        } catch (Exception e) {
+            callback.onFailure(null);
+        }
+    }
 
     /******************教育资料 监听器************w************************/
 

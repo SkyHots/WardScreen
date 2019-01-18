@@ -5,30 +5,39 @@
     android:minHeight="@dimen/dimen_21_px"
     android:orientation="horizontal"
     android:paddingStart="@dimen/dimen_5_px"
-    android:paddingTop="@dimen/dimen_8_px"
-    android:paddingEnd="@dimen/dimen_5_px"
-    android:paddingBottom="@dimen/dimen_7_px">
+    android:paddingTop="@dimen/dimen_8_px">
 
     <TextView
         android:id="@+id/item2_itemname"
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:gravity="center_vertical"
+        android:minWidth="@dimen/dimen_60_px"
         android:textColor="@color/libui_text002"
         android:textSize="@dimen/dimen_for_sp_9_px" />
 
-    <View
-        android:layout_width="@dimen/dimen_0_px"
-        android:layout_height="@dimen/dimen_3_px"
-        android:layout_weight="1" />
 
-    <LinearLayout
-        android:id="@+id/item2_linear"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_gravity="center_vertical"
-        android:orientation="horizontal">
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-    </LinearLayout>
+        <LinearLayout
+            android:id="@+id/item2_itmcontent_linear"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/item2_linear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:orientation="horizontal">
+
+            </LinearLayout>
+        </LinearLayout>
+
+    </HorizontalScrollView>
 </LinearLayout>

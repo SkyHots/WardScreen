@@ -46,6 +46,12 @@ import org.greenrobot.eventbus.ThreadMode;
  * des:
  */
 public class MainActivity extends BaseActivity {
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        EventUtils.unregist(this);
+    }
+
     ViewTreeObserver.OnGlobalLayoutListener listener = () -> {
         initAlertWindowManager();
     };

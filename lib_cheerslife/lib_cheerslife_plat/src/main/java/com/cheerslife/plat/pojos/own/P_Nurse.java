@@ -12,6 +12,7 @@ import java.io.Serializable;
 import java.util.Date;
 
 import io.realm.RealmModel;
+import io.realm.annotations.Ignore;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 
@@ -31,9 +32,12 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
+
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(UserID + OfficeID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty
@@ -114,7 +118,7 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     }
 
     public String getLevel() {
-        return Level != null ? Level : " ";
+        return Level != null ? Level : "";
     }
 
     public String getHISID() {
@@ -146,7 +150,7 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     }
 
     public String getPost() {
-        return Post;
+        return Post != null ? Post : "";
     }
 
     public Date getRegistrationTime() {
@@ -158,6 +162,7 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
                 + WorkPhoto) : " ";
     }
 
+    //无效
     public String getThumbnail() {
         return Thumbnail != null ? (String.format("http://%s:%s/api/resourceCenter", Plat.DEFAULT_HOST, Plat.DEFAULT_PORT)
                 + Thumbnail) : " ";
@@ -197,5 +202,15 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
 
     public boolean isDeleted() {
         return IsDeleted;
+    }
+@Ignore
+    public AuxSub auxSub;
+    //附加信息
+    public static class AuxSub {
+        public AuxSub(boolean isLeader) {
+            this.isLeader = isLeader;
+        }
+        @Ignore
+        public boolean isLeader;//是否护士长
     }
 }

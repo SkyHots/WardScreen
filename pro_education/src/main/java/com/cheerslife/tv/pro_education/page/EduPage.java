@@ -29,6 +29,7 @@ import com.cheerslife.tv.pro_education.viewmodel.EduFileViewModel;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 import com.tencent.smtt.sdk.QbSdk;
 import com.tencent.smtt.sdk.TbsListener;
@@ -195,15 +196,14 @@ public class EduPage extends HeadPage {
                 my.title = view.findViewById(R.id.edu_recycle_item_name);
                 my.filetype = view.findViewById(R.id.edu_recycle_item_typeicon);
                 my.classes = view.findViewById(R.id.edu_recycle_item_class);
-                my.docHead = view.findViewById(R.id.edu_recycle_item_dochead);
-                my.docname = view.findViewById(R.id.edu_recycle_item_docname);
+                my.upDate = view.findViewById(R.id.edu_recycle_item_UpDate);
                 my.preview = view.findViewById(R.id.edu_recycle_item_viewnum);
                 my.praise = view.findViewById(R.id.edu_recycle_item_praise);
             } else {
                 view = EduPage.this.mInflater.inflate(R.layout.edu_fragment_single_item, parent, false);
                 my.num = view.findViewById(R.id.single_num);
                 my.title = view.findViewById(R.id.single_name);
-                my.docname = view.findViewById(R.id.single_docname);
+                my.upDate = view.findViewById(R.id.single_docname);
             }
             setValue(hotEduFileItem.get(position), my, position);
             view.setOnClickListener(v -> {
@@ -218,15 +218,16 @@ public class EduPage extends HeadPage {
         private void setValue(EducationItem eduFileItem, MyView my, int pos) {
             my.num.setText(String.valueOf(pos + 1));
             my.title.setText(eduFileItem.getTitle());
-            my.docname.setText(eduFileItem.getDocNmae());
+            my.upDate.setText(eduFileItem.getEducationScope());
             if (pos <= 2) {
+                my.upDate.setText(TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd"));
                 LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) my.title.getLayoutParams();
                 params.width = DisplayUtils.dip2px(getContext(), 110);
                 my.title.setLayoutParams(params);
                 my.title.setTextSize(11);
-                Glide.with(EduPage.this).load(eduFileItem.getDocImg())
-                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
-                        .into(my.docHead);
+//                Glide.with(EduPage.this).load(eduFileItem.getDocImg())
+//                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+//                        .into(my.docHead);
                 Glide.with(EduPage.this).load(eduFileItem.getFileImg())
                         .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                         .into(my.fileImg);
@@ -243,8 +244,8 @@ public class EduPage extends HeadPage {
         }
 
         class MyView {
-            TextView num, title, classes, filetype, docname, preview, praise;
-            ImageView fileImg, docHead;
+            TextView num, title, classes, filetype, upDate, preview, praise;
+            ImageView fileImg;
         }
     }
 
@@ -313,14 +314,13 @@ public class EduPage extends HeadPage {
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
             ImageView img = viewHolder.itemView.findViewById(R.id.edu_recycle_item_img);
-            ImageView docHead = viewHolder.itemView.findViewById(R.id.edu_recycle_item_dochead);
             EducationItem eduFileItem = recycleEduFileItem_Filter.get(i);
             Glide.with(EduPage.this).load(eduFileItem.getFileImg())
                     .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).fitCenter())
                     .into(img);
-            Glide.with(EduPage.this).load(eduFileItem.getDocImg())
-                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).fitCenter())
-                    .into(docHead);
+//            Glide.with(EduPage.this).load(eduFileItem.getDocImg())
+//                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).fitCenter())
+//                    .into(docHead);
 
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_name)).setText(eduFileItem.getTitle());
             if (eduFileItem.iconName() != 0)
@@ -329,7 +329,7 @@ public class EduPage extends HeadPage {
                 ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_typeicon)).setText("");
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_class)).setText(eduFileItem.getClassification()
                     + " " + eduFileItem.getEducationScope());
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_docname)).setText(eduFileItem.getDocNmae());
+            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_UpDate)).setText(TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd"));
 
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_viewnum)).setText(eduFileItem.edu.getBrowseTimes() + "");
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_praise)).setText(eduFileItem.edu.getPraiseTimes() + "");

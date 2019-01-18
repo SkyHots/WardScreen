@@ -6,12 +6,17 @@ import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentTransaction;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
+import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.tv.pro_patient.R;
 import com.cheerslife.tv.pro_patient.R2;
 import com.cheerslife.tv.pro_patient.page.fragment.NurseItemRecordFragment;
@@ -21,9 +26,12 @@ import com.cheerslife.tv.pro_patient.pojos.PatientDetail;
 import com.cheerslife.tv.pro_patient.viewmodel.PatientViewModel;
 import com.cheerslife.utils.StringUtils;
 
+import org.w3c.dom.Text;
+
 import java.util.Timer;
 import java.util.TimerTask;
 
+import butterknife.BindInt;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 
@@ -77,12 +85,18 @@ public class PatientDetailPage extends BaseFragment {
     TextView patientdetail_head_level;
     @BindView(R2.id.patientdetail_head_status)
     TextView patientdetail_head_status;
+    @BindView(R2.id.patientdetail_head_diet)
+    TextView patientdetail_head_diet;
     @BindView(R2.id.doctor_index1)
     TextView doctor_index1;
     @BindView(R2.id.doctor_index2)
     TextView doctor_index2;
     @BindView(R2.id.doctor_index3)
     TextView doctor_index3;
+    @BindView(R2.id.patientdetail_head_beddoc_name)
+    TextView patientdetail_head_beddoc_name;
+    @BindView(R2.id.patientdetail_head_bednurse_linear)
+    LinearLayout patientdetail_head_bednurse_linear;
 
     private void updatePannel() {
         if (detail == null) return;
@@ -91,6 +105,20 @@ public class PatientDetailPage extends BaseFragment {
         patientdetail_head_ruzhi.setText(detail.getRuzhi(getContext()));
         patientdetail_head_level.setText(detail.getLevel(getContext()));
         patientdetail_head_status.setText(detail.getSick(getContext()));
+        patientdetail_head_beddoc_name.setText(detail.patient.getDoctor());
+        patientdetail_head_diet.setText(detail.getFoodStatus(null));
+        for (P_Nurse nurse : detail.patient.getNurse()) {
+            LinearLayout layout = (LinearLayout) PatientDetailPage.this.mInflater.inflate(R.layout.pat_patientdetail_page_nursebeditem,
+                    patientdetail_head_bednurse_linear, false);
+            Glide.with(PatientDetailPage.this).load(nurse.getWorkPhoto())
+                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                    .into((RoundImageView) layout.findViewById(R.id.patientdetail_head_bedNurse_head));
+            TextView nameText = layout.findViewById(R.id.patientdetail_head_bedNurse_name);
+            nameText.setText(nurse.getName());
+            patientdetail_head_bednurse_linear.addView(layout);
+        }
+
+
     }
 
 

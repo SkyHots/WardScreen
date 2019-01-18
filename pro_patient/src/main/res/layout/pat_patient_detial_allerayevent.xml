@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal" android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    >
+    <View
+        android:id="@+id/pat_patienthead_circle"
+        android:layout_width="2dp"
+        android:layout_height="2dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/pat_patienthead_circle_blue"
+        android:layout_marginStart="8dp">
+    </View>
+    <TextView
+        android:id="@+id/pat_patient_event_alleray"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/libui_text003"
+        android:textSize="8sp"
+        android:text="青霉素过敏"/>
+</LinearLayout>

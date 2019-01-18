@@ -81,7 +81,7 @@ abstract public class HeadPage extends BaseFragment {
         textView.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
         textView.setTextSize(10);
         textView.setIncludeFontPadding(false);
-        textView.setText(getPageName());
+        textView.setText(Plat.OFFICENAME != null ? Plat.OFFICENAME : " ");
         setLeftFrame(textView);
 
         TextView textView1 = new TextView(mActivity);
@@ -115,7 +115,7 @@ abstract public class HeadPage extends BaseFragment {
             textView.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
             textView.setTextSize(10);
             textView.setIncludeFontPadding(false);
-            textView.setText(getPageName() + "__" + mNum);
+            textView.setText((Plat.OFFICENAME != null ? Plat.OFFICENAME : " ") + "__" + mNum);
             setLeftFrame(textView);
 
         });

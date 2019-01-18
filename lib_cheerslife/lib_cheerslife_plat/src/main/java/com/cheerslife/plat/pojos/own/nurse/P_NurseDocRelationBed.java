@@ -37,7 +37,7 @@ public class P_NurseDocRelationBed implements RealmModel, Initialization, IJsonP
     private String HISBedNo;
 
     public String getUserID() {
-        return UserID;
+        return UserID != null ? UserID : "";
     }
 
     public String getHISBedNo() {
@@ -50,6 +50,10 @@ public class P_NurseDocRelationBed implements RealmModel, Initialization, IJsonP
     @Override
     public void init(Context cx, Object... params) {
         OfficeID = Plat.OFFICEID;
+        if (IsDeleted)
+            isNew = false;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 
 }

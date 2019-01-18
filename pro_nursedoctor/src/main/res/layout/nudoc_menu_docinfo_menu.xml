@@ -181,27 +181,6 @@
             android:textSize="@dimen/dimen_for_sp_9_px" />
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/dimen_13_px"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/dimen_13_px"
-            android:text="学         厉:"
-            android:textColor="@color/libui_text004"
-            android:textSize="@dimen/dimen_for_sp_9_px" />
-
-        <TextView
-            android:id="@+id/docinfo_content_edu"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/libui_text002"
-            android:textSize="@dimen/dimen_for_sp_9_px" />
-    </LinearLayout>
 
     <LinearLayout
         android:layout_width="wrap_content"

@@ -13,37 +13,50 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
         android:gravity="center_vertical"
+        android:minWidth="@dimen/dimen_60_px"
         android:textColor="#5360c2"
         android:textSize="@dimen/dimen_for_sp_9_px" />
 
-    <View
-        android:layout_width="@dimen/dimen_0_px"
-        android:layout_height="@dimen/dimen_3_px"
-        android:layout_weight="1" />
 
-    <LinearLayout
-        android:id="@+id/item1_itmcontent_linear"
+    <TextView
+        android:id="@+id/patientitem_statue"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_gravity="right"
+        android:gravity="right"
+        android:paddingEnd="2dp"
+        android:text=""
+        android:textSize="16sp"
+        android:visibility="gone" />
 
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-        <TextView
-            android:id="@+id/item1_itmcontent"
+        <LinearLayout
+            android:id="@+id/item1_itmcontent_linear"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical|end"
-            android:gravity="center_vertical|start"
-            android:lineSpacingExtra="@dimen/dimen_5_px"
-            android:maxWidth="@dimen/dimen_184_px"
-            android:maxLines="5"
-            android:paddingTop="@dimen/dimen_5_px"
-            android:paddingBottom="@dimen/dimen_3_px"
-            android:singleLine="false"
-            android:textColor="#576c8c"
-            android:textSize="@dimen/dimen_for_sp_9_px" />
+            android:layout_gravity="end"
+            android:orientation="vertical">
 
 
-    </LinearLayout>
+            <TextView
+                android:id="@+id/item1_itmcontent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical|end"
+                android:gravity="center_vertical|start"
+                android:lineSpacingExtra="@dimen/dimen_5_px"
+                android:maxWidth="@dimen/dimen_188_px"
+                android:maxLines="5"
+                android:paddingTop="@dimen/dimen_5_px"
+                android:paddingBottom="@dimen/dimen_3_px"
+                android:singleLine="false"
+                android:textColor="#576c8c"
+                android:textSize="@dimen/dimen_for_sp_9_px" />
 
+
+        </LinearLayout>
+    </HorizontalScrollView>
 </LinearLayout>

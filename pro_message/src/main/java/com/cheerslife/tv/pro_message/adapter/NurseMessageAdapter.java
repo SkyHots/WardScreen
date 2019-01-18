@@ -9,6 +9,7 @@ import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.AbsoluteSizeSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -70,12 +71,12 @@ public class NurseMessageAdapter extends RealmRecyclerViewAdapter<P_NurseMessage
         String bedNo = entity.getBedNo();
         String title = entity.getTitle();
         if (!TextUtils.isEmpty(bedNo)) {
-            String bed = bedNo + "床";
-            int index = title.indexOf(bed);
+            int index = title.indexOf(bedNo);
             if (index != -1) {
                 Spannable spannable = new SpannableStringBuilder(title);
-                int endIndex = index + bed.length() - 1;
-                spannable.setSpan(new AbsoluteSizeSpan(holder.getResources().getDimensionPixelSize(R.dimen.dimen_for_sp_22_px)), index, endIndex, SPAN_EXCLUSIVE_EXCLUSIVE);
+                int endIndex = index + bedNo.length();
+                spannable.setSpan(new RelativeSizeSpan(1.5f),
+                        index, endIndex, SPAN_EXCLUSIVE_EXCLUSIVE);
                 holder.msgTitle.setText(spannable);
 
             }

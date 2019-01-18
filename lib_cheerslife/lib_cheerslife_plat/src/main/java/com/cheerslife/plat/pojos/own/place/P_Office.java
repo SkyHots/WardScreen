@@ -34,8 +34,9 @@ public class P_Office implements RealmModel, Initialization, IJsonPojo, Serializ
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(OfficeID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
-
     @JsonProperty
     private String OfficeID;
     @JsonProperty

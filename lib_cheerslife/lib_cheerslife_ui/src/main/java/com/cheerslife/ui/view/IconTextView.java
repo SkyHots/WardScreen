@@ -1,8 +1,10 @@
 package com.cheerslife.ui.view;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.support.v7.widget.AppCompatTextView;
 import android.util.AttributeSet;
+import android.widget.TextView;
 
 import com.cheerslife.RootPlat;
 
@@ -11,7 +13,8 @@ import com.cheerslife.RootPlat;
  * date:2018/11/9
  * des:
  */
-public class IconTextView extends AppCompatTextView {
+@SuppressLint("AppCompatCustomView")
+public class IconTextView extends TextView {
     public IconTextView(Context context) {
         super(context);
         init();

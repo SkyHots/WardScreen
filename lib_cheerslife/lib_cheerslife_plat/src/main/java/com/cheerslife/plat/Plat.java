@@ -3,6 +3,7 @@ package com.cheerslife.plat;
 import android.app.Application;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
@@ -15,6 +16,8 @@ import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.ToastUtils;
+
+import java.io.File;
 
 import io.realm.Realm;
 import io.realm.RealmChangeListener;
@@ -42,6 +45,7 @@ public abstract class Plat extends RootPlat {
     public static boolean IsSecondPage = false;//是否二级页面
     public static boolean IsAfterTouchDown = true;//是否距离最后一次触摸10秒
     public static boolean IsContextInit = false;
+    public static long INIT_TIME;//APP首次启动时间
 
 
     public static class BuildConfig {
@@ -50,10 +54,14 @@ public abstract class Plat extends RootPlat {
         public final static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟
         public final static short POLLING = 2 * 1000;//2秒心跳
         public final static short AFTERTOUCHTIME = 10 * 1000;//是否已经超过10秒没触摸
+        public final static String LOGFILE_PATH = Environment.getExternalStorageDirectory()
+                .getPath().concat(File.separator).concat("_LOGV")
+                .concat(File.separator);
     }
 
     static public void init(Application app) {
-        handler = new Handler(Looper.getMainLooper());
+        if (Plat.handler == null)
+            handler = new Handler(Looper.getMainLooper());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
         HOSNAME = prefs.getString("HOSNAME", "");
         OFFICEID = prefs.getString("OFFICEID", "");

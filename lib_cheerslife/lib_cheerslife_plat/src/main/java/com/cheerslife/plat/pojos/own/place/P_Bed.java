@@ -32,7 +32,11 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(OfficeID + HISBedNo).hashCode();
         orderindex = (short) params[0];
+        if (IsDeleted)
+            isNew = false;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 
     private short orderindex;//服务端返回集合默认顺序
 
@@ -62,11 +66,11 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     }
 
     public String getHISBedNo() {
-        return HISBedNo;
+        return HISBedNo != null ? HISBedNo : "";
     }
 
     public String getBedNo() {
-        return BedNo != null ? BedNo : " ";
+        return BedNo != null ? BedNo : "";
     }
 
     public short getBedStatus() {

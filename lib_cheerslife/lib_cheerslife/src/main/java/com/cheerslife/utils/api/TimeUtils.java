@@ -23,8 +23,12 @@ public final class TimeUtils {
             "yyyy-MM-dd", Locale.getDefault());
     public static final SimpleDateFormat SDF_DATE_2 = new SimpleDateFormat(
             "yyyy/MM/dd", Locale.getDefault());
+    public static final SimpleDateFormat SDF_DATE_3 = new SimpleDateFormat(
+            "yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
     public static final SimpleDateFormat SDF_DATE_2_HOUR_MIN_SEC = new SimpleDateFormat(
             "yyyy/MM/dd HH:mm:ss", Locale.getDefault());
+    public static final SimpleDateFormat SDF_DATE_4 = new SimpleDateFormat(
+            "yyyy-MM", Locale.getDefault());
     public static final SimpleDateFormat SDF_TIME = new SimpleDateFormat(
             "HH:mm:ss", Locale.getDefault());
     public static final SimpleDateFormat SDF_HOUR_MINITES = new SimpleDateFormat(
@@ -142,6 +146,10 @@ public final class TimeUtils {
         return format.format(date);
     }
 
+    public static String dateFormat(long date, SimpleDateFormat format) {
+        return format.format(date);
+    }
+
     /**
      * 获取现在星期
      */
@@ -219,7 +227,7 @@ public final class TimeUtils {
     /**
      * 根据生日获取年龄
      */
-    public static short getAge(Date birthDay) {
+    public static short getAge(Date birthDay) throws IllegalArgumentException {
         if (birthDay == null)
             return 0;
         Calendar cal = Calendar.getInstance();
@@ -232,6 +240,7 @@ public final class TimeUtils {
 
         short yearBirth = (short) cal.get(Calendar.YEAR);
         short age = (short) (yearNow - yearBirth);
+        age = age <= 1 ? age : (short) (age - 1);
         return age > 0 ? age : 0;
     }
 

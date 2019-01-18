@@ -72,8 +72,6 @@ public class DoctorInfoFragment extends Fragment {
     TextView docinfo_content_work;
     @BindView(R2.id.docinfo_content_nation)
     TextView docinfo_content_nation;
-    @BindView(R2.id.docinfo_content_edu)
-    TextView docinfo_content_edu;
     @BindView(R2.id.docinfo_content_level)
     TextView docinfo_content_level;
 
@@ -85,9 +83,8 @@ public class DoctorInfoFragment extends Fragment {
         docinfo_content_borth.setText(nuDoctor.getBirthday());
         docinfo_content_worktime.setText(nuDoctor.getVocationalTime());
 
-        docinfo_content_work.setText(nuDoctor.nurse.getStaffType());
+        docinfo_content_work.setText(nuDoctor.nurse.getPost());
         docinfo_content_nation.setText(nuDoctor.nurse.getNation());
-        docinfo_content_edu.setText(" ");
         docinfo_content_level.setText(nuDoctor.nurse.getLevel());
 
     }

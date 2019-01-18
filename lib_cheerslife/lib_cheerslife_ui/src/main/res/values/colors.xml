@@ -12,6 +12,7 @@
 
     <!--护理整体字体颜色-->
     <color name="libui_text001">#ff262626</color>
+    <color name="libui_text001_1">@color/libui_text002</color>
     <color name="libui_text002">#ff404040</color>
     <color name="libui_text003">#ff646464</color>
     <color name="libui_text004">#999999</color>

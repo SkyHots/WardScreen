@@ -33,11 +33,12 @@ public class NurseUnMainRecycleView extends LinearLayout {
     private LinearLayout mLayout = this;
     Resources resources;
     NurseItemViewModel nurseItemViewModel;
+
     public NurseUnMainRecycleView(Context context, NurseItemViewModel viewModel) {
         super(context);
         resources = context.getResources();
         layoutInflater = LayoutInflater.from(context);
-        nurseItemViewModel=viewModel;
+        nurseItemViewModel = viewModel;
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         setOrientation(LinearLayout.VERTICAL);
@@ -129,14 +130,14 @@ public class NurseUnMainRecycleView extends LinearLayout {
                 params1.width = DisplayUtils.dip2px(getContext(), 35);
                 textView.setLayoutParams(params1);
             }
-            if(lines>1)
-                textView.setPadding(0,15,0,0);
+            if (lines > 1)
+                textView.setPadding(0, 15, 0, 0);
             textView.setGravity(Gravity.CENTER_VERTICAL);
             maindata_item_layout.addView(textView);
             textView.setText(patient.getBedNO());
             textView.setTextColor(item.getBedColor());
-            textView.setOnClickListener(view->{
-                if (!ButtonUtils.isButtonLock())
+            textView.setOnClickListener(view -> {
+                if (!ButtonUtils.isButtonLock() && patient.getUUID() != 0)
                     MainPopueWindow.show(getContext(), textView, patient.getUUID(), item, nurseItemViewModel);
             });
         }

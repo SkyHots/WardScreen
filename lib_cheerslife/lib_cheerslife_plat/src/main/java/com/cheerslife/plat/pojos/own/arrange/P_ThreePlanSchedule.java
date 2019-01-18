@@ -31,7 +31,18 @@ public class P_ThreePlanSchedule implements IJsonPojo, Serializable {
     @JsonProperty
     private String OfficeID;//科室编号
     boolean isNew = true;
+
+    public boolean isNew() {
+        return isNew;
+    }
+
     long object = TimeUtils.getNowTime();
+    @JsonProperty
+    private boolean IsDeleted;
+    public void init(){
+        if (IsDeleted)
+            isNew = false;
+    }
 
     public Date getAppDate() {
         return AppDate;
@@ -51,5 +62,21 @@ public class P_ThreePlanSchedule implements IJsonPojo, Serializable {
 
     public String getOfficeID() {
         return OfficeID;
+    }
+
+    public void setAppDate(Date appDate) {
+        AppDate = appDate;
+    }
+
+    public void setScheduling(String scheduling) {
+        Scheduling = scheduling;
+    }
+
+    public void setScheColor(String scheColor) {
+        ScheColor = scheColor;
+    }
+
+    public void setOrderIndex(short orderIndex) {
+        OrderIndex = orderIndex;
     }
 }

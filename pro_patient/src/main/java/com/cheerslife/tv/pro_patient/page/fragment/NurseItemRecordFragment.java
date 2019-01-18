@@ -36,6 +36,8 @@ public class NurseItemRecordFragment extends BaseFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        PatientViewModel viewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
+        viewModel.getDetaildLiveData(UUID).removeObservers(this);
     }
 
     private int UUID;
@@ -49,16 +51,22 @@ public class NurseItemRecordFragment extends BaseFragment {
         UUID = bundle.getInt("UUID");
 
         PatientViewModel viewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
-        P_Patient patient = viewModel.getPatient(UUID);
-        viewModel.getPatientRecords(patient.getInHosID(), new Callback<String[][]>() {
-            @Override
-            public void onSuccess(String[][] strings) {
-                updatrListview(strings);
-            }
+        viewModel.getDetaildLiveData(UUID).observe(this, patientDetail -> {
+            P_Patient patient = patientDetail.patient;
+            viewModel.getPatientRecords(patient.getInHosID(), new Callback<String[][]>() {
+                @Override
+                public void onSuccess(String[][] strings) {
+                    View view = list_item_title.getChildAt(0);
+                    if (view instanceof LinearLayout)
+                        list_item_title.removeViewAt(0);
+                    list_item_content.removeAllViews();
+                    updatrListview(strings);
+                }
 
-            @Override
-            public void onFailure(Throwable t) {
-            }
+                @Override
+                public void onFailure(Throwable t) {
+                }
+            });
         });
     }
 
@@ -117,6 +125,8 @@ public class NurseItemRecordFragment extends BaseFragment {
     ViewTreeObserver.OnGlobalLayoutListener drawListener = new ViewTreeObserver.OnGlobalLayoutListener() {
         @Override
         public void onGlobalLayout() {
+            if (list_item_content == null)
+                return;
             list_item_content.getViewTreeObserver().removeOnGlobalLayoutListener(this);
             if (list_item_content.getChildCount() > 0) {
                 LinearLayout titlelayout = (LinearLayout) list_item_title.getChildAt(0);

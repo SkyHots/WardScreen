@@ -97,7 +97,7 @@ public class EduOfficeShowPage extends HeadPage {
         office_show_title.setText(eduFileItem.getTitle());
         office_show_uploader.setText(getResources().getText(R.string.edu_uploader) + eduFileItem.getDocNmae());
         office_show_clickRate.setText(getResources().getText(R.string.edu_clickrate) + String.valueOf(eduFileItem.edu.getBrowseTimes()));
-        office_show_downRate.setText(getResources().getText(R.string.edu_downrate) + "0");
+        office_show_downRate.setText(getResources().getText(R.string.edu_downrate) + String.valueOf(eduFileItem.edu.getPraiseTimes()));
         office_show_uploadTime.setText(getResources().getText(R.string.edu_uploader_time) + "0");
         office_show_phraisenum.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
     }

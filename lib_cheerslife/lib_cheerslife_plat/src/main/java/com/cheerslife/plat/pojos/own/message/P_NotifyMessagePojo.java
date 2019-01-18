@@ -106,7 +106,7 @@ public class P_NotifyMessagePojo extends RealmObject {
 
         public void insert() {
             P_NotifyMessagePojo pojo = new P_NotifyMessagePojo(this);
-            Plat.getRealm().executeTransaction(realm -> realm.insert(pojo));
+            Plat.getRealm().executeTransactionAsync(realm -> realm.insert(pojo));
         }
     }
 }

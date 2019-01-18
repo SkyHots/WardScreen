@@ -7,7 +7,9 @@
     <string name="pat_newlive">新入</string>
     <string name="pat_nowlive">现住</string>
     <string name="pat_patlevelheavy">病重</string>
+    <string name="pat_patlevelheavy_singl">重</string>
     <string name="pat_patleveldang">病危</string>
+    <string name="pat_patleveldang_singl">危</string>
     <string name="pat_onelevel">一级护理</string>
     <string name="pat_twolevel">二级护理</string>
     <string name="pat_threelevel">三级护理</string>
@@ -56,7 +58,7 @@
 
 
     <string name="pat_longdocadvice">长期医嘱</string>
-    <string name="pat_shortdocadvice">短期医嘱</string>
+    <string name="pat_shortdocadvice">临时医嘱</string>
 
     <string name="pat_all">全部</string>
     <string name="pat_stop">停止</string>

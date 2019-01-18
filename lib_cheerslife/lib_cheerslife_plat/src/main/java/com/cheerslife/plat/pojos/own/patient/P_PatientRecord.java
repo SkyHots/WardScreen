@@ -24,10 +24,16 @@ public class P_PatientRecord implements RealmModel, Initialization, IJsonPojo, S
     @PrimaryKey
     private int UUID = hashCode();
     boolean isNew = true;
+
+    public boolean isNew() {
+        return isNew;
+    }
+
     long time = TimeUtils.getNowTime();
     @Override
     public void init(Context cx, Object... params) {
-
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty
@@ -54,4 +60,6 @@ public class P_PatientRecord implements RealmModel, Initialization, IJsonPojo, S
     public String getNurseName() {
         return NurseName;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 }

@@ -469,7 +469,7 @@ public class SchedulingPage extends HeadPage {
 //                                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
 //                                    .into(nurimg);
             //添加护士线级
-            TextView nurseline=(TextView)LayoutInflater.from(this.getContext()).inflate(R.layout.sch_scheding_week_childgroup_name,gridLayout,false);
+            TextView nurseline=(TextView)LayoutInflater.from(this.getContext()).inflate(R.layout.sch_scheding_week_onescheding,gridLayout,false);
             nurseline.setText(GroupMembersVMs.get(i).getLine());
             GridLayout.Spec columnSpecline = GridLayout.spec(1, 1.0f);
             GridLayout.LayoutParams paramsline = new GridLayout.LayoutParams(rowSpec, columnSpecline);
@@ -481,7 +481,7 @@ public class SchedulingPage extends HeadPage {
                     GridLayout.LayoutParams schedulparams = new GridLayout.LayoutParams(rowSpec, columnSpecSchedul);
                     if (GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().size() > 1) {
                         //两条排班数据
-                        LinearLayout schname = (LinearLayout) FindView(R.layout.sch_scheding_week_schedingname, gridLayout);
+                        GridLayout schname = (GridLayout) FindView(R.layout.sch_scheding_week_schedingname, gridLayout);
                         TextView name1 = (TextView) schname.findViewById(R.id.sch_WeekSch_Schedling_Name1);
                         TextView name2 = (TextView) schname.findViewById(R.id.sch_WeekSch_Schedling_Name2);
                         name1.setText(GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().get(0).getContent());
@@ -497,7 +497,7 @@ public class SchedulingPage extends HeadPage {
                         gridLayout.addView(schname, schedulparams);
                     } else {
                         //只有一条排班数据
-                        TextView Scheduling = (TextView) FindView(R.layout.sch_scheding_week_childgroup_name, gridLayout);
+                        TextView Scheduling = (TextView) FindView(R.layout.sch_scheding_week_onescheding, gridLayout);
                         if (GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().size() > 0) {
                             Scheduling.setText(GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().get(0).getContent());
                             Scheduling.setTextColor(Color.parseColor(GroupMembersVMs.get(i).getP_SchedulingInfoRecordVMs().get(j).getP_SchedulingModels().get(0).getColorValue()));
@@ -624,7 +624,8 @@ public class SchedulingPage extends HeadPage {
                 smallbed.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
                 smallbed.addView(view);
             }
-
+            smalltitle.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Down_Icon));
+            smalltitle.setTag("false");
             smalltitle.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -632,11 +633,11 @@ public class SchedulingPage extends HeadPage {
                     IconTextView view = (IconTextView) v;
                     if (view.getTag().equals("false")) {
                         rulesmall.setVisibility(View.VISIBLE);
-                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Down_Icon));
+                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Up_Icon));
                         view.setTag("true");
                     } else {
                         rulesmall.setVisibility(View.GONE);
-                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Up_Icon));
+                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Down_Icon));
                         view.setTag("false");
                     }
                 }
@@ -706,7 +707,7 @@ public class SchedulingPage extends HeadPage {
                 smallbed.setFillMode(AutoWrapLineLayout.MODE_WRAP_CONTENT);
                 smallbed.addView(view);
             }
-            bigtitle.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Up_Icon));
+            bigtitle.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Down_Icon));
             bigtitle.setTag("false");
             bigtitle.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -715,11 +716,11 @@ public class SchedulingPage extends HeadPage {
                     LinearLayout rule = (LinearLayout) mRootView.findViewById(R.id.sch_yeban_big_rule);
                     if (view.getTag().equals("false")) {
                         rule.setVisibility(View.VISIBLE);
-                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Down_Icon));
+                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Up_Icon));
                         view.setTag("true");
                     } else {
                         rule.setVisibility(View.GONE);
-                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Up_Icon));
+                        view.setText(getResources().getString(R.string.sch_DaySch_Nurse_Group_Down_Icon));
                         view.setTag("false");
                     }
                 }
@@ -835,7 +836,7 @@ public class SchedulingPage extends HeadPage {
                 holder.sch_group_bed.addView(view);
             }
             //默认不显示床号
-            holder.sch_group_title_icon.setText(R.string.sch_DaySch_Nurse_Group_Up_Icon);
+            holder.sch_group_title_icon.setText(R.string.sch_DaySch_Nurse_Group_Down_Icon);
             holder.sch_group_bed_rule.setVisibility(View.GONE);
             holder.sch_group_title_icon.setTag("false");
             //是否显示床号
@@ -847,11 +848,11 @@ public class SchedulingPage extends HeadPage {
                     if (view.getTag().equals("true")) {
                         holder.sch_group_bed_rule.setVisibility(View.GONE);
                         view.setTag("false");
-                        view.setText(R.string.sch_DaySch_Nurse_Group_Up_Icon);
+                        view.setText(R.string.sch_DaySch_Nurse_Group_Down_Icon);
                     } else {
                         holder.sch_group_bed_rule.setVisibility(View.VISIBLE);
                         view.setTag("true");
-                        view.setText(R.string.sch_DaySch_Nurse_Group_Down_Icon);
+                        view.setText(R.string.sch_DaySch_Nurse_Group_Up_Icon);
                     }
                 }
             });

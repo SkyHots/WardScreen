@@ -109,7 +109,7 @@ public class FormManager {
 
 
     synchronized public void returnHome() {
-        loader.returnHome(frmMng, mCurPageKey, formInfo);
+        loader.returnHome(frmMng, formInfo.homePageKey, formInfo);
     }
 
 

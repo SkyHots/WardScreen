@@ -28,8 +28,11 @@ public class P_NurseItemRecord implements RealmModel, Initialization, IJsonPojo,
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(DetailID + OfficeID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
-
+    @JsonProperty
+    private boolean IsDeleted;
     @JsonProperty
     private String DetailID;//明细编号
     @JsonProperty
@@ -109,5 +112,9 @@ public class P_NurseItemRecord implements RealmModel, Initialization, IJsonPojo,
 
     public Date getStartTime() {
         return StartTime;
+    }
+
+    public String getBedID() {
+        return BedID;
     }
 }

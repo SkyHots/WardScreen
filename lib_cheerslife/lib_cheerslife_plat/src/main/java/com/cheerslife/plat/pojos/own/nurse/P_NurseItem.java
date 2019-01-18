@@ -38,8 +38,11 @@ public class P_NurseItem implements RealmModel, Initialization, IJsonPojo, Seria
                 sub.init(null);
             }
         }
+        if (IsDeleted)
+            isNew = false;
     }
-
+    @JsonProperty
+    private boolean IsDeleted;
     @JsonProperty
     private String OfficeID;//科室编号
     @JsonProperty

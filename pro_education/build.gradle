@@ -75,4 +75,6 @@ dependencies {
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
     //    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
     implementation files('libs/tbs_sdk_thirdapp_v3.6.0.1371_43624_sharewithdownload_withoutGame_obfs_20181106_121046.jar')
+    implementation 'fm.jiecao:jiecaovideoplayer:5.5.4'
+    implementation files('libs/pldroid-player-2.1.6.jar')
 }

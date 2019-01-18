@@ -23,7 +23,7 @@ import retrofit2.http.Query;
 public interface IRestService {
     String api_visualCenter = "/api/visualCenter";
     String api_iotCenter = "/api/centerManager";
-    String api_rescenter="/api/resourceCenter";
+    String api_rescenter = "/api/resourceCenter";
 
 
     /**
@@ -113,7 +113,7 @@ public interface IRestService {
     @GET(api_visualCenter + "/Education/FindNursingEducationByOffice")
     Call<RCRespone.EduInfoRes> FindAllEducation(@Query("OfficeID") String officeID);
 
-    @GET(api_rescenter+"/FileUpload/GetPdfFormat")
+    @GET(api_rescenter + "/FileUpload/GetPdfFormat")
     Call<RCRespone.GetPdfFormatRes> GetPdfFormat(@Query("url") String officeID);
 
 
@@ -178,10 +178,10 @@ public interface IRestService {
      **/
     @Headers({"Content-Type: application/json"})
     @PUT(api_visualCenter + "/TransBed/InsertTransBedRecord")
-    Call<RCRespone> InsertTransBedRecord(@Body RCRequest.BedExchangeRequest requestBody);
+    Call<RCRespone> InsertTransBedRecord(@Body RequestBody requestBody);
 
     @Headers({"Content-Type: application/json"})
-    @HTTP(method = "DELETE",path = api_visualCenter + "/TransBed/DeleteTransBedRecord",hasBody = true)
+    @HTTP(method = "DELETE", path = api_visualCenter + "/TransBed/DeleteTransBedRecord", hasBody = true)
     Call<RCRespone> DeleteTransBedRecord(@Body RequestBody requestBody);
 
     /**
@@ -249,11 +249,12 @@ public interface IRestService {
      **/
     @PUT(api_visualCenter + "/NurseItem/InsertReturnExeID")
     Call<RCRespone> InsertReturnExeID(@Body RequestBody requestBody);
+
     /**
      * 删除护理项目提醒数据
      **/
     @Headers({"Content-Type: application/json"})
-    @HTTP(method = "DELETE",path = api_visualCenter + "/NurseItem/DeleteExeTime",hasBody = true)
+    @HTTP(method = "DELETE", path = api_visualCenter + "/NurseItem/DeleteExeTime", hasBody = true)
     Call<RCRespone> DeleteExeTime(@Body RequestBody requestBody);
 
     /**
@@ -278,6 +279,23 @@ public interface IRestService {
      * 获取周排班
      */
     @GET(api_visualCenter + "/OrderClass/FindSchedulingRecordVMs")
-    Call<RCRespone.FindSchedulingRecordVMs> FindSchedulingRecordVMs(@Query("officeId") String officeid, @Query("queryType") short queryType, @Query("startDateTime") @NonNull String startDateTime,@Query("endDateTime") @NonNull String endDateTime);
+    Call<RCRespone.FindSchedulingRecordVMs> FindSchedulingRecordVMs(@Query("officeId") String officeid, @Query("queryType") short queryType, @Query("startDateTime") @NonNull String startDateTime, @Query("endDateTime") @NonNull String endDateTime);
 
+    /**
+     * 获取护士职称 护士层级
+     */
+    @GET(api_visualCenter + "/ScreenBase/FindGenericDictionaryByType")
+    Call<RCRespone.FindGenericDictionaryRes> FindGenericDictionaryByType(@Query("classtype") String classtype);
+
+    /**
+     * 获取某个患者的体温图信息
+     */
+    @GET(api_visualCenter + "/NurseItem/FindSignsDetailRecordByInhosid")
+    Call<RCRespone.FindSignsDetailRecordRes> FindSignsDetailRecordRes(@Query("inhosid") String inhosid, @Query("inhostimes") int inhostimes, @Query("days") int days);
+
+    /**
+     * 获取患者护理记录单列信息
+     */
+    @GET(api_visualCenter + "/Patient/GetAllSignsNameAsToColumns")
+    Call<RCRespone.GetAllSignsNameAsToColumnsRes> GetAllSignsNameAsToColumns(@Query("officeId") String officeid);
 }

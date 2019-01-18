@@ -149,8 +149,12 @@ public class PatientMainDetailFragment extends BaseFragment {
         one_diagnose.setText(str(R.string.pat_diagnose) + mPatient.getDiagnosis());
         one_inhosnum.setText(str(R.string.pat_inhosnum) + mPatient.getInHosID());
         one_inhostimes.setText(str(R.string.pat_inhostimes) + mPatient.getInHosTimes());
-        one_inhosdata.setText(str(R.string.pat_inhosdata) + TimeUtils.dateFormat(mPatient.getEnterHospitalDate(),
-                TimeUtils.SDF_DATE));
+        if (mPatient.getEnterHospitalDate() != null)
+            one_inhosdata.setText(str(R.string.pat_inhosdata) + TimeUtils.dateFormat(mPatient.getEnterHospitalDate(),
+                    TimeUtils.SDF_DATE));
+        else
+            one_inhosdata.setText(str(R.string.pat_inhosdata) + "无");
+
         one_inofficedata.setText(str(R.string.pat_inofficedata) + TimeUtils.dateFormat(mPatient.getInHosDate(),
                 TimeUtils.SDF_DATE));
 
@@ -170,11 +174,15 @@ public class PatientMainDetailFragment extends BaseFragment {
     @BindView(R2.id.main_grid_event)
     GridLayout main_grid_event;
 
+    @BindView(R2.id.patient_deyail_allergy)
+    LinearLayout patient_deyail_allergy;
+
     private void updateNurseItemEvent(PatientDetail patient) {
         if (patient == null || patient.patient == null) {
             return;
         }
         main_grid_event.removeAllViews();
+        patient_deyail_allergy.removeAllViews();
         for (P_PatientEvent event : setmIcons(patient.patient)) {
             LinearLayout linearLayout = (LinearLayout) FindView(R.layout.pat_patient_detail_event, main_grid_event);
             IconTextView eventicon = (IconTextView) linearLayout.findViewById(R.id.pat_patient_event_icon);
@@ -188,12 +196,31 @@ public class PatientMainDetailFragment extends BaseFragment {
             spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_102, null)), str.length() - n1, str.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             TextView eventname = (TextView) linearLayout.findViewById(R.id.pat_patient_event_name);
             eventname.setText(spannableString);
+            //添加过敏信息
+            if ("过敏".equals(event.getEventName())) {
+                LinearLayout linearLayoutdevent = (LinearLayout) FindView(R.layout.pat_patient_detial_allerayevent, patient_deyail_allergy);
+                TextView allergy = (TextView) linearLayoutdevent.findViewById(R.id.pat_patient_event_alleray);
+                allergy.setText(event.getEventName());
+                patient_deyail_allergy.addView(linearLayoutdevent);
+                View view = (View) linearLayoutdevent.findViewById(R.id.pat_patienthead_circle);
+                //添加颜色
+                if (patient_deyail_allergy.getChildCount() % 2 == 0)
+                    view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_blue,null));
+                else {
+                    if (patient_deyail_allergy.getChildCount() % 3 == 0) {
+                        view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_yellow,null));
+                    } else {
+                        view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_red,null));
+                    }
+                }
+            }
             main_grid_event.addView(linearLayout);
         }
 
     }
 
     private RealmResults<P_PatientEvent> setmIcons(P_Patient patient) {
+
         RealmResults<P_PatientEvent> patientEvents = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", patient.getInHosID())
                 .equalTo("InHosID", patient.getInHosID())
                 .equalTo("InHosTimes", patient.getInHosTimes())
@@ -202,10 +229,11 @@ public class PatientMainDetailFragment extends BaseFragment {
                 .notEqualTo("icon", "-1")
                 .distinct("content")
                 .sort("order", Sort.ASCENDING).findAll();
+       // patientEvents.get(1)
         return patientEvents;
     }
 
-    private View FindView(int id, GridLayout gridLayout) {
+    private View FindView(int id, ViewGroup gridLayout) {
         LayoutInflater layoutInflater = LayoutInflater.from(this.getContext());
         return layoutInflater.inflate(id, gridLayout, false);
     }
@@ -268,7 +296,7 @@ public class PatientMainDetailFragment extends BaseFragment {
                             spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pat_nurse_items_color, null)), 0, itemName.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
                         }
                         if (peroidName.length() > 0) {
-                            spannableString.setSpan(new RelativeSizeSpan(1.7f), itemName.length()==0?0:itemName.length()+1, str.length() - peroidTask.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                            spannableString.setSpan(new RelativeSizeSpan(1.7f), itemName.length() == 0 ? 0 : itemName.length() + 1, str.length() - peroidTask.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
                             spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pat_nurse_items_color, null)), itemName.length(), str.length() - peroidTask.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
                         }
                         if (peroidTask.length() > 0) {
@@ -277,8 +305,8 @@ public class PatientMainDetailFragment extends BaseFragment {
                         }
                         textView.setText(spannableString);
                     } else {
-                        C_Patient.PlanPatietTempItem items = c_patient.itemTemp.get(position);
-                        String name = items.tempItemSub.getOwners().get(0).getFrequencyName();
+                        C_Patient.PlanPatietTempItem items = c_patient.itemTemp.get(position-c_patient.items.size());
+                        String name = items.tempItem.getFrequencyName();
                         textView.setText(name);
                     }
                     return view;

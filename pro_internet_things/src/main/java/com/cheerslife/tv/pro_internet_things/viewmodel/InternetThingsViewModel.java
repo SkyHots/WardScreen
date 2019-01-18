@@ -7,6 +7,7 @@ import android.support.annotation.NonNull;
 import android.util.Log;
 
 import com.cheerslife.lib_common.rabbit.SubscriberManager;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
@@ -43,7 +44,7 @@ public class InternetThingsViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            RealmResults<P_BindPatient> patients = Plat.getRealm().where(P_BindPatient.class).equalTo("isNew",true).findAll().sort("BedNo");
+            RealmResults<P_BindPatient> patients = Plat.getRealm().where(P_BindPatient.class).equalTo("isNew", true).findAll().sort("BedNo");
             setValue(patients);
         }
     };
@@ -66,15 +67,21 @@ public class InternetThingsViewModel extends AbsAndroidViewModel {
             filterType = P_BindPatient.FILTER_VITAL_SIGNS;
 
         }
-        Stream<P_BindPatient> stream = Plat.getRealm().where(P_BindPatient.class).equalTo("isNew",true).findAll().stream();
-        if (stream == null) {
-            Log.w(TAG, "onCheckChanged: the data is null");
-            return;
-        }
         int finalFilterType = filterType;
-        Plat.getRealm().executeTransaction(realm -> stream.forEach(patient -> {
-            patient.setFilterType(finalFilterType);
-            realm.insertOrUpdate(patient);
-        }));
+        Plat.getRealm().executeTransactionAsync(realm -> {
+            Stream<P_BindPatient> stream = Plat.getRealm().where(P_BindPatient.class).equalTo("isNew", true).findAll().stream();
+            if (stream == null) {
+                Log.w(TAG, "onCheckChanged: the data is null");
+                return;
+            }
+            stream.forEach(patient -> {
+                patient.setFilterType(finalFilterType);
+                realm.insertOrUpdate(patient);
+            });
+        }, () -> {
+//            LogFile.saveLog(" 更新数据源 成功");
+        }, error -> {
+            LogFile.saveLog(" 更新数据源 失败 " + error);
+        });
     }
 }

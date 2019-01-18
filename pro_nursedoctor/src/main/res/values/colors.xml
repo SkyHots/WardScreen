@@ -3,4 +3,7 @@
     <color name="nudoc_titlebgcolor">#e7e8f5</color>
     <color name="nudoc_patient_disease_icon_background">#9eaee5</color>
     <color name="nudoc_patient_disease_icon_TextColor">#FFFFFF</color>
+    <color name="nudoc_patient_plant_statue_wei">#e67e22</color>
+    <color name="nudoc_patient_plant_statue_zhong">#e74c3c</color>
+    <color name="nudoc_nurse_group_levenl">#fbd854</color>
 </resources>

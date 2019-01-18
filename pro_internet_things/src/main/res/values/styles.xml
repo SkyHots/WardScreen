@@ -9,8 +9,8 @@
     </style>
 
     <style name="things_FilterIconGroupStyle">
-        <item name="android:layout_width">@dimen/dimen_60_px</item>
-        <item name="android:layout_height">@dimen/dimen_60_px</item>
+        <item name="android:layout_width">@dimen/dimen_40_px</item>
+        <item name="android:layout_height">@dimen/dimen_40_px</item>
         <item name="android:background">@drawable/things_check_item_bg_selector</item>
     </style>
 
@@ -18,7 +18,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:gravity">center</item>
-        <item name="android:layout_margin">@dimen/dimen_20_px</item>
+        <item name="android:layout_margin">@dimen/dimen_10_px</item>
         <item name="android:orientation">vertical</item>
         <item name="android:layout_gravity">center_horizontal</item>
     </style>
@@ -28,12 +28,12 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">@dimen/dimen_10_px</item>
         <item name="android:textColor">@color/things_f3_white</item>
-        <item name="android:textSize">@dimen/dimen_for_sp_18_px</item>
+        <item name="android:textSize">@dimen/dimen_for_sp_13_px</item>
     </style>
 
     <style name="things_PatientItemIconStyle">
-        <item name="android:layout_width">@dimen/dimen_40_px</item>
-        <item name="android:layout_height">@dimen/dimen_40_px</item>
+        <item name="android:layout_width">@dimen/dimen_30_px</item>
+        <item name="android:layout_height">@dimen/dimen_30_px</item>
     </style>
 
     <style name="things_PatientItemInternetThingsItemGroupStyle">
@@ -45,8 +45,7 @@
     <style name="things_PatientItemInternetThingsItemAlertTextStyle">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_alignParentBottom">true</item>
         <item name="android:textColor">@color/things_88cc_blue</item>
-        <item name="android:textSize">@dimen/dimen_for_sp_18_px</item>
+        <item name="android:textSize">@dimen/dimen_for_sp_10_px</item>
     </style>
 </resources>

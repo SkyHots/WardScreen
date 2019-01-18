@@ -166,27 +166,15 @@
                 android:textColor="@color/libui_White"
                 android:textSize="9sp" />
 
-            <com.cheerslife.lib_common.view.RoundImageView
-                android:id="@+id/patientdetail_head_bedNurse_head"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="3dp"
-                android:scaleType="centerCrop"
-                android:src="@mipmap/lib_com_mandoctor_default"
-                app:libcom_radius="5dp"
-                app:libcom_radtype="all"
-                app:libcom_type="round" />
 
-            <TextView
-                android:id="@+id/patientdetail_head_bedNurse_name"
+            <LinearLayout
+                android:id="@+id/patientdetail_head_bednurse_linear"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="3dp"
-                android:layout_marginTop="2dp"
-                android:text="无"
-                android:textColor="@color/libui_White"
-                android:textSize="9sp" />
+                android:orientation="horizontal">
+
+
+            </LinearLayout>
 
 
             <TextView
@@ -208,6 +196,7 @@
                 android:src="@mipmap/lib_com_mandoctor_default"
                 app:libcom_radius="5dp"
                 app:libcom_radtype="all"
+                android:visibility="gone"
                 app:libcom_type="round" />
 
             <TextView

@@ -12,12 +12,12 @@
   "pages": [
     {
       "id": "HomePage",
-      "name": "澈蓝临床信息导航0",
+      "name": "主页",
       "clazz": "com.cheerslife.tv.ui.HomePage"
     },
     {
       "id": "NursePage",
-      "name": "澈蓝临床信息导航",
+      "name": "护士中心",
       "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
     },
     {
@@ -44,6 +44,16 @@
       "id": "EduVideoShowPage",
       "name": "教育中心",
       "clazz": "com.cheerslife.tv.pro_education.page.EduVideoShowPage"
+    },
+    {
+      "id": "EduJCVideoShowPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduJCVideoShowPage"
+    },
+    {
+      "id": "EduANVideoShowPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduANVideoShowPage"
     },
     {
       "id": "NuDocPage",

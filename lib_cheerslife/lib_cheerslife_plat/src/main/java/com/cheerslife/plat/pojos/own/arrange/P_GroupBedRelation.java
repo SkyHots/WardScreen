@@ -29,6 +29,8 @@ public class P_GroupBedRelation implements RealmModel, Initialization, IJsonPojo
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(UserGroupID + HISBedNo + OfficeID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
 
     @JsonProperty

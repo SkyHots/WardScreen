@@ -16,6 +16,7 @@ import android.text.style.RelativeSizeSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -37,6 +38,7 @@ import com.cheerslife.tv.pro_nursedoc.pojos.Plan;
 import com.cheerslife.tv.pro_nursedoc.view.PatientMenuLinear;
 import com.cheerslife.tv.pro_nursedoc.viewmodel.NuDocViewModel;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
@@ -60,6 +62,8 @@ public class PatientPlanFragment extends BaseFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
+        viewModel.getPlanLiveDate(UUID).removeObservers(this);
         if (mBinder != null)
             mBinder.unbind();
     }
@@ -83,13 +87,11 @@ public class PatientPlanFragment extends BaseFragment {
 
     protected void initViewModel() {
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
-        plan = viewModel.getPatientNurseItem(UUID);
-        updateHeadView();
-        updateRecycel();
-//        viewModel.getDutyGroup().observe(this, this::updateHeadView);
-//        viewModel.getPatient().observe(this, this::updateRecycel);
-//        viewModel.notifyGroup(nuDocID, "2018-11-22");
-//        viewModel.notifyPatient();
+        viewModel.getPlanLiveDate(UUID).observe(this, plan1 -> {
+            plan = plan1;
+            updateHeadView();
+            updateRecycel();
+        });
     }
 
 
@@ -102,22 +104,22 @@ public class PatientPlanFragment extends BaseFragment {
     TextView patient_fragment_patientsatus;
 
     private void updateHeadView() {
-        if(plan==null)
+        if (plan == null)
             return;
         patient_fragment_dutygroup.setText(plan.getGroupName());
-        short total=plan.getTotal();
-        short todayin=plan.getItemSize(getResources().getString(R.string.nudoc_todayin_filter));
-        short todayout=plan.getItemSize(getResources().getString(R.string.nudoc_todayout_filter));
-        short todayopt=plan.getItemSize(getResources().getString(R.string.nudoc_todayopt_filter));
+        short total = plan.getTotal();
+        short todayin = plan.getItemSize(getResources().getString(R.string.nudoc_todayin_filter));
+        short todayout = plan.getItemSize(getResources().getString(R.string.nudoc_todayout_filter));
+        short todayopt = plan.getItemSize(getResources().getString(R.string.nudoc_todayopt_filter));
         StringBuilder builder = new StringBuilder();
         builder.append(getResources().getString(R.string.nudoc_bendtotal) + " ")
                 .append(total + "人    ")
                 .append(getResources().getString(R.string.nudoc_todayin) + " ")
-                .append(todayin+ "人    ")
+                .append(todayin + "人    ")
                 .append(getResources().getString(R.string.nudoc_todayout) + " ")
                 .append(todayout + "人     ")
                 .append(getResources().getString(R.string.nudoc_todayopt) + " ")
-                .append(todayopt+ "人       ");
+                .append(todayopt + "人       ");
         SpannableString span = new SpannableString(builder);
         span.setSpan(new ForegroundColorSpan(getResources().getColor(com.cheerslife.ui.R.color.libui_White)),
                 8,
@@ -137,7 +139,7 @@ public class PatientPlanFragment extends BaseFragment {
                 builder.indexOf(getResources().getString(R.string.nudoc_todayin)) + 6 + String.valueOf(todayin + "").length(),
                 Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
 
-        span.setSpan(new ForegroundColorSpan(getResources().getColor(com.cheerslife.ui.R.color.libui_White,null)),
+        span.setSpan(new ForegroundColorSpan(getResources().getColor(com.cheerslife.ui.R.color.libui_White, null)),
                 builder.indexOf(getResources().getString(R.string.nudoc_todayout)) + 6,
                 builder.indexOf(getResources().getString(R.string.nudoc_todayout)) + 6 + String.valueOf(todayout + "").length(),
                 Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
@@ -146,7 +148,7 @@ public class PatientPlanFragment extends BaseFragment {
                 builder.indexOf(getResources().getString(R.string.nudoc_todayout)) + 6 + String.valueOf(todayout + "").length(),
                 Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
 
-        span.setSpan(new ForegroundColorSpan(getResources().getColor(com.cheerslife.ui.R.color.libui_White,null)),
+        span.setSpan(new ForegroundColorSpan(getResources().getColor(com.cheerslife.ui.R.color.libui_White, null)),
                 builder.indexOf(getResources().getString(R.string.nudoc_todayopt)) + 6,
                 builder.indexOf(getResources().getString(R.string.nudoc_todayopt)) + 6 + String.valueOf(todayopt + "").length(),
                 Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
@@ -161,11 +163,20 @@ public class PatientPlanFragment extends BaseFragment {
         patient_fragment_grouphead.removeAllViews();
         if (doctorList != null && doctorList.size() > 0) {
             for (P_Nurse doctor : doctorList) {
-                ImageView imageView = (ImageView) mInflater.inflate(R.layout.nudoc_roundimg, patient_fragment_grouphead, false);
+                FrameLayout frameLayout= (FrameLayout) mInflater.inflate(R.layout.nudoc_roundimg, patient_fragment_grouphead, false);
+                RoundImageView imageView=(RoundImageView)frameLayout.findViewById(R.id.nudoc_group_nurse_image);
                 Glide.with(PatientPlanFragment.this).load(doctor.getWorkPhoto())
                         .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(imageView);
-                patient_fragment_grouphead.addView(imageView);
+                IconTextView iconTextView=(IconTextView)frameLayout.findViewById(R.id.nudoc_group_nurse_head);
+                if(doctor.auxSub!=null)
+                {
+                    iconTextView.setVisibility(View.VISIBLE);
+                }
+                else {
+                    iconTextView.setVisibility(View.GONE);
+                }
+                patient_fragment_grouphead.addView(frameLayout);
             }
         }
     }

@@ -8,4 +8,6 @@ public interface EduPageKey extends IPageKey {
     String EduPdfShowPage = "EduPdfShowPage";
     String EduPdfFullScreenPage = "EduPdfFullScreenPage";
     String EduVideoShowPage = "EduVideoShowPage";
+    String EduJCVideoShowPage="EduJCVideoShowPage";
+    String EduANVideoShowPage="EduANVideoShowPage";
 }

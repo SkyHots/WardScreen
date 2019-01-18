@@ -102,9 +102,9 @@ public class EduVideoShowPage extends HeadPage {
 
         playOrPause.setOnClickListener(v -> {
             if (player.isPlaying()) {
-                try{
+                try {
                     player.pause();
-                }catch (Exception e){
+                } catch (Exception e) {
                     ToastUtils.showShort(new String("视频异常"));
                 }
 
@@ -136,6 +136,7 @@ public class EduVideoShowPage extends HeadPage {
         }
         isLiked = true;
         HttpRestCloudService.likeEduLesson(educationItem.edu.getEducationID(), new Callback() {
+
             @Override
             public void onSuccess(Object o) {
                 ToastUtils.showShort(new String("点赞成功！"));
@@ -190,9 +191,9 @@ public class EduVideoShowPage extends HeadPage {
                 .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(officeShowFileImg);
         officeShowTitle.setText(eduFileItem.getTitle());
-        officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getDocNmae()));
+        officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getEducationScope()));
         officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_clickrate), String.valueOf(eduFileItem.edu.getBrowseTimes())));
-        officeShowDownRate.setText(String.format("%s0", getResources().getText(R.string.edu_downrate)));
+        officeShowDownRate.setText(String.format("%s0", getResources().getText(R.string.edu_downrate), String.valueOf(eduFileItem.edu.getPraiseTimes())));
         officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
 

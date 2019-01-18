@@ -5,7 +5,6 @@
     android:layout_width="@dimen/dimen_20_px"
     android:layout_height="@dimen/dimen_20_px"
     android:layout_gravity="center"
-    android:layout_marginStart="@dimen/dimen_5_px"
     android:layout_marginEnd="@dimen/dimen_5_px"
     android:background="@drawable/nudoc_shape_disease_icon_background"
     android:gravity="center"

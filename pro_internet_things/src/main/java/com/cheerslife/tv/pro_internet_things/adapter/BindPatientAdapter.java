@@ -78,7 +78,13 @@ public class BindPatientAdapter extends RealmRecyclerViewAdapter<P_BindPatient, 
 
         void bindData(P_BindPatient patient) {
             itemView.setBackgroundColor(getResources().getColor(R.color.libui_Transparent));
-            bedNum.setText(patient.getBedNo());
+            String bendNo = patient.getBedNo();
+            int bedLast = bendNo.lastIndexOf("床");
+            if (bedLast > 0) {
+                bedNum.setText(bendNo.substring(0, bendNo.length() - 1));
+            } else {
+                bedNum.setText(bendNo);
+            }
             patientName.setText(patient.getPatientName());
 
             P_ElectronicClinicalThermometer temperatureEntity = patient.getElectronicClinicalThermometer();

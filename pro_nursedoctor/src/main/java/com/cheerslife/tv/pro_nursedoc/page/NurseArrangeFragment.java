@@ -31,8 +31,11 @@ import android.widget.TextView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.interfaces.Callback;
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.pojos.NuDoctor;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.tv.pro_nursedoc.NuDocPageKey;
 import com.cheerslife.tv.pro_nursedoc.R;
@@ -43,9 +46,13 @@ import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -58,6 +65,7 @@ import java.util.TreeMap;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import retrofit2.Call;
 
 /**
  * Author:rent
@@ -72,6 +80,10 @@ public class NurseArrangeFragment extends BaseFragment {
         super.onDestroyView();
         if (mBinder != null)
             mBinder.unbind();
+        for (Call<RCRespone.NursePlanThreeSchedule> call : calls) {
+            if (call != null && !call.isCanceled() && call.isExecuted())
+                call.cancel();
+        }
     }
 
     @Override
@@ -83,12 +95,13 @@ public class NurseArrangeFragment extends BaseFragment {
     }
 
     int UUID;
+    List<Call<RCRespone.NursePlanThreeSchedule>> calls = Lists.newArrayList();
 
     protected void initViewModel() {
         Bundle bundle = getArguments();
         UUID = bundle.getInt("UUID");
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
-        viewModel.getThreeMonthPlan(UUID, new Callback<List<P_ThreePlanSchedule>>() {
+        Call<RCRespone.NursePlanThreeSchedule> call = viewModel.getThreeMonthPlan(UUID, new Callback<List<P_ThreePlanSchedule>>() {
             @Override
             public void onSuccess(List<P_ThreePlanSchedule> p_threePlanSchedules) {
                 arrangePlans = ArrangePlan.setPatientPlan(p_threePlanSchedules);
@@ -101,6 +114,26 @@ public class NurseArrangeFragment extends BaseFragment {
                 updateRecycle();
             }
         });
+        calls.add(call);
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(Event.MinuteTimeEvent event) {
+        NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
+        Call<RCRespone.NursePlanThreeSchedule> call = viewModel.getThreeMonthPlan(UUID, new Callback<List<P_ThreePlanSchedule>>() {
+            @Override
+            public void onSuccess(List<P_ThreePlanSchedule> p_threePlanSchedules) {
+                arrangePlans = ArrangePlan.setPatientPlan(p_threePlanSchedules);
+                updateRecycle();
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+                arrangePlans = Lists.newArrayList();
+                updateRecycle();
+            }
+        });
+        calls.add(call);
     }
 
     @Override
@@ -256,32 +289,35 @@ public class NurseArrangeFragment extends BaseFragment {
             dayText.setBackground(getResources().getDrawable(R.drawable.nudoc_shape_circle_red, null));
         }
         dayText.setText(String.valueOf(day.day));
-        TextView arrange = (TextView) linearLayout.getChildAt(2);
-        String[] colors = new String[2];
-        StringBuffer stringBuffer = new StringBuffer();
-        short end = 0;
-        int i = 0;
-        for (String key : day.plans.keySet()) {
-            colors[i] = day.plans.get(key);
-            i++;
-            stringBuffer.append(" " + key + " ");
-            if (end == 0)
-                end = (short) stringBuffer.length();
+        if (StringUtils.isNotBlank(day.schedule.getScheduling())) {
+            TextView arrange = (TextView) linearLayout.getChildAt(2);
+            String[] colors = new String[2];
+            StringBuffer stringBuffer = new StringBuffer();
+            short end = 0;
+            int i = 0;
+            for (String key : day.plans.keySet()) {
+                colors[i] = day.plans.get(key);
+                i++;
+                stringBuffer.append(" " + key + " ");
+                if (end == 0)
+                    end = (short) stringBuffer.length();
+            }
+            SpannableString spannableString = new SpannableString(stringBuffer.toString());
+            spannableString.setSpan(new ForegroundColorSpan(Color.parseColor(colors[0])),
+                    0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            if (StringUtils.isNotBlank(colors[1]))
+                spannableString.setSpan(new ForegroundColorSpan(Color.parseColor(colors[1])),
+                        end, stringBuffer.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            arrange.setText(spannableString);
         }
-        SpannableString spannableString = new SpannableString(stringBuffer.toString());
-        spannableString.setSpan(new ForegroundColorSpan(Color.parseColor(colors[0])),
-                0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-        if (StringUtils.isNotBlank(colors[1]))
-            spannableString.setSpan(new ForegroundColorSpan(Color.parseColor(colors[1])),
-                    end, stringBuffer.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-        arrange.setText(spannableString);
+
         View line = linearLayout.getChildAt(0);
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) line.getLayoutParams();
         if (pos % 7 == 0 || day.day == 1) {
-            params.setMargins(dtp(20), 0, 0, 0);
+            params.setMargins(dtp(18), 0, 0, 0);
         }
         if (pos % 7 == 6) {
-            params.setMargins(0, 0, dtp(20), 0);
+            params.setMargins(0, 0, dtp(18), 0);
         }
     }
 

@@ -13,6 +13,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -25,6 +26,7 @@ import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.pojos.NuDoctor;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_Nurse;
+import com.cheerslife.plat.pojos.own.nurse.P_NursePosAndLevel;
 import com.cheerslife.tv.pro_nursedoc.NuDocPageKey;
 import com.cheerslife.tv.pro_nursedoc.R;
 import com.cheerslife.tv.pro_nursedoc.R2;
@@ -39,10 +41,12 @@ import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.collect.Lists;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
+import io.realm.Sort;
 
 /**
  * Author:rent
@@ -79,51 +83,52 @@ public class NuDocPage extends HeadPage {
         initDefaultwidget();
         updateRecycle();
         updateDutyView();
-        updateFilter();
     }
+
+    private TextView produceTextView(String content, short size, LinearLayout.LayoutParams params) {
+        TextView textView = new TextView(getContext());
+        textView.setGravity(Gravity.CENTER);
+        textView.setPadding(dtp(10), 0, dtp(10), 0);
+        textView.setTextColor(getResources().getColor(R.color.libui_text003, null));
+        textView.setTextSize(10);
+        String text = content + " " + size + "人";
+        short start = (short) content.length();
+        SpannableString spannableString = new SpannableString(text);
+        spannableString.setSpan(new ForegroundColorSpan(Color.parseColor("#999999")),
+                start, text.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        spannableString.setSpan(new RelativeSizeSpan(0.8f), start, text.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        textView.setText(spannableString);
+        home_recycle_filter.addView(textView, params);
+        return textView;
+    }
+
+    List<List<P_Nurse>> shorts;
 
     protected void initViewModel() {
         NuDocViewModel viewModel = ViewModelProviders.of(getActivity()).get(NuDocViewModel.class);
         viewModel.nurseList.observe(this, p_nurses -> {
+            posAndLevelList.clear();
+            List<P_NursePosAndLevel> list1 = Plat.getRealm().where(P_NursePosAndLevel.class).equalTo("ClassType", "护士职称")
+                    .equalTo("isNew", true).sort("Index", Sort.ASCENDING).findAll();
+            List<P_NursePosAndLevel> list2 = Plat.getRealm().where(P_NursePosAndLevel.class).equalTo("ClassType", "护士层级")
+                    .equalTo("isNew", true).sort("Index", Sort.ASCENDING).findAll();
+            if (list1 != null)
+                posAndLevelList.addAll(list1);
+            if (list2 != null)
+                posAndLevelList.addAll(list2);
             mNurseList = p_nurses;
-            short[] shorts = getNumByFilt();
-            int count = home_recycle_filter.getChildCount();
-            for (int in = 0; in < count; in++) {
-                View view1 = home_recycle_filter.getChildAt(in);
-                if (view1 instanceof TextView) {
-                    String con = null;
-                    if (in / 2 == 0)
-                        con = getResources().getString(R.string.nudoc_all) + " ";
-                    else if (in / 2 == 1)
-                        con = getResources().getString(R.string.nudoc_director) + " ";
-                    else if (in / 2 == 2)
-                        con = getResources().getString(R.string.nudoc_dupdirector) + " ";
-                    else if (in / 2 == 3)
-                        con = getResources().getString(R.string.nudoc_charge) + " ";
-                    else if (in / 2 == 4)
-                        con = getResources().getString(R.string.nudoc_n0) + " ";
-                    else if (in / 2 == 5)
-                        con = getResources().getString(R.string.nudoc_n1) + " ";
-                    else if (in / 2 == 6)
-                        con = getResources().getString(R.string.nudoc_n2) + " ";
-                    else if (in / 2 == 7)
-                        con = getResources().getString(R.string.nudoc_n3) + " ";
-                    else if (in / 2 == 8)
-                        con = getResources().getString(R.string.nudoc_n4) + " ";
-                    else if (in / 2 == 9)
-                        con = getResources().getString(R.string.nudoc_n5) + " ";
-                    String text = con + String.valueOf(shorts[in / 2]) + "人";
-                    short start = (short) con.length();
-                    SpannableString spannableString = new SpannableString(text);
-                    spannableString.setSpan(new ForegroundColorSpan(Color.parseColor("#999999")),
-                            start, text.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                    spannableString.setSpan(new RelativeSizeSpan(0.8f), start, text.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                    ((TextView) view1).setText(spannableString);
-                    if (view1.getTag() != null) {
-                        updateFiltData((TextView) view1);
-                    }
-                }
+            shorts = getNumByFilt();
+            home_recycle_filter.removeAllViews();
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT
+                    , dtp(15));
+            TextView textView = produceTextView("全部", (short) shorts.get(0).size(), params);
+            int in = 0;
+            for (P_NursePosAndLevel posAndLevel : posAndLevelList) {
+                in++;
+                produceTextView(posAndLevel.getContent(), (short) shorts.get(in).size(), params);
             }
+            updateFilter();
+            updateFiltData(textView);
         });
         viewModel.getGroupLiveData(null).observe(this, group -> {
             dutyGroups.clear();
@@ -162,7 +167,8 @@ public class NuDocPage extends HeadPage {
 
     /****主页面数据***/
     @NonNull
-    private List<P_Nurse> mNurseList = Lists.newArrayList();
+    private List<P_Nurse> mNurseList = Lists.newArrayList();//护士信息集合
+    List<P_NursePosAndLevel> posAndLevelList = Lists.newArrayList();//底部过滤集合
     @NonNull
     private List<P_Nurse> mNurseList_Filter = Lists.newArrayList();
     RecycleItemAdapter eduFileItemAdapter;
@@ -202,27 +208,28 @@ public class NuDocPage extends HeadPage {
             ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_name)).setText(nuDoctor.getName());
             ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(nuDoctor.getPosition() + " " +
                     "" + nuDoctor.getLevel());
-            if ("护士长".equalsIgnoreCase(nuDoctor.getName())) {
+            if (nuDoctor.getPost()!=null && !nuDoctor.getPost().isEmpty() && "护士长".equalsIgnoreCase(nuDoctor.getPost())) {
                 viewHolder.itemView.setBackground(getResources().getDrawable(R.drawable.nudoc_shape_mainitem_bg_orrange,
                         null));
                 ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_name)).
                         setTextColor(getResources().getColor(R.color.libui_White, null));
                 ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).
                         setTextColor(getResources().getColor(R.color.libui_White, null));
-            } else if ("实习护士".equalsIgnoreCase(nuDoctor.getName())) {
+            } else if (nuDoctor.getPost()!=null && !nuDoctor.getPost().isEmpty() && "实习护士".equalsIgnoreCase(nuDoctor.getPost())) {
                 int end = nuDoctor.getPosition().length();
                 SpannableString spannableString = new SpannableString(nuDoctor.getPosition() + " " +
                         "" + nuDoctor.getLevel());
                 spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_White, null))
                         , 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
                 ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(spannableString);
+            }else{
+                int end = nuDoctor.getPosition().length();
+                SpannableString spannableString = new SpannableString(nuDoctor.getPosition() + " " +
+                        "" + nuDoctor.getLevel());
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text003, null))
+                        , 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(spannableString);
             }
-            int end = nuDoctor.getPosition().length();
-            SpannableString spannableString = new SpannableString(nuDoctor.getPosition() + " " +
-                    "" + nuDoctor.getLevel());
-            spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text003, null))
-                    , 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-            ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(spannableString);
 
             viewHolder.itemView.setOnClickListener(v -> {
                 Bundle bundle = new Bundle();
@@ -230,6 +237,7 @@ public class NuDocPage extends HeadPage {
                 bundle.putString("head", nuDoctor.getWorkPhoto());
                 bundle.putString("name", nuDoctor.getName());
                 bundle.putString("pos", nuDoctor.getPosition());
+                bundle.putInt("showindex", 1);
                 UIService.getInstance().postPage(NuDocPageKey.NuDocInformationPage, bundle);
             });
         }
@@ -274,81 +282,27 @@ public class NuDocPage extends HeadPage {
 
     private void updateFiltData(TextView textView) {
         mNurseList_Filter.clear();
-        if ("0".equals(textView.getTag())) {
-            mNurseList_Filter.addAll(mNurseList);
-        } else if ("2".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_director).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
-        } else if ("4".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_dupdirector).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
-        } else if ("6".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_charge).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
-        } else if ("8".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_n0).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
-        } else if ("10".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_n1).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
-        } else if ("12".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_n2).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
-        } else if ("14".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_n3).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
-        } else if ("16".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_n4).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
-        } else if ("18".equals(textView.getTag())) {
-            for (P_Nurse nurse : mNurseList) {
-                if (getResources().getString(R.string.nudoc_n5).equalsIgnoreCase(nurse.getLevel()))
-                    mNurseList_Filter.add(nurse);
-            }
+        int index = 0;
+        try {
+            index = Integer.parseInt((String) textView.getTag());
+        } catch (NumberFormatException e) {
+            index = 0;
         }
+        mNurseList_Filter.addAll(shorts.get(index));
         updateRecycle();
     }
 
 
-    private short[] getNumByFilt() {
-        short[] shorts = new short[10];
-        shorts[0] = (short) mNurseList.size();
-        for (P_Nurse nurse : mNurseList) {
-            if (getResources().getString(R.string.nudoc_director).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[1]++;
-            } else if (getResources().getString(R.string.nudoc_dupdirector).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[2]++;
-            } else if (getResources().getString(R.string.nudoc_charge).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[3]++;
-            } else if (getResources().getString(R.string.nudoc_n0).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[4]++;
-            } else if (getResources().getString(R.string.nudoc_n1).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[5]++;
-            } else if (getResources().getString(R.string.nudoc_n2).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[6]++;
-            } else if (getResources().getString(R.string.nudoc_n3).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[7]++;
-            } else if (getResources().getString(R.string.nudoc_n4).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[8]++;
-            } else if (getResources().getString(R.string.nudoc_n5).equalsIgnoreCase(nurse.getLevel())) {
-                shorts[9]++;
+    private List<List<P_Nurse>> getNumByFilt() {
+        List<List<P_Nurse>> shorts = new ArrayList<>();
+        shorts.add(mNurseList);
+        for (P_NursePosAndLevel posAndLevel : posAndLevelList) {
+            List<P_Nurse> temp = Lists.newArrayList();
+            for (P_Nurse nurse : mNurseList) {
+                if (posAndLevel.getContent().equalsIgnoreCase(nurse.getLevel()))
+                    temp.add(nurse);
             }
+            shorts.add(temp);
         }
         return shorts;
     }
@@ -386,5 +340,9 @@ public class NuDocPage extends HeadPage {
                 }
             });
         }
+    }
+
+    private int dtp(float dp) {
+        return DisplayUtils.dip2px(getContext(), dp);
     }
 }

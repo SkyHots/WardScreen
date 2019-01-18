@@ -42,7 +42,11 @@ public class P_ResponsibilityGroup implements RealmModel, Initialization, IJsonP
                 bedRelation.init(null);
             }
         }
+        if (IsDeleted)
+            isNew = false;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 
     @JsonProperty
     private String ResponsibilityID;//责任编号

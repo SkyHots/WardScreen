@@ -128,53 +128,55 @@ public class EducationItem implements Parcelable {
 
 
     public boolean isDoc() {
-        int iconres = 0;
         if (edu == null || StringUtils.isBlank(edu.getUrl()))
             return false;
         String[] str = edu.getUrl().split("\\.");
-        if (str[1] == null)
-            return false;
-        if (str[1].contains("doc")) {
-            return true;
+        if (str.length > 0) {
+            if (str[str.length - 1] == null)
+                return false;
+            if (str[str.length - 1].contains("doc")) {
+                return true;
+            }
+            if (!isPPT() && !isPdf() && !isMp4()) {
+                return true;
+            }
         }
         return false;
     }
 
 
     public boolean isPPT() {
-        int iconres = 0;
         if (edu == null || StringUtils.isBlank(edu.getUrl()))
             return false;
         String[] str = edu.getUrl().split("\\.");
-        if (str[1] == null)
-            return false;
-        if (str[1].contains("ppt")) {
-            return true;
+        if (str.length > 0) {
+            if (str[str.length - 1] == null)
+                return false;
+            if (str[str.length - 1].contains("ppt")) {
+                return true;
+            }
         }
         return false;
     }
 
     public boolean isPdf() {
-        int iconres = 0;
         if (edu == null || StringUtils.isBlank(edu.getUrl()))
             return false;
         String[] str = edu.getUrl().split("\\.");
-        if (str[1] == null)
-            return false;
-        if (str[1].contains("pdf")) {
-            return true;
+        if (str.length > 0) {
+            if (str[str.length - 1] == null)
+                return false;
+            if (str[str.length - 1].contains("pdf")) {
+                return true;
+            }
         }
         return false;
     }
 
     public boolean isMp4() {
-        int iconres = 0;
         if (edu == null || StringUtils.isBlank(edu.getUrl()))
             return false;
-        String[] str = edu.getUrl().split("\\.");
-        if (str[1] == null)
-            return false;
-        if (str[1].contains("mp4")) {
+        if ("视频".equals(edu.getFileType())) {
             return true;
         }
         return false;

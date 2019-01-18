@@ -32,7 +32,11 @@ public class P_ScheduleType implements RealmModel, Initialization, IJsonPojo, Se
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(ScheTypeID + OfficeID).hashCode();
+        if (IsDeleted)
+            isNew = false;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 
     @JsonProperty
     private String ScheTypeID;//班次编号

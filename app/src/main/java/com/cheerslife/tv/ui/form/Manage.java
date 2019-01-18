@@ -19,6 +19,7 @@ import android.widget.TextView;
 
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
@@ -38,6 +39,7 @@ import com.cheerslife.utils.third.QRCodeUtil;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Handler;
 
@@ -51,6 +53,7 @@ import io.realm.RealmResults;
  * des:
  */
 public class Manage {
+    public static final String TAG = "Manage";
 
     public static void setStep0(AppCompatActivity activity) {
         activity.findViewById(R.id.welcome_last).setVisibility(View.GONE);
@@ -339,37 +342,40 @@ public class Manage {
             }
 
 //            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
-            if (!Plat.IsLockScreen && !Plat.IsScreenSave && !Plat.IsSecondPage
+            updateRemindData();
+            if (!Plat.IsLockScreen && !Plat.IsScreenSave
                     && Plat.IsAfterTouchDown) {
-                Plat.getRealm().executeTransaction(realm -> {
+                Plat.getRealm().executeTransactionAsync(realm -> {
                     for (Class clazz : HttpRestCloudService.allRealmPojos) {
                         RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
-                        if (realmResults != null) {
+                        if (realmResults != null && realmResults.size() > 0) {
                             realmResults.deleteAllFromRealm();
                         }
                     }
+                }, () -> {
+                    LogFile.saveLog("刷新前删除所有数据源----成功 " );
+                }, error -> {
+                    LogFile.saveLog("刷新前删除所有数据源失败 " + (error != null ? error.getMessage() : ""));
                 });
                 HttpRestCloudService.ModelHttp.refresh();
 //            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
             }
-            updateRemindData();
-
         }
 
 
     }
 
 
-    static android.os.Handler hanler = new android.os.Handler(Looper.getMainLooper());
-
     private static void updateRemindData() {
-        RealmResults<P_RemindData> remindDatas = Plat.getRealm().where(P_RemindData.class).greaterThan("TimeRecord", new Date(TimeUtils.getNowTime()))
-                .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true)
-                .equalTo("isInsertToObserver", false).findAll();
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(new Date(TimeUtils.getNowTime()));
+        calendar.add(Calendar.MINUTE, -1);
+        RealmResults<P_RemindData> remindDatas = Plat.getRealm().where(P_RemindData.class).lessThanOrEqualTo("TimeRecord", new Date(TimeUtils.getNowTime()))
+                .greaterThan("TimeRecord", calendar.getTime())
+                .equalTo("OfficeID", Plat.OFFICEID)
+                .equalTo("isNew", true).findAll();
         if (remindDatas != null && remindDatas.size() > 0) {
             for (P_RemindData remindData : remindDatas) {
-                if (remindData.isAddRemin())
-                    continue;
                 try {
                     P_NurseMessagePojo.Insert insert = new P_NurseMessagePojo.Insert();
                     P_Patient patient = Plat.getRealm().where(P_Patient.class)
@@ -382,8 +388,6 @@ public class Manage {
                             .findFirst();
                     if (item == null)
                         continue;
-                    Plat.getRealm().executeTransaction(realm -> remindData.setAddRemin(true));
-
                     insert.bedNo(patient.getBedNO());
                     boolean isImportant = item.isImportantShow();
                     String itemType = item.getItemType();
@@ -406,9 +410,15 @@ public class Manage {
                         if (itemSub == null)
                             continue;
                         if (!isImportant) {
-                            insert.title(patient.getBedNO() + " " + patient.getPatientName() + " " + itemSub.getPeriodName());
+                            String bend = patient.getBedNO();
+                            if (patient.getBedNO().lastIndexOf("床") == -1)
+                                bend = patient.getBedNO() + "床";
+                            insert.title(bend + " " + patient.getPatientName() + " " + itemSub.getPeriodName());
                         } else {
-                            insert.title(patient.getBedNO() + " " + patient.getPatientName() + " " + iteName + "  (" + itemSub.getPeriodName() + ")");
+                            String bend = patient.getBedNO();
+                            if (patient.getBedNO().lastIndexOf("床") == -1)
+                                bend = patient.getBedNO() + "床";
+                            insert.title(bend + " " + patient.getPatientName() + " " + iteName + "  (" + itemSub.getPeriodName() + ")");
                         }
                     }
                     insert.type(P_NurseMessagePojo.ALARM);

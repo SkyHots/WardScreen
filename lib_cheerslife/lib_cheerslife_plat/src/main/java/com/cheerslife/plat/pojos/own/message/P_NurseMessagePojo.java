@@ -127,7 +127,12 @@ public class P_NurseMessagePojo extends RealmObject {
                 Log.w(TAG, "insert: message type is other, do not insert");
                 return;
             }
-            Plat.getRealm().executeTransaction(realm -> realm.insert(messagePojo));
+            Plat.getRealm().executeTransactionAsync(realm -> realm.insert(messagePojo)
+                    , () -> {
+                        Log.e(TAG, "insert: message success " + messagePojo);
+                    }, error -> {
+                        Log.e(TAG, "insert: message fail " + messagePojo);
+                    });
         }
     }
 

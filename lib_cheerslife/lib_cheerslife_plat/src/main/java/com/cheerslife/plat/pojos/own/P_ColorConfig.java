@@ -55,6 +55,8 @@ public class P_ColorConfig implements RealmModel, Initialization, IJsonPojo, Ser
         } else if ("sex_women".equalsIgnoreCase(UUID)) {
             Level = "女";
         }
+        if (IsDeleted)
+            isNew = false;
     }
 
     private String Level;
@@ -75,4 +77,6 @@ public class P_ColorConfig implements RealmModel, Initialization, IJsonPojo, Ser
     public String getSecondColor() {
         return SecondColor;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 }

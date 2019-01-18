@@ -3,6 +3,7 @@ package com.cheerslife.plat.pojos.own.other;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -28,7 +29,11 @@ public class P_DoctorDuty implements RealmModel, Initialization, IJsonPojo, Seri
 
     @Override
     public void init(Context cx, Object... params) {
+        if (IsDeleted)
+            isNew = false;
     }
+    @JsonProperty
+    private boolean IsDeleted;
 
     @JsonProperty
     private String GroupID;
@@ -47,6 +52,9 @@ public class P_DoctorDuty implements RealmModel, Initialization, IJsonPojo, Seri
 
     @JsonProperty
     private String Classify;
+
+    @JsonProperty
+    private String WorkPhoto;
 
     @JsonProperty
     private String Phone;
@@ -79,6 +87,10 @@ public class P_DoctorDuty implements RealmModel, Initialization, IJsonPojo, Seri
 
     public String getClassify() {
         return Classify;
+    }
+
+    public String getWorkPhoto() {
+        return WorkPhoto == null ? null : (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT) + WorkPhoto);
     }
 
     public String getPhone() {

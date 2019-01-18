@@ -33,15 +33,15 @@
                     android:textColor="@color/libui_text002"
                     android:textSize="@dimen/dimen_for_sp_12_px" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginStart="@dimen/dimen_3_px"
-                    android:layout_marginTop="@dimen/dimen_1_px"
-                    android:text="@string/sch_DatSch_BaiBan_Time"
-                    android:textColor="@color/libui_text003"
-                    android:textSize="@dimen/dimen_for_sp_8_px" />
+                <!--<TextView-->
+                    <!--android:layout_width="wrap_content"-->
+                    <!--android:layout_height="wrap_content"-->
+                    <!--android:layout_gravity="center"-->
+                    <!--android:layout_marginStart="@dimen/dimen_3_px"-->
+                    <!--android:layout_marginTop="@dimen/dimen_1_px"-->
+                    <!--android:text="@string/sch_DatSch_BaiBan_Time"-->
+                    <!--android:textColor="@color/libui_text003"-->
+                    <!--android:textSize="@dimen/dimen_for_sp_8_px" />-->
 
             </LinearLayout>
 
@@ -83,15 +83,15 @@
                     android:textColor="@color/libui_text002"
                     android:textSize="@dimen/dimen_for_sp_12_px" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginStart="@dimen/dimen_3_px"
-                    android:layout_marginTop="@dimen/dimen_1_px"
-                    android:text="@string/sch_DatSch_YeBan_Time"
-                    android:textColor="@color/libui_text003"
-                    android:textSize="@dimen/dimen_for_sp_8_px" />
+                <!--<TextView-->
+                    <!--android:layout_width="wrap_content"-->
+                    <!--android:layout_height="wrap_content"-->
+                    <!--android:layout_gravity="center"-->
+                    <!--android:layout_marginStart="@dimen/dimen_3_px"-->
+                    <!--android:layout_marginTop="@dimen/dimen_1_px"-->
+                    <!--android:text="@string/sch_DatSch_YeBan_Time"-->
+                    <!--android:textColor="@color/libui_text003"-->
+                    <!--android:textSize="@dimen/dimen_for_sp_8_px" />-->
 
             </LinearLayout>
 
@@ -123,15 +123,15 @@
                             android:textColor="#ffffff"
                             android:textSize="@dimen/dimen_for_sp_10_px" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="@dimen/dimen_20_px"
-                            android:layout_marginStart="@dimen/dimen_2_px"
-                            android:layout_marginTop="@dimen/dimen_1_px"
-                            android:gravity="center"
-                            android:text="@string/sch_DaySch_Small_Night_Time"
-                            android:textColor="@color/sch_Day_Text205"
-                            android:textSize="@dimen/dimen_for_sp_7_px" />
+                        <!--<TextView-->
+                            <!--android:layout_width="wrap_content"-->
+                            <!--android:layout_height="@dimen/dimen_20_px"-->
+                            <!--android:layout_marginStart="@dimen/dimen_2_px"-->
+                            <!--android:layout_marginTop="@dimen/dimen_1_px"-->
+                            <!--android:gravity="center"-->
+                            <!--android:text="@string/sch_DaySch_Small_Night_Time"-->
+                            <!--android:textColor="@color/sch_Day_Text205"-->
+                            <!--android:textSize="@dimen/dimen_for_sp_7_px" />-->
 
                         <View
                             android:layout_width="wrap_content"
@@ -149,43 +149,51 @@
                             android:textColor="@color/sch_Day_Text205"
                             android:textSize="@dimen/dimen_7_px" />
                     </LinearLayout>
-
-                    <LinearLayout
+                     <!--ScrollView-->
+                    <ScrollView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:orientation="vertical">
-                        <!--护士-->
-                        <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
-                            android:id="@+id/sch_yeban_small"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/dimen_5_px"
-                            android:layout_marginStart="@dimen/dimen_3_px"
-                            android:layout_marginEnd="@dimen/dimen_3_px"
-                            android:layout_marginBottom="@dimen/dimen_5_px">
-
-                        </cn.wolfspider.autowraplinelayout.AutoWrapLineLayout>
-                        <!--床号-->
+                        android:fadingEdge="none"
+                        android:overScrollMode="never"
+                        android:scrollbars="none">
                         <LinearLayout
-                            android:id="@+id/sch_yeban_small_rule"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-                            <!--分割线-->
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="@dimen/dimen_1_px"
-                                android:background="@color/libui_bg202"
-                                android:orientation="horizontal" />
-                            <!--床号-->
+                            android:layout_height="match_parent"
+                            android:orientation="vertical">
+                            <!--护士-->
                             <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
-                                android:id="@+id/sch_yeban_small_bed"
+                                android:id="@+id/sch_yeban_small"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:padding="@dimen/dimen_5_px" />
+                                android:layout_marginTop="@dimen/dimen_5_px"
+                                android:layout_marginStart="@dimen/dimen_3_px"
+                                android:layout_marginEnd="@dimen/dimen_3_px"
+                                android:layout_marginBottom="@dimen/dimen_5_px">
+
+                            </cn.wolfspider.autowraplinelayout.AutoWrapLineLayout>
+                            <!--床号-->
+                            <LinearLayout
+                                android:id="@+id/sch_yeban_small_rule"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+                                <!--分割线-->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="@dimen/dimen_1_px"
+                                    android:background="@color/libui_bg202"
+                                    android:orientation="horizontal" />
+                                <!--床号-->
+                                <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
+                                    android:id="@+id/sch_yeban_small_bed"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:padding="@dimen/dimen_5_px" />
+                            </LinearLayout>
                         </LinearLayout>
-                    </LinearLayout>
+                    </ScrollView>
+
 
                 </LinearLayout>
                 <!--大夜-->
@@ -212,15 +220,15 @@
                             android:textColor="#ffffff"
                             android:textSize="@dimen/dimen_for_sp_10_px" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="@dimen/dimen_20_px"
-                            android:layout_marginStart="@dimen/dimen_2_px"
-                            android:layout_marginTop="@dimen/dimen_1_px"
-                            android:gravity="center"
-                            android:text="@string/sch_DatSch_big_Night_Time"
-                            android:textColor="@color/sch_Day_Text205"
-                            android:textSize="@dimen/dimen_for_sp_7_px" />
+                        <!--<TextView-->
+                            <!--android:layout_width="wrap_content"-->
+                            <!--android:layout_height="@dimen/dimen_20_px"-->
+                            <!--android:layout_marginStart="@dimen/dimen_2_px"-->
+                            <!--android:layout_marginTop="@dimen/dimen_1_px"-->
+                            <!--android:gravity="center"-->
+                            <!--android:text="@string/sch_DatSch_big_Night_Time"-->
+                            <!--android:textColor="@color/sch_Day_Text205"-->
+                            <!--android:textSize="@dimen/dimen_for_sp_7_px" />-->
 
                         <View
                             android:layout_width="wrap_content"
@@ -238,43 +246,50 @@
                             android:textColor="@color/sch_Day_Text205"
                             android:textSize="@dimen/dimen_7_px" />
                     </LinearLayout>
-
-                    <LinearLayout
+                    <ScrollView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:orientation="vertical">
-                        <!--护士-->
-                        <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
-                            android:id="@+id/sch_yeban_big"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/dimen_5_px"
-                            android:layout_marginStart="@dimen/dimen_3_px"
-                            android:layout_marginEnd="@dimen/dimen_3_px"
-                            android:layout_marginBottom="@dimen/dimen_5_px">
-
-                        </cn.wolfspider.autowraplinelayout.AutoWrapLineLayout>
-                        <!--床号-->
+                        android:fadingEdge="none"
+                        android:overScrollMode="never"
+                        android:scrollbars="none">
                         <LinearLayout
-                            android:id="@+id/sch_yeban_big_rule"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:visibility="gone">
-                            <!--分割线-->
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="@dimen/dimen_1_px"
-                                android:background="@color/libui_bg202"
-                                android:orientation="horizontal" />
-                            <!--床号-->
+                            android:layout_height="match_parent"
+                            android:orientation="vertical">
+                            <!--护士-->
                             <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
-                                android:id="@+id/sch_yeban_big_bed"
+                                android:id="@+id/sch_yeban_big"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:padding="@dimen/dimen_5_px" />
+                                android:layout_marginTop="@dimen/dimen_5_px"
+                                android:layout_marginStart="@dimen/dimen_3_px"
+                                android:layout_marginEnd="@dimen/dimen_3_px"
+                                android:layout_marginBottom="@dimen/dimen_5_px">
+
+                            </cn.wolfspider.autowraplinelayout.AutoWrapLineLayout>
+                            <!--床号-->
+                            <LinearLayout
+                                android:id="@+id/sch_yeban_big_rule"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+                                <!--分割线-->
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="@dimen/dimen_1_px"
+                                    android:background="@color/libui_bg202"
+                                    android:orientation="horizontal" />
+                                <!--床号-->
+                                <cn.wolfspider.autowraplinelayout.AutoWrapLineLayout
+                                    android:id="@+id/sch_yeban_big_bed"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:padding="@dimen/dimen_5_px" />
+                            </LinearLayout>
                         </LinearLayout>
-                    </LinearLayout>
+                    </ScrollView>
+
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
