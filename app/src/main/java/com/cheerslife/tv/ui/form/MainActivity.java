@@ -152,8 +152,8 @@ public class MainActivity extends BaseActivity {
         float y = event.getY();
 
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
-            Plat.IsAfterTouchDown = false;
             Plat.handler.removeCallbacks(runnable);
+            Plat.IsAfterTouchDown = false;
             short y_offset = (short) (bottomIsShow ? 984 : 1040);
             if (y > y_offset) {
                 super.dispatchTouchEvent(event);

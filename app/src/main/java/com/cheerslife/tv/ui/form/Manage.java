@@ -17,6 +17,7 @@ import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.utils.LogFile;
@@ -353,7 +354,8 @@ public class Manage {
                         }
                     }
                 }, () -> {
-                    LogFile.saveLog("刷新前删除所有数据源----成功 " );
+                    if (LogLevel.LOG3)
+                        LogFile.saveLog("刷新前删除所有数据源成功 ");
                 }, error -> {
                     LogFile.saveLog("刷新前删除所有数据源失败 " + (error != null ? error.getMessage() : ""));
                 });

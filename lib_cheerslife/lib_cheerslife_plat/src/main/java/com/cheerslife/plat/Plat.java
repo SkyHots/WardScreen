@@ -32,6 +32,7 @@ import io.realm.RealmResults;
  * des:
  */
 public abstract class Plat extends RootPlat {
+    //写入系统参数项
     public static Handler handler = null;
     static public RestfulService restfulService;
     static public String HOSNAME;//医院名称
@@ -48,7 +49,7 @@ public abstract class Plat extends RootPlat {
     public static long INIT_TIME;//APP首次启动时间
 
 
-    public static class BuildConfig {
+    public static class BuildConfig {//系统读取配置参数项
         public final static String INIT_TAG = "INIT_TAG";//启动tag标志
         public final static int HTTP_TIMEOUT = 15 * 1000;//http超时 40s
         public final static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟

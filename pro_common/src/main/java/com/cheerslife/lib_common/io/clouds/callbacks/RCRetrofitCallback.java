@@ -157,16 +157,17 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             } else {
                 if (response.body() != null && response.body().CODE == 200) {
                     if (Plat.IsContextInit) {
-                        if (!afterSuccess(response.body())){
-                            Log.i("20190116147","executeTransactionAsync");
+                        if (!afterSuccess(response.body())) {
+                            Log.i("20190116147", "executeTransactionAsync");
                             Plat.getRealm().executeTransactionAsync(realm -> {
                                 afterSuccessInTransaction(response.body(), realm);
                             }, () -> {
-                                Log.i("20190116147","succe");
+                                Log.i("20190116147", "succe");
 //                                LogFile.saveLog("保存数据源 成功");
-                                LogFile.saveLog("保存数据源成功 " +request.toString());
+                                if (LogLevel.LOG3)
+                                    LogFile.saveLog("保存数据源成功 " + request.toString());
                             }, error -> {
-                                Log.i("20190116147","fail");
+                                Log.i("20190116147", "fail");
                                 LogFile.saveLog("保存数据源失败 " + (error != null ? error.getMessage() : ""));
                             });
                         }
@@ -236,7 +237,8 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             if (Objects.equals(init_num.get(), INIT_NUM.get())) {
                 try {
                     mRealm.commitTransaction();
-                    LogFile.saveLog("endTrsaction保存数据源成功 " );
+                    if (LogLevel.LOG3)
+                        LogFile.saveLog("endTrsaction保存数据源成功 ");
                 } catch (Throwable e) {
                     LogFile.saveLog("每次刷新保存数据源异常 " + (e != null ? e.getMessage() : ""));
                     if (mRealm.isInTransaction()) {

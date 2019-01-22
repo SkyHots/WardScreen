@@ -27,6 +27,7 @@ import com.cheerslife.plat.pojos.own.patient.P_Advice;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.patient.P_PatientItemRecord;
 import com.cheerslife.plat.pojos.own.patient.P_PatientRecord;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_patient.pojos.PatientDetail;
@@ -43,9 +44,11 @@ import com.google.common.collect.Sets;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -366,20 +369,32 @@ public class PatientViewModel extends AbsAndroidViewModel {
      * 获取病人护理记录单子
      */
     public void getPatientRecords(String inhosid, Callback<String[][]> callback) {
+        RealmResults<P_PatientItemRecord> list = Plat.getRealm().where(P_PatientItemRecord.class)
+                .equalTo("isNew", true).findAll();
+
+
         HttpRestCloudService.GetAllSignsDetailRecord(Plat.OFFICEID, inhosid, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE), new Callback<List<P_PatientRecord>>() {
             @Override
             public void onSuccess(List<P_PatientRecord> data) {
-                Map<String, List<P_PatientRecord>> mapdata = data.stream().collect(Collectors.groupingBy(P_PatientRecord::getRecordTime));
-                Map<String, List<P_PatientRecord>> temp = data.stream().collect(Collectors.groupingBy(P_PatientRecord::getSignsName));
+                Map<String, List<P_PatientRecord>> mapdata = data.stream()
+                        .collect(Collectors.groupingBy
+                                (P_PatientRecord::getRecordTime, LinkedHashMap::new, Collectors.toList()));
+                List<String> collection = Lists.newArrayList();
+                if (list != null) {
+                    Map<String, List<P_PatientItemRecord>> map = list.stream().collect(Collectors.groupingBy(P_PatientItemRecord::getSignsName));
+                    if (map != null && map.size() > 0) {
+                        collection.addAll(map.keySet());
+                    }
+                }
+                if (collection.isEmpty())
+                    collection.addAll(data.stream().collect(Collectors.groupingBy(P_PatientRecord::getSignsName)).keySet());
                 TreeSet<String> settitle = Sets.newTreeSet((o1, o2) -> {
                     if (o1.length() > o2.length())
                         return 1;
                     else
                         return -1;
                 });
-                if (temp != null) {
-                    settitle.addAll(temp.keySet());
-                }
+                settitle.addAll(collection);
 
                 String[][] map_str = new String[mapdata.size() + 1][settitle.size() + 1];
                 if (mapdata.size() > 0 && settitle.size() > 0) {

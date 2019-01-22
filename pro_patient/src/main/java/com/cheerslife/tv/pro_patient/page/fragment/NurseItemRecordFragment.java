@@ -87,8 +87,8 @@ public class NurseItemRecordFragment extends BaseFragment {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
                 dtp(25));
         for (int index = 0; index < data.length; index++) {
-            if (data[index] == null)
-                continue;
+            if (data[index][0] == null)
+                break;
             LinearLayout layout = new LinearLayout(getContext());
             layout.setPadding(dtp(5), 0, dtp(5), 0);
             if (index == 0) {

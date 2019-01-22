@@ -47,6 +47,7 @@ import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.ResourcesUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.google.common.collect.Lists;
 
 import java.lang.reflect.Field;
@@ -237,11 +238,11 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 List<P_NurseItemRecord> p_nurseItemRecords = null;
                 if ("消息提示".equals(p_nurseItemSub.getOwners().get(0).getItemType()))
                     p_nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("OfficeID", Plat.OFFICEID)
-                            .equalTo("PeriodID", p_nurseItemSub.getPeriodID()).equalTo("ItemID",p_nurseItemSub.getItemID())
+                            .equalTo("PeriodID", p_nurseItemSub.getPeriodID()).equalTo("ItemID", p_nurseItemSub.getItemID())
                             .equalTo("isNew", true).findAll();
                 else
                     p_nurseItemRecords = Plat.getRealm().where(P_NurseItemRecord.class).equalTo("OfficeID", Plat.OFFICEID)
-                            .equalTo("ItemID",p_nurseItemSub.getItemID())
+                            .equalTo("ItemID", p_nurseItemSub.getItemID())
                             .equalTo("PeriodID", p_nurseItemSub.getPeriodID()).equalTo("isNew", true).findAll();
 
                 if (p_nurseItemRecords != null) {
@@ -253,11 +254,11 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                         itemContent.p_patients = Lists.newLinkedList();
                     itemContent.p_patients.clear();
                     for (P_NurseItemRecord itemRecord : p_nurseItemRecords) {
-                        if ("消息提示".equals(p_nurseItemSub.getOwners().get(0).getItemType())){
+                        if ("消息提示".equals(p_nurseItemSub.getOwners().get(0).getItemType())) {
                             P_Patient patient = new P_Patient();
                             patient.setBedNO(itemRecord.getBedID());
                             itemContent.p_patients.add(patient);
-                        }else {
+                        } else {
                             P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("InHosID", itemRecord.getInHosId())
                                     .equalTo("InHosTimes", itemRecord.getInHosTimes())
                                     .equalTo("OfficeID", itemRecord.getOfficeID()).equalTo("isNew", true).findFirst();

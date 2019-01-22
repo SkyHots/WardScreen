@@ -952,7 +952,7 @@ public class HttpRestCloudService extends AbsService {
             protected void afterSuccessInTransaction(RCRespone.NurseItemExeRecordInfoRes itemRes, Realm realm) {
                 if (!isCall && callback != null)
                     callback.onSuccess(itemRes.DATA);
-//                doFalseAllRealm(realm, P_RemindData.class);
+                doFalseAllRealm(realm, P_RemindData.class);
                 for (P_RemindData itemExeRecord : itemRes.DATA) {
                     itemExeRecord.init(null);
                     if (itemExeRecord.getTimeRecord() != null) {
@@ -990,8 +990,8 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    synchronized public static Call<RCRespone.GetAllSignsNameAsToColumnsRes> GetAllSignsNameAsToColumns() {
-        Call<RCRespone.GetAllSignsNameAsToColumnsRes> call = iClouder.GetAllSignsNameAsToColumns(Plat.OFFICEID);
+    synchronized public static Call<RCRespone.GetAllSignsNameAsToColumnsRes> GetAllSignsNameAsToColumns(RCRequest request) {
+        Call<RCRespone.GetAllSignsNameAsToColumnsRes> call = iClouder.GetAllSignsNameAsToColumns(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.GetAllSignsNameAsToColumnsRes>(null) {
             @Override
             protected void afterSuccessInTransaction(RCRespone.GetAllSignsNameAsToColumnsRes itemRes, Realm realm) {
@@ -1019,7 +1019,7 @@ public class HttpRestCloudService extends AbsService {
         public static void refresh() {
             boolean startProfile;
             if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE) {
-                startProfile = RCRetrofitCallback.startProfile(new short[24], new VoidCallback() {
+                startProfile = RCRetrofitCallback.startProfile(new short[25], new VoidCallback() {
                     @Override
                     public void onSuccess() {
                         if (LogLevel.LOG2)
@@ -1036,7 +1036,7 @@ public class HttpRestCloudService extends AbsService {
                     }
                 });
             } else {
-                startProfile = RCRetrofitCallback.startProfile(new short[24], null);
+                startProfile = RCRetrofitCallback.startProfile(new short[25], null);
             }
             HTTP_REQUEST_TIMES++;
             if (LogLevel.LOG2)
@@ -1077,11 +1077,12 @@ public class HttpRestCloudService extends AbsService {
                 HttpRestCloudService.findNursingDetailByOfficeID(request, null);
                 HttpRestCloudService.getNurseItemExeRecordListByOfficeID(request, null);
                 HttpRestCloudService.getAllBindInternetThingsPatient(request, null);
+                HttpRestCloudService.GetAllSignsNameAsToColumns(request);
                 while (true) {
-                    if (RestfulService.Init_Request_Url.size() > 25) {
+                    if (RestfulService.Init_Request_Url.size() > 26) {
                         ToastUtils.showShort(new String("刷新出现错误呀 " + RestfulService.Init_Request_Url.size()));
                     }
-                    if (RestfulService.Init_Request_Url.size() >= 25) {
+                    if (RestfulService.Init_Request_Url.size() >= 26) {
 //                        ToastUtils.showShort(new String("刷新==22"));
                         RestfulService.Init_Request_Url.put("isALL", true);
                         break;
