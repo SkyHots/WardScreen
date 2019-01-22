@@ -464,6 +464,10 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                 P_Bed bed2 = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", o2.getHISBedNo())
                         .equalTo("isNew", true)
                         .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                if (bed1 == null)
+                    return 1;
+                if (bed2 == null)
+                    return -1;
                 if (bed1.getOrderindex() > bed2.getOrderindex())
                     return 1;
                 return -1;
@@ -472,6 +476,8 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                 P_Bed bed1 = Plat.getRealm().where(P_Bed.class).equalTo("HISBedNo", bed.getHISBedNo())
                         .equalTo("isNew", true)
                         .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                if (bed1 == null)
+                    continue;
                 P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bed1.getBedNo())
                         .equalTo("isNew", true).equalTo("OfficeID", Plat.OFFICEID)
                         .findFirst();
@@ -511,6 +517,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                             planPatientItem.itemRecord = record;
 
                             P_NurseItemSub itemSub = Plat.getRealm().where(P_NurseItemSub.class).equalTo("PeriodID", record.getPeriodID())
+                                    .equalTo("ItemID", record.getItemID())
                                     .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
                             List<P_NurseItemRecordDetail> itemRecordDetail = Plat.getRealm().where(P_NurseItemRecordDetail.class).equalTo("OfficeID", Plat.OFFICEID)
                                     .equalTo("DetailId", record.getDetailID()).equalTo("isNew", true).findAll();
@@ -629,7 +636,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
         P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UUID", UUID).equalTo("isNew", true).findFirst();
         RCRequest.NurseThreePlanRequest request = new RCRequest.NurseThreePlanRequest(
                 Plat.OFFICEID, nurse.getUserID(), TimeUtils.getBeforMonth(3), new Date(TimeUtils.getNowTime()));
-       return HttpRestCloudService.findNurseBedByOffice(request, callback);
+        return HttpRestCloudService.findNurseBedByOffice(request, callback);
     }
 
     /******************数据源获取************w网络+数据库+缓存************************/

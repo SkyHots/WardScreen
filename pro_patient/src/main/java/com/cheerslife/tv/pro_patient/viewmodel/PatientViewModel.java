@@ -288,6 +288,7 @@ public class PatientViewModel extends AbsAndroidViewModel {
                     planPatientItem.itemRecord = record;
 
                     P_NurseItemSub itemSub = realm.where(P_NurseItemSub.class).equalTo("PeriodID", record.getPeriodID())
+                            .equalTo("ItemID", record.getItemID())
                             .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
                     RealmResults<P_NurseItemRecordDetail> itemRecordDetail = realm.where(P_NurseItemRecordDetail.class).equalTo("OfficeID", Plat.OFFICEID)
                             .equalTo("DetailId", record.getDetailID()).equalTo("isNew", true).findAll();

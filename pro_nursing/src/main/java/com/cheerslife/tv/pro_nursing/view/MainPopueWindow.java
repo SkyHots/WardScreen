@@ -427,7 +427,6 @@ public class MainPopueWindow {
                 if (p_nurseTempInfoRes != null && p_nurseTempInfoRes.size() > 0) {
                     getAxisXLables(p_nurseTempInfoRes);
                     getAxisPoints(p_nurseTempInfoRes);
-                    initLineChart(p_nurseTempInfoRes);
                 } else
                     lineChart.setVisibility(View.GONE);
             }
@@ -466,30 +465,50 @@ public class MainPopueWindow {
     }
 
     private void getAxisPoints(List<P_NurseTempInfoRes> p_nurseTempInfoRes) {
+        float value = 0;
         for (int i = 0; i < p_nurseTempInfoRes.size(); i++) {
             float signvalue = 0;
             try {
                 signvalue = Float.parseFloat(p_nurseTempInfoRes.get(i).getSignsValue());
+                if (i == 0)
+                    value = signvalue;
+                else {
+                    if (value != signvalue) {
+                        value = -1;
+                    }
+                }
             } catch (Exception e) {
                 signvalue = 0;
             }
             PointValue pointValue = new PointValue(i, signvalue);
-            pointValue.setLabel(signvalue+"");
+            pointValue.setLabel(signvalue + "");
             mPointValues.add(pointValue);
         }
+        if (value != -1) {
+            float signvalue = Float.parseFloat(p_nurseTempInfoRes.get(0).getSignsValue());
+            PointValue pointValue = new PointValue(1, signvalue + 5);
+            pointValue.setLabel("");
+            mPointValues.add(pointValue);
+            initLineChart(true);
+        } else
+            initLineChart(false);
+
     }
 
     private List<PointValue> mPointValues = new ArrayList<PointValue>();
     private List<AxisValue> mAxisXValues = new ArrayList<AxisValue>();
 
-    private void initLineChart(List<P_NurseTempInfoRes> p_nurseTempInfoRes) {
+    private void initLineChart(boolean isSin) {
         Line line = new Line(mPointValues).setColor(Color.parseColor("#ff0086cd"));
         List<Line> lines = new ArrayList<Line>();
         line.setShape(ValueShape.CIRCLE);    //折线图上每个数据点的形状，这里是圆形
         line.setCubic(false);
         line.setFilled(false);
         line.setHasLabels(true);
-        line.setHasLines(true);
+        if (isSin)
+            line.setHasLines(false);
+        else
+            line.setHasLines(true);
         line.setHasPoints(true);
         line.setStrokeWidth(2);
         line.setPointRadius(3);

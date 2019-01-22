@@ -13,6 +13,7 @@ import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
@@ -66,6 +67,7 @@ import javax.xml.transform.stream.StreamResult;
 import io.reactivex.Observable;
 import io.realm.OrderedCollectionChangeSet;
 import io.realm.OrderedRealmCollectionChangeListener;
+import io.realm.Realm;
 import io.realm.RealmChangeListener;
 import io.realm.RealmObject;
 import io.realm.RealmResults;
@@ -131,6 +133,16 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                     .sort("DisplayOrder", Sort.ASCENDING).findAllAsync();
             realmResults.addChangeListener(p_nurseItems -> {
                 nurseItems = new NurseItem();
+                Plat.getRealm().executeTransactionAsync(realm -> {
+                    HttpRestCloudService.doFalseAllRealm(realm,P_NurseTempItem.class);
+                    HttpRestCloudService.doFalseAllRealm(realm,P_NurseTempItemCondition.class);
+                }, () -> {
+                    if(LogLevel.LOG3)
+                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false成功");
+                }, error -> {
+                    if(LogLevel.LOG3)
+                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false失败");
+                });
                 if (p_nurseItems != null && p_nurseItems.size() > 0) {
                     for (P_NurseItem item : p_nurseItems) {
                         if (item != null

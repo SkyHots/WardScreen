@@ -22,6 +22,8 @@ import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
+import com.cheerslife.interfaces.Callback;
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.R2;
 import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
 import com.cheerslife.lib_common.application.HeadPage;
@@ -42,8 +44,11 @@ import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.google.common.collect.Lists;
 
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 import org.w3c.dom.Entity;
 import org.w3c.dom.Text;
 
@@ -61,15 +66,17 @@ import butterknife.BindView;
 import cn.wolfspider.autowraplinelayout.AutoWrapLineLayout;
 
 public class SchedulingPage extends HeadPage {
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        ScheduleViewModel scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
-        if (scheduleViewModel != null) {
-            scheduleViewModel.getDayLiveData(null).removeObservers(this);
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(Event.HttpRefreshEvent event) {
+        ToastUtils.showShort("mSignal "+mSignal);
+        if (mSignal == 1) {
+            Update(null);
+        } else if (mSignal == 2) {
+            UpdateWeek((short) 2, null, null);
         }
     }
+
+    int mSignal = 0;
 
     @Override
     protected int getLayoutId() {
@@ -78,10 +85,12 @@ public class SchedulingPage extends HeadPage {
 
     int Day = 0;
     int Weeknum = 0;
+    ScheduleViewModel scheduleViewModel;
 
     @Override
     protected void initWidget() {
         initDefaultwidget();
+        scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
         TextView Date = (TextView) mRootView.findViewById(R.id.sch_DaySch_Date);
         TextView Week = (TextView) mRootView.findViewById(R.id.sch_DaySch_Week);
         Date.setText(TimeUtils.SDF_DATE.format(new Date()));
@@ -332,6 +341,7 @@ public class SchedulingPage extends HeadPage {
         TextView Sunday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Sunday);
         Sunday.setText(sdf.format(mouths.get(6)));
     }
+
     //根据周一和周末获取一周的日期
     public static List<Date> findDates(Date dBegin, Date dEnd) {
         List lDate = new ArrayList();
@@ -350,6 +360,7 @@ public class SchedulingPage extends HeadPage {
         }
         return lDate;
     }
+
     //根据指定的日期故去周一和周末
     public String getTimeInterval(Date date) {
         Calendar cal = Calendar.getInstance();
@@ -377,14 +388,25 @@ public class SchedulingPage extends HeadPage {
 
     //周排班数据
     private void UpdateWeek(@NonNull short date, @NonNull String startDateTime, @NonNull String endDateTime) {
+        if (date == 2)
+            mSignal = 2;
+        else
+            mSignal = 0;
         ScheduleViewModel scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
-        AbsMutableLiveData<List<P_WeekSchedule>> livedata = scheduleViewModel.getWeekLiveData(date, startDateTime, endDateTime);
-        livedata.setValue(Lists.newArrayList());
-        livedata.observe(this, weekscheduling -> {
-            weekSchedule = weekscheduling;
-            updateweeklayout();
+        scheduleViewModel.getWeekLiveData(date, startDateTime, endDateTime, new Callback<List<P_WeekSchedule>>() {
+            @Override
+            public void onSuccess(List<P_WeekSchedule> p_weekSchedules) {
+                weekSchedule = p_weekSchedules;
+                updateweeklayout();
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+
+            }
         });
     }
+
     //周排班布局
     private void updateweeklayout() {
         if (weekSchedule != null) {
@@ -439,10 +461,10 @@ public class SchedulingPage extends HeadPage {
         for (int i = 0; i < GroupMembersVMs.size(); i++) {
             //添加护士名
             LinearLayout nurse = (LinearLayout) FindView(R.layout.sch_scheding_week_nursehead, gridLayout);
-            String ID=GroupMembersVMs.get(i).getUserID();
-            String head=GroupMembersVMs.get(i).getWorkPhoto();
-            String name=GroupMembersVMs.get(i).getUserName();
-            String pos=GroupMembersVMs.get(i).getPosition();
+            String ID = GroupMembersVMs.get(i).getUserID();
+            String head = GroupMembersVMs.get(i).getWorkPhoto();
+            String name = GroupMembersVMs.get(i).getUserName();
+            String pos = GroupMembersVMs.get(i).getPosition();
 
             RoundImageView nursehead = (RoundImageView) nurse.findViewById(R.id.sch_week_nurse_image);
             Glide.with(SchedulingPage.this).load(GroupMembersVMs.get(i).getWorkPhoto())
@@ -469,7 +491,7 @@ public class SchedulingPage extends HeadPage {
 //                                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
 //                                    .into(nurimg);
             //添加护士线级
-            TextView nurseline=(TextView)LayoutInflater.from(this.getContext()).inflate(R.layout.sch_scheding_week_onescheding,gridLayout,false);
+            TextView nurseline = (TextView) LayoutInflater.from(this.getContext()).inflate(R.layout.sch_scheding_week_onescheding, gridLayout, false);
             nurseline.setText(GroupMembersVMs.get(i).getLine());
             GridLayout.Spec columnSpecline = GridLayout.spec(1, 1.0f);
             GridLayout.LayoutParams paramsline = new GridLayout.LayoutParams(rowSpec, columnSpecline);
@@ -523,15 +545,23 @@ public class SchedulingPage extends HeadPage {
     }
 
     //天排班数据
-    private void Update(@NonNull String date) {
-        ScheduleViewModel scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
-        AbsMutableLiveData<DaySchedule> livedata=scheduleViewModel.getDayLiveData(date);
-        livedata.setValue(new DaySchedule());
-        livedata.observe(this, dayscheduling -> {
-            daySchedules = dayscheduling;
-            daySchedulesDayBanList.clear();
-            daySchedulesDayBanList.addAll(new LinkedList<>(daySchedules.banCiTreeMap.values()));
-            updatelayout();
+    private void Update(String date) {
+        if (date == null) {
+            mSignal = 1;
+        } else
+            mSignal = 0;
+        scheduleViewModel.getDayLiveData(date, new Callback<DaySchedule>() {
+            @Override
+            public void onSuccess(DaySchedule daySchedule) {
+                daySchedules = daySchedule;
+                daySchedulesDayBanList.clear();
+                daySchedulesDayBanList.addAll(new LinkedList<>(daySchedules.banCiTreeMap.values()));
+                updatelayout();
+            }
+
+            @Override
+            public void onFailure(Throwable t) {
+            }
         });
     }
 
@@ -575,10 +605,10 @@ public class SchedulingPage extends HeadPage {
                 view.setOnClickListener(v -> {
                     Bundle bundle = new Bundle();
                     bundle.putInt("uuid", nurse.getUUID());
-                    bundle.putString("head",nurse.getWorkPhoto() );
+                    bundle.putString("head", nurse.getWorkPhoto());
                     bundle.putString("name", nurse.getName());
                     bundle.putString("pos", nurse.getPosition());
-                    bundle.putInt("showindex",2);
+                    bundle.putInt("showindex", 2);
                     UIService.getInstance().postPage(SchedulePageKey.NurseDitailPage, bundle);
                 });
                 //是否是护士长
@@ -607,7 +637,7 @@ public class SchedulingPage extends HeadPage {
                 }
             }
             IconTextView smalltitle = mRootView.findViewById(R.id.sch_yeban_small_title_icon);
-            if(daySchedules.smallBanCi.beds.size()==0)
+            if (daySchedules.smallBanCi.beds.size() == 0)
                 smalltitle.setVisibility(View.GONE);
             else
                 smalltitle.setVisibility(View.VISIBLE);
@@ -658,10 +688,10 @@ public class SchedulingPage extends HeadPage {
                 view.setOnClickListener(v -> {
                     Bundle bundle = new Bundle();
                     bundle.putInt("uuid", nurse.getUUID());
-                    bundle.putString("head",nurse.getWorkPhoto() );
+                    bundle.putString("head", nurse.getWorkPhoto());
                     bundle.putString("name", nurse.getName());
                     bundle.putString("pos", nurse.getPosition());
-                    bundle.putInt("showindex",2);
+                    bundle.putInt("showindex", 2);
                     UIService.getInstance().postPage(SchedulePageKey.NurseDitailPage, bundle);
                 });
                 //是否是护士长
@@ -690,7 +720,7 @@ public class SchedulingPage extends HeadPage {
                 }
             }
             IconTextView bigtitle = mRootView.findViewById(R.id.sch_yeban_big_title_icon);
-            if(daySchedules.bigBanCi.beds.size()==0)
+            if (daySchedules.bigBanCi.beds.size() == 0)
                 bigtitle.setVisibility(View.GONE);
             else
                 bigtitle.setVisibility(View.VISIBLE);
@@ -735,7 +765,7 @@ public class SchedulingPage extends HeadPage {
         if (viewGroup == null) {
             return layoutInflater.inflate(id, null, false);
         } else {
-            return layoutInflater.inflate(id, viewGroup,false);
+            return layoutInflater.inflate(id, viewGroup, false);
         }
     }
 
@@ -789,10 +819,10 @@ public class SchedulingPage extends HeadPage {
                 view.setOnClickListener(v -> {
                     Bundle bundle = new Bundle();
                     bundle.putInt("uuid", nurse.getUUID());
-                    bundle.putString("head",nurse.getWorkPhoto() );
+                    bundle.putString("head", nurse.getWorkPhoto());
                     bundle.putString("name", nurse.getName());
                     bundle.putString("pos", nurse.getPosition());
-                    bundle.putInt("showindex",2);
+                    bundle.putInt("showindex", 2);
                     UIService.getInstance().postPage(SchedulePageKey.NurseDitailPage, bundle);
                 });
                 //是否是护士长
@@ -818,7 +848,7 @@ public class SchedulingPage extends HeadPage {
                     holder.sch_group_bed.removeViewAt(j);
                 }
             }
-            if(daySchedule.beds.size()==0)
+            if (daySchedule.beds.size() == 0)
                 holder.sch_group_title_icon.setVisibility(View.GONE);
             else
                 holder.sch_group_title_icon.setVisibility(View.VISIBLE);

@@ -184,7 +184,7 @@ public class HttpRestCloudService extends AbsService {
 
             @Override
             protected void afterSuccessInTransaction(RCRespone.NurseTempItemInfoRes result, Realm realm) {
-                doFalseAllRealm(realm, P_NurseTempItem.class);
+//                doFalseAllRealm(realm, P_NurseTempItem.class);
                 for (P_NurseTempItem entry : result.DATA) {
                     entry.init(null);
                     realm.copyToRealmOrUpdate(entry, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
@@ -211,7 +211,7 @@ public class HttpRestCloudService extends AbsService {
 
             @Override
             protected void afterSuccessInTransaction(RCRespone.NurseTempItemConditionInfoRes itemRes, Realm realm) {
-                doFalseAllRealm(realm, P_NurseTempItemCondition.class);
+//                doFalseAllRealm(realm, P_NurseTempItemCondition.class);
                 for (P_NurseTempItemCondition entry : itemRes.DATA) {
                     entry.init(null);
                 }
@@ -1007,7 +1007,7 @@ public class HttpRestCloudService extends AbsService {
 
     public static Set<Class> allRealmPojos = Sets.newHashSet();
 
-    static <T extends RealmModel> void doFalseAllRealm(Realm realm, Class<T> clazz) {
+    public static <T extends RealmModel> void doFalseAllRealm(Realm realm, Class<T> clazz) {
         allRealmPojos.add(clazz);
         RealmResults<T> realmResults = realm.where(clazz).findAll();
         realmResults.setBoolean("isNew", false);

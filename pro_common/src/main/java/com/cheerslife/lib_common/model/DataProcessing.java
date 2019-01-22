@@ -69,6 +69,7 @@ public class DataProcessing {
         if (itemRecords != null) {
             for (P_NurseItemRecord itemRecord : itemRecords) {
                 P_NurseItemSub results = Plat.getRealm().where(P_NurseItemSub.class).equalTo("PeriodID", itemRecord.getPeriodID())
+                        .equalTo("ItemID", itemRecord.getItemID())
                         .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew",true).findFirst();
                 if (results != null) {
                     C_NurseItem c_nurseItem = new C_NurseItem();

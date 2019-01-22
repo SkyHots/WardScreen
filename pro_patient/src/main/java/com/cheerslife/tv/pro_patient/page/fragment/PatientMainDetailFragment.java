@@ -21,6 +21,7 @@ import android.widget.TextView;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.tv.pro_patient.R;
@@ -29,6 +30,7 @@ import com.cheerslife.tv.pro_patient.page.PatientDetailPage;
 import com.cheerslife.tv.pro_patient.pojos.PatientDetail;
 import com.cheerslife.tv.pro_patient.viewmodel.PatientViewModel;
 import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 
@@ -205,12 +207,12 @@ public class PatientMainDetailFragment extends BaseFragment {
                 View view = (View) linearLayoutdevent.findViewById(R.id.pat_patienthead_circle);
                 //添加颜色
                 if (patient_deyail_allergy.getChildCount() % 2 == 0)
-                    view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_blue,null));
+                    view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_blue, null));
                 else {
                     if (patient_deyail_allergy.getChildCount() % 3 == 0) {
-                        view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_yellow,null));
+                        view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_yellow, null));
                     } else {
-                        view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_red,null));
+                        view.setBackground(getResources().getDrawable(R.drawable.pat_patienthead_circle_red, null));
                     }
                 }
             }
@@ -229,7 +231,7 @@ public class PatientMainDetailFragment extends BaseFragment {
                 .notEqualTo("icon", "-1")
                 .distinct("content")
                 .sort("order", Sort.ASCENDING).findAll();
-       // patientEvents.get(1)
+        // patientEvents.get(1)
         return patientEvents;
     }
 
@@ -279,16 +281,24 @@ public class PatientMainDetailFragment extends BaseFragment {
                         String str = "";
                         String itemName = "";
                         String peroidName = "";
-                        String peroidTask = "";
+                        StringBuilder peroidTask = new StringBuilder();
                         if (items.itemSub.getOwners().get(0).isImportantShow()) {
                             itemName = items.itemSub.getOwners().get(0).getItemName();
                             peroidName = items.itemSub.getPeriodName();
-                            peroidTask = items.itemRecordDetail.size() > 0 ? items.itemRecordDetail.get(0).getDetailContent() : "";
-                            str = itemName + "\n" + peroidName + (peroidTask.isEmpty() ? "" : ("\n" + peroidTask));
+                            for (P_NurseItemRecordDetail itemRecordDetail : items.itemRecordDetail) {
+                                if (StringUtils.isNotBlank(itemRecordDetail.getDetailContent())) {
+                                    peroidTask.append(itemRecordDetail.getDetailContent().replace("\n", "") + "\n");
+                                }
+                            }
+                            str = itemName + "\n" + peroidName + "\n" + (peroidTask.length() > 0 ? peroidTask.substring(0, peroidTask.length() - 1) : "");
                         } else {
                             peroidName = items.itemSub.getPeriodName();
-                            peroidTask = items.itemRecordDetail.size() > 0 ? items.itemRecordDetail.get(0).getDetailContent() : "";
-                            str = peroidName + (peroidTask.isEmpty() ? "" : ("\n" + peroidTask));
+                            for (P_NurseItemRecordDetail itemRecordDetail : items.itemRecordDetail) {
+                                if (StringUtils.isNotBlank(itemRecordDetail.getDetailContent())) {
+                                    peroidTask.append(itemRecordDetail.getDetailContent().replace("\n", "") + "\n");
+                                }
+                            }
+                            str = peroidName + "\n" + (peroidTask.length() > 0 ? peroidTask.substring(0, peroidTask.length() - 1) : "");
                         }
                         SpannableString spannableString = new SpannableString(str);
                         if (itemName.length() > 0) {
@@ -305,7 +315,7 @@ public class PatientMainDetailFragment extends BaseFragment {
                         }
                         textView.setText(spannableString);
                     } else {
-                        C_Patient.PlanPatietTempItem items = c_patient.itemTemp.get(position-c_patient.items.size());
+                        C_Patient.PlanPatietTempItem items = c_patient.itemTemp.get(position - c_patient.items.size());
                         String name = items.tempItem.getFrequencyName();
                         textView.setText(name);
                     }

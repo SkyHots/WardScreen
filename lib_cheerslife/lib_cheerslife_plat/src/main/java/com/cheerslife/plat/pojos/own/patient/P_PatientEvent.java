@@ -197,39 +197,39 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
     private void initEventIconAndText(List<P_PatientEvent> list) {
         if (IsStop == 0) {
             if ("入科".equals(EventName)) {
-                if (PlanTime!=null && !TimeUtils.isToday(PlanTime.getDate())) {
+                if (PlanTime != null && !TimeUtils.isToday(PlanTime.getTime())) {
                     return;
                 }
                 icon = "\ue93a";
                 content = "今日入院";
             } else if ("转入".equals(EventName)) {
-                if (PlanTime!=null && !TimeUtils.isToday(PlanTime.getDate())) {
+                if (PlanTime != null && !TimeUtils.isToday(PlanTime.getTime())) {
                     return;
                 }
                 icon = "\ue937";
                 content = "今日入院";
             } else if ("出院".equals(EventName)) {
-                if(PlanTime!=null && !TimeUtils.isToday(PlanTime.getDate())){
-                    return ;
+                if (PlanTime != null && !TimeUtils.isToday(PlanTime.getTime())) {
+                    return;
                 }
                 icon = "\ue939";
                 content = "今日出院";
             } else if ("转出".equals(EventName)) {
-                if(PlanTime!=null && !TimeUtils.isToday(PlanTime.getDate())){
-                    return ;
+                if (PlanTime != null && !TimeUtils.isToday(PlanTime.getTime())) {
+                    return;
                 }
                 icon = "\ue938";
                 content = "今日出院";
             } else if ("手术".equals(EventName)) {
-                if(PlanTime!=null && !TimeUtils.isToday(PlanTime.getDate())){
-                    return ;
+                if (PlanTime != null && !TimeUtils.isToday(PlanTime.getTime())) {
+                    return;
                 }
                 icon = "\ue936";
                 content = "今日手术";
             } else if ("过敏".equals(EventName)) {
                 icon = "\ue966";
                 content = "过敏";
-            } else if ("饮食".equals(EventName) && "禁饮食".equals(EventContent)) {
+            } else if ("饮食".equals(EventName) && EventContent != null && EventContent.contains("禁饮食")) {
                 icon = "\ue95d";
                 content = "禁饮食";
             } else if ("导管高危".equals(EventName)) {

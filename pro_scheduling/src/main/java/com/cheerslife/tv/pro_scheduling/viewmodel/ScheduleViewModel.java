@@ -57,44 +57,38 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
     }
 
 
-    private AbsMutableLiveData<DaySchedule> dayLiveData = new AbsMutableLiveData<DaySchedule>();
-    RealmResults<P_SchedulingInfo> schedulingInfos;
 
-    private AbsMutableLiveData<List<P_WeekSchedule>> weekLiveData = new AbsMutableLiveData<List<P_WeekSchedule>>();
-
-    public AbsMutableLiveData<List<P_WeekSchedule>> getWeekLiveData(short querytype,@NonNull String startDateTime,@NonNull String endDateTime) {
+    public void getWeekLiveData(short querytype, @NonNull String startDateTime,
+                                                @NonNull String endDateTime,Callback<List<P_WeekSchedule>> callback) {
         HttpRestCloudService.FindSchedulingRecordVMs(querytype, new Callback<List<P_WeekSchedule>>() {
             @Override
             public void onSuccess(List<P_WeekSchedule> p_weekSchedules) {
-                weekLiveData.postValue(p_weekSchedules);
+                callback.onSuccess(p_weekSchedules);
             }
 
             @Override
             public void onFailure(Throwable t) {
-                List<P_WeekSchedule> schedule = new ArrayList<>();
-                weekLiveData.postValue(schedule);
+                callback.onSuccess(new ArrayList<>());
             }
-        },startDateTime,endDateTime);
-        return weekLiveData;
+        }, startDateTime, endDateTime);
     }
 
     // date  yyyy-MM-dd 类型
-    public AbsMutableLiveData<DaySchedule> getDayLiveData(String date) {
+    public void getDayLiveData(String date, Callback<DaySchedule> callback) {
 
         HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(new RCRequest(Plat.OFFICEID), date, new Callback<List<P_SchedulingInfo>>() {
             @Override
             public void onSuccess(List<P_SchedulingInfo> p_schedulingInfos) {
-                dayLiveData.postValue(fillDayData(p_schedulingInfos));
+                callback.onSuccess(fillDayData(p_schedulingInfos));
             }
 
             @Override
             public void onFailure(Throwable t) {
                 DaySchedule daySchedule = new DaySchedule();
-                dayLiveData.postValue(daySchedule);
+                callback.onSuccess(daySchedule);
             }
 
         });
-        return dayLiveData;
     }
 
 
