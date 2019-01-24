@@ -81,7 +81,7 @@ public class InternetThingsViewModel extends AbsAndroidViewModel {
         }, () -> {
 //            LogFile.saveLog(" 更新数据源 成功");
         }, error -> {
-            LogFile.saveLog(" 更新数据源 失败 " + error);
+            LogFile.saveLog(" 更新数据源 失败 " + error,false);
         });
     }
 }

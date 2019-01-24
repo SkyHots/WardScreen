@@ -140,6 +140,10 @@ public class EduVideoShowPage extends HeadPage {
             @Override
             public void onSuccess(Object o) {
                 ToastUtils.showShort(new String("点赞成功！"));
+                like.setIconColor(Color.RED);
+                likeCount.setTextColor(Color.RED);
+                likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));
+                officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate),String.valueOf(educationItem.edu.getPraiseTimes()+1)));
             }
 
             @Override
@@ -147,9 +151,7 @@ public class EduVideoShowPage extends HeadPage {
 
             }
         });
-        like.setIconColor(Color.RED);
-        likeCount.setTextColor(Color.RED);
-        likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));
+
     }
 
     private void initView() {
@@ -193,8 +195,8 @@ public class EduVideoShowPage extends HeadPage {
         officeShowTitle.setText(eduFileItem.getTitle());
         officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getEducationScope()));
         officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_clickrate), String.valueOf(eduFileItem.edu.getBrowseTimes())));
-        officeShowDownRate.setText(String.format("%s0", getResources().getText(R.string.edu_downrate), String.valueOf(eduFileItem.edu.getPraiseTimes())));
-        officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
+        officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate), String.valueOf(eduFileItem.edu.getPraiseTimes())));
+        officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getCreatetime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
 
 //        String url = "http://2449.vod.myqcloud.com/2449_22ca37a6ea9011e5acaaf51d105342e3.f20.mp4";

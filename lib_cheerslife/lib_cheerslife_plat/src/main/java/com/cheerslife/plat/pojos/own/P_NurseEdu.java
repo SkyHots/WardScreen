@@ -147,7 +147,7 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     @JsonProperty
     private String CreatedBy;//建人
     @JsonProperty
-    private Date Createtime;//创建时间
+    private Date CreateTime;//创建时间
     @JsonProperty
     private String ModifiedBy;//修改人
     @JsonProperty
@@ -160,7 +160,7 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     }
 
     public Date getCreatetime() {
-        return Createtime;
+        return CreateTime;
     }
 
     public String getModifiedBy() {

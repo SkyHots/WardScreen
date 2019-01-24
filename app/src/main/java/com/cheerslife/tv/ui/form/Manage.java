@@ -1,12 +1,17 @@
 package com.cheerslife.tv.ui.form;
 
+import android.app.AlarmManager;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.icu.util.TimeZone;
 import android.os.Build;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.support.v7.app.AppCompatActivity;
+import android.text.format.DateFormat;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -18,6 +23,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.cheerslife.LogLevel;
+import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.utils.LogFile;
@@ -37,9 +43,13 @@ import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.cheerslife.utils.third.QRCodeUtil;
 
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.IOException;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Handler;
@@ -355,9 +365,9 @@ public class Manage {
                     }
                 }, () -> {
                     if (LogLevel.LOG3)
-                        LogFile.saveLog("刷新前删除所有数据源成功 ");
+                        LogFile.saveLog("刷新前删除所有数据源成功 ",false);
                 }, error -> {
-                    LogFile.saveLog("刷新前删除所有数据源失败 " + (error != null ? error.getMessage() : ""));
+                    LogFile.saveLog("刷新前删除所有数据源失败 " + (error != null ? error.getMessage() : ""),true);
                 });
                 HttpRestCloudService.ModelHttp.refresh();
 //            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
@@ -470,6 +480,98 @@ public class Manage {
     public static void delWelComeWindow() {
         WindowManager mWindowManager = (WindowManager) Plat.app.getApplicationContext().getSystemService(Context.WINDOW_SERVICE);
         mWindowManager.removeView(layout);
+    }
+    static void requestPermission() throws InterruptedException, IOException {
+        createSuProcess("chmod 666 /dev/alarm").waitFor();
+    }
+
+    static Process createSuProcess() throws IOException  {
+        File rootUser = new File("/system/xbin/su");
+        if(false&&rootUser.exists()) {
+            return Runtime.getRuntime().exec(rootUser.getAbsolutePath());
+        } else {
+            return Runtime.getRuntime().exec("su");
+        }
+    }
+
+    static Process createSuProcess(String cmd) throws IOException {
+
+        DataOutputStream os = null;
+        Process process = createSuProcess();
+
+        try {
+            os = new DataOutputStream(process.getOutputStream());
+            os.writeBytes(cmd + "\n");
+            os.writeBytes("exit $?\n");
+        } finally {
+            if(os != null) {
+                try {
+                    os.close();
+                } catch (IOException e) {
+                }
+            }
+        }
+
+        return process;
+    }
+    public static void doTime(Context mContext) {
+        if (true) {
+            Date date = new Date();
+            date.setTime(1548300222794L);
+//            yyyy-MM-dd HH:mm:ss
+            String string = TimeUtils.SDF_DEFAULT.format(date);
+            String[] yyss = string.split(" ");
+            String[] yy = yyss[0].split("-");
+            String[] ss = yyss[1].split(":");
+            Calendar c = Calendar.getInstance();
+            c.set(Calendar.YEAR, Integer.parseInt(yy[0]));
+            c.set(Calendar.MONTH, Integer.parseInt(yy[1])-1);
+            c.set(Calendar.DAY_OF_MONTH, Integer.parseInt(yy[2]));
+            c.set(Calendar.HOUR_OF_DAY, Integer.parseInt(ss[0]));
+            c.set(Calendar.MINUTE, Integer.parseInt(ss[1]));
+            c.set(Calendar.SECOND, Integer.parseInt(ss[2]));
+            long when = c.getTimeInMillis();
+            if (when / 1000 < Integer.MAX_VALUE) {
+                ((AlarmManager)mContext.getSystemService(Context.ALARM_SERVICE)).setTime(when);
+            }
+            long now = Calendar.getInstance().getTimeInMillis();
+            if(now - when > 1000) {
+                ToastUtils.showShort("设置时间失败");
+            }
+            return;
+        }
+        String sda = TimeZone.getDefault().getDisplayName();
+        boolean is24Hour = DateFormat.is24HourFormat(mContext);
+        if (!is24Hour)
+            android.provider.Settings.System.putString(mContext.getContentResolver(),
+                    android.provider.Settings.System.TIME_12_24, "24");
+        try {
+            boolean isAUTO_TIME_ZONE = android.provider.Settings.Global.getInt(mContext.getContentResolver(),
+                    android.provider.Settings.Global.AUTO_TIME_ZONE) > 0;
+            if (isAUTO_TIME_ZONE && false) {
+                android.provider.Settings.Global.putInt(mContext.getContentResolver(),
+                        android.provider.Settings.Global.AUTO_TIME_ZONE, 0);
+            }
+        } catch (Settings.SettingNotFoundException e) {
+        }
+
+        try {
+            boolean AUTO_TIME = android.provider.Settings.Global.getInt(mContext.getContentResolver(),
+                    android.provider.Settings.Global.AUTO_TIME) > 0;
+            if (AUTO_TIME) {
+                android.provider.Settings.Global.putInt(mContext.getContentResolver(),
+                        android.provider.Settings.Global.AUTO_TIME, 0);
+            }
+        } catch (Settings.SettingNotFoundException e) {
+            e.printStackTrace();
+        }
+
+//        1548300222794
+        long when = 1548300222794L;
+        if (when / 1000 < Integer.MAX_VALUE) {
+            ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTime(when);
+        }
+        SystemClock.setCurrentTimeMillis(when);
     }
 
 

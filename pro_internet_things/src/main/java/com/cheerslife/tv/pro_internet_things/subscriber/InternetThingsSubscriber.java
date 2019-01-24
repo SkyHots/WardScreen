@@ -29,10 +29,10 @@ public class InternetThingsSubscriber implements IDelegateSubscriber<P_BindPatie
         }
         Plat.getRealm().executeTransactionAsync(realm -> realm.insertOrUpdate(entity),()->{
             Log.w(TAG, "dispatch: the entity is suceess");
-            LogFile.saveLog(" 更新数据源 成功");
+            LogFile.saveLog(" 更新数据源 成功",false);
         },error -> {
             Log.w(TAG, "dispatch: the entity is fail");
-            LogFile.saveLog(" 更新数据源 失败");
+            LogFile.saveLog(" 更新数据源 失败",false);
         });
     }
 

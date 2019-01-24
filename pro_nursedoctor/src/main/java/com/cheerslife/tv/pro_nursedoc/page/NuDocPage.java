@@ -208,21 +208,21 @@ public class NuDocPage extends HeadPage {
             ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_name)).setText(nuDoctor.getName());
             ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(nuDoctor.getPosition() + " " +
                     "" + nuDoctor.getLevel());
-            if (nuDoctor.getPost()!=null && !nuDoctor.getPost().isEmpty() && "护士长".equalsIgnoreCase(nuDoctor.getPost())) {
+            if (nuDoctor.getPost() != null && !nuDoctor.getPost().isEmpty() && "护士长".equalsIgnoreCase(nuDoctor.getPost())) {
                 viewHolder.itemView.setBackground(getResources().getDrawable(R.drawable.nudoc_shape_mainitem_bg_orrange,
                         null));
                 ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_name)).
                         setTextColor(getResources().getColor(R.color.libui_White, null));
                 ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).
                         setTextColor(getResources().getColor(R.color.libui_White, null));
-            } else if (nuDoctor.getPost()!=null && !nuDoctor.getPost().isEmpty() && "实习护士".equalsIgnoreCase(nuDoctor.getPost())) {
+            } else if (nuDoctor.getPost() != null && !nuDoctor.getPost().isEmpty() && "实习护士".equalsIgnoreCase(nuDoctor.getPost())) {
                 int end = nuDoctor.getPosition().length();
                 SpannableString spannableString = new SpannableString(nuDoctor.getPosition() + " " +
                         "" + nuDoctor.getLevel());
                 spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_White, null))
                         , 0, end, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
                 ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_level)).setText(spannableString);
-            }else{
+            } else {
                 int end = nuDoctor.getPosition().length();
                 SpannableString spannableString = new SpannableString(nuDoctor.getPosition() + " " +
                         "" + nuDoctor.getLevel());
@@ -297,9 +297,13 @@ public class NuDocPage extends HeadPage {
         List<List<P_Nurse>> shorts = new ArrayList<>();
         shorts.add(mNurseList);
         for (P_NursePosAndLevel posAndLevel : posAndLevelList) {
+            if (posAndLevel.getContent() == null)
+                continue;
             List<P_Nurse> temp = Lists.newArrayList();
             for (P_Nurse nurse : mNurseList) {
                 if (posAndLevel.getContent().equalsIgnoreCase(nurse.getLevel()))
+                    temp.add(nurse);
+                else if (posAndLevel.getContent().equalsIgnoreCase(nurse.getPosition()))
                     temp.add(nurse);
             }
             shorts.add(temp);

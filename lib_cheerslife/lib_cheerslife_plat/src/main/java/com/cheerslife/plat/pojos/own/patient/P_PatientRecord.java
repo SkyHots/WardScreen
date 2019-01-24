@@ -34,6 +34,10 @@ public class P_PatientRecord implements RealmModel, Initialization, IJsonPojo, S
     public void init(Context cx, Object... params) {
         if (IsDeleted)
             isNew = false;
+        if (RecordTime != null) {
+            if (RecordTime.contains("T"))
+                RecordTime.replace("T", " ");
+        }
     }
 
     @JsonProperty

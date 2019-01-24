@@ -181,6 +181,7 @@ public class PatientHomePage extends HeadPage {
                 holder.patientitem_age.setText("");
                 holder.patientitem_doc.setText("");
                 holder.patientitem_statue.setText("");
+                holder.itemView.setOnClickListener(null);
                 return;
             }
 

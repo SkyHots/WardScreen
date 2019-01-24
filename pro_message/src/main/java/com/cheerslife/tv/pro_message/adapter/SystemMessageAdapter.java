@@ -41,7 +41,7 @@ public class SystemMessageAdapter extends RealmRecyclerViewAdapter<P_SystemMessa
             return;
         }
         setTitle(holder, item);
-        holder.msgContent.setText(item.getContent());
+//        holder.msgContent.setText(item.getContent());
         holder.msgTime.setText(dateFormat(item.getTime(), "HH:mm yyyy/M/d"));
     }
 
@@ -59,7 +59,7 @@ public class SystemMessageAdapter extends RealmRecyclerViewAdapter<P_SystemMessa
             super(itemView);
             msgArrow = itemView.findViewById(R.id.msg_arrow);
             msgTitle = itemView.findViewById(R.id.msg_title);
-            msgContent = itemView.findViewById(R.id.msg_content);
+//            msgContent = itemView.findViewById(R.id.msg_content);
             msgTime = itemView.findViewById(R.id.msg_time);
         }
 

@@ -1,6 +1,7 @@
 package com.cheerslife.tv.pro_nursing.page;
 
 import android.arch.lifecycle.ViewModelProviders;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Rect;
@@ -68,7 +69,9 @@ import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -123,7 +126,7 @@ public class NursePage extends HeadPage {
     private void initViewModel() {
         nurseItemViewModel = ViewModelProviders.of(getActivity()).get(NurseItemViewModel.class);
         nurseItemViewModel.getMainLiveData().observe(this, nurseItem -> {
-            for (LinkedList<NurseItem.NurseItemInterface> list : nurseItem.important_data.values()) {
+            for (Set<NurseItem.NurseItemInterface> list : nurseItem.important_data.values()) {
                 for (NurseItem.NurseItemInterface item : list) {
                     P_BedSort.sortByPBed(item.getPatients());
                 }
@@ -702,7 +705,7 @@ public class NursePage extends HeadPage {
      * viewpager 初始化第一项数据区域（重要数据区域）
      */
     @NonNull
-    TreeMap<P_NurseItem, LinkedList<NurseItem.NurseItemInterface>> important = Maps.newTreeMap();
+    TreeMap<P_NurseItem, TreeSet<NurseItem.NurseItemInterface>> important = Maps.newTreeMap();
     //    private List<NurseItem123> mNurseItem123s = new ArrayList<>();
     PagerAdapter mPagerAdapter;
     List<NurseMainDataView> mNurseMainDataView = new ArrayList<>();
@@ -920,14 +923,15 @@ public class NursePage extends HeadPage {
                 mLayoutParams.height = dtp(26);
                 TextView textView1 = new TextView(getContext());
                 textView1.setLayoutParams(mLayoutParams);
-//                        textView1.setBackgroundColor(Color.LTGRAY);
-                textView1.setTextColor(itemContent.getTitleColor());
                 textView1.setTextSize(12);
                 textView1.setPadding(dtp(3), dtp(5), 0, dtp(5));
                 textView1.setText(patient.getBedNO());
+                ColorStateList states = new ColorStateList(new int[][]{new int[]{android.R.attr.state_pressed},
+                        new int[]{-android.R.attr.state_pressed}}, new int[]{Color.BLACK, itemContent.getBedColor()});
+                textView1.setTextColor(states);
                 if (!"消息提醒".equals(itemContent.p_nurseItem.getItemType()))
                     textView1.setOnClickListener(textview -> {
-                        if (!ButtonUtils.isButtonLock() && patient.getUUID() != 0)
+                        if (!ButtonUtils.isButtonLock(500) && patient.getUUID() != 0)
                             MainPopueWindow.show(getContext(), textview, patient.getUUID(), itemContent, nurseItemViewModel);
                     });
                 grdview.addView(textView1);
@@ -941,9 +945,9 @@ public class NursePage extends HeadPage {
     }
 
 
-    private List getTreeMap(int position, TreeMap<P_NurseItem, LinkedList<NurseItem.NurseItemInterface>> treeMap) {
+    private TreeSet<NurseItem.NurseItemInterface> getTreeMap(int position, TreeMap<P_NurseItem, TreeSet<NurseItem.NurseItemInterface>> treeMap) {
         int pos = 0;
-        for (LinkedList<NurseItem.NurseItemInterface> value : treeMap.values()) {
+        for (TreeSet<NurseItem.NurseItemInterface> value : treeMap.values()) {
             if (pos == position)
                 return value;
             pos++;

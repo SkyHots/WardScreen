@@ -1,6 +1,7 @@
 package com.cheerslife.tv.pro_nursing.view;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.support.annotation.Nullable;
@@ -135,9 +136,11 @@ public class NurseUnMainRecycleView extends LinearLayout {
             textView.setGravity(Gravity.CENTER_VERTICAL);
             maindata_item_layout.addView(textView);
             textView.setText(patient.getBedNO());
-            textView.setTextColor(item.getBedColor());
+            ColorStateList states = new ColorStateList(new int[][]{new int[]{android.R.attr.state_pressed},
+                    new int[]{-android.R.attr.state_pressed}}, new int[]{Color.BLACK, item.getBedColor()});
+            textView.setTextColor(states);
             textView.setOnClickListener(view -> {
-                if (!ButtonUtils.isButtonLock() && patient.getUUID() != 0)
+                if (!ButtonUtils.isButtonLock(500) && patient.getUUID() != 0)
                     MainPopueWindow.show(getContext(), textView, patient.getUUID(), item, nurseItemViewModel);
             });
         }

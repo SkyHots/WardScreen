@@ -55,9 +55,9 @@ public class DoctorOrderMessageSubscriber implements IDelegateSubscriber<List<Do
         messagePojo.setTime(System.currentTimeMillis());
         messagePojo.setType(DOCTOR_ORDER.type());
         Plat.getRealm().executeTransactionAsync(realm -> realm.insert(messagePojo), () -> {
-            LogFile.saveLog(" 更新数据源 成功 ");
+            LogFile.saveLog(" 更新数据源 成功 ",false);
         }, error -> {
-            LogFile.saveLog(" 更新数据源 失败 "+error);
+            LogFile.saveLog(" 更新数据源 失败 "+error,false);
         });
     }
 

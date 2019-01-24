@@ -165,10 +165,10 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                                 Log.i("20190116147", "succe");
 //                                LogFile.saveLog("保存数据源 成功");
                                 if (LogLevel.LOG3)
-                                    LogFile.saveLog("保存数据源成功 " + request.toString());
+                                    LogFile.saveLog("保存数据源成功 " + request.toString(), false);
                             }, error -> {
                                 Log.i("20190116147", "fail");
-                                LogFile.saveLog("保存数据源失败 " + (error != null ? error.getMessage() : ""));
+                                LogFile.saveLog("保存数据源失败 " + (error != null ? error.getMessage() : ""), true);
                             });
                         }
                     } else
@@ -183,7 +183,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
 
     @Override
     public void onFailure(Call<T> call, Throwable t) {
-        LogFile.saveLog("请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString());
+        LogFile.saveLog("请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString(),true);
         boolean isMonitor = isMonitoring(call.request());
         if (isMonitor) {
             endTrsaction();
@@ -238,13 +238,13 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                 try {
                     mRealm.commitTransaction();
                     if (LogLevel.LOG3)
-                        LogFile.saveLog("endTrsaction保存数据源成功 ");
+                        LogFile.saveLog("endTrsaction保存数据源成功 ", false);
                 } catch (Throwable e) {
-                    LogFile.saveLog("每次刷新保存数据源异常 " + (e != null ? e.getMessage() : ""));
+                    LogFile.saveLog("每次刷新保存数据源异常 " + (e != null ? e.getMessage() : ""), true);
                     if (mRealm.isInTransaction()) {
                         mRealm.cancelTransaction();
                     } else {
-                        LogFile.saveLog("Could not cancel transaction, not currently in a transaction.");
+                        LogFile.saveLog("Could not cancel transaction, not currently in a transaction.",true);
                     }
                 }
                 init_num.remove();

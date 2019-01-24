@@ -163,9 +163,9 @@ public class PatientMainDetailFragment extends BaseFragment {
         if (patient.cost != null) {
             one_iphone.setText(str(R.string.pat_phone) + patient.cost.getContactPhone());
             one_healcaretype.setText(str(R.string.pat_healcaretype) + patient.cost.getMedicalInsuranceType());
-            one_precost.setText(str(R.string.pat_precost) + patient.cost.getPrepaymentAmount());
-            one_totalcost.setText(str(R.string.pat_totalcost) + patient.cost.getTotalConsumeAmount());
-            one_leftcost.setText(str(R.string.pat_leftcost) + patient.cost.getBalanceAmount());
+            one_precost.setText(str(R.string.pat_precost) + patient.cost.getPrepaymentAmount()+"元");
+            one_totalcost.setText(str(R.string.pat_totalcost) + patient.cost.getTotalConsumeAmount()+"元");
+            one_leftcost.setText(str(R.string.pat_leftcost) + patient.cost.getBalanceAmount()+"元");
         }
 
     }

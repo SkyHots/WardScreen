@@ -29,7 +29,7 @@
                 android:background="@drawable/shape_bottom_nurse"
                 android:gravity="center"
                 android:text="@string/libui_nurseitem"
-                android:textColor="@color/libui_105"
+                android:textColor="@color/libui_White"
                 android:textSize="16sp" />
 
             <TextView

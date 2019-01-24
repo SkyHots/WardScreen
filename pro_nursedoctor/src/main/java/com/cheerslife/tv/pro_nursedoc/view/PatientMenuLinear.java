@@ -111,15 +111,15 @@ public class PatientMenuLinear extends LinearLayout {
             public View getView(int position, View convertView, ViewGroup parent) {
 //                Patient.Item item = mPatient.items.get(position);
                 if (position == 0) {
-                    View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item1, mListView, false);
+                    View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item0, mListView, false);
                     ((TextView) view.findViewById(R.id.item1_itemname)).setText(getResources().getString(R.string.nudoc_beddoctor) + " " + mPatient.p_patient.getPatientName());
                     if (StringUtils.isNotBlank(mPatient.patientStatus)) {
                         TextView weizhong = ((TextView) view.findViewById(R.id.patientitem_statue));
                         weizhong.setVisibility(VISIBLE);
                         weizhong.setText(mPatient.patientStatus);
-                        if (mPatient.patientStatus.equals("危"))
+                        if (mPatient.patientStatus.equals("病危"))
                             weizhong.setTextColor(getResources().getColor(R.color.nudoc_patient_plant_statue_wei, null));
-                        else if (mPatient.patientStatus.equals("重"))
+                        else if (mPatient.patientStatus.equals("病重"))
                             weizhong.setTextColor(getResources().getColor(R.color.nudoc_patient_plant_statue_zhong, null));
                     }
                     return view;

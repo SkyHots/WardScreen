@@ -64,9 +64,9 @@ public class P_SystemMessagePojo extends RealmObject {
             return this;
         }
 
-        public void insert() {
-            P_SystemMessagePojo pojo = new P_SystemMessagePojo(this);
-            Plat.getRealm().executeTransactionAsync(realm -> realm.insert(pojo));
+        public P_SystemMessagePojo insert() {
+            return new P_SystemMessagePojo(this);
+//            Plat.getRealm().executeTransactionAsync(realm -> realm.insert(pojo));
         }
     }
 }

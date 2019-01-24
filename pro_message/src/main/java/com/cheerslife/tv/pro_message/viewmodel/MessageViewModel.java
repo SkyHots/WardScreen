@@ -3,6 +3,8 @@ package com.cheerslife.tv.pro_message.viewmodel;
 import android.app.Application;
 import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.support.annotation.NonNull;
 import android.util.Log;
 
@@ -60,10 +62,12 @@ public class MessageViewModel extends AbsAndroidViewModel {
     }
 
     public AbsMutableLiveData<RealmResults<P_NurseMessagePojo>> nurseMessageData = new AbsMutableLiveData<RealmResults<P_NurseMessagePojo>>() {
+        RealmResults<P_NurseMessagePojo> nurseMessagePojos;
+
         @Override
         protected void onActive() {
             super.onActive();
-            RealmResults<P_NurseMessagePojo> nurseMessagePojos = MessageRealmData.getInstance().getNurseMessageResult().sort("time", Sort.DESCENDING);
+            nurseMessagePojos = MessageRealmData.getInstance().getNurseMessageResult().sort("time", Sort.DESCENDING);
 //            RealmResults<P_NurseMessagePojo> nurseMessagePojos = Plat.getRealm().where(P_NurseMessagePojo.class).findAll().sort("time", Sort.DESCENDING);
             postValue(nurseMessagePojos);
             nurseMessagePojos.addChangeListener((pojos, changeSet) -> {
@@ -81,22 +85,30 @@ public class MessageViewModel extends AbsAndroidViewModel {
                         }
                     }
                 }, () -> {
-                    LogFile.saveLog(" 更新数据源 成功");
+                    LogFile.saveLog(" 更新数据源 成功", false);
                 }, error -> {
-                    LogFile.saveLog(" 更新数据源 失败 " + error);
+                    LogFile.saveLog(" 更新数据源 失败 " + error, false);
                 });
             });
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            nurseMessagePojos.removeAllChangeListeners();
         }
     };
 
     public MutableLiveData<RealmResults<P_IOTMessagePojo>> iotMessageData = new MutableLiveData<RealmResults<P_IOTMessagePojo>>() {
+        RealmResults<P_IOTMessagePojo> messagePojos;
+
         @Override
         protected void onActive() {
             super.onActive();
 // TODO: 2018/12/11 Test
             insertTestIOT();
 
-            RealmResults<P_IOTMessagePojo> messagePojos = Plat.getRealm().where(P_IOTMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
+            messagePojos = Plat.getRealm().where(P_IOTMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
             setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
@@ -112,11 +124,17 @@ public class MessageViewModel extends AbsAndroidViewModel {
                         }
                     }
                 }, () -> {
-                    LogFile.saveLog(" 更新数据源 成功");
+                    LogFile.saveLog(" 更新数据源 成功", false);
                 }, error -> {
-                    LogFile.saveLog(" 更新数据源 失败 " + error);
+                    LogFile.saveLog(" 更新数据源 失败 " + error, false);
                 });
             });
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            messagePojos.removeAllChangeListeners();
         }
     };
 
@@ -130,12 +148,13 @@ public class MessageViewModel extends AbsAndroidViewModel {
     }
 
     public MutableLiveData<RealmResults<P_NotifyMessagePojo>> notifyMessageData = new MutableLiveData<RealmResults<P_NotifyMessagePojo>>() {
+        RealmResults<P_NotifyMessagePojo> messagePojos;
+
         @Override
         protected void onActive() {
             super.onActive();
             insertTestNotify();
-
-            RealmResults<P_NotifyMessagePojo> messagePojos = Plat.getRealm().where(P_NotifyMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
+            messagePojos = Plat.getRealm().where(P_NotifyMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
             setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
@@ -151,11 +170,17 @@ public class MessageViewModel extends AbsAndroidViewModel {
                         }
                     }
                 }, () -> {
-                    LogFile.saveLog(" 更新数据源 成功");
+                    LogFile.saveLog(" 更新数据源 成功", false);
                 }, error -> {
-                    LogFile.saveLog(" 更新数据源 失败 " + error);
+                    LogFile.saveLog(" 更新数据源 失败 " + error, false);
                 });
             });
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            messagePojos.removeAllChangeListeners();
         }
     };
 
@@ -166,14 +191,15 @@ public class MessageViewModel extends AbsAndroidViewModel {
     }
 
     public MutableLiveData<RealmResults<P_SystemMessagePojo>> systemMessageData = new MutableLiveData<RealmResults<P_SystemMessagePojo>>() {
+        RealmResults<P_SystemMessagePojo> messagePojos;
+
         @Override
         protected void onActive() {
             super.onActive();
-            insertTestSystem();
 
-            RealmResults<P_SystemMessagePojo> messagePojos = Plat.getRealm().where(P_SystemMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
-            setValue(messagePojos);
+            messagePojos = Plat.getRealm().where(P_SystemMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
             messagePojos.addChangeListener((pojos, changeSet) -> {
+                postValue(messagePojos);
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {
                     Log.i(TAG, "onActive: needn't del data");
                     return;
@@ -187,11 +213,17 @@ public class MessageViewModel extends AbsAndroidViewModel {
                         }
                     }
                 }, () -> {
-                    LogFile.saveLog(" 更新数据源 成功");
+                    LogFile.saveLog(" 更新数据源 成功", false);
                 }, error -> {
-                    LogFile.saveLog(" 更新数据源 失败 " + error);
+                    LogFile.saveLog(" 更新数据源 失败 " + error, false);
                 });
             });
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            messagePojos.removeAllChangeListeners();
         }
     };
 

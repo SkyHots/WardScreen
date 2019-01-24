@@ -13,6 +13,7 @@ import com.google.common.collect.Maps;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Author:rent
@@ -21,7 +22,7 @@ import java.util.TreeMap;
  */
 public class NurseItem {
 
-    public TreeMap<P_NurseItem, LinkedList<NurseItem.NurseItemInterface>> important_data = Maps.newTreeMap();//重要数据
+    public TreeMap<P_NurseItem, TreeSet<NurseItemInterface>> important_data = Maps.newTreeMap();//重要数据
 
     public LinkedList<NurseItemContent> unimportant_data = Lists.newLinkedList();//非重要数据
 
@@ -141,6 +142,11 @@ public class NurseItem {
         public String getItemId() {
             return p_nurseItemSub.getItemID();
         }
+
+        @Override
+        public int getOrder() {
+            return p_nurseItemSub.getOrder();
+        }
     }
 
     public static class NurseTempItemContent implements NurseItemInterface {
@@ -198,6 +204,11 @@ public class NurseItem {
         public String getItemId() {
             return p_nurseTempItem.getItemID();
         }
+
+        @Override
+        public int getOrder() {
+            return p_nurseTempItem.getDisplayOrder();
+        }
     }
 
     public interface NurseItemInterface {
@@ -216,5 +227,7 @@ public class NurseItem {
         String getSubId();
 
         String getItemId();
+
+        int getOrder();
     }
 }

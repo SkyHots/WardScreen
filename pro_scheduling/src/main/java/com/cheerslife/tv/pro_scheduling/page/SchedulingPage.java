@@ -68,7 +68,6 @@ import cn.wolfspider.autowraplinelayout.AutoWrapLineLayout;
 public class SchedulingPage extends HeadPage {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.HttpRefreshEvent event) {
-        ToastUtils.showShort("mSignal "+mSignal);
         if (mSignal == 1) {
             Update(null);
         } else if (mSignal == 2) {
@@ -341,7 +340,6 @@ public class SchedulingPage extends HeadPage {
         TextView Sunday = (TextView) mRootView.findViewById(R.id.sch_WeekSch_Mouth_Sunday);
         Sunday.setText(sdf.format(mouths.get(6)));
     }
-
     //根据周一和周末获取一周的日期
     public static List<Date> findDates(Date dBegin, Date dEnd) {
         List lDate = new ArrayList();
@@ -360,7 +358,6 @@ public class SchedulingPage extends HeadPage {
         }
         return lDate;
     }
-
     //根据指定的日期故去周一和周末
     public String getTimeInterval(Date date) {
         Calendar cal = Calendar.getInstance();

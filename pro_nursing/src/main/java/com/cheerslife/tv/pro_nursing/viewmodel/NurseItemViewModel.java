@@ -50,6 +50,7 @@ import com.cheerslife.utils.api.ResourcesUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 
 import java.lang.reflect.Field;
 import java.text.ParseException;
@@ -60,6 +61,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import javax.xml.transform.stream.StreamResult;
@@ -104,6 +106,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
     public List<BedPatient> getAllBedPatient() {
         List<BedPatient> data = Lists.newLinkedList();
         List<P_Bed> beds = Plat.getRealm().where(P_Bed.class).equalTo("OfficeID", Plat.OFFICEID)
+                .sort("Order", Sort.ASCENDING)
                 .equalTo("isNew", true).findAll();
         for (P_Bed bed : beds) {
             BedPatient bedPatient = new BedPatient();
@@ -134,34 +137,41 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
             realmResults.addChangeListener(p_nurseItems -> {
                 nurseItems = new NurseItem();
                 Plat.getRealm().executeTransactionAsync(realm -> {
-                    HttpRestCloudService.doFalseAllRealm(realm,P_NurseTempItem.class);
-                    HttpRestCloudService.doFalseAllRealm(realm,P_NurseTempItemCondition.class);
+                    HttpRestCloudService.doFalseAllRealm(realm, P_NurseTempItem.class);
+                    HttpRestCloudService.doFalseAllRealm(realm, P_NurseTempItemCondition.class);
                 }, () -> {
-                    if(LogLevel.LOG3)
-                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false成功");
+                    if (LogLevel.LOG3)
+                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false成功",false);
                 }, error -> {
-                    if(LogLevel.LOG3)
-                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false失败");
+                    if (LogLevel.LOG3)
+                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false失败",false);
                 });
                 if (p_nurseItems != null && p_nurseItems.size() > 0) {
                     for (P_NurseItem item : p_nurseItems) {
                         if (item != null
                                 && StringUtils.isNotBlank(item.getItemType()) && !"自定义提示".equals(item.getItemType())) {
                             if ("体温提示".equals(item.getItemType())) {
-                                LinkedList<NurseItem.NurseItemInterface> list = Lists.newLinkedList();
+                                TreeSet<NurseItem.NurseItemInterface> list = Sets.newTreeSet((o1, o2) -> {
+                                    if (o1.getOrder() - o2.getOrder() > 0)
+                                        return 1;
+                                    else
+                                        return -1;
+
+                                });
                                 nurseItems.important_data.put(item, list);
                                 HttpRestCloudService.findConditionsItemSetByItemId(Plat.OFFICEID,
                                         item.getItemID(), new com.cheerslife.interfaces.Callback<List<P_NurseTempItem>>() {
                                             @Override
                                             public void onSuccess(List<P_NurseTempItem> p_nurseTempItems) {
-                                                if (p_nurseTempItems != null)
+                                                if (p_nurseTempItems != null) {
+                                                    p_nurseTempItems.sort(Comparator.comparingInt(P_NurseTempItem::getDisplayOrder));
                                                     for (P_NurseTempItem tempItem : p_nurseTempItems) {
                                                         HttpRestCloudService.findRecordsByConditionId(Plat.OFFICEID, tempItem.getFrequencyID(), new com.cheerslife.interfaces.Callback<List<P_NurseTempItemCondition>>() {
                                                             @Override
                                                             public void onSuccess(List<P_NurseTempItemCondition> p_nurseTempItemConditions) {
                                                                 NurseItem.NurseTempItemContent itemContent = new NurseItem.NurseTempItemContent();
-                                                                list.add(itemContent);
                                                                 itemContent.p_nurseTempItem = tempItem;
+                                                                list.add(itemContent);
                                                                 if (p_nurseTempItemConditions != null) {
                                                                     for (P_NurseTempItemCondition tempItemCondition : p_nurseTempItemConditions) {
                                                                         P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("InHosID", tempItemCondition.getInHosID())
@@ -183,6 +193,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                                                             }
                                                         });
                                                     }
+                                                }
                                                 postValue(nurseItems);
                                             }
 
@@ -215,7 +226,14 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 }
             } else {
                 List<P_NurseItemSub> itemSubs = item.getPeriodItems();
-                LinkedList<NurseItem.NurseItemInterface> itemContentList = Lists.newLinkedList();
+                TreeSet<NurseItem.NurseItemInterface> itemContentList = Sets.newTreeSet((o1, o2) -> {
+                    if (o1.getOrder() - o2.getOrder() > 0)
+                        return 1;
+                    else
+                        return -1;
+
+                });
+
                 if (itemSubs != null) {
                     for (P_NurseItemSub sub : itemSubs) {
                         NurseItem.NurseItemContent itemContent = produceNurseItemContent(sub);
@@ -225,13 +243,6 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                         }
 
                     }
-                    itemContentList.sort((o1, o2) -> {
-                        if (((NurseItem.NurseItemContent) o1).p_nurseItemSub.getOrder() > ((NurseItem.NurseItemContent) o2).p_nurseItemSub.getOrder()) {
-                            return 1;
-                        } else {
-                            return -1;
-                        }
-                    });
                 }
                 nurseItems.important_data.put(item, itemContentList);
             }

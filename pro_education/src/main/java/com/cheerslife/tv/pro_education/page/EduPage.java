@@ -220,7 +220,7 @@ public class EduPage extends HeadPage {
             my.title.setText(eduFileItem.getTitle());
             my.upDate.setText(eduFileItem.getEducationScope());
             if (pos <= 2) {
-                my.upDate.setText(TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd"));
+                my.upDate.setText(TimeUtils.dateFormat(eduFileItem.edu.getCreatetime(), "yyyy.MM.dd"));
                 LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) my.title.getLayoutParams();
                 params.width = DisplayUtils.dip2px(getContext(), 110);
                 my.title.setLayoutParams(params);
@@ -316,7 +316,7 @@ public class EduPage extends HeadPage {
             ImageView img = viewHolder.itemView.findViewById(R.id.edu_recycle_item_img);
             EducationItem eduFileItem = recycleEduFileItem_Filter.get(i);
             Glide.with(EduPage.this).load(eduFileItem.getFileImg())
-                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).fitCenter())
+                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).fitCenter())
                     .into(img);
 //            Glide.with(EduPage.this).load(eduFileItem.getDocImg())
 //                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).fitCenter())
@@ -329,7 +329,7 @@ public class EduPage extends HeadPage {
                 ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_typeicon)).setText("");
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_class)).setText(eduFileItem.getClassification()
                     + " " + eduFileItem.getEducationScope());
-            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_UpDate)).setText(TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd"));
+            ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_UpDate)).setText(TimeUtils.dateFormat(eduFileItem.edu.getCreatetime(), "yyyy.MM.dd"));
 
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_viewnum)).setText(eduFileItem.edu.getBrowseTimes() + "");
             ((TextView) viewHolder.itemView.findViewById(R.id.edu_recycle_item_praise)).setText(eduFileItem.edu.getPraiseTimes() + "");

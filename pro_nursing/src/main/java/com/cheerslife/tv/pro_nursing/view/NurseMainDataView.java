@@ -1,6 +1,8 @@
 package com.cheerslife.tv.pro_nursing.view;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.support.annotation.Nullable;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -20,6 +22,8 @@ import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Author:rent
@@ -56,10 +60,10 @@ public class NurseMainDataView extends ScrollView {
         super(context, attrs, defStyleAttr, defStyleRes);
     }
 
-    List<NurseItem.NurseItemInterface> itemContentList;
+    TreeSet<NurseItem.NurseItemInterface> itemContentList;
     NurseItemViewModel viewModel;
 
-    public void setDataShow(List<NurseItem.NurseItemInterface> nurseItemList, NurseItemViewModel model) {
+    public void setDataShow(TreeSet<NurseItem.NurseItemInterface> nurseItemList, NurseItemViewModel model) {
         if (nurseItemList == null)
             return;
         viewModel = model;
@@ -127,16 +131,20 @@ public class NurseMainDataView extends ScrollView {
             P_Patient patient = item.getPatients().get(j);
             short index = (short) item.getPatients().indexOf(patient);
             TextView textView = (TextView) layoutInflater.inflate(R.layout.nurse_maindata_content_gridlayout, maindata_item_layout, false);
+            GridLayout.LayoutParams params1 = (GridLayout.LayoutParams) textView.getLayoutParams();
+            if (lines > 1)
+                params1.setMargins(1, 20, 0, 0);
             if ((index + 1) % 8 == 0) {
-                GridLayout.LayoutParams params1 = (GridLayout.LayoutParams) textView.getLayoutParams();
                 params1.width = DisplayUtils.dip2px(getContext(), 65);
                 textView.setLayoutParams(params1);
             }
             maindata_item_layout.addView(textView);
             textView.setText(patient.getBedNO());
-            textView.setTextColor(item.getBedColor());
+            ColorStateList states = new ColorStateList(new int[][]{new int[]{android.R.attr.state_pressed},
+                    new int[]{-android.R.attr.state_pressed}}, new int[]{Color.BLACK, item.getBedColor()});
+            textView.setTextColor(states);
             textView.setOnClickListener(view -> {
-                if (!ButtonUtils.isButtonLock())
+                if (!ButtonUtils.isButtonLock(500))
                     MainPopueWindow.show(getContext(), view, patient.getUUID(), item, viewModel);
             });
 

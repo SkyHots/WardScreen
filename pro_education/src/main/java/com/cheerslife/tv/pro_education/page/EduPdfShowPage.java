@@ -135,7 +135,7 @@ public class EduPdfShowPage extends HeadPage {
         officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getEducationScope()));
         officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_clickrate), String.valueOf(eduFileItem.edu.getBrowseTimes())));
         officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate),String.valueOf(eduFileItem.edu.getPraiseTimes())));
-        officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getModifyTime(), "yyyy.MM.dd")));
+        officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getCreatetime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
         if (eduFileItem.edu.getPdfUrl() != null && (eduFileItem.edu.getPdfUrl().lastIndexOf(".pdf") != -1
                 || eduFileItem.edu.getPdfUrl().lastIndexOf(".PDF") != -1)) {
@@ -250,6 +250,10 @@ public class EduPdfShowPage extends HeadPage {
             @Override
             public void onSuccess(Object o) {
                 ToastUtils.showShort("点赞成功");
+                like.setIconColor(Color.RED);
+                likeCount.setTextColor(Color.RED);
+                likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));
+                officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate),String.valueOf(educationItem.edu.getPraiseTimes()+1)));
             }
 
             @Override
@@ -257,9 +261,7 @@ public class EduPdfShowPage extends HeadPage {
                 ToastUtils.showShort("操作失败");
             }
         });
-        like.setIconColor(Color.RED);
-        likeCount.setTextColor(Color.RED);
-        likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));
+
     }
 
     private void backToPre() {

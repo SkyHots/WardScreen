@@ -423,6 +423,17 @@ public class PatientViewModel extends AbsAndroidViewModel {
                             }
                         }
                     }
+                }else{
+                    String[] title = map_str[0];
+                    String[] tem = new String[settitle.size()];
+                    settitle.toArray(tem);
+                    for (int i = 0; i < title.length; i++) {
+                        if (i == 0) {
+                            title[0] = "记录时间";
+                        } else {
+                            title[i] = tem[i - 1];
+                        }
+                    }
                 }
                 callback.onSuccess(map_str);
             }
