@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/dimen_21_px"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/dimen_5_px"
+    android:paddingEnd="@dimen/dimen_5_px">
+
+    <TextView
+        android:id="@+id/item1_itemname"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:gravity="center_vertical"
+        android:minWidth="@dimen/dimen_60_px"
+        android:textColor="#5360c2"
+        android:textSize="@dimen/dimen_for_sp_9_px" />
+
+    <View
+        android:layout_width="0dp"
+        android:layout_height="5px"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/patientitem_statue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="right"
+        android:gravity="right"
+        android:paddingEnd="2dp"
+        android:text=""
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+</LinearLayout>
