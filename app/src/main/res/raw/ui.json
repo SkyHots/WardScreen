@@ -56,6 +56,16 @@
       "clazz": "com.cheerslife.tv.pro_education.page.EduANVideoShowPage"
     },
     {
+      "id": "EduExoPlayerPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduExoPlayerPage"
+    },
+    {
+      "id": "EduArtPlayerPage",
+      "name": "教育中心",
+      "clazz": "com.cheerslife.tv.pro_education.page.EduArtPlayerPage"
+    },
+    {
       "id": "NuDocPage",
       "name": "护理中心",
       "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocPage"

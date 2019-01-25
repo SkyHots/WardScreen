@@ -258,7 +258,7 @@ public class EduPage extends HeadPage {
                 UIService.getInstance().postPage(EduPageKey.EduPdfShowPage, bundle);
                 break;
             case "视频":
-                UIService.getInstance().postPage(EduPageKey.EduVideoShowPage, bundle);
+                UIService.getInstance().postPage(EduPageKey.EduArtPlayerPage, bundle);
                 break;
         }
     }

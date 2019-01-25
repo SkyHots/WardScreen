@@ -131,6 +131,10 @@ public class PatientViewModel extends AbsAndroidViewModel {
                     bedPatientListItem.isEmptyBed = true;
                     continue;
                 }
+                if(patient.getInHosID().equals("PID0019")){
+                    int i=0;
+                    i++;
+                }
 
                 P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level",
                         patient.getNurseLevel()).equalTo("isNew", true).findFirst();

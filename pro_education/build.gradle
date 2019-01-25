@@ -77,4 +77,50 @@ dependencies {
     implementation files('libs/tbs_sdk_thirdapp_v3.6.0.1371_43624_sharewithdownload_withoutGame_obfs_20181106_121046.jar')
     implementation 'fm.jiecao:jiecaovideoplayer:5.5.4'
     implementation files('libs/pldroid-player-2.1.6.jar')
+    implementation project(':lib_vitamio')
+    implementation 'com.google.android.exoplayer:exoplayer:r2.5.4'
+
+    implementation 'tv.danmaku.ijk.media:ijkplayer-java:0.8.8'
+    implementation 'tv.danmaku.ijk.media:ijkplayer-armv7a:0.8.8'
+
+    //Other ABIs: optional
+    implementation 'tv.danmaku.ijk.media:ijkplayer-armv5:0.8.8'
+    implementation 'tv.danmaku.ijk.media:ijkplayer-arm64:0.8.8'
+    implementation 'tv.danmaku.ijk.media:ijkplayer-x86:0.8.8'
+    implementation 'tv.danmaku.ijk.media:ijkplayer-x86_64:0.8.8'
+
+    //ExoPlayer as IMediaPlayer: optional, experimental
+    implementation 'tv.danmaku.ijk.media:ijkplayer-exo:0.8.8'
+
+
+
+    // required
+    implementation 'org.salient.artvideoplayer:artplayer-java:0.7.0'
+
+    // Default control panel: optional
+    implementation 'org.salient.artvideoplayer:artplayer-ui:0.7.0'
+
+    //ijkPlayer: optional
+    implementation 'org.salient.artvideoplayer:artplayer-ijk:0.7.0'
+    implementation "org.salient.artvideoplayer:artplayer-armv7a:0.7.0"
+
+//    // required
+//    implementation 'org.salient.artvideoplayer:artplayer-java:0.7.0'
+//
+//    // Default control panel: optional
+//    implementation 'org.salient.artvideoplayer:artplayer-ui:0.7.0'
+//
+//    //ijkPlayer: optional
+//    implementation 'org.salient.artvideoplayer:artplayer-ijk:0.7.0'
+//    implementation "org.salient.artvideoplayer:artplayer-armv7a:0.7.0"
+//
+//    //Other ABIs: optional
+//    implementation "org.salient.artvideoplayer:artplayer-armv5:0.7.0"
+//    implementation "org.salient.artvideoplayer:artplayer-x86:0.7.0"
+//    // Other ABIs: optional (minSdk version >= 21)
+//    implementation "org.salient.artvideoplayer:artplayer-arm64:0.7.0"
+//    implementation "org.salient.artvideoplayer:artplayer-x86_64:0.7.0"
+//
+//    //ExoPlayer2 : optional
+//    implementation "org.salient.artvideoplayer:artplayer-exo:0.7.0"
 }

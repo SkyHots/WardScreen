@@ -1,6 +1,7 @@
 package com.cheerslife.plat.pojos.own;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
@@ -110,8 +111,10 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     }
 
     public String getUrl() {
-        return Url != null ? (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT)
+        String path=Url != null ? (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT)
                 + Url) : " ";
+        Log.i("20190125","getUrl  "+path);
+        return path;
     }
 
     public String getPdfUrl() {
