@@ -38,7 +38,7 @@ import retrofit2.Response;
 
 public class RCRetrofitCallback<T extends RCRespone> implements
         retrofit2.Callback<T> {
-
+    private static final String TAG = RCRetrofitCallback.class.getSimpleName();
     Callback<?> callback;
 
     public RCRetrofitCallback(Callback<?> callback) {
@@ -183,7 +183,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
 
     @Override
     public void onFailure(Call<T> call, Throwable t) {
-        LogFile.saveLog("请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString(),true);
+        LogFile.saveLog("请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString(), true);
         boolean isMonitor = isMonitoring(call.request());
         if (isMonitor) {
             endTrsaction();
@@ -240,11 +240,13 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                     if (LogLevel.LOG3)
                         LogFile.saveLog("endTrsaction保存数据源成功 ", false);
                 } catch (Throwable e) {
+                    if (LogLevel.LOG1)
+                        VLog.e(TAG, e == null ? "commitTransaction error error " : e.getMessage());
                     LogFile.saveLog("每次刷新保存数据源异常 " + (e != null ? e.getMessage() : ""), true);
                     if (mRealm.isInTransaction()) {
                         mRealm.cancelTransaction();
                     } else {
-                        LogFile.saveLog("Could not cancel transaction, not currently in a transaction.",true);
+                        LogFile.saveLog("Could not cancel transaction, not currently in a transaction.", true);
                     }
                 }
                 init_num.remove();

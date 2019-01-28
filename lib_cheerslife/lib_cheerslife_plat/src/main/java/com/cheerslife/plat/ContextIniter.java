@@ -34,7 +34,7 @@ public class ContextIniter {
 
         Realm.init(cx);
         RealmConfiguration realmConfig = new RealmConfiguration
-                .Builder().deleteRealmIfMigrationNeeded()
+                .Builder().deleteRealmIfMigrationNeeded().schemaVersion(1)
                 .build();
         Realm.setDefaultConfiguration(realmConfig);
         Plat.getRealm();

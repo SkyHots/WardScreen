@@ -74,7 +74,7 @@ public class MainActivity extends BaseActivity {
         nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         super.onCreate(savedInstanceState);
         initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET});
+                Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET},this);
 
         initOverlayPermission();
 

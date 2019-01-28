@@ -48,6 +48,7 @@ public abstract class Plat extends RootPlat {
     public static boolean IsContextInit = false;
     public static long INIT_TIME;//APP首次启动时间
     public static boolean SYNC_TIME = false;//同步时间OK？
+    public static boolean ISPERMISSION = false;//权限是否打开
 
 
     public static class BuildConfig {//系统读取配置参数项
