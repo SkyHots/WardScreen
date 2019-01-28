@@ -60,7 +60,7 @@ public class EduFileViewModel extends AbsAndroidViewModel {
         protected void onActive() {
             super.onActive();
             nurseEdusasd = Plat.getRealm().where(P_NurseEdu.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).
-                    sort(new String[]{"IsRecommend","PraiseTimes","BrowseTimes"},new Sort[]{Sort.DESCENDING,Sort.DESCENDING,Sort.DESCENDING}).findAllAsync();
+                    sort(new String[]{"IsRecommend", "PraiseTimes", "BrowseTimes"}, new Sort[]{Sort.DESCENDING, Sort.DESCENDING, Sort.DESCENDING}).findAllAsync();
             nurseEdusasd.addChangeListener(p_nurseEdus -> {
                 if (p_nurseEdus == null || p_nurseEdus.size() == 0) {
                     postValue(Lists.newArrayList());

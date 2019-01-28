@@ -47,6 +47,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -634,8 +635,20 @@ public class NuDocViewModel extends AbsAndroidViewModel {
      */
     public Call<RCRespone.NursePlanThreeSchedule> getThreeMonthPlan(int UUID, Callback<List<P_ThreePlanSchedule>> callback) {
         P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UUID", UUID).equalTo("isNew", true).findFirst();
+        Date date=new Date();
+        Calendar calendar = Calendar.getInstance(); //得到日历
+        calendar.setTime(date);//把当前时间赋给日历
+        calendar.add(Calendar.MONTH, -3);  //设置为前n月
+        calendar.set(Calendar.DAY_OF_MONTH,1);
+        calendar.set(Calendar.HOUR_OF_DAY,0);
+        calendar.set(Calendar.MINUTE,0);calendar.set(Calendar.SECOND,0);
+        Date before=calendar.getTime();
+        calendar.add(Calendar.MONTH,4);
+        int maxDay=calendar.getActualMaximum(Calendar.DATE);
+        calendar.set(Calendar.DAY_OF_MONTH,maxDay);
+        Date after=calendar.getTime();
         RCRequest.NurseThreePlanRequest request = new RCRequest.NurseThreePlanRequest(
-                Plat.OFFICEID, nurse.getUserID(), TimeUtils.getBeforMonth(3), new Date(TimeUtils.getNowTime()));
+                Plat.OFFICEID, nurse.getUserID(), before, after);
         return HttpRestCloudService.findNurseBedByOffice(request, callback);
     }
 

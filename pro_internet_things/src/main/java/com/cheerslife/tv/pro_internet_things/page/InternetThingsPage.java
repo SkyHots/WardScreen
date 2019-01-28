@@ -10,12 +10,16 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 import com.cheerslife.tv.pro_internet_things.R;
 import com.cheerslife.tv.pro_internet_things.R2;
 import com.cheerslife.tv.pro_internet_things.adapter.BindPatientAdapter;
 import com.cheerslife.tv.pro_internet_things.adapter.PatientAdapter;
 import com.cheerslife.tv.pro_internet_things.viewmodel.InternetThingsViewModel;
 import com.cheerslife.tv.pro_internet_things.views.SingleCheckLayout;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -55,14 +59,17 @@ public class InternetThingsPage extends HeadPage {
         }
         viewModel = ViewModelProviders.of(getActivity()).get(InternetThingsViewModel.class);
         viewModel.patientData.observe(this, patients -> {
-            adapter = new BindPatientAdapter(patients);
-            patientList.setAdapter(adapter);
+            bindPatients.clear();
+            bindPatients.addAll(patients);
+            adapter.notifyDataSetChanged();
             checkGroup.check(R.id.filter_all);
         });
     }
-
+    List<P_BindPatient> bindPatients=new ArrayList<>();
     private void initPatientList() {
         patientList.setLayoutManager(new StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL));
+        adapter = new BindPatientAdapter(bindPatients);
+        patientList.setAdapter(adapter);
 //        patientList.setAdapter(new PatientAdapter());
     }
 

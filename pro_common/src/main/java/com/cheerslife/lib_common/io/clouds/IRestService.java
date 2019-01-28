@@ -25,6 +25,8 @@ public interface IRestService {
     String api_iotCenter = "/api/centerManager";
     String api_rescenter = "/api/resourceCenter";
 
+    @PUT(api_visualCenter+"/ScreenBase/GetLargeScreenBaseConfig")
+    Call<RCRespone.ServerTimeRes> GetLargeScreenBaseConfig(@Body RequestBody requestBody);
 
     /**
      * 获取医院信息名称
@@ -290,7 +292,7 @@ public interface IRestService {
     /**
      * 获取某个患者的体温图信息
      */
-    @GET(api_visualCenter + "/NurseItem/FindSignsDetailRecordByInhosid")
+    @GET(api_visualCenter + "/NurseItem/FindSignModifyNursingEducationByReadNumbersDetailRecordByInhosid")
     Call<RCRespone.FindSignsDetailRecordRes> FindSignsDetailRecordRes(@Query("inhosid") String inhosid, @Query("inhostimes") int inhostimes, @Query("days") int days);
 
     /**
@@ -298,4 +300,8 @@ public interface IRestService {
      */
     @GET(api_visualCenter + "/Patient/GetAllSignsNameAsToColumns")
     Call<RCRespone.GetAllSignsNameAsToColumnsRes> GetAllSignsNameAsToColumns(@Query("officeId") String officeid);
+
+
+    @PUT(api_visualCenter + "/Education/ModifyNursingEducationByReadNumber")
+    Call<RCRespone> ModifyNursingEducationByReadNumber( @Body RequestBody requestBody);
 }

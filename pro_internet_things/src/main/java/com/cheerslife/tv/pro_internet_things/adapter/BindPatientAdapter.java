@@ -26,11 +26,12 @@ import io.realm.OrderedRealmCollection;
 
 import static com.cheerslife.utils.api.TimeUtils.dateFormat;
 
-public class BindPatientAdapter extends RealmRecyclerViewAdapter<P_BindPatient, BindPatientAdapter.ViewHolder> {
+public class BindPatientAdapter extends RecyclerView.Adapter {
     private static final String TAG = "BindPatientAdapter";
+    List<P_BindPatient> data;
 
-    public BindPatientAdapter(@Nullable OrderedRealmCollection<P_BindPatient> data) {
-        super(data, true, true);
+    public BindPatientAdapter(@Nullable List<P_BindPatient> data) {
+        this.data = data;
     }
 
     @NonNull
@@ -40,13 +41,18 @@ public class BindPatientAdapter extends RealmRecyclerViewAdapter<P_BindPatient, 
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int i) {
-        P_BindPatient item = getItem(i);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
+        P_BindPatient item = data.get(i);
         if (item == null) {
             Log.w(TAG, "onBindViewHolder: the item is null, return");
             return;
         }
-        holder.bindData(item);
+        ((ViewHolder)viewHolder).bindData(item);
+    }
+
+    @Override
+    public int getItemCount() {
+        return data.size();
     }
 
     class ViewHolder extends RecyclerView.ViewHolder {

@@ -23,6 +23,12 @@ android {
             v1SigningEnabled true
             v2SigningEnabled true
         }
+        releasesys {
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+            storeFile file('./platform.keystore')
+            storePassword 'android'
+        }
     }
 
     buildTypes {

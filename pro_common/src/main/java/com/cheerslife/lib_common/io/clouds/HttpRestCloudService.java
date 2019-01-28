@@ -12,6 +12,7 @@ import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.Event;
+import com.cheerslife.lib_common.Manage;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
@@ -108,6 +109,23 @@ public class HttpRestCloudService extends AbsService {
 //    }
     static public IRestService initRestfulApi() {
         iClouder = Plat.restfulService.createApi(IRestService.class);
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), "");
+        Call<RCRespone.ServerTimeRes> call = iClouder.GetLargeScreenBaseConfig(body);
+        call.enqueue(new RCRetrofitCallback<RCRespone.ServerTimeRes>(null) {
+            @Override
+            protected boolean afterSuccess(RCRespone.ServerTimeRes result) {
+                try {
+                    if (result.DATA != null) {
+                        long serverTime = (int) result.DATA.get("ServerTime");
+                        long time = serverTime * 1000;
+                        Manage.doTime(Plat.app, time);
+                    }
+                } catch (Exception e) {
+                }
+                return super.afterSuccess(result);
+            }
+        });
+
         return iClouder;
     }
 
@@ -493,6 +511,12 @@ public class HttpRestCloudService extends AbsService {
     }
 
 
+    synchronized public static void ModifyNursingEducationByReadNumber(String eduId, Callback callback) {//?
+        String json = "\"" + eduId + "\"";
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
+        Call<RCRespone> call = iClouder.ModifyNursingEducationByReadNumber(body);
+        call.enqueue(new RCRetrofitCallback<>(callback));
+    }
     /*************以下是定时刷新使用***********/
 
     static Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_ColorConfig>> callback) {
@@ -654,7 +678,7 @@ public class HttpRestCloudService extends AbsService {
     }
 
 
-    static Call<RCRespone.EduInfoRes> findAllEducation(RCRequest request, Callback<Object> callback) {
+    public static Call<RCRespone.EduInfoRes> findAllEducation(RCRequest request, Callback<Object> callback) {
 
         Call<RCRespone.EduInfoRes> call = iClouder.FindAllEducation(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.EduInfoRes>(callback) {

@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,7 +18,9 @@ import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.view.RoundImageView;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.tv.pro_education.R;
 import com.cheerslife.tv.pro_education.R2;
 import com.cheerslife.tv.pro_education.pojos.own.EducationItem;
@@ -27,6 +30,9 @@ import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
+
+import java.util.Timer;
+import java.util.TimerTask;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -69,7 +75,14 @@ public class EduVideoShowPage extends HeadPage {
     EducationItem educationItem;
 
     private Handler mHandler;
-
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (timer != null) {
+            timer.cancel();
+            timer.purge();
+        }
+    }
     @Override
     protected void initWidget() {
         mHandler = new Handler();
@@ -81,8 +94,29 @@ public class EduVideoShowPage extends HeadPage {
         initDefaultwidget();
         initView();
         initListener();
-    }
+        timer = new Timer();
+        timer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                if (!TextUtils.isEmpty(eduId))
+                    HttpRestCloudService.ModifyNursingEducationByReadNumber(eduId, new Callback() {
+                        @Override
+                        public void onSuccess(Object o) {
+                            ToastUtils.showShort(new String("浏览次数增加"));
+                            officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate), String.valueOf(educationItem.edu.getBrowseTimes() + 1)));
+                            HttpRestCloudService.findAllEducation(new RCRequest(Plat.OFFICEID), null);
+                        }
 
+                        @Override
+                        public void onFailure(Throwable t) {
+                            ToastUtils.showShort(new String("浏览次数失败"));
+                        }
+                    });
+            }
+        }, 60 * 1000);
+    }
+    Timer timer;
+    String eduId;
     private void initListener() {
         fullScreen.setOnClickListener(v -> {
             if (ButtonUtils.isButtonLock())
@@ -167,6 +201,7 @@ public class EduVideoShowPage extends HeadPage {
             backToPre();
             return;
         }
+        eduId = educationItem.edu.getEducationID();
         updateView(educationItem);
         setSeekBarStyle();
     }

@@ -94,7 +94,7 @@ public class PatientMenuLinear extends LinearLayout {
             public int getCount() {
                 if (mPatient == null)
                     return 0;
-                return mPatient.items.size() + mPatient.itemTemp.size();
+                return mPatient.items.size() + mPatient.itemTemp.size() + 1;
             }
 
             @Override
@@ -112,7 +112,7 @@ public class PatientMenuLinear extends LinearLayout {
 //                Patient.Item item = mPatient.items.get(position);
                 if (position == 0) {
                     View view = mInflate.inflate(R.layout.nudoc_patient_lilstview_item0, mListView, false);
-                    ((TextView) view.findViewById(R.id.item1_itemname)).setText(getResources().getString(R.string.nudoc_beddoctor) + " " + mPatient.p_patient.getPatientName());
+                    ((TextView) view.findViewById(R.id.item1_itemname)).setText(getResources().getString(R.string.nudoc_beddoctor) + " " + mPatient.p_patient.getDoctor());
                     if (StringUtils.isNotBlank(mPatient.patientStatus)) {
                         TextView weizhong = ((TextView) view.findViewById(R.id.patientitem_statue));
                         weizhong.setVisibility(VISIBLE);
@@ -124,7 +124,7 @@ public class PatientMenuLinear extends LinearLayout {
                     }
                     return view;
                 }
-
+                --position;
                 if (position < mPatient.items.size()) {
                     return getView1(mPatient.items.get(position));
                 } else {
@@ -207,9 +207,9 @@ public class PatientMenuLinear extends LinearLayout {
                 }
             }
         }
-        try{
+        try {
             detail.setText(descContent.substring(0, descContent.length() - 1));
-        }finally {
+        } finally {
         }
         LinearLayout layout = view.findViewById(R.id.item1_itmcontent_linear);
 //        View view1 = mInflate.inflate(R.layout.nudoc_patient_lilstview_item3, null, false);

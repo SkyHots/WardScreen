@@ -70,6 +70,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Log.i(Plat.BuildConfig.INIT_TAG, "MainActivity onCreate");
+        ToastUtils.showShort(Plat.SYNC_TIME ? "同步时间成功" : "同步时间失败");
         nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         super.onCreate(savedInstanceState);
         initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
@@ -302,7 +303,7 @@ public class MainActivity extends BaseActivity {
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         // TODO Auto-generated method stub
         if (keyCode == KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
-            if("HomePage".equals(UIService.getInstance().getTop().getCurrentPageKey())){
+            if ("HomePage".equals(UIService.getInstance().getTop().getCurrentPageKey())) {
                 ToastUtils.showShort(new String("退出程序"));
                 android.os.Process.killProcess(android.os.Process.myPid());
             }

@@ -57,6 +57,10 @@ public class RCRespone implements IJsonPojo {
         return ResultCodeManager.isSuccessRC(CODE);
     }
 
+    public static class ServerTimeRes extends RCRespone{
+        @JsonProperty
+        public Map<String,Object> DATA;
+    }
 
     public static class PatientsInfoRes extends RCRespone {
         @JsonProperty

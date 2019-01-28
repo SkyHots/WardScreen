@@ -3,6 +3,7 @@ package com.cheerslife.tv.pro_education.page;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,7 +18,9 @@ import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.download.DownloadManager;
 import com.cheerslife.lib_common.download.OnDownloadListener;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.view.RoundImageView;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.tv.pro_education.EduPageKey;
 import com.cheerslife.tv.pro_education.R;
@@ -39,6 +42,8 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.File;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -87,6 +92,16 @@ public class EduPdfShowPage extends HeadPage {
     public static final String EXTRA_FILE_PATH = "extra_file_path";
     public static final String EXTRA_PAGE_INDEX = "extra_page_index";
 
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (timer != null) {
+            timer.cancel();
+            timer.purge();
+        }
+    }
+
     @Override
     protected void initWidget() {
         mHandler = new Handler();
@@ -98,8 +113,31 @@ public class EduPdfShowPage extends HeadPage {
         initDefaultwidget();
         initView();
         initListener();
+//
+        timer = new Timer();
+        timer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                if (!TextUtils.isEmpty(eduId))
+                    HttpRestCloudService.ModifyNursingEducationByReadNumber(eduId, new Callback() {
+                        @Override
+                        public void onSuccess(Object o) {
+                            ToastUtils.showShort(new String("浏览次数增加"));
+                            officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate), String.valueOf(educationItem.edu.getBrowseTimes() + 1)));
+                            HttpRestCloudService.findAllEducation(new RCRequest(Plat.OFFICEID), null);
+                        }
 
+                        @Override
+                        public void onFailure(Throwable t) {
+                            ToastUtils.showShort(new String("浏览次数失败"));
+                        }
+                    });
+            }
+        }, 60 * 1000);
     }
+
+    Timer timer;
+    String eduId;
 
     private void initView() {
         Bundle bundle = getArguments();
@@ -114,6 +152,7 @@ public class EduPdfShowPage extends HeadPage {
             backToPre();
             return;
         }
+        eduId = educationItem.edu.getEducationID();
         updateView(educationItem);
     }
 
@@ -134,7 +173,7 @@ public class EduPdfShowPage extends HeadPage {
         officeShowTitle.setText(eduFileItem.getTitle());
         officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getEducationScope()));
         officeShowClickRate.setText(String.format("%s%s", getResources().getText(R.string.edu_clickrate), String.valueOf(eduFileItem.edu.getBrowseTimes())));
-        officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate),String.valueOf(eduFileItem.edu.getPraiseTimes())));
+        officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate), String.valueOf(eduFileItem.edu.getPraiseTimes())));
         officeShowUploadTime.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader_time), TimeUtils.dateFormat(eduFileItem.edu.getCreatetime(), "yyyy.MM.dd")));
         likeCount.setText(String.valueOf(eduFileItem.edu.getPraiseTimes()));
         if (eduFileItem.edu.getPdfUrl() != null && (eduFileItem.edu.getPdfUrl().lastIndexOf(".pdf") != -1
@@ -253,7 +292,7 @@ public class EduPdfShowPage extends HeadPage {
                 like.setIconColor(Color.RED);
                 likeCount.setTextColor(Color.RED);
                 likeCount.setText(String.valueOf(educationItem.getPraiseTimes() + 1));
-                officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate),String.valueOf(educationItem.edu.getPraiseTimes()+1)));
+                officeShowDownRate.setText(String.format("%s%s", getResources().getText(R.string.edu_downrate), String.valueOf(educationItem.edu.getPraiseTimes() + 1)));
             }
 
             @Override

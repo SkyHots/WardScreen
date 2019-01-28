@@ -22,6 +22,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLContext;
@@ -120,6 +121,7 @@ public class RestfulService extends AbsService {
 
             ObjectMapper objMapper = new ObjectMapper();
             objMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+            objMapper.setTimeZone(TimeZone.getTimeZone("GMT+8"));
             builder.addConverterFactory(JacksonConverterFactory.create(objMapper));
 
             builder.client(client);

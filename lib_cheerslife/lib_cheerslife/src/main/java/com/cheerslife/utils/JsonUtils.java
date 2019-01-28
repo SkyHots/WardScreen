@@ -28,7 +28,7 @@ public class JsonUtils {
         // 忽略空字段
         omMapper.setSerializationInclusion(Include.NON_NULL);
         // 设置默认时区
-        omMapper.setTimeZone(TimeZone.getDefault());
+        omMapper.setTimeZone(TimeZone.getTimeZone("GMT+8"));
     }
 
     private JsonUtils() {
