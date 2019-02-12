@@ -141,10 +141,10 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                     HttpRestCloudService.doFalseAllRealm(realm, P_NurseTempItemCondition.class);
                 }, () -> {
                     if (LogLevel.LOG3)
-                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false成功",false);
+                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false成功", false);
                 }, error -> {
                     if (LogLevel.LOG3)
-                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false失败",false);
+                        LogFile.saveLog("删除P_NurseTempItem，P_NurseTempItemCondition 数据源false失败", false);
                 });
                 if (p_nurseItems != null && p_nurseItems.size() > 0) {
                     for (P_NurseItem item : p_nurseItems) {
@@ -216,7 +216,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         private void produceGeneral(P_NurseItem item) {
             if (!item.isImportantShow()) {
                 List<P_NurseItemSub> itemSubs = item.getPeriodItems();
-                if (itemSubs != null) {
+                if (itemSubs != null && itemSubs.size() > 0) {
                     NurseItem.NurseItemContent itemContent = produceNurseItemContent(itemSubs.get(0));
                     if (itemContent != null) {
                         itemContent.p_nurseItem = item;
@@ -482,6 +482,10 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 HttpRestCloudService.getNurseItemExeRecordListByOfficeID(new RCRequest(Plat.OFFICEID), new com.cheerslife.interfaces.Callback<List<P_RemindData>>() {
                     @Override
                     public void onSuccess(List<P_RemindData> p_remindData) {
+                        if (p_remindData == null) {
+                            callback.onFailure(null);
+                            return;
+                        }
                         List<P_RemindData> list = p_remindData.stream().filter(p -> p.getInHosID().equals(inHosId) && p.getInHosTimes() == inHosTimes
                                 && Plat.OFFICEID.equals(p.getOfficeID()) && p.getPeriodID().equals(periodId)
                                 && p.getItemID().equals(itemId) && p.getTimeRecord().getTime() > TimeUtils.getNowTime()).sorted((o1, o2) -> {
@@ -490,8 +494,10 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                             }
                             return -1;
                         }).collect(Collectors.toList());
-                        if (list == null)
-                            list = Lists.newLinkedList();
+                        if (list == null || list.size() <= 0) {
+                            callback.onFailure(null);
+                            return;
+                        }
                         callback.onSuccess(list);
                     }
 

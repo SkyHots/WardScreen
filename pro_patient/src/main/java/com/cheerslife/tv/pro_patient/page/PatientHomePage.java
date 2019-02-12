@@ -72,11 +72,11 @@ public class PatientHomePage extends HeadPage {
         viewModel.getPatients().observe(this, patientInfos -> {
             mPatients = patientInfos;
             mPatients.sort((o1, o2) -> {
-                P_Bed bed1=Plat.getRealm().where(P_Bed.class).equalTo("BedNo",o1.bedNo)
-                        .equalTo("OfficeID",Plat.OFFICEID).equalTo("isNew",true).findFirst();
-                P_Bed bed2=Plat.getRealm().where(P_Bed.class).equalTo("BedNo",o2.bedNo)
-                        .equalTo("OfficeID",Plat.OFFICEID).equalTo("isNew",true).findFirst();
-                return P_BedSort.sort2Bed(bed1,bed2);
+                P_Bed bed1 = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", o1.bedNo)
+                        .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
+                P_Bed bed2 = Plat.getRealm().where(P_Bed.class).equalTo("BedNo", o2.bedNo)
+                        .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
+                return P_BedSort.sort2Bed(bed1, bed2);
             });
             int count = home_recycle_filter.getChildCount();
             for (int in = 0; in < count; in++) {
@@ -165,13 +165,9 @@ public class PatientHomePage extends HeadPage {
             GradientDrawable gradientDrawable = new GradientDrawable();
             gradientDrawable.setCornerRadii(new float[]{DisplayUtils.dip2px(getContext(), 3),
                     DisplayUtils.dip2px(getContext(), 3), 0, 0, 0, 0, 0, 0});
-            if (StringUtils.isNotBlank(info.bgColor)) {
-                gradientDrawable.setColor(Color.parseColor(info.bgColor));
-            } else {
-                gradientDrawable.setColor(PatientHomePage.this.getResources().getColor(R.color.libui_102, null));
-            }
-            holder.patientitem_num.setBackground(gradientDrawable);
-            if (info.isEmptyBed){//如果是空床返回
+
+
+            if (info.isEmptyBed) {//如果是空床返回
                 holder.patientitem_name.setText("");
                 holder.patientitem_desc.setText("");
                 holder.patientitem_gridcontent.removeAllViews();
@@ -182,9 +178,17 @@ public class PatientHomePage extends HeadPage {
                 holder.patientitem_doc.setText("");
                 holder.patientitem_statue.setText("");
                 holder.itemView.setOnClickListener(null);
+                gradientDrawable.setColor(PatientHomePage.this.getResources().getColor(R.color.libui_text06, null));
+                holder.patientitem_num.setBackground(gradientDrawable);
                 return;
+            } else {
+                if (StringUtils.isNotBlank(info.bgColor)) {
+                    gradientDrawable.setColor(Color.parseColor(info.bgColor));
+                } else {
+                    gradientDrawable.setColor(PatientHomePage.this.getResources().getColor(R.color.libui_102, null));
+                }
             }
-
+            holder.patientitem_num.setBackground(gradientDrawable);
             holder.patientitem_name.setText(info.patName);
             holder.patientitem_desc.setText(info.desc);
             holder.patientitem_gridcontent.removeAllViews();

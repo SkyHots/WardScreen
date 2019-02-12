@@ -20,18 +20,23 @@ import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.tv.pro_message.R;
 import com.cheerslife.ui.view.FontIconView;
 
+import java.util.List;
+
 import io.realm.OrderedRealmCollection;
 
 import static android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
 import static com.cheerslife.utils.api.TimeUtils.dateFormat;
 
-public class NurseMessageAdapter extends RealmRecyclerViewAdapter<P_NurseMessagePojo, NurseMessageAdapter.ViewHolder> {
+public class NurseMessageAdapter extends  RecyclerView.Adapter {
     private static final String TAG = "NurseMessageAdapter";
-
-    public NurseMessageAdapter(@Nullable OrderedRealmCollection<P_NurseMessagePojo> data) {
-        super(data, true, true);
+    List<P_NurseMessagePojo> data;
+    public NurseMessageAdapter(@Nullable List<P_NurseMessagePojo> data) {
+        this.data = data;
     }
-
+    @Override
+    public int getItemCount() {
+        return data.size();
+    }
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
@@ -40,8 +45,9 @@ public class NurseMessageAdapter extends RealmRecyclerViewAdapter<P_NurseMessage
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int i) {
-        P_NurseMessagePojo entity = getItem(i);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int i) {
+        ViewHolder holder= (ViewHolder) viewHolder;
+        P_NurseMessagePojo entity = data.get(i);
         if (entity == null) {
             return;
         }

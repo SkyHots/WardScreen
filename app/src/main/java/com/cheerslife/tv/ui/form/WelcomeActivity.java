@@ -71,8 +71,8 @@ public class WelcomeActivity extends AppCompatActivity {
             step++;
         } else if (step == 1) {//服务验证页面
             String text = ((EditText) findViewById(R.id.welcome_IP)).getText().toString();
-            if (StringUtils.isNullOrEmpty(text) || text.split(":").length != 2)
-//                    || !Utils.isIPMatching(text.split(":")[0]) || !Utils.isPortMatching(text.split(":")[1]))
+            if (StringUtils.isNullOrEmpty(text))
+//                   || text.split(":").length != 2) || !Utils.isIPMatching(text.split(":")[0]) || !Utils.isPortMatching(text.split(":")[1]))
                 Toast.makeText(WelcomeActivity.this, "请正确填写IP", Toast.LENGTH_SHORT).show();
             else {
                 ServerOpt.set(text.split(":")[0], Integer.parseInt(text.split(":")[1]));

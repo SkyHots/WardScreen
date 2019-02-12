@@ -60,12 +60,15 @@ public class InternetThingsPage extends HeadPage {
         viewModel = ViewModelProviders.of(getActivity()).get(InternetThingsViewModel.class);
         viewModel.patientData.observe(this, patients -> {
             bindPatients.clear();
-            bindPatients.addAll(patients);
+            if (patients != null)
+                bindPatients.addAll(patients);
             adapter.notifyDataSetChanged();
             checkGroup.check(R.id.filter_all);
         });
     }
-    List<P_BindPatient> bindPatients=new ArrayList<>();
+
+    List<P_BindPatient> bindPatients = new ArrayList<>();
+
     private void initPatientList() {
         patientList.setLayoutManager(new StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL));
         adapter = new BindPatientAdapter(bindPatients);

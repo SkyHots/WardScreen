@@ -45,11 +45,14 @@ public class Group {
 
     public String getLevelColor(String bed) {
         if (beds == null || !beds.containsKey(bed) || beds.get(bed) == null)
-            return null;
+            return "#ffcccccc";
         P_Patient patient = beds.get(bed);
-        P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", patient.getNurseLevel())
-                .equalTo("isNew", true).findFirst();
-        return colorConfig == null ? null : colorConfig.getFirstColor();
+        if (patient != null){
+            P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", patient.getNurseLevel())
+                    .equalTo("isNew", true).findFirst();
+            return colorConfig == null ? null : colorConfig.getFirstColor();
+        }
+        return "#ffcccccc";
     }
 }
 

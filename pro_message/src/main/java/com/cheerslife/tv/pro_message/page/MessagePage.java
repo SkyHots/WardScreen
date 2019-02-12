@@ -14,6 +14,10 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.plat.pojos.own.message.P_IOTMessagePojo;
+import com.cheerslife.plat.pojos.own.message.P_NotifyMessagePojo;
+import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
+import com.cheerslife.plat.pojos.own.message.P_SystemMessagePojo;
 import com.cheerslife.tv.pro_message.FixLinearLayoutManager;
 import com.cheerslife.tv.pro_message.R;
 import com.cheerslife.tv.pro_message.R2;
@@ -22,10 +26,14 @@ import com.cheerslife.tv.pro_message.adapter.NotifyMessageAdapter;
 import com.cheerslife.tv.pro_message.adapter.NurseMessageAdapter;
 import com.cheerslife.tv.pro_message.adapter.SystemMessageAdapter;
 import com.cheerslife.tv.pro_message.viewmodel.MessageViewModel;
+import com.google.common.collect.Lists;
+
+import java.util.List;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.Unbinder;
+import io.realm.RealmResults;
 
 import static android.widget.LinearLayout.SHOW_DIVIDER_MIDDLE;
 import static android.widget.LinearLayout.VERTICAL;
@@ -66,13 +74,19 @@ public class MessagePage extends HeadPage {
         initSystemMessageList();
     }
 
+    List<P_IOTMessagePojo> iotMessagePojos = Lists.newArrayList();
+
     private void initIOTMessageList() {
         iotRistList.setLayoutManager(new FixLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
         GradientDrawable drawable = (GradientDrawable) getResources().getDrawable(R.drawable.msg_transparent_drawable);
         int offset = getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
         drawable.setSize(offset, offset);
         iotRistList.addItemDecoration(generateDividerItemDecoration(getContext(), VERTICAL, drawable));
+        iotMessageAdapter = new IOTMessageAdapter(iotMessagePojos);
+        iotRistList.setAdapter(iotMessageAdapter);
     }
+
+    List<P_NurseMessagePojo> nurseMessagePojos = Lists.newArrayList();
 
     private void initNurseMessageList() {
         nurseNewsList.setLayoutManager(new FixLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
@@ -80,7 +94,11 @@ public class MessagePage extends HeadPage {
         int offset = getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
         drawable.setSize(offset, offset);
         nurseNewsList.addItemDecoration(generateDividerItemDecoration(getContext(), VERTICAL, drawable));
+        nurseMessageAdapter = new NurseMessageAdapter(nurseMessagePojos);
+        nurseNewsList.setAdapter(nurseMessageAdapter);
     }
+
+    List<P_NotifyMessagePojo> notifyMessagePojos = Lists.newArrayList();
 
     private void initNotifyMessageList() {
         noticesList.setLayoutManager(new FixLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
@@ -88,7 +106,12 @@ public class MessagePage extends HeadPage {
         int offset = getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
         drawable.setSize(offset, offset);
         noticesList.addItemDecoration(generateDividerItemDecoration(getContext(), VERTICAL, drawable));
+        notifyMessageAdapter = new NotifyMessageAdapter(notifyMessagePojos);
+        noticesList.setAdapter(notifyMessageAdapter);
+
     }
+
+    List<P_SystemMessagePojo> systemMessagePojos = Lists.newArrayList();
 
     private void initSystemMessageList() {
         systemNewsList.setLayoutManager(new FixLinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
@@ -96,6 +119,9 @@ public class MessagePage extends HeadPage {
         int offset = getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
         drawable.setSize(offset, offset);
         systemNewsList.addItemDecoration(generateDividerItemDecoration(getContext(), VERTICAL, drawable));
+        systemMessageAdapter = new SystemMessageAdapter(systemMessagePojos);
+        systemNewsList.setAdapter(systemMessageAdapter);
+
     }
 
     private void initViewModel() {
@@ -105,20 +131,28 @@ public class MessagePage extends HeadPage {
         }
         MessageViewModel messageViewModel = ViewModelProviders.of(getActivity()).get(MessageViewModel.class);
         messageViewModel.nurseMessageData.observe(this, pojos -> {
-            nurseMessageAdapter = new NurseMessageAdapter(pojos);
-            nurseNewsList.setAdapter(nurseMessageAdapter);
+            nurseMessagePojos.clear();
+            if (pojos != null && pojos.size() > 0)
+                nurseMessagePojos.addAll(pojos);
+            nurseMessageAdapter.notifyDataSetChanged();
         });
         messageViewModel.iotMessageData.observe(this, pojos -> {
-            iotMessageAdapter = new IOTMessageAdapter(pojos);
-            iotRistList.setAdapter(iotMessageAdapter);
+            iotMessagePojos.clear();
+            if (pojos != null && pojos.size() > 0)
+                iotMessagePojos.addAll(pojos);
+            iotMessageAdapter.notifyDataSetChanged();
         });
         messageViewModel.notifyMessageData.observe(this, pojos -> {
-            notifyMessageAdapter = new NotifyMessageAdapter(pojos);
-            noticesList.setAdapter(notifyMessageAdapter);
+            notifyMessagePojos.clear();
+            if (pojos != null && pojos.size() > 0)
+                notifyMessagePojos.addAll(pojos);
+            notifyMessageAdapter.notifyDataSetChanged();
         });
         messageViewModel.systemMessageData.observe(this, pojos -> {
-            systemMessageAdapter = new SystemMessageAdapter(pojos);
-            systemNewsList.setAdapter(systemMessageAdapter);
+            systemMessagePojos.clear();
+            if (pojos != null && pojos.size() > 0)
+                systemMessagePojos.addAll(pojos);
+            systemMessageAdapter.notifyDataSetChanged();
         });
     }
 

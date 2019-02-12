@@ -1,7 +1,6 @@
 package com.cheerslife.lib_common.application;
 
 import android.Manifest;
-import android.app.Activity;
 import android.arch.lifecycle.ViewModelProviders;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -23,7 +22,6 @@ import android.widget.EditText;
 import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.skin.base.BaseSkinActivity;
 import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
-import com.cheerslife.plat.Plat;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.ToastUtils;
 
@@ -137,45 +135,43 @@ public abstract class BaseActivity extends BaseSkinActivity {
     }
 
 
-    public static boolean initPermission(String[] permissions, Activity activity) {
+    public void initPermission(String[] permissions) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             List<String> permissionList = new ArrayList<>();
             for (int i = 0; i < permissions.length; i++) {
-                if (ContextCompat.checkSelfPermission(activity, permissions[i]) != PackageManager.PERMISSION_GRANTED) {  //未授权就进行授权
+                if (ContextCompat.checkSelfPermission(this, permissions[i]) != PackageManager.PERMISSION_GRANTED) {  //未授权就进行授权
                     permissionList.add(permissions[i]);
                 }
             }
             if (!permissionList.isEmpty()) {
-                startRequestPermission(permissionList, activity);
-                return false;
+                startRequestPermission(permissionList);
             } else {
-                if (!Settings.System.canWrite(activity)) {
+                if (!Settings.System.canWrite(BaseActivity.this)) {
                     Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                    intent.setData(Uri.parse("package:" + activity.getPackageName()));
+                    intent.setData(Uri.parse("package:" + BaseActivity.this.getPackageName()));
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                    BaseActivity.this.startActivity(intent);
                 }
             }
         }
-        return true;
     }
 
 
     // 开始提交请求权限
-    private static void startRequestPermission(List<String> permissionList, Activity activity) {
+    private void startRequestPermission(List<String> permissionList) {
         if (!permissionList.isEmpty()) {
             String[] permissions = permissionList.toArray(new String[permissionList.size()]);
             for (String permisson : permissions) {
                 ActivityCompat.shouldShowRequestPermissionRationale(
-                        activity, permisson);
+                        this, permisson);
             }
-            ActivityCompat.requestPermissions(activity, permissions, permissionsRequestCode);
+            ActivityCompat.requestPermissions(this, permissions, permissionsRequestCode);
         } else {
 
         }
     }
 
-    final static private int permissionsRequestCode = 100;
+    final private int permissionsRequestCode = 100;
 
     // 用户权限 申请 的回调方法
     @Override
@@ -193,11 +189,10 @@ public abstract class BaseActivity extends BaseSkinActivity {
                                     intent.setData(Uri.parse("package:" + BaseActivity.this.getPackageName()));
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                                    BaseActivity.this.startActivity(intent);
-                                    Plat.ISPERMISSION = true;
                                 }
                                 break;
                             case PackageManager.PERMISSION_DENIED://拒绝授权-1
-                                ToastUtils.showShort(permissions[i] + "权限获取失败,系统即将关闭");
+                                ToastUtils.showShort(permissions[i] + "权限获取失败");
                                 finish();
                                 break;
                         }

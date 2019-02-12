@@ -102,7 +102,7 @@ public class P_Bed implements RealmModel, Initialization, IJsonPojo, Serializabl
     public String getPatientLevelColor() {
         P_Patient patient = getPatient();
         if (patient == null)
-            return null;
+            return "#ffcccccc";
         else
             return patient.getLevelColor();
 

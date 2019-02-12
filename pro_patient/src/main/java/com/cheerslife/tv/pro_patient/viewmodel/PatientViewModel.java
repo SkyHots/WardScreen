@@ -344,8 +344,10 @@ public class PatientViewModel extends AbsAndroidViewModel {
         P_Patient patient = realm.where(P_Patient.class).equalTo("UUID", event.UUID)
                 .equalTo("isNew", true).findFirst();
         getPatientNurse(patient, detail, realm);
-        detail.patient = realm.copyFromRealm(detail.patient);
-        detail.cost = realm.copyFromRealm(detail.cost);
+        if (detail.patient != null)
+            detail.patient = realm.copyFromRealm(detail.patient);
+        if (detail.cost != null)
+            detail.cost = realm.copyFromRealm(detail.cost);
         detail.patientItem.copy(realm);
         EventUtils.postEvent(new Event.PatientDetailRespone(detail.patient, detail.cost, detail.patientItem));
         realm.close();
@@ -423,7 +425,7 @@ public class PatientViewModel extends AbsAndroidViewModel {
                             }
                         }
                     }
-                }else{
+                } else {
                     String[] title = map_str[0];
                     String[] tem = new String[settitle.size()];
                     settitle.toArray(tem);

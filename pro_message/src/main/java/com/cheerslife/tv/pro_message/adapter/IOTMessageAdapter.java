@@ -16,22 +16,28 @@ import android.widget.TextView;
 
 import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
 import com.cheerslife.plat.pojos.own.message.P_IOTMessagePojo;
+import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.tv.pro_message.R;
 import com.cheerslife.ui.view.FontIconView;
+
+import java.util.List;
 
 import io.realm.OrderedRealmCollection;
 
 import static android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
 import static com.cheerslife.utils.api.TimeUtils.dateFormat;
 
-public class IOTMessageAdapter extends RealmRecyclerViewAdapter<P_IOTMessagePojo, IOTMessageAdapter.ViewHolder> {
+public class IOTMessageAdapter extends  RecyclerView.Adapter  {
 
     private static final String TAG = "IOTMessageAdapter";
-
-    public IOTMessageAdapter(@Nullable OrderedRealmCollection<P_IOTMessagePojo> data) {
-        super(data, true, true);
+    List<P_IOTMessagePojo> data;
+    public IOTMessageAdapter(@Nullable List<P_IOTMessagePojo> data) {
+        this.data=data;
     }
-
+    @Override
+    public int getItemCount() {
+        return data.size();
+    }
     @NonNull
     @Override
     public IOTMessageAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
@@ -39,15 +45,15 @@ public class IOTMessageAdapter extends RealmRecyclerViewAdapter<P_IOTMessagePojo
     }
 
     @Override
-    public void onBindViewHolder(@NonNull IOTMessageAdapter.ViewHolder holder, int i) {
-        P_IOTMessagePojo item = getItem(i);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int i) {
+        P_IOTMessagePojo item = data.get(i);
         if (item == null) {
             Log.w(TAG, "onBindViewHolder: the item is null, return");
             return;
         }
-        holder.msgIcon.setIcon(item.getIcon());
-        holder.msgTime.setText(dateFormat(item.getTime(), "HH:mm yyyy/M/d"));
-        setTitle(holder, item);
+        ((ViewHolder)holder).msgIcon.setIcon(item.getIcon());
+        ((ViewHolder)holder).msgTime.setText(dateFormat(item.getTime(), "HH:mm yyyy/M/d"));
+        setTitle(((ViewHolder)holder), item);
     }
 
     private void setTitle(@NonNull ViewHolder holder, P_IOTMessagePojo item) {

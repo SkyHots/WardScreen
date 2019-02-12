@@ -20,20 +20,25 @@ import com.cheerslife.plat.pojos.own.message.P_NotifyMessagePojo;
 import com.cheerslife.tv.pro_message.R;
 import com.cheerslife.ui.view.FontIconView;
 
+import java.util.List;
+
 import io.realm.OrderedRealmCollection;
 
 import static android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
 import static com.cheerslife.utils.api.TimeUtils.dateFormat;
 
-public class NotifyMessageAdapter extends RealmRecyclerViewAdapter<P_NotifyMessagePojo, NotifyMessageAdapter.ViewHolder> {
+public class NotifyMessageAdapter  extends  RecyclerView.Adapter {
 
     private static final String TAG = "IOTMessageAdapter";
     private int opened = -1, lastOpened = -1;
-
-    public NotifyMessageAdapter(@Nullable OrderedRealmCollection<P_NotifyMessagePojo> data) {
-        super(data, true, true);
+    List<P_NotifyMessagePojo> data;
+    public NotifyMessageAdapter(@Nullable List<P_NotifyMessagePojo> data) {
+        this.data=data;
     }
-
+    @Override
+    public int getItemCount() {
+        return data.size();
+    }
     @NonNull
     @Override
     public NotifyMessageAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
@@ -41,23 +46,23 @@ public class NotifyMessageAdapter extends RealmRecyclerViewAdapter<P_NotifyMessa
     }
 
     @Override
-    public void onBindViewHolder(@NonNull NotifyMessageAdapter.ViewHolder holder, int i) {
-        P_NotifyMessagePojo item = getItem(i);
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int i) {
+        P_NotifyMessagePojo item = data.get(i);
         if (item == null) {
             Log.w(TAG, "onBindViewHolder: the item is null, return");
             return;
         }
-        setTitle(holder, item);
-        holder.msgContent.setText(item.getContent());
-        holder.msgFrom.setText(item.getFrom());
-        holder.msgFrom.setTextColor(item.getColor());
-        holder.msgTime.setText(dateFormat(item.getTime(), "HH:mm yyyy/M/d"));
+        setTitle(((ViewHolder)holder), item);
+        ((ViewHolder)holder).msgContent.setText(item.getContent());
+        ((ViewHolder)holder).msgFrom.setText(item.getFrom());
+        ((ViewHolder)holder).msgFrom.setTextColor(item.getColor());
+        ((ViewHolder)holder).msgTime.setText(dateFormat(item.getTime(), "HH:mm yyyy/M/d"));
         if (opened == i) {
-            holder.msgContent.setVisibility(View.VISIBLE);
-            holder.msgArrow.setRotation(90f);
+            ((ViewHolder)holder).msgContent.setVisibility(View.VISIBLE);
+            ((ViewHolder)holder).msgArrow.setRotation(90f);
         } else {
-            holder.msgContent.setVisibility(View.GONE);
-            holder.msgArrow.setRotation(0f);
+            ((ViewHolder)holder).msgContent.setVisibility(View.GONE);
+            ((ViewHolder)holder).msgArrow.setRotation(0f);
         }
         holder.itemView.setOnClickListener(v -> {
             if (opened == holder.getAdapterPosition()) {

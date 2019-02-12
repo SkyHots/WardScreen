@@ -209,7 +209,7 @@ public class PatientMenuLinear extends LinearLayout {
         }
         try {
             detail.setText(descContent.substring(0, descContent.length() - 1));
-        } finally {
+        } catch (Exception e) {
         }
         LinearLayout layout = view.findViewById(R.id.item1_itmcontent_linear);
 //        View view1 = mInflate.inflate(R.layout.nudoc_patient_lilstview_item3, null, false);

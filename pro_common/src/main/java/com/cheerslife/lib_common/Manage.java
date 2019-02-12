@@ -62,7 +62,7 @@ public class Manage {
         if (time / 1000 < Integer.MAX_VALUE) {
             if (LogLevel.LOG1)
                 Log.i(SYNC_TIME_TAG, "time is " + time);
-//            ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTimeZone("GMT+8");
+            ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTimeZone("GMT+08:00");
             ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTime(time);
 //            SystemClock.setCurrentTimeMillis(time);
             if (LogLevel.LOG1)
