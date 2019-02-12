@@ -10,6 +10,7 @@ import android.support.v4.view.PagerAdapter;
 import android.support.v7.widget.GridLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
@@ -206,20 +207,40 @@ public class NursePage extends HeadPage {
                     return position;
                 }
 
+                class ViewHolder {
+                    TextView item_doc_name, item_doc_phone;
+                    ImageView item_doc_img;
+
+                    public ViewHolder(TextView item_doc_name, TextView item_doc_phone, ImageView item_doc_img) {
+                        this.item_doc_name = item_doc_name;
+                        this.item_doc_phone = item_doc_phone;
+                        this.item_doc_img = item_doc_img;
+                    }
+                }
+
                 @Override
                 public View getView(int position, View convertView, ViewGroup parent) {
-                    //暂时不用Viewholder
-                    LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_doc, parent, false);
-                    ((TextView) layout.findViewById(R.id.item_doc_name)).setText(mDutyDoc.get(position).getName());
-                    ((TextView) layout.findViewById(R.id.item_doc_phone)).setText(mDutyDoc.get(position).getPhone());
+                    ViewHolder viewHolder;
+                    if (convertView == null) {
+                        convertView = LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_doc, parent, false);
+                        viewHolder = new ViewHolder(convertView.findViewById(R.id.item_doc_name), convertView.findViewById(R.id.item_doc_phone)
+                                , convertView.findViewById(R.id.item_doc_img));
+                        convertView.setTag(viewHolder);
+                    } else {
+                        viewHolder = (ViewHolder) convertView.getTag();
+                    }
+
+
+                    viewHolder.item_doc_name.setText(mDutyDoc.get(position).getName());
+                    viewHolder.item_doc_phone.setText(mDutyDoc.get(position).getPhone());
                     RoundedCorners roundedCorners = new RoundedCorners(DisplayUtils.dip2px(getActivity(), 12));
-                    ImageView img = layout.findViewById(R.id.item_doc_img);
+                    ImageView img = viewHolder.item_doc_img;
                     LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) img.getLayoutParams();
                     RequestOptions options = RequestOptions.bitmapTransform(roundedCorners).override(DisplayUtils.dip2px(getActivity(), params.width),
                             DisplayUtils.dip2px(getActivity(), params.height));
                     options.error(R.mipmap.lib_com_man_default);
                     Glide.with(getActivity()).load(mDutyDoc.get(position).getWorkPhoto()).apply(options).into(img);
-                    return layout;
+                    return convertView;
                 }
             };
 
@@ -346,16 +367,57 @@ public class NursePage extends HeadPage {
 
                 }
 
-                //
+                class ViewHolder {
+                    TextView oldBed;
+                    TextView newBed;
+                    DropEditText oldBedEdt;
+                    DropEditText newBedEdt;
+                    IconTextView bedPigeon;
+
+                    public ViewHolder(TextView oldBed, TextView newBed, DropEditText oldBedEdt, DropEditText newBedEdt, IconTextView bedPigeon) {
+                        this.oldBed = oldBed;
+                        this.newBed = newBed;
+                        this.oldBedEdt = oldBedEdt;
+                        this.newBedEdt = newBedEdt;
+                        this.bedPigeon = bedPigeon;
+                    }
+                }
+
                 @Override
                 public View getView(int position, View convertView, ViewGroup parent) {
-                    //暂时不用Viewholder
-                    LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_bed, null, false);
-                    TextView oldBed = layout.findViewById(R.id.item_bed_oldbed);
-                    TextView newBed = layout.findViewById(R.id.item_bed_newbed);
-                    DropEditText oldBedEdt = layout.findViewById(R.id.item_bed_oldbed_edit);
-                    DropEditText newBedEdt = layout.findViewById(R.id.item_bed_newbed_edit);
-                    IconTextView bedPigeon = layout.findViewById(R.id.item_bed_pigeon);
+                    ViewHolder viewHolder;
+                    LinearLayout layout;
+                    if (convertView == null) {
+                        layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_bed, parent, false);
+                        viewHolder = new ViewHolder(layout.findViewById(R.id.item_bed_oldbed), layout.findViewById(R.id.item_bed_newbed),
+                                layout.findViewById(R.id.item_bed_oldbed_edit), layout.findViewById(R.id.item_bed_newbed_edit)
+                                , layout.findViewById(R.id.item_bed_pigeon));
+                        layout.setTag(viewHolder);
+                    } else {
+                        layout = (LinearLayout) convertView;
+                        viewHolder = (ViewHolder) convertView.getTag();
+                    }
+
+                    TextView oldBed = viewHolder.oldBed;
+                    oldBed.setVisibility(View.VISIBLE);
+                    oldBed.setText("");
+                    TextView newBed = viewHolder.newBed;
+                    newBed.setVisibility(View.VISIBLE);
+                    newBed.setText("");
+                    DropEditText oldBedEdt = viewHolder.oldBedEdt;
+                    oldBedEdt.removeTextChangedListener(changeOld);
+                    oldBedEdt.removeTextChangedListener(chengeNew);
+                    oldBedEdt.setText("");
+                    oldBedEdt.setVisibility(View.GONE);
+                    DropEditText newBedEdt = viewHolder.newBedEdt;
+                    newBedEdt.removeTextChangedListener(changeOld);
+                    newBedEdt.removeTextChangedListener(chengeNew);
+                    newBedEdt.setText("");
+                    newBedEdt.setVisibility(View.GONE);
+                    IconTextView bedPigeon = viewHolder.bedPigeon;
+                    bedPigeon.setVisibility(View.VISIBLE);
+                    bedPigeon.setTextColor(getResources().getColor(R.color.libui_text003, null));
+                    bedPigeon.setOnClickListener(null);
                     if (optBed[0] == 0) {//
                         P_Bed p_old = mBed.get(position).oldBed;
                         P_Bed n_new = mBed.get(position).newBed;
@@ -529,6 +591,7 @@ public class NursePage extends HeadPage {
 
         @Override
         public void onTextChanged(CharSequence s, int start, int before, int count) {
+            Log.i("20190212", "onTextChanged " + s.toString());
             if (s != null)
                 editTexting = s.toString();
             else
@@ -568,6 +631,7 @@ public class NursePage extends HeadPage {
                 if (optNote[0] == 2) {
                     editNote = (P_Note) mNote.get(position);
                     editTexting = editNote.getMemoContent();
+                    Log.i("20190212", "editTexting  " + editTexting);
                     noteBaseAdapter.notifyDataSetChanged();
                 }
             });
@@ -589,23 +653,62 @@ public class NursePage extends HeadPage {
                     return position;
                 }
 
+                class ViewHolder {
+                    IconTextView iconText;
+                    TextView textView;
+                    EditText editText;
+
+                    ViewHolder(IconTextView iconText, TextView textView, EditText editText) {
+                        this.iconText = iconText;
+                        this.textView = textView;
+                        this.editText = editText;
+                    }
+                }
+
                 @Override
                 public View getView(int position, View convertView, ViewGroup parent) {
-                    //暂时不用Viewholder
-                    LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_note, null, false);
-                    IconTextView iconText = layout.findViewById(R.id.item_note_star);
-                    TextView textView = layout.findViewById(R.id.item_bed_newnote);
-                    EditText editText = layout.findViewById(R.id.item_bed_newnote_edit);
+                    ViewHolder viewHolder;
+                    LinearLayout layout;
+                    if (convertView == null) {
+                        layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_note, parent, false);
+                        viewHolder = new ViewHolder(layout.findViewById(R.id.item_note_star),
+                                layout.findViewById(R.id.item_bed_newnote), layout.findViewById(R.id.item_bed_newnote_edit));
+                        layout.setTag(viewHolder);
+                    } else {
+                        layout = (LinearLayout) convertView;
+                        viewHolder = (ViewHolder) convertView.getTag();
+                    }
+
+                    IconTextView iconText = viewHolder.iconText;
+                    TextView textView = viewHolder.textView;
+                    textView.setText("");
+                    EditText editText = viewHolder.editText;
+                    editText.removeTextChangedListener(noteTextWather);
+                    editText.removeTextChangedListener(noteTextWatherAdd);
+                    editText.setText("");
                     if (optNote[0] == 0) {
+                        textView.setVisibility(View.VISIBLE);
                         textView.setText(mNote.get(position).getMemoContent());
+                        editText.setVisibility(View.GONE);
+                        iconText.setText(getResources().getString(R.string.libui_star));
+                        iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
+                        iconText.setOnClickListener(null);
                         return layout;
                     }
 
                     if (optNote[0] == 1) {
                         if (position != mNote.size()) {
-                            ((TextView) layout.findViewById(R.id.item_bed_newnote)).setText(mNote.get(position).getMemoContent());
+                            textView.setVisibility(View.VISIBLE);
+                            textView.setText(mNote.get(position).getMemoContent());
+                            editText.setVisibility(View.GONE);
+                            iconText.setText(getResources().getString(R.string.libui_star));
+                            iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
+                            iconText.setOnClickListener(null);
                         } else {
+                            textView.setVisibility(View.GONE);
+                            textView.setText("");
                             editText.setVisibility(View.VISIBLE);
+                            editText.setText("");
                             if (addTexting != null)
                                 editText.setText(addTexting);
                             editText.addTextChangedListener(noteTextWatherAdd);
@@ -635,12 +738,15 @@ public class NursePage extends HeadPage {
                     if (optNote[0] == 2) {
                         P_Note note = mNote.get(position);
                         if (editNote != null && note.getMemoID().equals(editNote.getMemoID())) {
-                            iconText.setText(getResources().getString(R.string.libui_edit));
+                            iconText.setText(getResources().getString(R.string.libui_pigeon));
                             iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
-                            if (editTexting != null)
+                            if (editTexting != null) {
+                                Log.i("20190212", "()  " + editTexting);
                                 editText.setText(editTexting);
+                            }
                             editText.addTextChangedListener(noteTextWather);
                             textView.setVisibility(View.GONE);
+                            textView.setText("");
                             editText.setVisibility(View.VISIBLE);
                             iconText.setOnClickListener(view -> {
                                 note.setMemoContent(editText.getText().toString());
@@ -667,12 +773,17 @@ public class NursePage extends HeadPage {
                         } else {
                             iconText.setText(getResources().getString(R.string.libui_edit));
                             iconText.setTextColor(getResources().getColor(R.color.libui_text003, null));
+                            iconText.setOnClickListener(null);
+                            textView.setVisibility(View.VISIBLE);
                             textView.setText(mNote.get(position).getMemoContent());
+                            editText.setVisibility(View.GONE);
                         }
                     }
                     if (optNote[0] == 3) {
                         iconText.setText(getResources().getString(R.string.libui_del));
                         iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
+                        textView.setVisibility(View.VISIBLE);
+                        editText.setVisibility(View.GONE);
                         textView.setText(mNote.get(position).getMemoContent());
                         iconText.setOnClickListener(v -> {
                             nurseItemViewModel.delNote(mNote.get(position).getMemoID(), new Callback() {
