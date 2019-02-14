@@ -130,7 +130,7 @@ public class NurseMainDataView extends ScrollView {
         for (short j = start; j < item.getPatients().size() && j < (start + lines * 8); j++) {
             P_Patient patient = item.getPatients().get(j);
             short index = (short) item.getPatients().indexOf(patient);
-            TextView textView = (TextView) layoutInflater.inflate(R.layout.nurse_maindata_content_gridlayout, maindata_item_layout, false);
+            NurseItemTextView textView = (NurseItemTextView) layoutInflater.inflate(R.layout.nurse_maindata_content_gridlayout, maindata_item_layout, false);
             GridLayout.LayoutParams params1 = (GridLayout.LayoutParams) textView.getLayoutParams();
             if (lines > 1)
                 params1.setMargins(1, 20, 0, 0);

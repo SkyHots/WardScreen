@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
-import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.text.format.DateUtils;
 import android.util.AttributeSet;
@@ -18,6 +17,7 @@ import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import com.cheerslife.lib_common.Helper_Common;
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.lib_common.view.LineCircleView;
@@ -274,23 +274,7 @@ public class PatientMenuLinear extends LinearLayout {
                 }
             }
             LinearLayout layout = view.findViewById(R.id.item2_itmcontent_linear);
-            if (item.itemExeRecord != null && item.itemExeRecord.size() > 0) {
-                List<String> array = Lists.newArrayList();
-                for (P_RemindData itemExeRecord : item.itemExeRecord) {
-                    if (itemExeRecord.getTimeRecord() != null)
-                        if (DateUtils.isToday(itemExeRecord.getTimeRecord().getTime()))
-                            array.add(TimeUtils.SDF_HOUR_MINITES.format(itemExeRecord.getTimeRecord()));
-                }
-                Object[] strings = array.toArray();
-                if (strings != null && strings.length > 0) {
-                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(strings.length * 60, 50);
-                    LineCircleView circleTextView = new LineCircleView(getContext(), strings);
-                    params.setMargins(0, 10, 0, 10);
-                    params.gravity = Gravity.END;
-                    circleTextView.setLayoutParams(params);
-                    layout.addView(circleTextView, 0);
-                }
-            }
+            Helper_Common.produceLinearLayout(getContext(), item.itemExeRecord, layout);
         }
 
         return view;

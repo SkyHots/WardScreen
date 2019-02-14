@@ -532,7 +532,6 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                                         .equalTo("OfficeID", Plat.OFFICEID).sort("TimeRecord", Sort.ASCENDING).equalTo("isNew", true).findAll();
                                 if (itemExeRecords != null) {
                                     planPatientItem.itemExeRecord.addAll(itemExeRecords);
-
                                 }
                             }
                             planPatient.items.add(planPatientItem);
@@ -550,6 +549,14 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                             tempItem.tempItemCondition = condition;
                             tempItem.tempItem = nurseTempItem;
                             tempItem.nurseItem = nurseItem;
+
+                            List<P_RemindData> itemExeRecords = Plat.getRealm().where(P_RemindData.class).equalTo("InHosID", patient.getInHosID())
+                                    .equalTo("InHosTimes", patient.getInHosTimes())
+                                    .equalTo("PeriodID", condition.getConditionID())
+                                    .equalTo("OfficeID", Plat.OFFICEID).sort("TimeRecord", Sort.ASCENDING).equalTo("isNew", true).findAll();
+                            if (itemExeRecords != null) {
+                                tempItem.itemExeRecord.addAll(itemExeRecords);
+                            }
                             planPatient.itemTemp.add(tempItem);
                         }
                     }

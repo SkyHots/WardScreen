@@ -124,7 +124,7 @@ public class NurseUnMainRecycleView extends LinearLayout {
         for (short j = start; j < item.getPatients().size() && j < (start + lines * 6); j++) {
             P_Patient patient = item.getPatients().get(j);
             short index = (short) item.getPatients().indexOf(patient);
-            TextView textView = (TextView) layoutInflater.inflate(R.layout.nurse_maindata_content_gridlayout, maindata_item_layout, false);
+            NurseItemTextView textView = (NurseItemTextView) layoutInflater.inflate(R.layout.nurse_maindata_content_gridlayout, maindata_item_layout, false);
             GridLayout.LayoutParams params1 = (GridLayout.LayoutParams) textView.getLayoutParams();
             params1.width = DisplayUtils.dip2px(getContext(), 45);
             if ((index + 1) % 6 == 0) {

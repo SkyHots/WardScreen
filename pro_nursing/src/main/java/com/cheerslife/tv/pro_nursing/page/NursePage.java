@@ -55,6 +55,7 @@ import com.cheerslife.tv.pro_nursing.pojos.own.BedPatient;
 import com.cheerslife.tv.pro_nursing.pojos.own.ExchangeBed;
 import com.cheerslife.tv.pro_nursing.pojos.own.NurseItem;
 import com.cheerslife.tv.pro_nursing.view.MainPopueWindow;
+import com.cheerslife.tv.pro_nursing.view.NurseItemTextView;
 import com.cheerslife.tv.pro_nursing.view.NurseMainDataView;
 import com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear;
 import com.cheerslife.tv.pro_nursing.view.NurseUnMainRecycleView;
@@ -1289,14 +1290,15 @@ public class NursePage extends HeadPage {
                 mLayoutParams.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1.0f);
 //                        mLayoutParams.rowSpec = GridLayout.spec(GridLayout.UNDEFINED, 1, 1.0f);
                 mLayoutParams.height = dtp(26);
-                TextView textView1 = new TextView(getContext());
+                NurseItemTextView textView1 = new NurseItemTextView(getContext());
                 textView1.setLayoutParams(mLayoutParams);
                 textView1.setTextSize(12);
-                textView1.setPadding(dtp(3), dtp(5), 0, dtp(5));
+                textView1.setPadding(dtp(0), dtp(5), 0, dtp(0));
                 textView1.setText(patient.getBedNO());
                 ColorStateList states = new ColorStateList(new int[][]{new int[]{android.R.attr.state_pressed},
                         new int[]{-android.R.attr.state_pressed}}, new int[]{Color.BLACK, itemContent.getBedColor()});
                 textView1.setTextColor(states);
+//                textView1.setRemindData();
                 if (!"消息提醒".equals(itemContent.p_nurseItem.getItemType()))
                     textView1.setOnClickListener(textview -> {
                         if (!ButtonUtils.isButtonLock(500) && patient.getUUID() != 0)
