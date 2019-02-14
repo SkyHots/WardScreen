@@ -46,6 +46,7 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
 import com.cheerslife.plat.pojos.own.other.P_Receipt;
+import com.cheerslife.plat.pojos.own.other.P_TelPhone;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_nursing.R;
@@ -147,13 +148,9 @@ public class NursePage extends HeadPage {
             updateRecycle();
         });
         nurseItemViewModel.dutyDoctor.observe(this, p_doctorDuties -> {
-            if (p_doctorDuties == null)
-                VLog.e("2018121212", "dutyDoctor null");
-            else
-                VLog.e("2018121212", "dutyDoctor " + p_doctorDuties.size());
-
             mDutyDoc.clear();
-            mDutyDoc.addAll(Plat.getRealm().copyFromRealm(p_doctorDuties));
+            if (p_doctorDuties != null)
+                mDutyDoc.addAll(Plat.getRealm().copyFromRealm(p_doctorDuties));
             updateDutyDoc();
         });
 
@@ -181,6 +178,12 @@ public class NursePage extends HeadPage {
             mReceipt.clear();
             mReceipt.addAll(Plat.getRealm().copyFromRealm(p_receipts));
             updateReceipt();
+        });
+
+        nurseItemViewModel.telphoneLiveData.observe(this, telPhones -> {
+            mTelPhone.clear();
+            mTelPhone.addAll(Plat.getRealm().copyFromRealm(telPhones));
+            updateTelAdapter();
         });
 
     }
@@ -564,7 +567,6 @@ public class NursePage extends HeadPage {
 
         @Override
         public void onTextChanged(CharSequence s, int start, int before, int count) {
-            Log.i("20190212", "onTextChanged " + s.toString());
             if (s != null)
                 editTexting = s.toString();
             else
@@ -604,7 +606,6 @@ public class NursePage extends HeadPage {
                 if (optNote[0] == 2) {
                     editNote = (P_Note) mNote.get(position);
                     editTexting = editNote.getMemoContent();
-                    Log.i("20190212", "editTexting  " + editTexting);
                     noteBaseAdapter.notifyDataSetChanged();
                 }
             });
@@ -714,7 +715,6 @@ public class NursePage extends HeadPage {
                             iconText.setText(getResources().getString(R.string.libui_pigeon));
                             iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
                             if (editTexting != null) {
-                                Log.i("20190212", "()  " + editTexting);
                                 editText.setText(editTexting);
                             }
                             editText.addTextChangedListener(noteTextWather);
@@ -874,6 +874,8 @@ public class NursePage extends HeadPage {
                         layout = (LinearLayout) convertView;
                         viewHolder = (ViewHolder) convertView.getTag();
                     }
+                    viewHolder.bedEdit.removeTextChangedListener(editBorBedTextWather);
+                    viewHolder.borrowEdit.removeTextChangedListener(editBorrowTextWatherAdd);
                     viewHolder.bedText.setVisibility(View.VISIBLE);
                     viewHolder.bedText.setText("");
                     viewHolder.bedEdit.setVisibility(View.GONE);
@@ -882,8 +884,7 @@ public class NursePage extends HeadPage {
                     viewHolder.borrowText.setText("");
                     viewHolder.borrowEdit.setVisibility(View.GONE);
                     viewHolder.borrowEdit.setText("");
-                    viewHolder.bedEdit.removeTextChangedListener(editBorBedTextWather);
-                    viewHolder.borrowEdit.removeTextChangedListener(editBorrowTextWatherAdd);
+                    viewHolder.iconText.setTextColor(getResources().getColor(R.color.libui_text003, null));
                     viewHolder.iconText.setOnClickListener(null);
                     viewHolder.iconText.setTextSize(getResources().getDimension(R.dimen.dimen_for_sp_5_px));
                     if (optReceipt[0] == 0) {
@@ -894,7 +895,7 @@ public class NursePage extends HeadPage {
                         if (time != null) {
                             String mmdd = TimeUtils.SDF_MMDD.format(time);
                             String hhmm = TimeUtils.SDF_HOUR_MINITES.format(time);
-                            viewHolder.iconText.setText(mmdd + "\n" + hhmm);
+                            viewHolder.iconText.setText(hhmm + "\n" + mmdd);
                         }
                         return layout;
                     }
@@ -948,7 +949,7 @@ public class NursePage extends HeadPage {
                         return layout;
                     }
 
-                    if (optBed[0] == 3) {
+                    if (optReceipt[0] == 3) {
                         P_Receipt receipt = mReceipt.get(position);
                         viewHolder.bedText.setText(receipt.getBedID());
                         viewHolder.borrowText.setText(receipt.getLendName());
@@ -956,7 +957,22 @@ public class NursePage extends HeadPage {
                         viewHolder.iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
                         viewHolder.iconText.setTextSize(getResources().getDimension(R.dimen.dimen_for_sp_8_px));
                         viewHolder.iconText.setOnClickListener(v -> {
+                            String receiptId = receipt.getReceiptID();
+                            if (StringUtils.isNotBlank(receiptId)) {
+                                nurseItemViewModel.delReceipt(receiptId, new Callback() {
+                                    @Override
+                                    public void onSuccess(Object o) {
+                                        ToastUtils.showShort(R.string.nurse_borrow_backsuc);
+                                        HttpRestCloudService.FindReceiptRecord(new RCRequest(Plat.OFFICEID),
+                                                null);
+                                    }
 
+                                    @Override
+                                    public void onFailure(Throwable t) {
+                                        ToastUtils.showShort(R.string.nurse_borrow_backfail);
+                                    }
+                                });
+                            }
                         });
                         return layout;
                     }
@@ -989,6 +1005,68 @@ public class NursePage extends HeadPage {
         } else {
             receiptBaseAdapter.notifyDataSetChanged();
         }
+    }
+
+
+    /**
+     * 电话簿
+     ***/
+    private List<P_TelPhone> mTelPhone = new ArrayList<>();
+    private BaseAdapter telBaseAdapter;
+
+    private void updateTelAdapter() {
+        NurseMenuCustomLinear nurseMenuCustomLinear = mRootView.findViewById(R.id.fragment_home_telbook);
+        ListView listView = nurseMenuCustomLinear.findViewById(R.id.menu_content_listview);
+        if (telBaseAdapter == null || listView.getAdapter() == null) {
+            telBaseAdapter = new BaseAdapter() {
+                @Override
+                public int getCount() {
+                    return mTelPhone.size();
+                }
+
+                @Override
+                public Object getItem(int position) {
+                    return mTelPhone.get(position);
+                }
+
+                @Override
+                public long getItemId(int position) {
+                    return position;
+                }
+
+                @Override
+                public View getView(int position, View convertView, ViewGroup parent) {
+                    ViewHolder viewHolder;
+                    if (convertView == null) {
+                        convertView = LayoutInflater.from(getContext()).inflate(R.layout.nurse_home_menu_item_tel, parent, false);
+                        viewHolder = new ViewHolder(convertView.findViewById(R.id.item_tel_name),
+                                convertView.findViewById(R.id.item_tel_phone));
+                        convertView.setTag(viewHolder);
+                    } else {
+                        viewHolder = (ViewHolder) convertView.getTag();
+                    }
+                    viewHolder.telname.setText(mTelPhone.get(position).getUserName());
+                    String tel1 = mTelPhone.get(position).getTelephone();
+                    String tel2 = mTelPhone.get(position).getOtherTelephone();
+                    viewHolder.telphone.setText(StringUtils.isNotBlank(tel2) ? tel1 + "\n" + tel2 : tel1);
+                    return convertView;
+                }
+
+                class ViewHolder {
+                    TextView telname, telphone;
+
+                    public ViewHolder(TextView name, TextView phone) {
+                        telname = name;
+                        telphone = phone;
+                    }
+                }
+            };
+            listView.setDivider(getResources().getDrawable(R.drawable.nurse_listview_divider, null));
+            listView.setDividerHeight(DisplayUtils.dip2px(getActivity(), 1));
+            listView.setAdapter(telBaseAdapter);
+        } else
+            telBaseAdapter.notifyDataSetChanged();
+
     }
 
     /**

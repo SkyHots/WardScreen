@@ -195,7 +195,7 @@ public class NurseArrangeFragment extends BaseFragment {
             adapter.notifyDataSetChanged();
 
 //        arrange_fragment_statistical
-        ArrangePlan plan=null;
+        ArrangePlan plan = null;
         String month = TimeUtils.SDF_MM.format(TimeUtils.getNowTime());
         for (ArrangePlan p : arrangePlans) {
             if (Integer.parseInt(p.month) == Integer.parseInt(month)) {
@@ -205,9 +205,11 @@ public class NurseArrangeFragment extends BaseFragment {
         }
 //        ArrangePlan plan  = arrangePlans.get(arrangePlans.size() - 1);
 
-        List<ArrangePlan.DayPlan> dayPlans = plan.dayPlans;
+        List<ArrangePlan.DayPlan> dayPlans = null;
+        if (plan != null)
+            dayPlans = plan.dayPlans;
         if (dayPlans == null)
-            arrange_fragment_statistical.setText(plan.month + "月");
+            arrange_fragment_statistical.setText(month+ "月");
         else {
             TreeMap<String, Double> treeMap = Maps.newTreeMap();
             for (ArrangePlan.DayPlan dayPlan : dayPlans) {

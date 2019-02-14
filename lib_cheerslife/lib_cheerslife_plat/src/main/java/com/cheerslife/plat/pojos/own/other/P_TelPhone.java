@@ -70,7 +70,7 @@ public class P_TelPhone implements RealmModel, Initialization, IJsonPojo, Serial
     }
 
     public String getUserName() {
-        return UserName;
+        return UserName != null ? UserName : "";
     }
 
     public String getSpellNo() {
@@ -78,11 +78,11 @@ public class P_TelPhone implements RealmModel, Initialization, IJsonPojo, Serial
     }
 
     public String getTelephone() {
-        return Telephone;
+        return Telephone != null ? Telephone : "";
     }
 
     public String getOtherTelephone() {
-        return OtherTelephone;
+        return OtherTelephone != null ? OtherTelephone : "";
     }
 
     public String getRemark() {

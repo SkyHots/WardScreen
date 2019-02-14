@@ -389,6 +389,24 @@ public class HttpRestCloudService extends AbsService {
         }
     }
 
+
+    synchronized static public Call<RCRespone> UpdateReceiptRecord(P_Receipt receipt, Callback callback) {
+        try {
+            String json = JsonUtils.pojo2Json(receipt);
+            Map map = JsonUtils.jsonStrToMap(json);
+            json = JsonUtils.mapToJson(map);
+            RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
+            Call<RCRespone> call = iClouder.UpdateReceiptRecord(body);
+            call.enqueue(new RCRetrofitCallback<>(callback));
+            return call;
+        } catch (Exception e) {
+            if (callback != null)
+                callback.onFailure(null);
+        } finally {
+            return null;
+        }
+    }
+
     synchronized static public Call<RCRespone> updateMemorandum(P_Note note, Callback callback) {//?
         try {
             String json = JsonUtils.pojo2Json(note);
@@ -539,6 +557,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone> call = iClouder.ModifyNursingEducationByReadNumber(body);
         call.enqueue(new RCRetrofitCallback<>(callback));
     }
+
     /*************以下是定时刷新使用***********/
 
     static Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_ColorConfig>> callback) {
@@ -955,6 +974,7 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+
     synchronized static public Call<RCRespone.TelPhoneInfoRes> FindTelephoneOfficeDirectoryByOfficeID(RCRequest request, Callback<List<P_TelPhone>> callback) {
         Call<RCRespone.TelPhoneInfoRes> call = iClouder.FindTelephoneOfficeDirectoryByOfficeID(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.TelPhoneInfoRes>(callback) {
@@ -966,22 +986,12 @@ public class HttpRestCloudService extends AbsService {
 
             @Override
             public void afterSuccessInTransaction(RCRespone.TelPhoneInfoRes itemRes, Realm realm) {
-                if (realm == null) {
-                    Plat.getRealm().beginTransaction();
-                    doFalseAllRealm(Plat.getRealm(), P_TelPhone.class);
-                    for (P_TelPhone telPhone : itemRes.DATA) {
-                        telPhone.init(null);
-                    }
-                    Plat.getRealm().copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                    Plat.getRealm().commitTransaction();
-                } else {
-                    // Helper.onSuccess(callback, itemRes.DATA);
-                    doFalseAllRealm(realm, P_TelPhone.class);
-                    for (P_TelPhone telPhone : itemRes.DATA) {
-                        telPhone.init(null);
-                    }
-                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                // Helper.onSuccess(callback, itemRes.DATA);
+                doFalseAllRealm(realm, P_TelPhone.class);
+                for (P_TelPhone telPhone : itemRes.DATA) {
+                    telPhone.init(null);
                 }
+                realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
             }
         });
         return call;
@@ -1181,8 +1191,8 @@ public class HttpRestCloudService extends AbsService {
                 HttpRestCloudService.findTransBedRecordByToDay(request, null);
                 HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
                         null);
-                HttpRestCloudService.FindReceiptRecord(request,null);
-                HttpRestCloudService.FindTelephoneOfficeDirectoryByOfficeID(request,null);
+                HttpRestCloudService.FindReceiptRecord(request, null);
+                HttpRestCloudService.FindTelephoneOfficeDirectoryByOfficeID(request, null);
                 HttpRestCloudService.findAllScheTypeByOfficeIDAllHaving(request, null);
 //            HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(request, null, null);
                 HttpRestCloudService.findResponsibilityGroupByOfficeId(request, null);

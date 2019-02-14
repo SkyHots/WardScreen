@@ -30,6 +30,7 @@ import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
 import com.cheerslife.plat.pojos.own.other.P_Receipt;
+import com.cheerslife.plat.pojos.own.other.P_TelPhone;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_nursing.R;
@@ -460,6 +461,26 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         }
     };
 
+    /**
+     * 电话簿
+     */
+    public AbsMutableLiveData<List<P_TelPhone>> telphoneLiveData = new AbsMutableLiveData<List<P_TelPhone>>() {
+        RealmResults<P_TelPhone> telPhones;
+
+        @Override
+        protected void onActive() {
+            telPhones = Plat.getRealm().where(P_TelPhone.class)
+                    .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findAllAsync();
+            telPhones.addChangeListener(this::postValue);
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            if (telPhones != null)
+                telPhones.removeAllChangeListeners();
+        }
+    };
 
     public void addNote(String content, com.cheerslife.interfaces.Callback callback) {
         P_Note note = new P_Note();
@@ -497,6 +518,13 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         receipt.setLendType("借出");
         receipt.setCreateTime(new Date());
         HttpRestCloudService.InsertReceiptRecord(receipt, callback);
+    }
+
+    public void delReceipt(String recepitId, com.cheerslife.interfaces.Callback callback) {
+        P_Receipt receipt = new P_Receipt();
+        receipt.setOfficeID(Plat.OFFICEID);
+        receipt.setReceiptID(recepitId);
+        HttpRestCloudService.UpdateReceiptRecord(receipt, callback);
     }
 
 

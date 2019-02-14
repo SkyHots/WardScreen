@@ -3,6 +3,7 @@ package com.cheerslife.plat.pojos.own.other;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -21,7 +22,7 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_BedExchange implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable  {
+public class P_BedExchange implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable {
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
     @PrimaryKey
@@ -29,9 +30,10 @@ public class P_BedExchange implements RealmModel, Initialization, IJsonPojo, Ser
 
     @Override
     public void init(Context cx, Object... params) {
-        if (IsDeleted)
+        if (IsDeleted || !Plat.OFFICEID.equals(OfficeID))
             isNew = false;
     }
+
     @JsonProperty
     private boolean IsDeleted;
 

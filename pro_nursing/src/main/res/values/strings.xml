@@ -23,4 +23,6 @@
     <string name="nurse_borrow">借出</string>
     <string name="nurse_borrow_addsuc">添加借出成功</string>
     <string name="nurse_borrow_addfail">添加借出失败</string>
+    <string name="nurse_borrow_backsuc">归还借出成功</string>
+    <string name="nurse_borrow_backfail">归还借出失败</string>
 </resources>
