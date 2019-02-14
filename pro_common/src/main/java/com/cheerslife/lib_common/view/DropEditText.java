@@ -25,7 +25,7 @@ import com.cheerslife.lib_common.R;
  * date:2018/01/03
  * des:圆形textview
  */
-public class DropEditText extends android.support.v7.widget.AppCompatEditText implements AdapterView.OnItemClickListener, PopupWindow.OnDismissListener {
+public class DropEditText extends EditText implements AdapterView.OnItemClickListener, PopupWindow.OnDismissListener {
 
     private Drawable mDrawable; // 显示的图
     private PopupWindow mPopupWindow; // 点击图片弹出的popWindow对象

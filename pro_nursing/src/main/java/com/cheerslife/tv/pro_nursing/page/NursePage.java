@@ -45,6 +45,7 @@ import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
+import com.cheerslife.plat.pojos.own.other.P_Receipt;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_nursing.R;
@@ -67,7 +68,10 @@ import com.cheerslife.utils.api.ToastUtils;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 
+import org.w3c.dom.Text;
+
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
@@ -171,6 +175,12 @@ public class NursePage extends HeadPage {
             mNote.clear();
             mNote.addAll(Plat.getRealm().copyFromRealm(p_notes));
             updateNote();
+        });
+
+        nurseItemViewModel.receiptLiveData.observe(this, p_receipts -> {
+            mReceipt.clear();
+            mReceipt.addAll(Plat.getRealm().copyFromRealm(p_receipts));
+            updateReceipt();
         });
 
     }
@@ -328,43 +338,6 @@ public class NursePage extends HeadPage {
                 @Override
                 public long getItemId(int position) {
                     return position;
-                }
-
-                private void edittext(DropEditText edit) {
-                    List<BedPatient> bedPatients = nurseItemViewModel.getAllBedPatient();
-                    edit.setAdapter(new BaseAdapter() {
-                        @Override
-                        public int getCount() {
-                            return bedPatients.size();
-                        }
-
-                        @Override
-                        public Object getItem(int position) {
-                            return bedPatients.get(position).bed.getBedNo();
-                        }
-
-                        @Override
-                        public long getItemId(int position) {
-                            return position;
-                        }
-
-                        @Override
-                        public View getView(int position, View convertView, ViewGroup parent) {
-                            TextView textView = (TextView) mInflater.inflate(R.layout.nurse_home_menu_item_bed_edit, parent, false);
-
-                            textView.setText(bedPatients.get(position).bed.getBedNo());
-                            textView.setTextSize(getContext().getResources().getDimension(R.dimen.dimen_for_sp_10_px));
-                            String str_color = bedPatients.get(position).color;
-                            if (StringUtils.isNotBlank(str_color))
-                                textView.setTextColor(Color.parseColor(str_color));
-                            else {
-                                textView.setText(bedPatients.get(position).bed.getBedNo() + " 空");
-                                textView.setTextColor(Color.parseColor("#000000"));
-                            }
-                            return textView;
-                        }
-                    });
-
                 }
 
                 class ViewHolder {
@@ -713,7 +686,7 @@ public class NursePage extends HeadPage {
                                 editText.setText(addTexting);
                             editText.addTextChangedListener(noteTextWatherAdd);
                             iconText.setText(getResources().getString(R.string.libui_pigeon));
-                            iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
+                            iconText.setTextColor(getResources().getColor(R.color.libui_LawnGreen, null));
                             iconText.setOnClickListener(view -> {
                                 if (StringUtils.isNotBlank(editText.getText().toString()))
                                     nurseItemViewModel.addNote(editText.getText().toString(), new Callback() {
@@ -809,6 +782,212 @@ public class NursePage extends HeadPage {
             noteList.setAdapter(noteBaseAdapter);
         } else {
             noteBaseAdapter.notifyDataSetChanged();
+        }
+    }
+
+
+    /**
+     * 借出物
+     */
+    private List<P_Receipt> mReceipt = new ArrayList<>();
+    private short[] optReceipt = new short[]{0};
+    ListView receiptList;
+    private BaseAdapter receiptBaseAdapter;
+    String editBorBedTexting;
+    String editBorrowTexting;
+    private TextWatcher editBorBedTextWather = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            if (s != null)
+                editBorBedTexting = s.toString();
+            else
+                editBorBedTexting = "";
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {
+
+        }
+    };
+    private TextWatcher editBorrowTextWatherAdd = new TextWatcher() {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            if (s != null)
+                editBorrowTexting = s.toString();
+            else
+                editBorrowTexting = "";
+        }
+
+        @Override
+        public void afterTextChanged(Editable s) {
+
+        }
+    };
+
+    private void updateReceipt() {
+        NurseMenuCustomLinear nurseMenuCustomLinear = mRootView.findViewById(R.id.fragment_home_borrow);
+        receiptList = nurseMenuCustomLinear.findViewById(R.id.menu_content_listview);
+        if (receiptBaseAdapter == null || receiptList.getAdapter() == null) {
+            receiptList.setOnItemClickListener((parent, view, position, id) -> {
+
+            });
+            receiptBaseAdapter = new BaseAdapter() {
+                @Override
+                public int getCount() {
+                    if (optReceipt[0] == 1)
+                        return mReceipt.size() + 1;
+                    return mReceipt.size();
+                }
+
+                @Override
+                public Object getItem(int position) {
+                    return mReceipt.get(position);
+                }
+
+                @Override
+                public long getItemId(int position) {
+                    return position;
+                }
+
+                @Override
+                public View getView(int position, View convertView, ViewGroup parent) {
+                    ViewHolder viewHolder;
+                    LinearLayout layout;
+                    if (convertView == null) {
+                        layout = (LinearLayout) LayoutInflater.from(getContext())
+                                .inflate(R.layout.nurse_home_menu_item_receipt, parent, false);
+                        viewHolder = new ViewHolder(layout.findViewById(R.id.item_receipt), layout.findViewById(R.id.item_receipt_bed),
+                                layout.findViewById(R.id.item_receipt_borrow), layout.findViewById(R.id.item_receipt_bed_edit)
+                                , layout.findViewById(R.id.item_receipt_borrow_edit));
+                        layout.setTag(viewHolder);
+                    } else {
+                        layout = (LinearLayout) convertView;
+                        viewHolder = (ViewHolder) convertView.getTag();
+                    }
+                    viewHolder.bedText.setVisibility(View.VISIBLE);
+                    viewHolder.bedText.setText("");
+                    viewHolder.bedEdit.setVisibility(View.GONE);
+                    viewHolder.bedEdit.setText("");
+                    viewHolder.borrowText.setVisibility(View.VISIBLE);
+                    viewHolder.borrowText.setText("");
+                    viewHolder.borrowEdit.setVisibility(View.GONE);
+                    viewHolder.borrowEdit.setText("");
+                    viewHolder.bedEdit.removeTextChangedListener(editBorBedTextWather);
+                    viewHolder.borrowEdit.removeTextChangedListener(editBorrowTextWatherAdd);
+                    viewHolder.iconText.setOnClickListener(null);
+                    viewHolder.iconText.setTextSize(getResources().getDimension(R.dimen.dimen_for_sp_5_px));
+                    if (optReceipt[0] == 0) {
+                        P_Receipt receipt = mReceipt.get(position);
+                        viewHolder.bedText.setText(receipt.getBedID());
+                        viewHolder.borrowText.setText(receipt.getLendName());
+                        Date time = receipt.getCreateTime();
+                        if (time != null) {
+                            String mmdd = TimeUtils.SDF_MMDD.format(time);
+                            String hhmm = TimeUtils.SDF_HOUR_MINITES.format(time);
+                            viewHolder.iconText.setText(mmdd + "\n" + hhmm);
+                        }
+                        return layout;
+                    }
+
+                    if (optReceipt[0] == 1) {
+                        if (position != mReceipt.size()) {
+                            P_Receipt receipt = mReceipt.get(position);
+                            viewHolder.bedText.setText(receipt.getBedID());
+                            viewHolder.borrowText.setText(receipt.getLendName());
+                            Date time = receipt.getCreateTime();
+                            if (time != null) {
+                                String mmdd = TimeUtils.SDF_MMDD.format(time);
+                                String hhmm = TimeUtils.SDF_HOUR_MINITES.format(time);
+                                viewHolder.iconText.setText(mmdd + "\n" + hhmm);
+                            }
+                        } else {
+                            viewHolder.bedText.setVisibility(View.GONE);
+                            viewHolder.bedEdit.setVisibility(View.VISIBLE);
+                            viewHolder.borrowText.setVisibility(View.GONE);
+                            viewHolder.borrowEdit.setVisibility(View.VISIBLE);
+                            if (editBorBedTexting != null)
+                                viewHolder.bedEdit.setText(editBorBedTexting);
+                            if (editBorrowTexting != null)
+                                viewHolder.borrowEdit.setText(editBorrowTexting);
+                            edittext(viewHolder.bedEdit);
+                            viewHolder.bedEdit.addTextChangedListener(editBorBedTextWather);
+                            viewHolder.borrowEdit.addTextChangedListener(editBorrowTextWatherAdd);
+                            viewHolder.iconText.setText(getResources().getString(R.string.libui_pigeon));
+                            viewHolder.iconText.setTextColor(getResources().getColor(R.color.libui_LawnGreen, null));
+                            viewHolder.iconText.setTextSize(getResources().getDimension(R.dimen.dimen_for_sp_8_px));
+                            viewHolder.iconText.setOnClickListener(v -> {
+                                String bed = viewHolder.bedEdit.getText().toString();
+                                String borrow = viewHolder.borrowEdit.getText().toString();
+                                if (StringUtils.isNotBlank(bed) && StringUtils.isNotBlank(borrow)) {
+                                    nurseItemViewModel.addReceipt(bed, borrow, new Callback() {
+                                        @Override
+                                        public void onSuccess(Object o) {
+                                            ToastUtils.showShort(R.string.nurse_borrow_addsuc);
+                                            HttpRestCloudService.FindReceiptRecord(new RCRequest(Plat.OFFICEID),
+                                                    null);
+                                        }
+
+                                        @Override
+                                        public void onFailure(Throwable t) {
+                                            ToastUtils.showShort(R.string.nurse_borrow_addfail);
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                        return layout;
+                    }
+
+                    if (optBed[0] == 3) {
+                        P_Receipt receipt = mReceipt.get(position);
+                        viewHolder.bedText.setText(receipt.getBedID());
+                        viewHolder.borrowText.setText(receipt.getLendName());
+                        viewHolder.iconText.setText(getResources().getString(R.string.libui_del));
+                        viewHolder.iconText.setTextColor(getResources().getColor(R.color.libui_109, null));
+                        viewHolder.iconText.setTextSize(getResources().getDimension(R.dimen.dimen_for_sp_8_px));
+                        viewHolder.iconText.setOnClickListener(v -> {
+
+                        });
+                        return layout;
+                    }
+                    return layout;
+                }
+
+                class ViewHolder {
+                    IconTextView iconText;
+                    TextView bedText, borrowText;
+                    DropEditText bedEdit;
+                    EditText borrowEdit;
+
+                    public ViewHolder(IconTextView iconText, TextView bedText, TextView borrowText,
+                                      DropEditText bedEdit, EditText borrowEdit) {
+                        this.iconText = iconText;
+                        this.bedText = bedText;
+                        this.borrowText = borrowText;
+                        this.bedEdit = bedEdit;
+                        this.borrowEdit = borrowEdit;
+                    }
+                }
+
+
+            };
+            nurseMenuCustomLinear.setEditView(receiptBaseAdapter, mReceipt, optReceipt);
+            ((View) receiptList.getParent()).setPadding(0, 0, 0, 0);
+            receiptList.setDivider(getResources().getDrawable(R.drawable.nurse_listview_divider, null));
+            receiptList.setDividerHeight(DisplayUtils.dip2px(getActivity(), 1));
+            receiptList.setAdapter(receiptBaseAdapter);
+        } else {
+            receiptBaseAdapter.notifyDataSetChanged();
         }
     }
 
@@ -1066,6 +1245,41 @@ public class NursePage extends HeadPage {
         return null;
     }
 
+    private void edittext(DropEditText edit) {
+        List<BedPatient> bedPatients = nurseItemViewModel.getAllBedPatient();
+        edit.setAdapter(new BaseAdapter() {
+            @Override
+            public int getCount() {
+                return bedPatients.size();
+            }
+
+            @Override
+            public Object getItem(int position) {
+                return bedPatients.get(position).bed.getBedNo();
+            }
+
+            @Override
+            public long getItemId(int position) {
+                return position;
+            }
+
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                TextView textView = (TextView) mInflater.inflate(R.layout.nurse_home_menu_item_bed_edit, parent, false);
+
+                textView.setText(bedPatients.get(position).bed.getBedNo());
+                textView.setTextSize(getContext().getResources().getDimension(R.dimen.dimen_for_sp_10_px));
+                String str_color = bedPatients.get(position).color;
+                if (StringUtils.isNotBlank(str_color))
+                    textView.setTextColor(Color.parseColor(str_color));
+                else {
+                    textView.setText(bedPatients.get(position).bed.getBedNo() + " 空");
+                    textView.setTextColor(Color.parseColor("#000000"));
+                }
+                return textView;
+            }
+        });
+    }
 
     public int dtp(float dpValue) {
         return DisplayUtils.dip2px(getContext(), dpValue);

@@ -29,6 +29,7 @@ import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
+import com.cheerslife.plat.pojos.own.other.P_Receipt;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
 import com.cheerslife.tv.pro_nursing.R;
@@ -436,6 +437,30 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
         }
     };
 
+    /**
+     * 借出物
+     **/
+    public AbsMutableLiveData<List<P_Receipt>> receiptLiveData = new AbsMutableLiveData<List<P_Receipt>>() {
+        RealmResults<P_Receipt> receipts;
+
+        @Override
+        protected void onActive() {
+            super.onActive();
+            receipts = Plat.getRealm().where(P_Receipt.class).equalTo("OfficeID", Plat.OFFICEID)
+                    .equalTo("isNew", true).equalTo("LendType", "借出")
+                    .sort("LendDate", Sort.DESCENDING).findAllAsync();
+            receipts.addChangeListener(this::postValue);
+        }
+
+        @Override
+        protected void onInactive() {
+            super.onInactive();
+            if (receipts != null)
+                receipts.removeAllChangeListeners();
+        }
+    };
+
+
     public void addNote(String content, com.cheerslife.interfaces.Callback callback) {
         P_Note note = new P_Note();
         note.setOfficeID(Plat.OFFICEID);
@@ -460,6 +485,18 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
 
     public void delNote(String entityId, com.cheerslife.interfaces.Callback callback) {
         HttpRestCloudService.deleteMemorandum(entityId, callback);
+    }
+
+
+    public void addReceipt(String BedID, String LendName, com.cheerslife.interfaces.Callback callback) {
+        P_Receipt receipt = new P_Receipt();
+        receipt.setOfficeID(Plat.OFFICEID);
+        receipt.setBedID(BedID);
+        receipt.setLendName(LendName);
+        receipt.setLendDate(new Date());
+        receipt.setLendType("借出");
+        receipt.setCreateTime(new Date());
+        HttpRestCloudService.InsertReceiptRecord(receipt, callback);
     }
 
 

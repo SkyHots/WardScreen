@@ -40,6 +40,8 @@ import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
+import com.cheerslife.plat.pojos.own.other.P_Receipt;
+import com.cheerslife.plat.pojos.own.other.P_TelPhone;
 import com.cheerslife.plat.pojos.own.patient.P_Advice;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
@@ -357,6 +359,26 @@ public class HttpRestCloudService extends AbsService {
             json = JsonUtils.mapToJson(map);
             RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
             Call<RCRespone> call = iClouder.InsertMemorandum(body);
+            call.enqueue(new RCRetrofitCallback<>(callback));
+            return call;
+        } catch (Exception e) {
+            if (callback != null)
+                callback.onFailure(null);
+        } finally {
+            return null;
+        }
+    }
+
+    synchronized static public Call<RCRespone> InsertReceiptRecord(P_Receipt receipt, Callback callback) {
+        try {
+            String json = JsonUtils.pojo2Json(receipt);
+            Map map = JsonUtils.jsonStrToMap(json);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            map.put("LendDate", TimeUtils.SDF_DEFAULT.format(TimeUtils.getNowTime()));
+            map.put("CreateTime", TimeUtils.SDF_DEFAULT.format(TimeUtils.getNowTime()));
+            json = JsonUtils.mapToJson(map);
+            RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), json);
+            Call<RCRespone> call = iClouder.InsertReceiptRecord(body);
             call.enqueue(new RCRetrofitCallback<>(callback));
             return call;
         } catch (Exception e) {
@@ -900,6 +922,71 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+    synchronized static public Call<RCRespone.ReceiptInfoRes> FindReceiptRecord(RCRequest request, Callback<List<P_Receipt>> callback) {
+        Call<RCRespone.ReceiptInfoRes> call = iClouder.FindReceiptRecord(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.ReceiptInfoRes>(callback) {
+
+            @Override
+            protected boolean afterSuccess(RCRespone.ReceiptInfoRes result) {
+                return false;
+            }
+
+            @Override
+            public void afterSuccessInTransaction(RCRespone.ReceiptInfoRes itemRes, Realm realm) {
+                if (realm == null) {
+                    Plat.getRealm().beginTransaction();
+                    doFalseAllRealm(Plat.getRealm(), P_Receipt.class);
+                    for (P_Receipt receipt : itemRes.DATA) {
+                        receipt.init(null);
+                    }
+                    Plat.getRealm().copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    Plat.getRealm().commitTransaction();
+                } else {
+                    // Helper.onSuccess(callback, itemRes.DATA);
+                    doFalseAllRealm(realm, P_Receipt.class);
+                    for (P_Receipt receipt : itemRes.DATA) {
+                        receipt.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }
+
+            }
+        });
+        return call;
+    }
+
+    synchronized static public Call<RCRespone.TelPhoneInfoRes> FindTelephoneOfficeDirectoryByOfficeID(RCRequest request, Callback<List<P_TelPhone>> callback) {
+        Call<RCRespone.TelPhoneInfoRes> call = iClouder.FindTelephoneOfficeDirectoryByOfficeID(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.TelPhoneInfoRes>(callback) {
+
+            @Override
+            protected boolean afterSuccess(RCRespone.TelPhoneInfoRes result) {
+                return false;
+            }
+
+            @Override
+            public void afterSuccessInTransaction(RCRespone.TelPhoneInfoRes itemRes, Realm realm) {
+                if (realm == null) {
+                    Plat.getRealm().beginTransaction();
+                    doFalseAllRealm(Plat.getRealm(), P_TelPhone.class);
+                    for (P_TelPhone telPhone : itemRes.DATA) {
+                        telPhone.init(null);
+                    }
+                    Plat.getRealm().copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                    Plat.getRealm().commitTransaction();
+                } else {
+                    // Helper.onSuccess(callback, itemRes.DATA);
+                    doFalseAllRealm(realm, P_TelPhone.class);
+                    for (P_TelPhone telPhone : itemRes.DATA) {
+                        telPhone.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }
+            }
+        });
+        return call;
+    }
+
     static Call<RCRespone.ScheduleTypeInfoRes> findAllScheTypeByOfficeIDAllHaving(RCRequest request, Callback<List<P_ScheduleType>> callback) {
         Call<RCRespone.ScheduleTypeInfoRes> call = iClouder.FindAllScheTypeByOfficeIDAllHaving(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.ScheduleTypeInfoRes>(callback) {
@@ -1043,7 +1130,7 @@ public class HttpRestCloudService extends AbsService {
         public static void refresh() {
             boolean startProfile;
             if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE) {
-                startProfile = RCRetrofitCallback.startProfile(new short[25], new VoidCallback() {
+                startProfile = RCRetrofitCallback.startProfile(new short[27], new VoidCallback() {
                     @Override
                     public void onSuccess() {
                         if (LogLevel.LOG2)
@@ -1060,7 +1147,7 @@ public class HttpRestCloudService extends AbsService {
                     }
                 });
             } else {
-                startProfile = RCRetrofitCallback.startProfile(new short[25], null);
+                startProfile = RCRetrofitCallback.startProfile(new short[27], null);
             }
             HTTP_REQUEST_TIMES++;
             if (LogLevel.LOG2)
@@ -1094,6 +1181,8 @@ public class HttpRestCloudService extends AbsService {
                 HttpRestCloudService.findTransBedRecordByToDay(request, null);
                 HttpRestCloudService.findMemorandumByTime(new RCRequest.NoteRequest(Plat.OFFICEID, TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE)),
                         null);
+                HttpRestCloudService.FindReceiptRecord(request,null);
+                HttpRestCloudService.FindTelephoneOfficeDirectoryByOfficeID(request,null);
                 HttpRestCloudService.findAllScheTypeByOfficeIDAllHaving(request, null);
 //            HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(request, null, null);
                 HttpRestCloudService.findResponsibilityGroupByOfficeId(request, null);
@@ -1103,10 +1192,10 @@ public class HttpRestCloudService extends AbsService {
                 HttpRestCloudService.getAllBindInternetThingsPatient(request, null);
                 HttpRestCloudService.GetAllSignsNameAsToColumns(request);
                 while (true) {
-                    if (RestfulService.Init_Request_Url.size() > 26) {
+                    if (RestfulService.Init_Request_Url.size() > 28) {
                         ToastUtils.showShort(new String("刷新出现错误呀 " + RestfulService.Init_Request_Url.size()));
                     }
-                    if (RestfulService.Init_Request_Url.size() >= 26) {
+                    if (RestfulService.Init_Request_Url.size() >= 28) {
 //                        ToastUtils.showShort(new String("刷新==22"));
                         RestfulService.Init_Request_Url.put("isALL", true);
                         break;

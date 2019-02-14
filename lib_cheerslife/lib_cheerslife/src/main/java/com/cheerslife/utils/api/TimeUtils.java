@@ -29,6 +29,8 @@ public final class TimeUtils {
             "yyyy/MM/dd HH:mm:ss", Locale.getDefault());
     public static final SimpleDateFormat SDF_DATE_4 = new SimpleDateFormat(
             "yyyy-MM", Locale.getDefault());
+    public static final SimpleDateFormat SDF_MMDD= new SimpleDateFormat(
+            "MM-dd", Locale.getDefault());
     public static final SimpleDateFormat SDF_TIME = new SimpleDateFormat(
             "HH:mm:ss", Locale.getDefault());
     public static final SimpleDateFormat SDF_HOUR_MINITES = new SimpleDateFormat(

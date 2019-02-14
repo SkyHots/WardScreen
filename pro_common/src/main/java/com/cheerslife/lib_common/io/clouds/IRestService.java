@@ -211,6 +211,30 @@ public interface IRestService {
     Call<RCRespone> DeleteMemorandum(@Body RequestBody bodu);
 
 
+    /**
+     * 获取借出物信息
+     **/
+    @GET(api_visualCenter + "/ReceiptRecord/FindReceiptRecord")
+    Call<RCRespone.ReceiptInfoRes> FindReceiptRecord(@Query("officeID") String officeID);
+
+    /**
+     * 归还借出物信息
+     */
+    @PUT(api_visualCenter + "/ReceiptRecord/UpdateReceiptRecord")
+    Call<RCRespone> UpdateReceiptRecord(@Body RequestBody bodu);
+
+    /**
+     * 新增借出物品
+     */
+    @PUT(api_visualCenter + "/ReceiptRecord/InsertReceiptRecord")
+    Call<RCRespone> InsertReceiptRecord(@Body RequestBody bodu);
+
+    /**
+     * 查询科室电话信息
+     * */
+    @GET(api_visualCenter+"/ScreenBase/FindTelephoneOfficeDirectoryByOfficeID")
+    Call<RCRespone.TelPhoneInfoRes> FindTelephoneOfficeDirectoryByOfficeID(@Query("officeID") String officeID);
+
     /***
      *  按科室查询所有班次
      * */

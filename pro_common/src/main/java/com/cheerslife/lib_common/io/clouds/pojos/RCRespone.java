@@ -22,6 +22,8 @@ import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_DoctorDuty;
 import com.cheerslife.plat.pojos.own.other.P_Note;
+import com.cheerslife.plat.pojos.own.other.P_Receipt;
+import com.cheerslife.plat.pojos.own.other.P_TelPhone;
 import com.cheerslife.plat.pojos.own.patient.P_Advice;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
@@ -57,9 +59,9 @@ public class RCRespone implements IJsonPojo {
         return ResultCodeManager.isSuccessRC(CODE);
     }
 
-    public static class ServerTimeRes extends RCRespone{
+    public static class ServerTimeRes extends RCRespone {
         @JsonProperty
-        public Map<String,Object> DATA;
+        public Map<String, Object> DATA;
     }
 
     public static class PatientsInfoRes extends RCRespone {
@@ -167,6 +169,16 @@ public class RCRespone implements IJsonPojo {
         public List<P_Note> DATA;
     }
 
+    public static class ReceiptInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_Receipt> DATA;
+    }
+
+    public static class TelPhoneInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_TelPhone> DATA;
+    }
+
     public static class ScheduleTypeInfoRes extends RCRespone {
         @JsonProperty
         public List<P_ScheduleType> DATA;
@@ -236,17 +248,17 @@ public class RCRespone implements IJsonPojo {
         public List<P_WeekSchedule> DATA;
     }
 
-    public static class GetPdfFormatRes extends RCRespone{
+    public static class GetPdfFormatRes extends RCRespone {
         @JsonProperty
         public String DATA;
     }
 
-    public static class FindGenericDictionaryRes extends RCRespone{
+    public static class FindGenericDictionaryRes extends RCRespone {
         @JsonProperty
         public List<P_NursePosAndLevel> DATA;
     }
 
-    public static class FindSignsDetailRecordRes extends RCRespone{
+    public static class FindSignsDetailRecordRes extends RCRespone {
         @JsonProperty
         public List<P_NurseTempInfoRes> DATA;
     }

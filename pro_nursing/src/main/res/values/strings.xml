@@ -3,6 +3,8 @@
     <string name="nurse_home_doctoronduty">今日值班信息</string>
     <string name="nurse_home_changebed">换床</string>
     <string name="nurse_home_note">便签</string>
+    <string name="nurse_home_borrow">借出物</string>
+    <string name="nurse_home_telphone">电话簿</string>
     <string name="nurse_exbed_suc">换床成功</string>
     <string name="nurse_exbed_fail">换床失败</string>
 
@@ -17,4 +19,8 @@
 
     <string name="nurse_note_delsuc">删除成功</string>
     <string name="nurse_note_delfail">删除失败</string>
+
+    <string name="nurse_borrow">借出</string>
+    <string name="nurse_borrow_addsuc">添加借出成功</string>
+    <string name="nurse_borrow_addfail">添加借出失败</string>
 </resources>
