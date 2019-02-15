@@ -3,18 +3,21 @@ package com.cheerslife.tv.pro_nursing.view;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
 import android.support.annotation.Nullable;
 import android.text.format.DateUtils;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import com.cheerslife.lib_common.Helper_Common;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.tv.pro_nursing.R;
 import com.cheerslife.utils.api.TimeUtils;
 import com.google.common.collect.Lists;
 
@@ -106,13 +109,21 @@ public class NurseItemTextView extends LinearLayout {
             }
             Object[] strings = array.toArray();
             if (strings != null && strings.length > 0) {
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(125, 40);
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(90, 40);
                 LineCircleView circleTextView = new LineCircleView(getContext(), strings);
                 params.setMargins(0, 0, 0, 0);
                 circleTextView.setLayoutParams(params);
                 addView(circleTextView, 0);
+                circleTextView.setOnClickListener(view->{
+                    LineCircleView circleView = new LineCircleView(getContext(), strings);
+                    PopupWindow popupWindow=new PopupWindow(circleView,strings.length*30,40);
+                    popupWindow.setOutsideTouchable(true);
+                    popupWindow.setBackgroundDrawable(getResources().getDrawable(R.drawable.nurse_shape_popuewin_drawable,null));
+                    popupWindow.showAsDropDown(circleTextView);
+                });
             }
         }
+        addView(mTextView,0);
     }
 
 }

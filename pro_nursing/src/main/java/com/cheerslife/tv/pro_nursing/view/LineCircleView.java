@@ -72,6 +72,7 @@ public class LineCircleView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        canvas.translate(-dis, 0);
         for (int i = 0; i < data.length; i++) {
             int start = i * timeDis;
             canvas.drawText((String) data[i], start, (float) (height * heightrate), mPaint);
@@ -94,15 +95,30 @@ public class LineCircleView extends View {
             canvas.drawText(String.valueOf(i + 1), start + (timeDis / 2) - 3, (float) (height * heightrate - circleRadius * 2) + 1, mPaint_Dark);
 
         }
-        if (data.length > 1)
+        if (data.length > 1) {
             canvas.drawLine(timeDis / 2, (float) (height * heightrate - circleRadius * 2 - 3),
                     (data.length - 1) * timeDis + (timeDis / 2),
                     (float) (height * heightrate - circleRadius * 2 - 3), mPaint_Gray);
+            lastx = data.length * timeDis;
+        }
     }
+
+    int lastx = 0;
+    float point_x = 0;
+    float dis = 0;
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (event.getAction() == MotionEvent.ACTION_MOVE) {
+        if (true || lastx <= width) {
+            return super.onTouchEvent(event);
+        }
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            point_x = event.getX();
+        } else if (event.getAction() == MotionEvent.ACTION_MOVE) {
+            dis = point_x - event.getX();
+            if (dis > 0 && dis <= lastx - width) {
+                invalidate();
+            }
         }
         return super.onTouchEvent(event);
     }

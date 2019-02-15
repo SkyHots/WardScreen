@@ -1255,6 +1255,7 @@ public class NursePage extends HeadPage {
 
                 if (size > 0) {
                     TextView tv1 = layout.findViewById(R.id.maindata_item_circletv);
+                    tv1.setVisibility(View.VISIBLE);
                     String sum = String.valueOf((int) Math.ceil((float) size / (lines * 2)));
                     tv1.setText("1/" + sum);
                     tv1.setBackgroundColor(itemContent.getTitleColor());
@@ -1276,6 +1277,9 @@ public class NursePage extends HeadPage {
                         int molecule = next_pos / (lines * 2) + 1;
                         tv1.setText(molecule + "/" + sum);
                     });
+                }else{
+                    TextView tv1 = layout.findViewById(R.id.maindata_item_circletv);
+                    tv1.setVisibility(View.GONE);
                 }
             } else {
                 NurseUnMainRecycleView recycleView = (NurseUnMainRecycleView) viewHolder.itemView;

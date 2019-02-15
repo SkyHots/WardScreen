@@ -99,6 +99,7 @@ public class NurseUnMainRecycleView extends LinearLayout {
         short size = (short) item.getPatients().size();
         if (size > 0) {
             TextView textView = layout.findViewById(R.id.maindata_item_circletv);
+            textView.setVisibility(VISIBLE);
             String sum = String.valueOf((int) Math.ceil((float) size / (lines * 6)));
             textView.setText("1/" + sum);
             textView.setBackgroundColor(getResources().getColor(R.color.libcom_theme_menuetitlebg_cheers_skin, null));
@@ -115,6 +116,9 @@ public class NurseUnMainRecycleView extends LinearLayout {
                 int molecule = next_pos / (lines * 6) + 1;
                 textView.setText(molecule + "/" + sum);
             });
+        }else{
+            TextView textView = layout.findViewById(R.id.maindata_item_circletv);
+            textView.setVisibility(GONE);
         }
     }
 
