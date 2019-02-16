@@ -60,6 +60,7 @@ import com.cheerslife.tv.pro_nursing.view.NurseMainDataView;
 import com.cheerslife.tv.pro_nursing.view.NurseMenuCustomLinear;
 import com.cheerslife.tv.pro_nursing.view.NurseUnMainRecycleView;
 import com.cheerslife.tv.pro_nursing.viewmodel.NurseItemViewModel;
+import com.cheerslife.ui.view.HelperView_UI;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
@@ -661,6 +662,13 @@ public class NursePage extends HeadPage {
                     editText.removeTextChangedListener(noteTextWather);
                     editText.removeTextChangedListener(noteTextWatherAdd);
                     editText.setText("");
+                    if (!textView.hasOnClickListeners())
+                        textView.setOnClickListener(v -> {
+                            int ellipsisCount = ((TextView) v).getLayout().getEllipsisCount(textView.getLineCount() - 1);
+                            if (ellipsisCount > 0) {
+                                HelperView_UI.showContent(getContext(), v, ((TextView) v).getText().toString());
+                            }
+                        });
                     if (optNote[0] == 0) {
                         textView.setVisibility(View.VISIBLE);
                         textView.setText(mNote.get(position).getMemoContent());
@@ -721,6 +729,8 @@ public class NursePage extends HeadPage {
                             editText.addTextChangedListener(noteTextWather);
                             textView.setVisibility(View.GONE);
                             textView.setText("");
+                            textView.setOnClickListener(null);
+                            textView.setClickable(false);
                             editText.setVisibility(View.VISIBLE);
                             iconText.setOnClickListener(view -> {
                                 note.setMemoContent(editText.getText().toString());
@@ -750,6 +760,8 @@ public class NursePage extends HeadPage {
                             iconText.setOnClickListener(null);
                             textView.setVisibility(View.VISIBLE);
                             textView.setText(mNote.get(position).getMemoContent());
+                            textView.setOnClickListener(null);
+                            textView.setClickable(false);
                             editText.setVisibility(View.GONE);
                         }
                     }
@@ -934,6 +946,8 @@ public class NursePage extends HeadPage {
                                     nurseItemViewModel.addReceipt(bed, borrow, new Callback() {
                                         @Override
                                         public void onSuccess(Object o) {
+                                            editBorBedTexting = "";
+                                            editBorrowTexting = "";
                                             ToastUtils.showShort(R.string.nurse_borrow_addsuc);
                                             HttpRestCloudService.FindReceiptRecord(new RCRequest(Plat.OFFICEID),
                                                     null);
@@ -1277,7 +1291,7 @@ public class NursePage extends HeadPage {
                         int molecule = next_pos / (lines * 2) + 1;
                         tv1.setText(molecule + "/" + sum);
                     });
-                }else{
+                } else {
                     TextView tv1 = layout.findViewById(R.id.maindata_item_circletv);
                     tv1.setVisibility(View.GONE);
                 }

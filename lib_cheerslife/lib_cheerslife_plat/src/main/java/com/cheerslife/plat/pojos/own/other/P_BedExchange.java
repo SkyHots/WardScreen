@@ -33,7 +33,6 @@ public class P_BedExchange implements RealmModel, Initialization, IJsonPojo, Ser
         if (IsDeleted || !Plat.OFFICEID.equals(OfficeID))
             isNew = false;
     }
-
     @JsonProperty
     private boolean IsDeleted;
 

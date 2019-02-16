@@ -532,6 +532,7 @@ public class NuDocViewModel extends AbsAndroidViewModel {
                                         .equalTo("OfficeID", Plat.OFFICEID).sort("TimeRecord", Sort.ASCENDING).equalTo("isNew", true).findAll();
                                 if (itemExeRecords != null) {
                                     planPatientItem.itemExeRecord.addAll(itemExeRecords);
+
                                 }
                             }
                             planPatient.items.add(planPatientItem);

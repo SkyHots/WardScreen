@@ -150,7 +150,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
                 return false;
             } else {
                 if (!Settings.System.canWrite(activity)) {
-                    Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS);
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                     intent.setData(Uri.parse("package:" + activity.getPackageName()));
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                    BaseActivity.this.startActivity(intent);
@@ -189,7 +189,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
                         switch (grantResult) {
                             case PackageManager.PERMISSION_GRANTED://同意授权0
                                 if (!Settings.System.canWrite(BaseActivity.this)) {
-                                    Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS);
+                                    Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                                     intent.setData(Uri.parse("package:" + BaseActivity.this.getPackageName()));
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                                    BaseActivity.this.startActivity(intent);

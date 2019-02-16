@@ -557,7 +557,6 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone> call = iClouder.ModifyNursingEducationByReadNumber(body);
         call.enqueue(new RCRetrofitCallback<>(callback));
     }
-
     /*************以下是定时刷新使用***********/
 
     static Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_ColorConfig>> callback) {
