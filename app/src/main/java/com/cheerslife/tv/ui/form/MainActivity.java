@@ -52,16 +52,27 @@ public class MainActivity extends BaseActivity {
         EventUtils.unregist(this);
     }
 
-    ViewTreeObserver.OnGlobalLayoutListener listener = () -> {
+    ViewTreeObserver.OnGlobalLayoutListener listener = this::onGlobalLayout;
+
+    private void onGlobalLayout() {
+        (getWindow().findViewById(Window.ID_ANDROID_CONTENT)).
+                getViewTreeObserver().removeOnGlobalLayoutListener(listener);
         initAlertWindowManager();
-    };
+    }
 
     private void initAlertWindowManager() {
 //        if (!AlertWindowManager.getInstance().hasInit()) {
 //            AlertWindowManager.getInstance().init(RootPlat.app);
 //        }
-        if (!AlertWindowManager.getInstance().hasInit() && Settings.canDrawOverlays(this)) {
-            AlertWindowManager.getInstance().init(RootPlat.app, this);
+
+        if (!AlertWindowManager.getInstance().hasInit()) {
+            if (Settings.canDrawOverlays(this)) {
+                AlertWindowManager.getInstance().init(RootPlat.app, this);
+            } else {
+//                AlertWindowManager.getInstance().init(RootPlat.app, this);
+                ToastUtils.showShort(new String("系统不支持全局弹框"));
+            }
+
         }
     }
 
@@ -74,7 +85,7 @@ public class MainActivity extends BaseActivity {
         nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         super.onCreate(savedInstanceState);
         initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET},this);
+                Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET}, this);
 
         initOverlayPermission();
 

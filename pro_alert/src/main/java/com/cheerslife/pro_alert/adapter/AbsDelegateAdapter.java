@@ -20,7 +20,6 @@ public abstract class AbsDelegateAdapter<T, VH extends RecyclerView.ViewHolder> 
         return data == null ? 0 : data.size();
     }
 
-    @Override
     @CallSuper
     public void onBindViewHolder(VH holder, T entity, int position) {
         holder.itemView.setOnClickListener(v -> {

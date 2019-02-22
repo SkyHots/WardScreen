@@ -29,6 +29,7 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.lib_common.view.CircleTextView;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_Wave;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
@@ -42,6 +43,7 @@ import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.cheerslife.utils.third.QRCodeUtil;
+import com.google.common.collect.Lists;
 
 import java.io.DataOutputStream;
 import java.io.File;
@@ -55,7 +57,11 @@ import java.util.logging.ConsoleHandler;
 import java.util.logging.Handler;
 
 import am.widget.wraplayout.WrapLayout;
+import io.realm.ImportFlag;
+import io.realm.OrderedCollectionChangeSet;
+import io.realm.OrderedRealmCollectionChangeListener;
 import io.realm.Realm;
+import io.realm.RealmObject;
 import io.realm.RealmResults;
 
 /**
@@ -65,6 +71,67 @@ import io.realm.RealmResults;
  */
 public class Manage {
     public static final String TAG = "Manage";
+    static RealmResults<P_Wave> realmResults;
+
+    public static void doetst() {
+        if (realmResults == null) {
+            realmResults = Plat.getRealm().where(P_Wave.class).findAllAsync();
+            realmResults.addChangeListener(new OrderedRealmCollectionChangeListener<RealmResults<P_Wave>>() {
+                @Override
+                public void onChange(RealmResults<P_Wave> p_tests, OrderedCollectionChangeSet changeSet) {
+                    if (changeSet == null) {
+                        return;
+                    }
+                    // For deletions, the adapter has to be notified in reverse order.
+                    OrderedCollectionChangeSet.Range[] deletions = changeSet.getDeletionRanges();
+                    for (int i = deletions.length - 1; i >= 0; i--) {
+                        OrderedCollectionChangeSet.Range range = deletions[i];
+                        int ad = 0;
+                        ad++;
+//                        notifyItemRangeRemoved(range.startIndex, range.length);
+                    }
+
+                    OrderedCollectionChangeSet.Range[] insertions = changeSet.getInsertionRanges();
+                    for (OrderedCollectionChangeSet.Range range : insertions) {
+//                        notifyItemRangeInserted(range.startIndex, range.length);
+                        int ad = 0;
+                        ad++;
+                    }
+
+                    OrderedCollectionChangeSet.Range[] modifications = changeSet.getChangeRanges();
+                    for (OrderedCollectionChangeSet.Range range : modifications) {
+//                        notifyItemRangeChanged(range.startIndex, range.length);
+                        int ad = 0;
+                        ad++;
+                    }
+                }
+            });
+        } else {
+            if (realmResults.size() > 0) {
+                List<P_Wave> list = Lists.newArrayList();
+                list.add(new P_Wave("AAA", (short) 4));
+                list.add(new P_Wave("BBB", (short) 5));
+                list.add(new P_Wave("CCC", (short) 6));
+                List<P_Wave> pa = Plat.getRealm().where(P_Wave.class).findAll();
+                P_Wave wave = pa.get(0);
+                P_Wave wave1 = Plat.getRealm().copyFromRealm(wave);
+                wave1.setAge((short) 100);
+                Plat.getRealm().beginTransaction();
+                RealmObject.deleteFromRealm(pa.get(1));
+                Plat.getRealm().copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                Plat.getRealm().commitTransaction();
+            } else {
+                List<P_Wave> list = Lists.newArrayList();
+                list.add(new P_Wave("AA", (short) 1));
+                list.add(new P_Wave("BB", (short) 2));
+                list.add(new P_Wave("CC", (short) 3));
+                Plat.getRealm().beginTransaction();
+                Plat.getRealm().copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                Plat.getRealm().commitTransaction();
+            }
+        }
+
+    }
 
     public static void setStep0(AppCompatActivity activity) {
         activity.findViewById(R.id.welcome_last).setVisibility(View.GONE);

@@ -11,7 +11,7 @@ interface IMQService {
 
     void disconnect() throws IOException, TimeoutException;
 
-    default Connection getConnection(ConnectionFactory factory) throws IOException, TimeoutException {
+    default Connection getConnection(ConnectionFactory  factory) throws IOException, TimeoutException {
         return factory.newConnection();
     }
 }

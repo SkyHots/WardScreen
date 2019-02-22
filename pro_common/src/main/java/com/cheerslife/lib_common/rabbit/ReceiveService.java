@@ -116,6 +116,7 @@ public class ReceiveService implements IMQService {
                 Log.d(TAG, "handleDelivery: start");
                 service.mChannel.basicAck(envelope.getDeliveryTag(), false);
                 String message = new String(body, "utf-8");
+                Log.d(TAG, "handleDelivery:->  " +message);
                 service.callback(message);
                 Log.d(TAG, "handleDelivery: end");
             } catch (Exception e) {

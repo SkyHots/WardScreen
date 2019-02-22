@@ -40,7 +40,7 @@ public abstract class Plat extends RootPlat {
     static public String OFFICENAME;//科室名称
     public static String DEFAULT_HOST;//科室IP
     public static short DEFAULT_PORT;//HTTP端口号
-    public final static short RES_DEFAULT_PORT = 802;
+    public final static short RES_DEFAULT_PORT = 900;
     public static boolean IsLockScreen = false; //是否锁屏状态
     public static boolean IsScreenSave = false; //是否屏保状态
     public static boolean IsSecondPage = false;//是否二级页面

@@ -54,7 +54,7 @@ public abstract class BaseApplication extends Application {
         routKey.add("CallControl." + OFFICEID + ".#");
         routKey.add("CallEvent." + OFFICEID + ".#");
         RabbitConfig config = new RabbitConfig.Builder()
-                .host("192.168.200.144")
+                .host("smarthospital.cvte.com")
                 .rotingKeyArray(routKey)
                 .exchange("SmartScreenBus")
                 .port(5672)
