@@ -69,13 +69,13 @@ public class CenterAlertDialog extends Dialog {
     public void tryDismissAlert(CallEventEntity entity) {
         if (this.eventEntity == null) {
             dismiss();
+        }else{
+            if (!this.eventEntity.equals(entity)) {
+                Log.w(TAG, "tryDismissAlert: the event don't matching this event");
+                return;
+            }
+            dismiss();
         }
-        if (!this.eventEntity.equals(entity)) {
-            Log.w(TAG, "tryDismissAlert: the event don't matching this event");
-            return;
-        }
-        dismiss();
-
     }
 
     private void initViewHolder() {

@@ -63,7 +63,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
             setCallType(holder, callHelpType);
             setBackground(holder, callHelpType);
         }
-        holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getHisBedNo()));
+        holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getBedNo()));
     }
 
     private void setBackground(ViewHolder holder, String bedNo) {

@@ -9,8 +9,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import com.cheerslife.lib_common.adapter.ManagerAdapter;
@@ -66,8 +68,14 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
 
     private void addView() {
         WindowManager.LayoutParams params = new WindowManager.LayoutParams();
+        params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        params.height = 1080;
         params.type = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
         params.format = PixelFormat.RGBA_8888;
+        params.gravity = Gravity.TOP | Gravity.START;
+//        params.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        params.x = 0;
+        params.y = 0;
         mWindowManager.addView(mRootView, params);
     }
 
@@ -144,6 +152,7 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
     @Override
     public void onNewCallEnter(CallEventEntity event) {
         adapter.append(0, event);
+        alertList.scrollToPosition(0);
         dialog.showAlert(event);
     }
 
@@ -172,15 +181,16 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
         alertList.setOnTouchListener((v, event) -> {
             Log.d(TAG, "WindowViewHolder2: " + mRootView.getParent());
             if (activity != null) {
-                WindowManager.LayoutParams layoutParams = (WindowManager.LayoutParams) mRootView.getLayoutParams();
-                layoutParams.type = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
-                mRootView.setLayoutParams(layoutParams);
+//                WindowManager.LayoutParams layoutParams = (WindowManager.LayoutParams) mRootView.getLayoutParams();
+//                layoutParams.type = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
+//                mRootView.setLayoutParams(layoutParams);
+                event.setLocation(event.getRawX(), event.getRawY());
                 return activity.dispatchTouchEvent(event);
             } else {
                 mActivity = null;
-                WindowManager.LayoutParams layoutParams = (WindowManager.LayoutParams) mRootView.getLayoutParams();
-                layoutParams.type = WindowManager.LayoutParams.TYPE_TOAST;
-                mRootView.setLayoutParams(layoutParams);
+//                WindowManager.LayoutParams layoutParams = (WindowManager.LayoutParams) mRootView.getLayoutParams();
+//                layoutParams.type = WindowManager.LayoutParams.TYPE_TOAST;
+//                mRootView.setLayoutParams(layoutParams);
                 return false;
             }
         });

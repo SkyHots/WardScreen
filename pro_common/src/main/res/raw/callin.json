@@ -1,0 +1,101 @@
+[
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 1
+    },
+    "body": "{\"callHelpType\":0,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"00\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  },
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 1
+    },
+    "body": "{\"callHelpType\":0,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"02\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  },
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 1
+    },
+    "body": "{\"callHelpType\":0,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"01\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  },
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 1
+    },
+    "body": "{\"callHelpType\":1,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"04\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  },
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 1
+    },
+    "body": "{\"callHelpType\":2,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"00\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  },
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 5
+    },
+    "body": "{\"callHelpType\":0,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"02\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  },
+
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 5
+    },
+    "body": "{\"callHelpType\":0,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"04\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  },{
+  "has": false,
+  "header": {
+    "sender": "Server",
+    "actionType": 1,
+    "messageType": 6
+  },
+  "body": "{\"callHelpType\":0,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"02\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+},
+
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 6
+    },
+    "body": "{\"callHelpType\":0,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"04\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  }, {
+  "has": false,
+  "header": {
+    "sender": "Server",
+    "actionType": 1,
+    "messageType": 4
+  },
+  "body": "{\"callHelpType\":2,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"01\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+},
+  {
+    "has": false,
+    "header": {
+      "sender": "Server",
+      "actionType": 1,
+      "messageType": 3
+    },
+    "body": "{\"callHelpType\":0,\"officeID\":\"O000000003\",\"wardID\":\"W000000009\",\"wardName\":\"402\",\"hisBedNo\":\"03\",\"bedNo\":\"00\",\"no\":3,\"dn\":\"ys4\",\"remoteAddress\":null}"
+  }
+]

@@ -3,6 +3,7 @@ package com.cheerslife.pro_alert.subscriber;
 import android.util.Log;
 
 import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
+import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.utils.JsonUtils;
@@ -141,8 +142,10 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
     private void updateCallType(CallEventEntity entities) {
         int index = mCurrentCalling.indexOf(entities);
         CallEventEntity callEventEntity = mCurrentCalling.get(index);
-        if (callEventEntity.getBody().getCallHelpType() != entities.getBody().getCallHelpType()) {
+        if (callEventEntity.getBody().getCallHelpType() != entities.getBody().getCallHelpType()
+                || callEventEntity.getHeader().getMessageType() != entities.getHeader().getMessageType()) {
             iCallEventListener.onCallTypeChanged(entities);
         }
     }
+
 }

@@ -43,7 +43,7 @@
             android:gravity="center"
             android:includeFontPadding="false"
             android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_for_sp_36_px" />
+            android:textSize="@dimen/dimen_for_sp_20_px" />
     </LinearLayout>
 
 </com.fxc.roundcornerlayout.RoundCornerLinearLayout>

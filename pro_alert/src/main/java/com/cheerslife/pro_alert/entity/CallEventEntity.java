@@ -21,7 +21,11 @@ public class CallEventEntity implements IJsonPojo, Serializable {
         this.header = header;
     }
 
+    private CallEventBodyEntity bodyEntity;
+
     public CallEventBodyEntity getBody() {
+        if (bodyEntity != null)
+            return bodyEntity;
         try {
             return JsonUtils.json2Pojo(body, CallEventBodyEntity.class);
         } catch (Exception e) {
@@ -50,7 +54,7 @@ public class CallEventEntity implements IJsonPojo, Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CallEventEntity that = (CallEventEntity) o;
-        return Objects.equals(body, that.body);
+        return Objects.equals(getBody(), that.getBody());
     }
 
     @Override

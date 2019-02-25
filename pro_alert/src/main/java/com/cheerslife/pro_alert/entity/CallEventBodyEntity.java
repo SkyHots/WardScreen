@@ -26,6 +26,8 @@ public class CallEventBodyEntity implements Serializable, IJsonPojo {
     private String bedNo = "";
     @JsonProperty
     private String wardName = "";
+    @JsonProperty
+    private String officeID = "";
 
     private int no;
     private String remoteAddress;
@@ -82,7 +84,7 @@ public class CallEventBodyEntity implements Serializable, IJsonPojo {
     }
 
     public String getWardID() {
-        return wardID;
+        return wardID != null ? wardID : "";
     }
 
     public void setWardID(String wardID) {
@@ -121,4 +123,7 @@ public class CallEventBodyEntity implements Serializable, IJsonPojo {
         this.remoteAddress = remoteAddress;
     }
 
+    public String getOfficeID() {
+        return officeID != null ? officeID : "";
+    }
 }

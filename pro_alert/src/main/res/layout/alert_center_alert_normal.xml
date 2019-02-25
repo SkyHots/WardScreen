@@ -47,7 +47,7 @@
                 android:layout_marginLeft="@dimen/dimen_30_px"
                 android:singleLine="true"
                 android:textColor="@color/libui_White"
-                android:textSize="@dimen/dimen_for_sp_100_px" />
+                android:textSize="@dimen/dimen_for_sp_60_px" />
         </LinearLayout>
 
     </com.fxc.roundcornerlayout.RoundCornerLinearLayout>

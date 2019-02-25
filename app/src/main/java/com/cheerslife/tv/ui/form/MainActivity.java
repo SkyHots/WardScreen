@@ -81,7 +81,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Log.i(Plat.BuildConfig.INIT_TAG, "MainActivity onCreate");
-        ToastUtils.showShort(Plat.SYNC_TIME ? "同步时间成功" : "同步时间失败");
+//        ToastUtils.showShort(Plat.SYNC_TIME ? "同步时间成功" : "同步时间失败");
         nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         super.onCreate(savedInstanceState);
         initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,

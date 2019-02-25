@@ -20,6 +20,23 @@ public class MonitorArrayList<T> extends ArrayList<T> {
     }
 
     @Override
+    public void add(int index, T t) {
+        super.add(index, t);
+        if (listener != null) {
+            listener.onSizeChanged(size());
+        }
+    }
+
+    @Override
+    public T set(int index, T element) {
+        T t = super.set(index, element);
+        if (listener != null) {
+            listener.onSizeChanged(size());
+        }
+        return t;
+    }
+
+    @Override
     public boolean remove(Object o) {
         boolean remove = super.remove(o);
         if (listener != null) {
