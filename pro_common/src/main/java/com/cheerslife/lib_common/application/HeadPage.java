@@ -23,6 +23,7 @@ import com.cheerslife.lib_common.R2;
 import com.cheerslife.lib_common.view.TitleBar;
 import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
@@ -110,12 +111,22 @@ abstract public class HeadPage extends BaseFragment {
                     split[2]);
 
         });
+        final View.OnClickListener onClickListener = v -> {
+            if (ButtonUtils.isButtonClickTimes(v, (short) 5, 5 * 1000)) {
+                TextView textView = (TextView) v;
+                if (textView.getTag() != null) {
+                    textView.setText((Plat.OFFICENAME != null ? Plat.OFFICENAME : " ") + "__" + ((String) textView.getTag()));
+                }
+            }
+        };
         viewModel.getRefreshNum().observe(this, mNum -> {
             TextView textView = new TextView(mActivity);
             textView.setTextColor(getResources().getColor(R.color.libcom_theme_titlebartxt_cheers_skin, null));
             textView.setTextSize(10);
             textView.setIncludeFontPadding(false);
-            textView.setText((Plat.OFFICENAME != null ? Plat.OFFICENAME : " ") + "__" + mNum);
+            textView.setTag(mNum);
+            textView.setOnClickListener(onClickListener);
+            textView.setText(Plat.OFFICENAME != null ? Plat.OFFICENAME : " ");
             setLeftFrame(textView);
 
         });

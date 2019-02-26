@@ -1,5 +1,9 @@
 package com.cheerslife.utils;
 
+import android.view.View;
+
+import com.cheerslife.R;
+
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -29,5 +33,21 @@ public class ButtonUtils {
             return false;
         }
         return ButtonLock;
+    }
+
+    public static boolean isButtonClickTimes(View view, short times, long time) {
+        if (view == null || times <= 0 || time < 50)
+            return false;
+        Object object = view.getTag(R.id.lib_view_btn_times_tag);
+        if (object == null) {
+            view.postDelayed(() -> view.setTag(R.id.lib_view_btn_times_tag, null), time);
+        }
+        Integer integer = object != null ? (Integer) object : 0;
+        if (integer >= times) {
+            view.setTag(R.id.lib_view_btn_times_tag, null);
+            return true;
+        }
+        view.setTag(R.id.lib_view_btn_times_tag, ++integer);
+        return false;
     }
 }

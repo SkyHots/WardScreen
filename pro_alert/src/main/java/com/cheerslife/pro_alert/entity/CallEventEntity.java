@@ -27,10 +27,11 @@ public class CallEventEntity implements IJsonPojo, Serializable {
         if (bodyEntity != null)
             return bodyEntity;
         try {
-            return JsonUtils.json2Pojo(body, CallEventBodyEntity.class);
+            bodyEntity = JsonUtils.json2Pojo(body, CallEventBodyEntity.class);
         } catch (Exception e) {
             return null;
         }
+        return bodyEntity;
     }
 
     public void setBody(CallEventBodyEntity body) {

@@ -68,11 +68,12 @@ public class MainActivity extends BaseActivity {
         if (!AlertWindowManager.getInstance().hasInit()) {
             if (Settings.canDrawOverlays(this)) {
                 AlertWindowManager.getInstance().init(RootPlat.app, this);
+                ToastUtils.showShort(Plat.SYNC_TIME ? "同步时间成功" : "同步时间失败");
             } else {
 //                AlertWindowManager.getInstance().init(RootPlat.app, this);
-                ToastUtils.showShort(new String("系统不支持全局弹框"));
+                ToastUtils.showShort((Plat.SYNC_TIME ? "1.同步时间成功" : "1.同步时间失败")
+                        + "  2.系统不支持全局弹框");
             }
-
         }
     }
 
