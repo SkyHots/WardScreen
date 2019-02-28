@@ -10,8 +10,14 @@ import com.cheerslife.utils.api.PreferenceUtils;
 import com.cheerslife.utils.api.ResourcesUtils;
 import com.cheerslife.utils.api.ToastUtils;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+
 import io.realm.Realm;
 import io.realm.RealmConfiguration;
+import io.realm.internal.async.RealmThreadPoolExecutor;
 
 /**
  * Author:rent
@@ -39,5 +45,32 @@ public class ContextIniter {
         Realm.setDefaultConfiguration(realmConfig);
         Plat.getRealm();
 
+
+        try {
+            Class executorClass = RealmThreadPoolExecutor.class;
+//            Method calculateCorePoolSize = executorClass.getDeclaredMethod("calculateCorePoolSize");
+//            calculateCorePoolSize.setAccessible(true);
+//            int corecpu = (int) calculateCorePoolSize.invoke(RealmThreadPoolExecutor.class);
+//            calculateCorePoolSize.setAccessible(false);
+            Constructor constructor = executorClass.getDeclaredConstructor(int.class, int.class);
+            constructor.setAccessible(true);
+            RealmThreadPoolExecutor realmThreadPoolExecutor = (RealmThreadPoolExecutor) constructor.newInstance(5, 10);
+            constructor.setAccessible(false);
+
+            Field field = Realm.class.getSuperclass().getDeclaredField("asyncTaskExecutor");
+            field.setAccessible(true);
+            field.set(Realm.class, realmThreadPoolExecutor);
+            field.setAccessible(false);
+        } catch (NoSuchFieldException e) {
+            e.printStackTrace();
+        } catch (IllegalAccessException e) {
+            e.printStackTrace();
+        } catch (NoSuchMethodException e) {
+            e.printStackTrace();
+        } catch (InstantiationException e) {
+            e.printStackTrace();
+        } catch (InvocationTargetException e) {
+            e.printStackTrace();
+        }
     }
 }

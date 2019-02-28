@@ -21,7 +21,8 @@ public class LogFile {
         if (StringUtils.isBlank(content) || !Plat.ISPERMISSION)
             return;
         if (isShowInApp) {
-            Plat.handler.post(() -> Plat.getRealm().executeTransactionAsync(realm1 -> {
+            Plat.handler.post(() ->
+                    Plat.getRealm().executeTransactionAsync(realm1 -> {
                 P_SystemMessagePojo.Insert insert = new P_SystemMessagePojo.Insert();
                 realm1.insert(insert.title(content).insert());
             }));
