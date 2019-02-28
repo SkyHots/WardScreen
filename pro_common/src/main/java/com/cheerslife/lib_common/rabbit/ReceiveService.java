@@ -1,16 +1,20 @@
 package com.cheerslife.lib_common.rabbit;
 
+import android.nfc.Tag;
 import android.text.TextUtils;
 import android.util.Log;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
 import com.rabbitmq.client.ConnectionFactory;
 import com.rabbitmq.client.DefaultConsumer;
 import com.rabbitmq.client.Envelope;
+import com.rabbitmq.client.Recoverable;
+import com.rabbitmq.client.RecoveryListener;
 import com.rabbitmq.client.ShutdownListener;
 
 import java.io.IOException;
@@ -19,14 +23,28 @@ import java.util.List;
 import java.util.concurrent.TimeoutException;
 
 public class ReceiveService implements IMQService {
-    private ShutdownListener mConnectionListener = cause -> {
+    private ShutdownListener mShutdownListener = cause -> {
         if (LogLevel.LOG2)
             Log.w(TAG, "ReceiveService: mConnection has shutdown");
-//        reconnect();
-    };
-    private ShutdownListener mChannelListener = cause -> {
-        if (LogLevel.LOG2)
-            Log.w(TAG, "ReceiveService: mChannel has shutdown");
+        String hardError = "";
+        String applInit = "";
+
+        if (cause.isHardError()) {
+            hardError = "connection";
+        } else {
+            hardError = "channel";
+        }
+
+        if (cause.isInitiatedByApplication()) {
+            applInit = "application";
+        } else {
+            applInit = "broker";
+        }
+        String string = "Connectivity to MQ has failed.  It was caused by "
+                + applInit + " at the " + hardError
+                + " level.  Reason received " + cause.getReason();
+        Log.d(TAG, string);
+        LogFile.saveLog(string, true);
 //        reconnect();
     };
 
@@ -52,7 +70,7 @@ public class ReceiveService implements IMQService {
     private void subscribe(String exchange, String type, List<String> routingKeyArray) {
         try {
             mChannel = connection.createChannel();
-            mChannel.addShutdownListener(mChannelListener);
+            mChannel.addShutdownListener(mShutdownListener);
             mChannel.basicQos(1);
             mChannel.exchangeDeclare(exchange, type, true);
             String queueName = mChannel.queueDeclare().getQueue();
@@ -66,6 +84,8 @@ public class ReceiveService implements IMQService {
                 Log.d(TAG, "connect mq success");
         } catch (Exception e) {
             e.printStackTrace();
+            if (LogLevel.LOG2)
+                Log.d(TAG, "connect mq fail");
         }
     }
 
@@ -76,7 +96,32 @@ public class ReceiveService implements IMQService {
     @Override
     public void connect(ConnectionFactory factory) throws IOException, TimeoutException {
         connection = getConnection(factory);
-        connection.addShutdownListener(mConnectionListener);
+        connection.addShutdownListener(mShutdownListener);
+        ((Recoverable) connection).addRecoveryListener(new RecoveryListener() {
+            @Override
+            public void handleRecovery(Recoverable recoverable) {
+                if (recoverable instanceof Connection) {
+                    Log.d(TAG, "Connection was recovered.");
+                    LogFile.saveLog("MQ已恢复连接", true);
+                } else if (recoverable instanceof Channel) {
+                    int channelNumber = ((Channel) recoverable).getChannelNumber();
+                    Log.d(TAG, "Connection to channel #"
+                            + channelNumber + " was recovered.");
+                    LogFile.saveLog("MQ开始重新连接", true);
+                }
+            }
+
+            @Override
+            public void handleRecoveryStarted(Recoverable recoverable) {
+                if (recoverable instanceof Connection) {
+                    Log.d(TAG, "Connection was handleRecoveryStarted.");
+                } else if (recoverable instanceof Channel) {
+                    int channelNumber = ((Channel) recoverable).getChannelNumber();
+                    Log.d(TAG, "Connection to channel #"
+                            + channelNumber + " was handleRecoveryStarted.");
+                }
+            }
+        });
         startSubscribe();
     }
 
@@ -87,11 +132,11 @@ public class ReceiveService implements IMQService {
         }
         if (mChannel != null && !TextUtils.isEmpty(consumerTag)) {
             mChannel.basicCancel(consumerTag);
-            mChannel.removeShutdownListener(mChannelListener);
+            mChannel.removeShutdownListener(mShutdownListener);
             mChannel.abort();
             mChannel.close();
         }
-        connection.removeShutdownListener(mConnectionListener);
+        connection.removeShutdownListener(mShutdownListener);
         connection.abort();
         connection.close();
     }

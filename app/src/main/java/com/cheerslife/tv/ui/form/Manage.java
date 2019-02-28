@@ -37,6 +37,7 @@ import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
+import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.tv.R;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
@@ -400,6 +401,9 @@ public class Manage {
         if (Old_Minute == -1)
             Old_Minute = (short) minute;
         if (minute != Old_Minute) {
+            if (hour == 0 && minute == 0) {
+                RestfulService.Init_Request_Url.clear();
+            }
             EventUtils.postEvent(new Event.MinuteTimeEvent(event.time));
             Old_Minute = (short) minute;
             if (!Plat.IsScreenSave) {

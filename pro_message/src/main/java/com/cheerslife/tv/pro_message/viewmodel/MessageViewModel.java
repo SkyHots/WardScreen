@@ -198,6 +198,7 @@ public class MessageViewModel extends AbsAndroidViewModel {
             super.onActive();
 
             messagePojos = Plat.getRealm().where(P_SystemMessagePojo.class).equalTo("isNew", true).findAll().sort("time", Sort.DESCENDING);
+            setValue(messagePojos);
             messagePojos.addChangeListener((pojos, changeSet) -> {
                 postValue(messagePojos);
                 if (pojos.size() <= MAX_MESSAGE_LIST_SIZE) {

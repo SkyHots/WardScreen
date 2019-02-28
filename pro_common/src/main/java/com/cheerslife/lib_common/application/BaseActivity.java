@@ -155,6 +155,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                    BaseActivity.this.startActivity(intent);
                 }
+                Plat.ISPERMISSION = true;
             }
         }
         return true;
@@ -193,8 +194,8 @@ public abstract class BaseActivity extends BaseSkinActivity {
                                     intent.setData(Uri.parse("package:" + BaseActivity.this.getPackageName()));
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                                    BaseActivity.this.startActivity(intent);
-                                    Plat.ISPERMISSION = true;
                                 }
+                                Plat.ISPERMISSION = true;
                                 break;
                             case PackageManager.PERMISSION_DENIED://拒绝授权-1
                                 ToastUtils.showShort(permissions[i] + "权限获取失败,系统即将关闭");
