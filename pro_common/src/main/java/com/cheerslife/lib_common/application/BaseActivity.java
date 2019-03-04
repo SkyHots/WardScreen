@@ -27,6 +27,7 @@ import com.cheerslife.plat.Plat;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.ToastUtils;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -156,6 +157,10 @@ public abstract class BaseActivity extends BaseSkinActivity {
 //                    BaseActivity.this.startActivity(intent);
                 }
                 Plat.ISPERMISSION = true;
+                try {
+                    Plat.pullConfigXml();
+                } catch (IOException e) {
+                }
             }
         }
         return true;
@@ -202,6 +207,11 @@ public abstract class BaseActivity extends BaseSkinActivity {
                                 finish();
                                 break;
                         }
+                    }
+                    try {
+                        if (Plat.ISPERMISSION)
+                            Plat.pullConfigXml();
+                    } catch (IOException e) {
                     }
                 }
             }

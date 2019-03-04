@@ -32,6 +32,7 @@ public class P_DoctorDuty implements RealmModel, Initialization, IJsonPojo, Seri
         if (IsDeleted)
             isNew = false;
     }
+
     @JsonProperty
     private boolean IsDeleted;
 
@@ -90,7 +91,7 @@ public class P_DoctorDuty implements RealmModel, Initialization, IJsonPojo, Seri
     }
 
     public String getWorkPhoto() {
-        return WorkPhoto == null ? null : (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT) + WorkPhoto);
+        return WorkPhoto == null ? null : (String.format("http://%s:%s/" + Plat.RES_DEFAULT_PATH, Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT) + WorkPhoto);
     }
 
     public String getPhone() {

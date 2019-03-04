@@ -110,7 +110,7 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     }
 
     public String getUrl() {
-        return Url != null ? (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT)
+        return Url != null ? (String.format("http://%s:%s/"+Plat.RES_DEFAULT_PATH, Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT)
                 + Url) : " ";
     }
 
@@ -135,7 +135,7 @@ public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serial
     }
 
     public String getImg() {
-        return Img != null ? (String.format("http://%s:%s", Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT)
+        return Img != null ? (String.format("http://%s:%s/"+Plat.RES_DEFAULT_PATH, Plat.DEFAULT_HOST, Plat.RES_DEFAULT_PORT)
                 + Img) : " ";
     }
 

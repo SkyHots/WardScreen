@@ -2,22 +2,36 @@ package com.cheerslife.plat;
 
 import android.app.Application;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.preference.PreferenceManager;
+import android.util.Xml;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.RootPlat;
 import com.cheerslife.plat.dao.Test;
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.service.RestfulService;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.ToastUtils;
 
+import org.xmlpull.v1.XmlPullParser;
+import org.xmlpull.v1.XmlPullParserException;
+import org.xmlpull.v1.XmlSerializer;
+
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 import io.realm.Realm;
 import io.realm.RealmChangeListener;
@@ -40,7 +54,8 @@ public abstract class Plat extends RootPlat {
     static public String OFFICENAME;//科室名称
     public static String DEFAULT_HOST;//科室IP
     public static short DEFAULT_PORT;//HTTP端口号
-    public final static short RES_DEFAULT_PORT = 900;
+    public static short RES_DEFAULT_PORT = 802;
+    public static String RES_DEFAULT_PATH = "";
     public static boolean IsLockScreen = false; //是否锁屏状态
     public static boolean IsScreenSave = false; //是否屏保状态
     public static boolean IsSecondPage = false;//是否二级页面
@@ -49,7 +64,7 @@ public abstract class Plat extends RootPlat {
     public static long INIT_TIME;//APP首次启动时间
     public static boolean SYNC_TIME = false;//同步时间OK？
     public static boolean ISPERMISSION = false;
-
+    public static int VERSION_CODE;
 
     public static class BuildConfig {//系统读取配置参数项
         public final static String INIT_TAG = "INIT_TAG";//启动tag标志
@@ -63,6 +78,14 @@ public abstract class Plat extends RootPlat {
     }
 
     static public void init(Application app) {
+        try {
+            PackageInfo packageInfo = app.getApplicationContext()
+                    .getPackageManager()
+                    .getPackageInfo(app.getPackageName(), 0);
+            VERSION_CODE = packageInfo.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
         if (Plat.handler == null)
             handler = new Handler(Looper.getMainLooper());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
@@ -99,6 +122,82 @@ public abstract class Plat extends RootPlat {
             mRealm.removeAllChangeListeners();
             mRealm.close();
         }
+    }
+
+    static public void pullConfigXml() throws IOException {
+        String path = Environment.getExternalStorageDirectory()
+                .getPath().concat(File.separator);
+        File file = new File(path + "xicoo_config.xml");
+        if (!file.exists()) {
+            FileOutputStream fos = null;
+            try {
+                fos = new FileOutputStream(file);
+                file.createNewFile();
+                XmlSerializer xs = Xml.newSerializer();
+                xs.setOutput(fos, "UTF_8");
+                xs.startDocument("UTF-8", true);
+                xs.startTag(null, "config");
+                xs.attribute(null, "ver", String.valueOf(VERSION_CODE));
+                xs.startTag(null, "res_port");
+                xs.text(String.valueOf(Plat.RES_DEFAULT_PORT));
+                xs.endTag(null, "res_port");
+                xs.startTag(null, "res_path");
+                xs.text(String.valueOf(Plat.RES_DEFAULT_PATH));
+                xs.endTag(null, "res_path");
+                xs.endTag(null, "config");
+                xs.endDocument();
+            } catch (IOException e) {
+
+            } finally {
+                if (fos != null)
+                    fos.close();
+            }
+        } else {
+            FileInputStream fis = new FileInputStream(file);
+            XmlPullParser xpp = Xml.newPullParser();
+            try {
+                xpp.setInput(fis, "UTF-8");
+                int eventType = xpp.getEventType();
+                while (eventType != XmlPullParser.END_DOCUMENT) {
+                    if (eventType == XmlPullParser.START_TAG) {
+                        String tag = xpp.getName();
+                        if ("config".equals(tag)) {
+                            int ver = Integer.parseInt(xpp.getAttributeValue(null,"ver"));
+                            if (ver != VERSION_CODE) {
+                                if (fis != null)
+                                    fis.close();
+                                file.delete();
+                                return;
+                            }
+                        }
+                        if ("res_port".equals(tag)) {
+                            Plat.RES_DEFAULT_PORT = Short.parseShort(xpp.nextText());
+                        }
+                        if ("res_path".equals(tag)) {
+                            String res_url = xpp.nextText();
+                            if (StringUtils.isNotBlank(res_url)) {
+                                if (res_url.startsWith("/")) {
+                                    res_url = res_url.substring(1, res_url.length());
+                                }
+                                if (res_url.endsWith("/")) {
+                                    res_url = res_url.substring(0, res_url.length() - 1);
+                                }
+                            }
+                            Plat.RES_DEFAULT_PATH = res_url;
+                        }
+                    }
+                    eventType = xpp.next();
+                }
+
+            } catch (XmlPullParserException e) {
+                e.printStackTrace();
+            } finally {
+                if (fis != null)
+                    fis.close();
+            }
+
+        }
+
     }
 
 }
