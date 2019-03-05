@@ -28,6 +28,7 @@ import com.cheerslife.utils.StringUtils;
 
 import org.w3c.dom.Text;
 
+import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -97,6 +98,8 @@ public class PatientDetailPage extends BaseFragment {
     TextView patientdetail_head_beddoc_name;
     @BindView(R2.id.patientdetail_head_bednurse_linear)
     LinearLayout patientdetail_head_bednurse_linear;
+    @BindView(R2.id.patientdetail_head_bednurse)
+    TextView patientdetail_head_bednurse;
 
     private void updatePannel() {
         if (detail == null) return;
@@ -107,18 +110,23 @@ public class PatientDetailPage extends BaseFragment {
         patientdetail_head_status.setText(detail.getSick(getContext()));
         patientdetail_head_beddoc_name.setText(detail.patient.getDoctor());
         patientdetail_head_diet.setText(detail.getFoodStatus(null));
-        for (P_Nurse nurse : detail.patient.getNurse()) {
-            LinearLayout layout = (LinearLayout) PatientDetailPage.this.mInflater.inflate(R.layout.pat_patientdetail_page_nursebeditem,
-                    patientdetail_head_bednurse_linear, false);
-            Glide.with(PatientDetailPage.this).load(nurse.getWorkPhoto())
-                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
-                    .into((RoundImageView) layout.findViewById(R.id.patientdetail_head_bedNurse_head));
-            TextView nameText = layout.findViewById(R.id.patientdetail_head_bedNurse_name);
-            nameText.setText(nurse.getName());
-            patientdetail_head_bednurse_linear.addView(layout);
+        patientdetail_head_bednurse_linear.removeAllViews();
+        List<P_Nurse> nurses = detail.patient.getNurse();
+        if (nurses != null && nurses.size() > 0) {
+            patientdetail_head_bednurse.setText(R.string.pat_bedburse);
+            for (P_Nurse nurse : nurses) {
+                LinearLayout layout = (LinearLayout) PatientDetailPage.this.mInflater.inflate(R.layout.pat_patientdetail_page_nursebeditem,
+                        patientdetail_head_bednurse_linear, false);
+                Glide.with(PatientDetailPage.this).load(nurse.getWorkPhoto())
+                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .into((RoundImageView) layout.findViewById(R.id.patientdetail_head_bedNurse_head));
+                TextView nameText = layout.findViewById(R.id.patientdetail_head_bedNurse_name);
+                nameText.setText(nurse.getName());
+                patientdetail_head_bednurse_linear.addView(layout);
+            }
+        } else {
+            patientdetail_head_bednurse.setText(R.string.pat_bedburse_null);
         }
-
-
     }
 
 

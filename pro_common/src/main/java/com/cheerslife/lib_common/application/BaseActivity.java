@@ -19,6 +19,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.skin.base.BaseSkinActivity;
@@ -138,7 +139,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
     }
 
 
-    public static boolean initPermission(String[] permissions, Activity activity) {
+    public boolean initPermission(String[] permissions, Activity activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             List<String> permissionList = new ArrayList<>();
             for (int i = 0; i < permissions.length; i++) {
@@ -182,6 +183,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
     }
 
     final static private int permissionsRequestCode = 100;
+    final static protected int action_manage_overlay_permission = 200;
 
     // 用户权限 申请 的回调方法
     @Override
@@ -214,6 +216,11 @@ public abstract class BaseActivity extends BaseSkinActivity {
                     } catch (IOException e) {
                     }
                 }
+            }
+        }
+        if (requestCode == action_manage_overlay_permission) {
+            if (!Settings.canDrawOverlays(this)) {
+                ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
             }
         }
     }

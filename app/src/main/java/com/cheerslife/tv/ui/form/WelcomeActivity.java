@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -192,6 +193,8 @@ public class WelcomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 //        Manage.doTime(this);
         Log.i(Plat.BuildConfig.INIT_TAG, "WelcomeActivity onCreate");
+        //隐藏虚拟按键，并且全屏
+        DisplayUtils.hideBottomNav(getWindow());
         RestfulService.getInstance().init(getApplication());
 //        RestfulService.getInstance().setDefaultHost(
 //                serverOpt.getRestfulBaseUrl());

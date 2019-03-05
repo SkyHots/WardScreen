@@ -33,6 +33,7 @@ import com.cheerslife.tv.R;
 import com.cheerslife.ui.anim.Rotate3dAnimation;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.PreferenceUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
@@ -71,8 +72,10 @@ public class MainActivity extends BaseActivity {
                 ToastUtils.showShort(Plat.SYNC_TIME ? "同步时间成功" : "同步时间失败");
             } else {
 //                AlertWindowManager.getInstance().init(RootPlat.app, this);
-                ToastUtils.showShort((Plat.SYNC_TIME ? "1.同步时间成功" : "1.同步时间失败")
-                        + "  2.系统不支持全局弹框");
+                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivityForResult(intent, action_manage_overlay_permission);
+                ToastUtils.showShort("需要申请全局弹框权限");
             }
         }
     }
@@ -83,22 +86,15 @@ public class MainActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         Log.i(Plat.BuildConfig.INIT_TAG, "MainActivity onCreate");
 //        ToastUtils.showShort(Plat.SYNC_TIME ? "同步时间成功" : "同步时间失败");
+        DisplayUtils.hideBottomNav(getWindow());
         nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         super.onCreate(savedInstanceState);
         initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
                 Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET}, this);
 
-        initOverlayPermission();
-
         (getWindow().findViewById(Window.ID_ANDROID_CONTENT)).
                 getViewTreeObserver().addOnGlobalLayoutListener(listener);
 
-    }
-
-    private void initOverlayPermission() {
-        if (!Settings.canDrawOverlays(this)) {
-//            getOverlayPermission();
-        }
     }
 
     @TargetApi(Build.VERSION_CODES.M)

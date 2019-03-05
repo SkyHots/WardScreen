@@ -18,6 +18,7 @@
     <string name="pat_opt">手术</string>
 
     <string name="pat_bedburse">管床护士:</string>
+    <string name="pat_bedburse_null">管床护士:无</string>
     <string name="pat_bedDoc">管床医生:</string>
     <string name="pat_dietstatus">饮食情况:</string>
 

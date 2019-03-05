@@ -4,9 +4,29 @@ import java.lang.reflect.Field;
 
 import android.content.Context;
 import android.content.res.TypedArray;
+import android.os.Build;
 import android.view.View;
+import android.view.Window;
 
 public class DisplayUtils {
+
+    /**
+     * 隐藏底部虚拟导航栏
+     *
+     * @return
+     */
+    public static void hideBottomNav(Window window) {
+        if (Build.VERSION.SDK_INT > 11 && Build.VERSION.SDK_INT < 19) { // lower api
+            View v = window.getDecorView();
+            v.setSystemUiVisibility(View.GONE);
+        } else if (Build.VERSION.SDK_INT >= 19) {
+            //for new api versions.
+            View decorView = window.getDecorView();
+            int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN;
+            decorView.setSystemUiVisibility(uiOptions);
+        }
+    }
 
     /**
      * 获取屏幕高度（不包含通知栏与状态栏）

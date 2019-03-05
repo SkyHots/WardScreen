@@ -76,6 +76,10 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
 //        params.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         params.x = 0;
         params.y = 0;
+
+        params.flags = WindowManager.LayoutParams.FLAG_FULLSCREEN;
+        int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
+//        mRootView.setSystemUiVisibility(uiOptions);
         mWindowManager.addView(mRootView, params);
     }
 

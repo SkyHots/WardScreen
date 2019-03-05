@@ -45,7 +45,6 @@ public class ContextIniter {
         Realm.setDefaultConfiguration(realmConfig);
         Plat.getRealm();
 
-
         try {
             Class executorClass = RealmThreadPoolExecutor.class;
 //            Method calculateCorePoolSize = executorClass.getDeclaredMethod("calculateCorePoolSize");

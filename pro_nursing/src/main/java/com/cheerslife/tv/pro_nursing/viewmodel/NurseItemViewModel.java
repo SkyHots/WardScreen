@@ -151,7 +151,7 @@ public class NurseItemViewModel extends AbsAndroidViewModel {
                 if (p_nurseItems != null && p_nurseItems.size() > 0) {
                     for (P_NurseItem item : p_nurseItems) {
                         if (item != null
-                                && StringUtils.isNotBlank(item.getItemType()) && !"自定义提示".equals(item.getItemType())) {
+                                && StringUtils.isNotBlank(item.getItemType()) ) {
                             if ("体温提示".equals(item.getItemType())) {
                                 TreeSet<NurseItem.NurseItemInterface> list = Sets.newTreeSet((o1, o2) -> {
                                     if (o1.getOrder() - o2.getOrder() > 0)
