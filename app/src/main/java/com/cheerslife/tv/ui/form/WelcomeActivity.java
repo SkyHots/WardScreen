@@ -72,10 +72,11 @@ public class WelcomeActivity extends AppCompatActivity {
             step++;
         } else if (step == 1) {//服务验证页面
             String text = ((EditText) findViewById(R.id.welcome_IP)).getText().toString();
-            if (StringUtils.isNullOrEmpty(text))
-//                   || text.split(":").length != 2) || !Utils.isIPMatching(text.split(":")[0]) || !Utils.isPortMatching(text.split(":")[1]))
-                Toast.makeText(WelcomeActivity.this, "请正确填写IP", Toast.LENGTH_SHORT).show();
-            else {
+//            if (StringUtils.isNullOrEmpty(text))
+////                   || text.split(":").length != 2) || !Utils.isIPMatching(text.split(":")[0]) || !Utils.isPortMatching(text.split(":")[1]))
+//                Toast.makeText(WelcomeActivity.this, "请正确填写IP", Toast.LENGTH_SHORT).show();
+//            else {
+            try {
                 ServerOpt.set(text.split(":")[0], Integer.parseInt(text.split(":")[1]));
                 RestfulService.getInstance().setDefaultHost(
                         ServerOpt.getRestfulBaseUrl());
@@ -94,8 +95,10 @@ public class WelcomeActivity extends AppCompatActivity {
                         Toast.makeText(WelcomeActivity.this, "获取医院信息失败", Toast.LENGTH_SHORT).show();
                     }
                 });
-
+            } catch (Exception e) {
+                Toast.makeText(WelcomeActivity.this, "请正确填写IP", Toast.LENGTH_SHORT).show();
             }
+//            }
         } else if (step == 2) {//医院信息
             mCall = HttpRestCloudService.FindOfficeNames(new Callback<List<P_Hospital>>() {
                 @Override

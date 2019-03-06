@@ -246,7 +246,7 @@ public class MainPopueWindow {
             });
             nurse_detail_gridcontent.addView(iconTextView);
         }
-        if (!showTemp)
+        if (!showTemp && descContent.length() > 0)
             popue_nursedesc.setText(descContent.substring(0, descContent.length() - 1));
         if (cost != null)
             popue_costtype.setText(cost.getMedicalInsuranceType());

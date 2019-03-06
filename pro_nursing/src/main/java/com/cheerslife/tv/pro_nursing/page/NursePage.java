@@ -393,7 +393,7 @@ public class NursePage extends HeadPage {
                     newBedEdt.setText("");
                     newBedEdt.setVisibility(View.GONE);
                     IconTextView bedPigeon = viewHolder.bedPigeon;
-                    bedPigeon.setVisibility(View.VISIBLE);
+                    bedPigeon.setVisibility(View.INVISIBLE);
                     bedPigeon.setTextColor(getResources().getColor(R.color.libui_text003, null));
                     bedPigeon.setOnClickListener(null);
                     if (optBed[0] == 0) {//
