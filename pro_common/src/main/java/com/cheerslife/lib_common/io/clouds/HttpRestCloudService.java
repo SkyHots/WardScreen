@@ -20,6 +20,7 @@ import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
@@ -572,6 +573,22 @@ public class HttpRestCloudService extends AbsService {
                     p_colorConfig.init(null, entry.getKey());
                 }
                 doFalseAllRealm(realm, P_ColorConfig.class);
+                realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+            }
+        });
+        return call;
+    }
+
+    static Call<RCRespone.GetOfficeConfigRes> FindOffice_ConfigByOfficeID(RCRequest request,Callback<List<P_FindOfficeConfig>> callback) {
+        Call<RCRespone.GetOfficeConfigRes> call = iClouder.FindOffice_ConfigByOfficeID(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.GetOfficeConfigRes>(callback) {
+            @Override
+            public void afterSuccessInTransaction(RCRespone.GetOfficeConfigRes itemRes, Realm realm) {
+                doFalseAllRealm(realm, P_FindOfficeConfig.class);
+                List<P_FindOfficeConfig> list = itemRes.DATA;
+                for (P_FindOfficeConfig entry : list) {
+                    entry.init(null);
+                }
                 realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
             }
         });
@@ -1139,7 +1156,7 @@ public class HttpRestCloudService extends AbsService {
         public static void refresh() {
             boolean startProfile;
             if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE) {
-                startProfile = RCRetrofitCallback.startProfile(new short[27], new VoidCallback() {
+                startProfile = RCRetrofitCallback.startProfile(new short[28], new VoidCallback() {
                     @Override
                     public void onSuccess() {
                         if (LogLevel.LOG2)
@@ -1156,7 +1173,7 @@ public class HttpRestCloudService extends AbsService {
                     }
                 });
             } else {
-                startProfile = RCRetrofitCallback.startProfile(new short[27], null);
+                startProfile = RCRetrofitCallback.startProfile(new short[28], null);
             }
             HTTP_REQUEST_TIMES++;
             if (LogLevel.LOG2)
@@ -1170,6 +1187,7 @@ public class HttpRestCloudService extends AbsService {
                 }
                 RCRequest request = new RCRequest(Plat.OFFICEID);
                 HttpRestCloudService.GetConfigInfo(null);
+                HttpRestCloudService.FindOffice_ConfigByOfficeID(request,null);
                 HttpRestCloudService.findNurseItem(request, null);
                 HttpRestCloudService.findNurseRecordByOfficeID(request, null);
                 HttpRestCloudService.findDoctorAll(null);
@@ -1201,10 +1219,10 @@ public class HttpRestCloudService extends AbsService {
                 HttpRestCloudService.getAllBindInternetThingsPatient(request, null);
                 HttpRestCloudService.GetAllSignsNameAsToColumns(request);
                 while (true) {
-                    if (RestfulService.Init_Request_Url.size() > 28) {
+                    if (RestfulService.Init_Request_Url.size() > 29) {
                         ToastUtils.showShort(new String("刷新出现错误呀 " + RestfulService.Init_Request_Url.size()));
                     }
-                    if (RestfulService.Init_Request_Url.size() >= 28) {
+                    if (RestfulService.Init_Request_Url.size() >= 29) {
 //                        ToastUtils.showShort(new String("刷新==22"));
                         RestfulService.Init_Request_Url.put("isALL", true);
                         break;

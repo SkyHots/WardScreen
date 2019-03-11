@@ -1310,7 +1310,6 @@ public class NursePage extends HeadPage {
                 mLayoutParams.height = dtp(26);
                 NurseItemTextView textView1 = new NurseItemTextView(getContext());
                 textView1.setLayoutParams(mLayoutParams);
-                textView1.setTextSize(12);
                 textView1.setPadding(dtp(0), dtp(5), 0, dtp(0));
                 textView1.setText(patient.getBedNO());
                 ColorStateList states = new ColorStateList(new int[][]{new int[]{android.R.attr.state_pressed},

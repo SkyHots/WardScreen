@@ -15,7 +15,7 @@
         android:gravity="center_vertical"
         android:minWidth="@dimen/dimen_60_px"
         android:textColor="#5360c2"
-        android:textSize="@dimen/dimen_for_sp_9_px" />
+        android:textSize="@dimen/dimen_for_sp_7_px" />
 
     <View
         android:layout_width="0dp"

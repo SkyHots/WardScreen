@@ -21,6 +21,7 @@ import android.widget.TextView;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
@@ -148,7 +149,8 @@ public class PatientMainDetailFragment extends BaseFragment {
             return;
         }
         mPatient = patient.patient;
-        one_diagnose.setText(str(R.string.pat_diagnose) + mPatient.getDiagnosis());
+        one_diagnose.setText(str(R.string.pat_diagnose) + P_FindOfficeConfig.FindOfficeConfigString(P_FindOfficeConfig.OFFICECONFIG.PATIENTDETAIPAGE,
+                mPatient.getDiagnosis()));
         one_inhosnum.setText(str(R.string.pat_inhosnum) + mPatient.getInHosID());
         one_inhostimes.setText(str(R.string.pat_inhostimes) + mPatient.getInHosTimes());
         if (mPatient.getEnterHospitalDate() != null)

@@ -25,6 +25,7 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempInfoRes;
@@ -175,7 +176,8 @@ public class MainPopueWindow {
         spannableString.setSpan(new RelativeSizeSpan(1.4f), n2, n3, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         spannableString.setSpan(new ForegroundColorSpan(res.getColor(R.color.libui_102, null)), n2, n3, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         popue_line.setText(spannableString);
-        popue_desc.setText(patient.getDiagnosis());
+        popue_desc.setText(P_FindOfficeConfig.FindOfficeConfigString(P_FindOfficeConfig.OFFICECONFIG.FIRSTPAGEPOPUE,
+                patient.getDiagnosis()));
         try {
             popue_ruke.setText("入科时间: " + TimeUtils.SDF_DATE.format(patient.getInHosDate()));
         } catch (Exception e) {

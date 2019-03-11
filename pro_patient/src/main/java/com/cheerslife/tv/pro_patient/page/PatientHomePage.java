@@ -22,6 +22,7 @@ import android.widget.TextView;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.lib_common.utils.P_BedSort;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
@@ -190,7 +191,9 @@ public class PatientHomePage extends HeadPage {
             }
             holder.patientitem_num.setBackground(gradientDrawable);
             holder.patientitem_name.setText(info.patName);
-            holder.patientitem_desc.setText(info.desc);
+
+            holder.patientitem_desc.setText(P_FindOfficeConfig.FindOfficeConfigString(P_FindOfficeConfig.OFFICECONFIG.PATIENTLISTPAGE,
+                    info.desc));
             holder.patientitem_gridcontent.removeAllViews();
             if (info.eventList != null) {
                 for (P_PatientEvent event : info.eventList) {

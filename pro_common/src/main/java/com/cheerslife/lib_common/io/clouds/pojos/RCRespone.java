@@ -3,6 +3,7 @@ package com.cheerslife.lib_common.io.clouds.pojos;
 import com.cheerslife.plat.pojos.ResultCodeManager;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.P_NurseEdu;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupBedRelation;
@@ -266,6 +267,11 @@ public class RCRespone implements IJsonPojo {
     public static class GetAllSignsNameAsToColumnsRes extends RCRespone {
         @JsonProperty
         public List<P_PatientItemRecord> DATA;
+    }
+
+    public static class GetOfficeConfigRes extends RCRespone{
+        @JsonProperty
+        public List<P_FindOfficeConfig> DATA;
     }
 
 }

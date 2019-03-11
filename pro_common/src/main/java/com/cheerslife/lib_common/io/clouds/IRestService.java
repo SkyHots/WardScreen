@@ -47,6 +47,12 @@ public interface IRestService {
     @GET(api_iotCenter + "/ColorConfig/FindColorConfigAll")
     Call<RCRespone.ConfigInfoRes> GetConfigInfo();
 
+    /**
+     * 科室病人等配置信息
+     */
+    @GET(api_visualCenter + "/Nurse/FindOffice_ConfigByOfficeID")
+    Call<RCRespone.GetOfficeConfigRes> FindOffice_ConfigByOfficeID(@Query("OfficeId") String officeID);
+
 
     /**
      * 获取当前科室所有的护理项目信息
