@@ -166,7 +166,8 @@ public class PatientPlanFragment extends BaseFragment {
                 FrameLayout frameLayout= (FrameLayout) mInflater.inflate(R.layout.nudoc_roundimg, patient_fragment_grouphead, false);
                 RoundImageView imageView=(RoundImageView)frameLayout.findViewById(R.id.nudoc_group_nurse_image);
                 Glide.with(PatientPlanFragment.this).load(doctor.getWorkPhoto())
-                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .apply(new RequestOptions()
+                                .placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(imageView);
                 IconTextView iconTextView=(IconTextView)frameLayout.findViewById(R.id.nudoc_group_nurse_head);
                 if(doctor.auxSub!=null)

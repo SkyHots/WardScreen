@@ -135,7 +135,8 @@ public class GroupMenuLinear extends MenuCustomLinear {
         frameLayoutParam.gravity=Gravity.RIGHT|Gravity.BOTTOM;
         imageView.setLayoutParams(frameLayoutParam);
         Glide.with(getContext()).load(doc.getWorkPhoto())
-                .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                .apply(new RequestOptions()
+                        .placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                 .into(imageView);
         //是否组长
         IconTextView iconTextView=new IconTextView(getContext());

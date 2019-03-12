@@ -318,7 +318,7 @@ public class SettingMainPage extends HeadPage {
                         RoundImageView nurimg = (RoundImageView) nurinfo.findViewById(R.id.set_riv_nurse_img);
 
                         Glide.with(SettingMainPage.this).load(p_nurse.getThumbnail())
-                                .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                                .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                                 .into(nurimg);
 
                         TextView nurname = (TextView) nurinfo.findViewById(R.id.set_riv_nurse_name);
@@ -708,7 +708,7 @@ public class SettingMainPage extends HeadPage {
                         RoundImageView nurimg = (RoundImageView) nurinfo.findViewById(R.id.set_riv_nurse_img);
 
                         Glide.with(SettingMainPage.this).load(p_nurse.getThumbnail())
-                                .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                                .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                                 .into(nurimg);
 
                         TextView nurname = (TextView) nurinfo.findViewById(R.id.set_riv_nurse_name);

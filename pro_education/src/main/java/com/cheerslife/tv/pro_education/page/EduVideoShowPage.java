@@ -225,7 +225,8 @@ public class EduVideoShowPage extends HeadPage {
         }
         //"http://192.168.2.250:802" +
         Glide.with(this).load(eduFileItem.getFileImg())
-                .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
+                .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_img_default)
+                        .error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(officeShowFileImg);
         officeShowTitle.setText(eduFileItem.getTitle());
         officeShowUploader.setText(String.format("%s%s", getResources().getText(R.string.edu_uploader), eduFileItem.getEducationScope()));

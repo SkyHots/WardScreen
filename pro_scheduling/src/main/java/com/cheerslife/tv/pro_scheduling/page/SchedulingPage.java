@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
+import android.os.Environment;
 import android.support.annotation.NonNull;
 import android.support.v7.widget.DividerItemDecoration;
 import android.support.v7.widget.GridLayoutManager;
@@ -27,12 +28,16 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.R2;
 import com.cheerslife.lib_common.adapter.RealmRecyclerViewAdapter;
 import com.cheerslife.lib_common.application.HeadPage;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.view.RoundImageView;
 import com.cheerslife.lib_common.viewmodel.AbsMutableLiveData;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.arrange.P_GroupMembers;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
+import com.cheerslife.plat.pojos.own.schedule.P_ScheduleType;
+import com.cheerslife.plat.pojos.own.schedule.P_SchedulingInfo;
 import com.cheerslife.plat.pojos.own.schedule.P_WeekSchedule;
 import com.cheerslife.tv.pro_scheduling.R;
 import com.cheerslife.tv.pro_scheduling.SchedulePageKey;
@@ -42,6 +47,8 @@ import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 
 import com.cheerslife.utils.ButtonUtils;
+import com.cheerslife.utils.FileUtils;
+import com.cheerslife.utils.JsonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
@@ -52,18 +59,24 @@ import org.greenrobot.eventbus.ThreadMode;
 import org.w3c.dom.Entity;
 import org.w3c.dom.Text;
 
+import java.io.File;
+import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import butterknife.BindView;
 import cn.wolfspider.autowraplinelayout.AutoWrapLineLayout;
+import io.realm.RealmObject;
+import io.realm.RealmResults;
 
 public class SchedulingPage extends HeadPage {
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -85,9 +98,51 @@ public class SchedulingPage extends HeadPage {
     int Day = 0;
     int Weeknum = 0;
     ScheduleViewModel scheduleViewModel;
+    private static DateFormat formatter = new SimpleDateFormat(
+            "yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
 
     @Override
     protected void initWidget() {
+        if (true) {
+            mRootView.findViewById(R.id.sch_baiban).setOnClickListener(v -> {
+                if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
+                    HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(new RCRequest(Plat.OFFICEID), ScheduleViewModel.daate_, new Callback<List<P_SchedulingInfo>>() {
+                        @Override
+                        public void onSuccess(List<P_SchedulingInfo> p_schedulingInfos) {
+                            Map<String, List<P_SchedulingInfo>> map = new HashMap<>();
+                            map.put("List<P_SchedulingInfo>", p_schedulingInfos);
+                            final String PATH = Environment.getExternalStorageDirectory()
+                                    .getPath().concat(File.separator).concat("_data")
+                                    .concat(File.separator);
+                            String time = formatter.format(new Date());
+                            String fileName = "data-" + time + ".txt";
+                            FileUtils.writeFile(PATH + fileName,JsonUtils.mapToJson(map)+"/n",true);
+
+                            RealmResults scheduleType = Plat.getRealm().where(P_ScheduleType.class)
+                                    .equalTo("isNew", true)
+                                    .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findAll();
+                            Map<String, List<P_ScheduleType>> map1 = new HashMap<>();
+                            map1.put("List<P_ScheduleType>",  Plat.getRealm().copyFromRealm(scheduleType));
+                            FileUtils.writeFile(PATH + fileName,JsonUtils.mapToJson(map1)+"/n",true);
+
+
+                            RealmResults p_nurse= Plat.getRealm().where(P_Nurse.class)
+                                    .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findAll();
+
+                            Map<String, List<P_ScheduleType>> map2 = new HashMap<>();
+                            map2.put("List<p_nurse>", Plat.getRealm().copyFromRealm(p_nurse));
+                            FileUtils.writeFile(PATH + fileName,JsonUtils.mapToJson(map2)+"/n",true);
+                            ToastUtils.showShort("已生成数据文件 "+PATH + fileName);
+                        }
+
+                        @Override
+                        public void onFailure(Throwable t) {
+                        }
+
+                    });
+                }
+            });
+        }
         initDefaultwidget();
         scheduleViewModel = ViewModelProviders.of(getActivity()).get(ScheduleViewModel.class);
         TextView Date = (TextView) mRootView.findViewById(R.id.sch_DaySch_Date);
@@ -465,7 +520,8 @@ public class SchedulingPage extends HeadPage {
 
             RoundImageView nursehead = (RoundImageView) nurse.findViewById(R.id.sch_week_nurse_image);
             Glide.with(SchedulingPage.this).load(GroupMembersVMs.get(i).getWorkPhoto())
-                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                    .apply(new RequestOptions()
+                            .placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                     .into(nursehead);
             TextView nursename = (TextView) nurse.findViewById(R.id.sch_week_nurse_name);
             nursename.setText(GroupMembersVMs.get(i).getUserName());
@@ -597,7 +653,9 @@ public class SchedulingPage extends HeadPage {
 
                 RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
                 Glide.with(SchedulingPage.this).load(nurse.getWorkPhoto())
-                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .apply(new RequestOptions()
+                                .placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default)
+                                .error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nruseimage);
                 view.setOnClickListener(v -> {
                     Bundle bundle = new Bundle();
@@ -680,7 +738,8 @@ public class SchedulingPage extends HeadPage {
                 View view = FindView(R.layout.sch_group_nurse_info, null);
                 RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
                 Glide.with(SchedulingPage.this).load(nurse.getWorkPhoto())
-                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .apply(new RequestOptions()
+                                .placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nruseimage);
                 view.setOnClickListener(v -> {
                     Bundle bundle = new Bundle();
@@ -811,7 +870,8 @@ public class SchedulingPage extends HeadPage {
                 View view = FindView(R.layout.sch_group_nurse_info, null);
                 RoundImageView nruseimage = (RoundImageView) view.findViewById(R.id.sch_group_nurse_image);
                 Glide.with(SchedulingPage.this).load(nurse.getWorkPhoto())
-                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .apply(new RequestOptions()
+                                .placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nruseimage);
                 view.setOnClickListener(v -> {
                     Bundle bundle = new Bundle();

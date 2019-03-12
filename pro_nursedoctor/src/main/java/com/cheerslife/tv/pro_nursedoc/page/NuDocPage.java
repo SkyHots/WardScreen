@@ -202,7 +202,7 @@ public class NuDocPage extends HeadPage {
             ImageView img = viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_img);
             P_Nurse nuDoctor = mNurseList_Filter.get(i);
             Glide.with(NuDocPage.this).load(nuDoctor.getWorkPhoto())
-                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                    .apply(new RequestOptions().placeholder(R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                     .into(img);
 
             ((TextView) viewHolder.itemView.findViewById(R.id.nudoc_recycle_item_name)).setText(nuDoctor.getName());

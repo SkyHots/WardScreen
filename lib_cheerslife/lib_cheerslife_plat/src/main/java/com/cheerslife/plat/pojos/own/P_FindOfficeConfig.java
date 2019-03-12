@@ -128,42 +128,47 @@ public class P_FindOfficeConfig implements RealmModel, Initialization, IJsonPojo
     }
 
     public static String FindOfficeConfigString(String configname, String diagnose) {
-        if (StringUtils.isBlank(diagnose))
-            return "";
-        P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName", configname).findFirst();
-        if (officeConfig != null && officeConfig.OfficeConfigValue != null) {
-            if (officeConfig.OfficeConfigValue.contains("EMPTY")) {
+        try {
+            if (StringUtils.isBlank(diagnose))
                 return "";
-            }
-            if (officeConfig.OfficeConfigType != null) {
-                if ("部分替换".equals(officeConfig.OfficeConfigType)) {
-                    String[] ss = officeConfig.getOfficeConfigValue().split("\\|");
-                    for (String str : ss) {
-                        Pattern p = Pattern.compile(str);
-                        Matcher m = p.matcher(diagnose);
+            P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName", configname).findFirst();
+            if (officeConfig != null && officeConfig.OfficeConfigValue != null) {
+                if (officeConfig.OfficeConfigValue.contains("EMPTY")) {
+                    return "";
+                }
+                if (officeConfig.OfficeConfigType != null) {
+                    if ("部分替换".equals(officeConfig.OfficeConfigType)) {
+                        String[] ss = officeConfig.getOfficeConfigValue().split("\\|");
+                        for (String str : ss) {
+                            Pattern p = Pattern.compile(str);
+                            Matcher m = p.matcher(diagnose);
+                            StringBuilder stringBuilder = new StringBuilder();
+                            for (int i = str.length(); i > 0; i--) {
+                                stringBuilder.append("*");
+                            }
+                            diagnose = m.replaceAll(stringBuilder.toString());
+                        }
+                        return diagnose;
+                    } else if ("全部替换".equals(officeConfig.OfficeConfigType)) {
                         StringBuilder stringBuilder = new StringBuilder();
-                        for (int i = str.length(); i > 0; i--) {
+                        for (int i = diagnose.length(); i > 0; i--) {
                             stringBuilder.append("*");
                         }
-                        diagnose = m.replaceAll(stringBuilder.toString());
+                        return stringBuilder.toString();
                     }
-                    return diagnose;
-                } else if ("全部替换".equals(officeConfig.OfficeConfigType)) {
-                    StringBuilder stringBuilder = new StringBuilder();
-                    for (int i = diagnose.length(); i > 0; i--) {
-                        stringBuilder.append("*");
-                    }
-                    return stringBuilder.toString();
                 }
+            } else if (officeConfig != null && "全部替换".equals(officeConfig.OfficeConfigType)) {
+                StringBuilder stringBuilder = new StringBuilder();
+                for (int i = diagnose.length(); i > 0; i--) {
+                    stringBuilder.append("*");
+                }
+                return stringBuilder.toString();
             }
-        } else if (officeConfig != null && "全部替换".equals(officeConfig.OfficeConfigType)) {
-            StringBuilder stringBuilder = new StringBuilder();
-            for (int i = diagnose.length(); i > 0; i--) {
-                stringBuilder.append("*");
-            }
-            return stringBuilder.toString();
+            return diagnose;
+        } catch (Exception e) {
+            return diagnose;
         }
-        return diagnose;
+
     }
 
 }

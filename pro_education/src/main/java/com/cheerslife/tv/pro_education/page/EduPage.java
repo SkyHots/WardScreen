@@ -229,7 +229,7 @@ public class EduPage extends HeadPage {
 //                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
 //                        .into(my.docHead);
                 Glide.with(EduPage.this).load(eduFileItem.getFileImg())
-                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
+                        .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                         .into(my.fileImg);
                 my.filetype.setText(eduFileItem.iconName());
                 LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) my.filetype.getLayoutParams();
@@ -316,7 +316,7 @@ public class EduPage extends HeadPage {
             ImageView img = viewHolder.itemView.findViewById(R.id.edu_recycle_item_img);
             EducationItem eduFileItem = recycleEduFileItem_Filter.get(i);
             Glide.with(EduPage.this).load(eduFileItem.getFileImg())
-                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).fitCenter())
+                    .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).fitCenter())
                     .into(img);
 //            Glide.with(EduPage.this).load(eduFileItem.getDocImg())
 //                    .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).fitCenter())

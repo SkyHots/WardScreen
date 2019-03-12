@@ -115,7 +115,8 @@ public class NuDocInformationPage extends BaseFragment {
 
     private void updateLeftPannel(String head, String name, String pos) {
         Glide.with(NuDocInformationPage.this).load(head)
-                .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                .apply(new RequestOptions()
+                        .placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                 .into(doctor_headurl);
         doctor_name.setText(name);
         doctor_position.setText(pos);

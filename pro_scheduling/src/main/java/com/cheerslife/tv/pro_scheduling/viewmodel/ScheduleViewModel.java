@@ -72,10 +72,10 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
             }
         }, startDateTime, endDateTime);
     }
-
+    public static  String daate_=new String();
     // date  yyyy-MM-dd 类型
     public void getDayLiveData(String date, Callback<DaySchedule> callback) {
-
+        daate_=date;
         HttpRestCloudService.findSchedilingInfoRecordByDateOfficed(new RCRequest(Plat.OFFICEID), date, new Callback<List<P_SchedulingInfo>>() {
             @Override
             public void onSuccess(List<P_SchedulingInfo> p_schedulingInfos) {
@@ -125,14 +125,14 @@ public class ScheduleViewModel extends AbsAndroidViewModel {
                         banCi.nurses.add(nurse);
                 } else if ("P".equalsIgnoreCase(typeName)) {
                     P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", info.getUserID())
-                            .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
                     if (nurse != null) {
                         smallBanCi.schedulingInfo = scheduleType;
                         smallBanCi.nurses.add(nurse);
                     }
                 } else if ("N".equalsIgnoreCase(typeName)) {
                     P_Nurse nurse = Plat.getRealm().where(P_Nurse.class).equalTo("UserID", info.getUserID())
-                            .equalTo("OfficeID", Plat.OFFICEID).findFirst();
+                            .equalTo("OfficeID", Plat.OFFICEID).equalTo("isNew", true).findFirst();
                     if (nurse != null) {
                         BigBanCi.schedulingInfo = scheduleType;
                         BigBanCi.nurses.add(nurse);

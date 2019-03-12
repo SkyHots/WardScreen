@@ -92,7 +92,7 @@ public class EduOfficeShowPage extends HeadPage {
 
     private void updateView(EducationItem eduFileItem) {
         Glide.with(EduOfficeShowPage.this).load(eduFileItem.getFileImg())
-                .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
+                .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_img_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_img_default))
                 .into(office_show_fileImg);
         office_show_title.setText(eduFileItem.getTitle());
         office_show_uploader.setText(getResources().getText(R.string.edu_uploader) + eduFileItem.getDocNmae());

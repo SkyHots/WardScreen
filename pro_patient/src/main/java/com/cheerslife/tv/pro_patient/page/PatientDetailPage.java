@@ -118,7 +118,7 @@ public class PatientDetailPage extends BaseFragment {
                 LinearLayout layout = (LinearLayout) PatientDetailPage.this.mInflater.inflate(R.layout.pat_patientdetail_page_nursebeditem,
                         patientdetail_head_bednurse_linear, false);
                 Glide.with(PatientDetailPage.this).load(nurse.getWorkPhoto())
-                        .apply(new RequestOptions().error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default).error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into((RoundImageView) layout.findViewById(R.id.patientdetail_head_bedNurse_head));
                 TextView nameText = layout.findViewById(R.id.patientdetail_head_bedNurse_name);
                 nameText.setText(nurse.getName());
