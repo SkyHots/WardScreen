@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.cheerslife.ui.view.IconTextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="@dimen/dimen_18_px"
-    android:layout_height="wrap_content"
-    android:paddingTop="@dimen/dimen_3_px"
-    android:textColor="#636363"
-    android:textSize="12sp" />

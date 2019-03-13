@@ -26,6 +26,19 @@
 
 #指定压缩级别
 -optimizationpasses 5
+ #混淆时不会产生形形色色的类名
+-dontusemixedcaseclassnames
+
+#指定不忽略非公共类库
+-dontskipnonpubliclibraryclasses
+
+#不预校验，如果需要预校验，是-dontoptimize
+-dontpreverify
+
+#混淆时记录日志
+-verbose
+#优化
+-optimizations !code/simplification/arithmetic,!field/*,!class/merging/*
 
 #不跳过非公共的库的类成员
 -dontskipnonpubliclibraryclassmembers
@@ -46,6 +59,7 @@
 #保持泛型
 -keepattributes Signature
 
+-keepnames class * implements java.io.Serializable
 #保持所有实现 Serializable 接口的类成员
 -keepclassmembers class * implements java.io.Serializable {
     static final long serialVersionUID;
@@ -86,6 +100,18 @@
 -keep public class * extends android.preference.Preference
 -keep public class * extends android.bluetooth.**
 -keep public class * extends android.os.**
+-keep class android.support.v7.** { *; }    #过滤android.support.v7  注意这里v4还是v7要看gradle里面compile了那个扩展包
+-keep class android.support.v4.** { *; }
+-keep interface android.support.constraint.** { *; }
+-keep class com.alibaba.fastjson.** {*;}    #保持第三方包fastjson不被混淆，否则会报错
+-keep public class * extends android.support.v4.**
+-keep interface android.support.v4.app.** { *; }
+-keep public class * extends android.support.v7.**
+-keep interface android.support.v7.app.** { *; }
+-dontwarn android.support.**    # 忽略警告
+-keep class * extends java.lang.annotation.Annotation {*;}
+
+
 
 -keepclasseswithmembernames class * {
     native <methods>;
@@ -121,14 +147,6 @@
 -keep class * implements com.cheerslife.lib_common.rabbit.ISubscriber
 
 
--keepclassmembers class * implements java.io.Serializable {
-    static final long serialVersionUID;
-    private static final java.io.ObjectStreamField[] serialPersistentFields;
-    private void writeObject(java.io.ObjectOutputStream);
-    private void readObject(java.io.ObjectInputStream);
-    java.lang.Object writeReplace();
-    java.lang.Object readResolve();
-}
 -keep class **.R$* {
  *;
 }

@@ -59,13 +59,5 @@ dependencies {
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
-    implementation project(path: ':pro_nursing')
-    implementation project(path: ':pro_education')
-    implementation project(path: ':pro_nursedoctor')
-    implementation project(path: ':pro_patient')
-    implementation project(':pro_setting')
-    implementation project(':pro_internet_things')
-    implementation project(':pro_message')
-    implementation project(':pro_scheduling')
     implementation project(':pro_alert')
 }

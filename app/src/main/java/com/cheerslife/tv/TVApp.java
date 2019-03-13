@@ -17,7 +17,6 @@ import com.cheerslife.lib_common.rabbit.SubscriberManager;
 import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.service.CrashLogService;
-import com.cheerslife.tv.pro_nursing.cloud.NurseCloudService;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
@@ -36,9 +35,6 @@ public class TVApp extends BaseApplication {
     @Override
     public void onCreate() {
         super.onCreate();
-        Plat.INIT_TIME = TimeUtils.getNowTime();
-        Log.i(Plat.BuildConfig.INIT_TAG, "TVApp onCreate");
-        CrashLogService.getInstance().setOnCrashedListener(crashedListener);
 //        StrictMode();
 //        startUI();
 //        SkinManager.getInstance().init(this);
@@ -63,11 +59,11 @@ public class TVApp extends BaseApplication {
         NurseShareData.getInstance();
     }
 
-
-    public void startUI() {
-        String uiConfig = ResourcesUtils.raw2String(R.raw.ui);
-        UIService.getInstance().loadConfig(uiConfig);
+    @Override
+    public int getRAWUI() {
+        return R.raw.ui;
     }
+
 
     private boolean DEV_MODE = true;
 
@@ -91,5 +87,5 @@ public class TVApp extends BaseApplication {
         }
     }
 
-    private CrashLogService.OnCrashedListener crashedListener = log -> android.os.Process.killProcess(android.os.Process.myPid());
+
 }

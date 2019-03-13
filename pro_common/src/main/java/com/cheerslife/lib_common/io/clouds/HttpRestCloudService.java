@@ -121,7 +121,7 @@ public class HttpRestCloudService extends AbsService {
                     if (result.DATA != null) {
                         long serverTime = (int) result.DATA.get("ServerTime");
                         long time = serverTime * 1000;
-                        Manage.doTime(Plat.app, time);
+                        Manage.doSetLocalTime(Plat.app, time);
                     }
                 } catch (Exception e) {
                 }

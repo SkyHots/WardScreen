@@ -12,8 +12,9 @@ public class BaseVMActivity extends BaseActivity {
     }
 
     @Override
-    protected void init() {
+    protected void onCreateInit() {
 
     }
+
 
 }

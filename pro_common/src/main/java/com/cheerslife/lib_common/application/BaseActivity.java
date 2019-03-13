@@ -60,23 +60,22 @@ public abstract class BaseActivity extends BaseSkinActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-
         super.onCreate(savedInstanceState);
 //        myApplication = (BaseApplication) getApplicationContext();
         setContentView(R.layout.libui_abs_activity);
-
+        nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         if (needBaseButterKnife()) {
             ButterKnife.bind(this);
         }
         mFormKey = createFormKey();
         UIService.getInstance().attachActivity(mFormKey, this, null);
-        init();
+        onCreateInit();
 //        myApplication.addActivity(this);
         hideBottomUIMenu();
     }
 
 
-    protected abstract void init();
+    protected abstract void onCreateInit();
 
 
     @Override

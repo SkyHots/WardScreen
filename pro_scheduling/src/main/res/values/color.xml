@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="sch_Day_Text205">#e5e5e5</color>
-    <color name="sch_Day_Group_Nurse_Statue">#fda659</color>
-    <color name="sch_Day_Group_Nurse_Head_Icon">#fbd854</color>
-    <color name="sch_Week_Background">#cccccc</color>
-    <color name="sch_Week_Nurse_Name">#646464</color>
-    <color name="sch_Week_Rule">#e0e0e0</color>
-</resources>

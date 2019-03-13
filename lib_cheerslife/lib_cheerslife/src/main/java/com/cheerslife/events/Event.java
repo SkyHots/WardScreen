@@ -7,6 +7,8 @@ package com.cheerslife.events;
  */
 public class Event {
 
+    /**首页显示隐藏事件
+     * */
     public static class HomePageEvent {
         public boolean isHomePage;
 
