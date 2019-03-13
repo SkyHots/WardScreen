@@ -45,4 +45,7 @@
     <string name="libui_fund">\ue91a</string>
     <string name="libui_critically">\ue95c</string>
     <string name="libui_palm">\ue961</string>
+
+    <string name="libui_man_solid">\ue908</string>
+    <string name="libui_psw_solid">\ue96d</string>
 </resources>

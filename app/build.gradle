@@ -3,7 +3,7 @@ apply plugin: 'com.android.application'
 android {
     compileSdkVersion build_versions.targetSdk
     defaultConfig {
-        applicationId "com.cheerslife.tv"
+        applicationId "com.cheerslife.mobhelp"
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
         versionCode 1300

@@ -37,7 +37,7 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
         super.onCreate(savedInstanceState);
         Log.i(Plat.BuildConfig.INIT_TAG, "WelcomeActivity onCreate");
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        if (prefs.getBoolean("register", true)) {
+        if (prefs.getBoolean("register", false)) {
             setContentView(getRegisterContentView());
             initRegister();
         } else {

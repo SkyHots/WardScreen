@@ -4,12 +4,13 @@ package com.cheerslife.tv.ui.form;
 import android.os.Bundle;
 import android.support.annotation.Nullable;
 import android.view.View;
-import android.widget.ProgressBar;
-import android.widget.TextView;
+import android.view.ViewStub;
+
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
-import com.cheerslife.tv.R;
+import com.cheerslife.mobhelp.R;
 import com.cheerslife.utils.api.DisplayUtils;
+
 import org.greenrobot.eventbus.Subscribe;
 
 
@@ -30,6 +31,10 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 
     @Override
     protected void initWelEnter() {
+        findViewById(R.id.welcome_start).setOnClickListener(v -> {
+            ViewStub viewStub = findViewById(R.id.welcome_login_viewstub);
+            viewStub.inflate();
+        });
     }
 
     @Override
@@ -43,8 +48,6 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
         if (event.isSuccess) {
             endViewCover(MainActivity.class);
         } else {
-            ((TextView) findViewById(R.id.welcome_layout_content_text)).setText("启动失败");
-            ((ProgressBar) findViewById(R.id.progressBarHorizontal)).setVisibility(View.INVISIBLE);
         }
     }
 
@@ -53,10 +56,5 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     protected void onDestroy() {
         super.onDestroy();
     }
-
-    public int dtp(float dpValue) {
-        return DisplayUtils.dip2px(this, dpValue);
-    }
-
 
 }

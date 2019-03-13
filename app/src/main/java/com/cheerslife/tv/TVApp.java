@@ -1,32 +1,15 @@
 package com.cheerslife.tv;
 
 import android.os.StrictMode;
-import android.util.Log;
 
 import com.cheerslife.LogLevel;
-import com.cheerslife.interfaces.VoidCallback;
-import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
-import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
-import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.model.nursedoc.NurseShareData;
 import com.cheerslife.lib_common.model.schedule.ScheduleShareData;
-import com.cheerslife.lib_common.rabbit.RabbitMQManager;
-import com.cheerslife.lib_common.rabbit.SubscriberManager;
-import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
-import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.service.CrashLogService;
-import com.cheerslife.ui.service.UIService;
+import com.cheerslife.mobhelp.BuildConfig;
+import com.cheerslife.mobhelp.R;
 import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.AppUtils;
-import com.cheerslife.utils.api.ResourcesUtils;
-import com.cheerslife.utils.api.TimeUtils;
-import com.cheerslife.utils.third.EventUtils;
-
-import java.util.ArrayList;
-
-import static com.cheerslife.plat.ContextIniter.cx;
 
 
 public class TVApp extends BaseApplication {

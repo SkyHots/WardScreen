@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.cheerslife.tv">
+    package="com.cheerslife.mobhelp">
 
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -14,7 +14,7 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <application
-        android:name=".TVApp"
+        android:name="com.cheerslife.tv.TVApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -22,7 +22,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.NoActionBar"
         tools:ignore="GoogleAppIndexingWarning">
-        <activity android:name=".ui.form.WelcomeActivity">
+        <activity android:name="com.cheerslife.tv.ui.form.WelcomeActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -30,8 +30,8 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.form.MainActivity"
-            android:screenOrientation="landscape"
+            android:name="com.cheerslife.tv.ui.form.MainActivity"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="stateUnspecified|stateHidden" />
 
     </application>

@@ -1,22 +1,12 @@
 package com.cheerslife.tv.ui;
 
-import android.content.ComponentName;
-import android.content.Intent;
-import android.content.res.ColorStateList;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentPagerAdapter;
 import android.support.v4.view.ViewPager;
-import android.widget.LinearLayout;
-
 import com.cheerslife.lib_common.application.BaseFragment;
-import com.cheerslife.plat.Plat;
-import com.cheerslife.tv.R;
-import com.cheerslife.ui.service.UIService;
-import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.mobhelp.R;
 
-import java.lang.reflect.Field;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;

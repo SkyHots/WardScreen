@@ -3,6 +3,7 @@ package com.cheerslife.plat.pojos.dictionary;
 import com.cheerslife.LogLevel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.AbsPojo;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -13,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public class ServerOpt extends AbsPojo {
 
-    private static final String DEFAULT_HOST = "192.168.2.250";
+    private static final String DEFAULT_HOST = "192.168.2.221";
     private static final String DEFAULT_PORT = "900";
 
     /**
@@ -30,12 +31,15 @@ public class ServerOpt extends AbsPojo {
 
 
     public static void set(String ecsHost, int ecsPort) {
-        ServerOpt.ecsHost = ecsHost;
-        ServerOpt.ecsPort = ecsPort;
+        if (StringUtils.isNotBlank(ecsHost))
+            ServerOpt.ecsHost = ecsHost;
+        if (ecsPort != 0)
+            ServerOpt.ecsPort = ecsPort;
     }
 
     public static void set(String ecsHost) {
-        ServerOpt.ecsHost = ecsHost;
+        if (StringUtils.isNotBlank(ecsHost))
+            ServerOpt.ecsHost = ecsHost;
         ServerOpt.ecsPort = Integer.parseInt(DEFAULT_PORT);
     }
 
