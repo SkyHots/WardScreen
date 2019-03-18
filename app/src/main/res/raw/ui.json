@@ -16,84 +16,9 @@
       "clazz": "com.cheerslife.tv.ui.HomePage"
     },
     {
-      "id": "NursePage",
-      "name": "护士中心",
-      "clazz": "com.cheerslife.tv.pro_nursing.page.NursePage"
-    },
-    {
-      "id": "EduPage",
-      "name": "教育中心",
-      "clazz": "com.cheerslife.tv.pro_education.page.EduPage"
-    },
-    {
-      "id": "EduOfficeShowPage",
-      "name": "教育中心",
-      "clazz": "com.cheerslife.tv.pro_education.page.EduOfficeShowPage"
-    },
-    {
-      "id": "EduPdfShowPage",
-      "name": "教育中心",
-      "clazz": "com.cheerslife.tv.pro_education.page.EduPdfShowPage"
-    },
-    {
-      "id": "EduPdfFullScreenPage",
-      "name": "教育中心",
-      "clazz": "com.cheerslife.tv.pro_education.page.EduPdfFullScreenPage"
-    },
-    {
-      "id": "EduVideoShowPage",
-      "name": "教育中心",
-      "clazz": "com.cheerslife.tv.pro_education.page.EduVideoShowPage"
-    },
-    {
-      "id": "EduJCVideoShowPage",
-      "name": "教育中心",
-      "clazz": "com.cheerslife.tv.pro_education.page.EduJCVideoShowPage"
-    },
-    {
-      "id": "EduANVideoShowPage",
-      "name": "教育中心",
-      "clazz": "com.cheerslife.tv.pro_education.page.EduANVideoShowPage"
-    },
-    {
-      "id": "NuDocPage",
-      "name": "护理中心",
-      "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocPage"
-    },
-    {
-      "id": "NuDocInformationPage",
-      "name": "护理中心",
-      "clazz": "com.cheerslife.tv.pro_nursedoc.page.NuDocInformationPage"
-    },
-    {
-      "id": "PatientPage",
-      "name": "病患一览",
-      "clazz": "com.cheerslife.tv.pro_patient.page.PatientHomePage"
-    },
-    {
-      "id": "PatientDetailPage",
-      "name": "病患详情页",
-      "clazz": "com.cheerslife.tv.pro_patient.page.PatientDetailPage"
-    },
-    {
-      "id": "SettingMainPage",
-      "name": "设置中心",
-      "clazz": "com.cheerslife.tv.pro_setting.page.SettingMainPage"
-    },
-    {
-      "id": "InternetThingsPage",
-      "name": "物联",
-      "clazz": "com.cheerslife.tv.pro_internet_things.page.InternetThingsPage"
-    },
-    {
-      "id": "MessagePage",
-      "name": "消息",
-      "clazz": "com.cheerslife.tv.pro_message.page.MessagePage"
-    },
-    {
-      "id": "SchedulingPage",
-      "name": "排班中心",
-      "clazz": "com.cheerslife.tv.pro_scheduling.page.SchedulingPage"
+      "id": "PatientHome",
+      "name": "病患",
+      "clazz": "com.cheerslife.pro_patient.page.PatientHomePage"
     }
   ]
 }

@@ -48,4 +48,8 @@
 
     <string name="libui_man_solid">\ue908</string>
     <string name="libui_psw_solid">\ue96d</string>
+
+    <string name="libui_education_task">\ue987</string>
+    <string name="libui_patient_bed">\ue920</string>
+    <string name="libui_person">\ue97b</string>
 </resources>

@@ -8,6 +8,7 @@ import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
+import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
@@ -17,6 +18,7 @@ import com.cheerslife.lib_common.application.iinterface.IWelcomeActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 
 /**
  * Author:rent
@@ -35,7 +37,7 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Log.i(Plat.BuildConfig.INIT_TAG, "WelcomeActivity onCreate");
+        Log.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity onCreate");
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         if (prefs.getBoolean("register", false)) {
             setContentView(getRegisterContentView());
@@ -52,12 +54,15 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
         public void onGlobalLayout() {
             // TODO Auto-generated method stub
             getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(listener);
-            BaseApplication app = (BaseApplication) Plat.app;
-            Plat.init(app);//
-            HttpRestCloudService.initRestfulApi();
-            app.initThrid();//
-            app.initModule();//
-            app.startUI();//
+            getWindow().getDecorView().postDelayed(() -> {
+                BaseApplication app = (BaseApplication) Plat.app;
+                Plat.init(app);//
+                HttpRestCloudService.initRestfulApi();
+                app.initThrid();//
+                app.initModule();//
+                app.startUI();//
+                ToastUtils.showShort("系统初始化完毕");
+            }, 1000);
         }
     };
 

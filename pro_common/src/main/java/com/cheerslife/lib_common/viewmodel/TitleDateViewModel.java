@@ -97,7 +97,7 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
     @Override
     public void init(Context cx, Object... params) {
         EventUtils.regist(this);
-        AlarmUtils.startPollingWithBroadcast(cx, DevicePollingReceiver.getIntent(getApplication()), Plat.BuildConfig.POLLING);
+        AlarmUtils.startPollingWithBroadcast(cx, DevicePollingReceiver.getIntent(getApplication()), Plat.PlatConfig.POLLING);
         if (LogLevel.LOG1)
             Log.i("polling", System.currentTimeMillis() + " start");
     }

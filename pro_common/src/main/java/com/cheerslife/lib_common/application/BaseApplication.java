@@ -33,7 +33,7 @@ public abstract class BaseApplication extends Application {
         super.onCreate();
         Plat.app = this;
         Plat.INIT_TIME = TimeUtils.getNowTime();
-        Log.i(Plat.BuildConfig.INIT_TAG, "TVApp onCreate");
+        Log.i(Plat.PlatConfig.INIT_TAG, "TVApp onCreate");
         CrashLogService.getInstance().setOnCrashedListener(crashedListener);
 
 

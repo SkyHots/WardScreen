@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="basemo_home_bottom_ic_noselect">#A5ADDD</color>
+    <color name="basemo_home_bottom_ic_selected">#5264C0</color>
+    <color name="basemo_home_bottom_txt_noselect">#919191</color>
+    <color name="basemo_home_bottom_txt_selected">#010101</color>
+    <color name="basemo_home_pannel_bg">#F6F6F6</color>
+    <color name="basemo_home_bottom_bg">#FCFCFC</color>
+</resources>

@@ -115,7 +115,7 @@ public class Manage {
             }
             if (!Plat.IsLockScreen) {
                 long time = TimeUtils.getNowTime();
-                if (lastTimes[0] != 0 && time - lastTimes[0] > Plat.BuildConfig.SCREEN_LOCK) {
+                if (lastTimes[0] != 0 && time - lastTimes[0] > Plat.PlatConfig.SCREEN_LOCK) {
                     EventUtils.postEvent(new Event.ScreenLockEvent((short) 0));
                     lastTimes[0] = time;
                     return;

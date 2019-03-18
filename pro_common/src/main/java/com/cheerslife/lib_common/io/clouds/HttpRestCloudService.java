@@ -579,7 +579,7 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    static Call<RCRespone.GetOfficeConfigRes> FindOffice_ConfigByOfficeID(RCRequest request,Callback<List<P_FindOfficeConfig>> callback) {
+    static Call<RCRespone.GetOfficeConfigRes> FindOffice_ConfigByOfficeID(RCRequest request, Callback<List<P_FindOfficeConfig>> callback) {
         Call<RCRespone.GetOfficeConfigRes> call = iClouder.FindOffice_ConfigByOfficeID(request.officeID);
         call.enqueue(new RCRetrofitCallback<RCRespone.GetOfficeConfigRes>(callback) {
             @Override
@@ -1160,7 +1160,7 @@ public class HttpRestCloudService extends AbsService {
                     @Override
                     public void onSuccess() {
                         if (LogLevel.LOG2)
-                            VLog.i(Plat.BuildConfig.INIT_TAG, "------》onSuccess 基础网络请求成功 onSuccess");
+                            VLog.i(Plat.PlatConfig.INIT_TAG, "------》onSuccess 基础网络请求成功 onSuccess");
                         EventUtils.postEvent(new Event.AppInitErrorEvent(true));
 
                     }
@@ -1168,7 +1168,7 @@ public class HttpRestCloudService extends AbsService {
                     @Override
                     public void onFailure(Throwable t) {
                         if (LogLevel.LOG2)
-                            VLog.i(Plat.BuildConfig.INIT_TAG, "------》onFailure 基础网络请求失败 onFailure");
+                            VLog.i(Plat.PlatConfig.INIT_TAG, "------》onFailure 基础网络请求失败 onFailure");
                         EventUtils.postEvent(new Event.AppInitErrorEvent(false));
                     }
                 });
@@ -1177,7 +1177,7 @@ public class HttpRestCloudService extends AbsService {
             }
             HTTP_REQUEST_TIMES++;
             if (LogLevel.LOG2)
-                VLog.i(Plat.BuildConfig.INIT_TAG, "------》 基础网络请求更新请求  " + startProfile);
+                VLog.i(Plat.PlatConfig.INIT_TAG, "------》 基础网络请求更新请求  " + startProfile);
             if (!startProfile)
                 return;
             synchronized (HttpRestCloudService.class) {
@@ -1187,7 +1187,7 @@ public class HttpRestCloudService extends AbsService {
                 }
                 RCRequest request = new RCRequest(Plat.OFFICEID);
                 HttpRestCloudService.GetConfigInfo(null);
-                HttpRestCloudService.FindOffice_ConfigByOfficeID(request,null);
+                HttpRestCloudService.FindOffice_ConfigByOfficeID(request, null);
                 HttpRestCloudService.findNurseItem(request, null);
                 HttpRestCloudService.findNurseRecordByOfficeID(request, null);
                 HttpRestCloudService.findDoctorAll(null);

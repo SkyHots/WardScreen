@@ -26,10 +26,8 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        Log.i(Plat.BuildConfig.INIT_TAG, "MainActivity onCreate");
+        Log.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
         super.onCreate(savedInstanceState);
-        initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET}, this);
     }
 
     @Override

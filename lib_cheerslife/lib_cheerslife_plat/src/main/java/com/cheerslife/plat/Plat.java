@@ -66,7 +66,7 @@ public abstract class Plat extends RootPlat {
     public static boolean ISPERMISSION = false;
     public static int VERSION_CODE;
 
-    public static class BuildConfig {//系统读取配置参数项
+    public static class PlatConfig {//系统读取配置参数项
         public final static String INIT_TAG = "INIT_TAG";//启动tag标志
         public final static int HTTP_TIMEOUT = 15 * 1000;//http超时 40s
         public final static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟
@@ -89,11 +89,11 @@ public abstract class Plat extends RootPlat {
         if (Plat.handler == null)
             handler = new Handler(Looper.getMainLooper());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
-        HOSNAME = prefs.getString("HOSNAME", "");
-        OFFICEID = prefs.getString("OFFICEID", "");
-        OFFICENAME = prefs.getString("OFFICENAME", "");
-        DEFAULT_HOST = prefs.getString("DEFAULT_HOST", "");
-        DEFAULT_PORT = (short) prefs.getInt("DEFAULT_PORT", 0);
+        HOSNAME = prefs.getString("HOSNAME", HOSNAME);
+        OFFICEID = prefs.getString("OFFICEID", OFFICEID);
+        OFFICENAME = prefs.getString("OFFICENAME", OFFICENAME);
+        DEFAULT_HOST = prefs.getString("DEFAULT_HOST", DEFAULT_HOST);
+        DEFAULT_PORT = (short) prefs.getInt("DEFAULT_PORT", DEFAULT_PORT);
         ServerOpt.set(DEFAULT_HOST, DEFAULT_PORT);
         iconTypeFace = Typeface.createFromAsset(app.getAssets(), "fonts/icomoon.ttf");
         ContextIniter.init(app);
@@ -138,12 +138,27 @@ public abstract class Plat extends RootPlat {
                 xs.startDocument("UTF-8", true);
                 xs.startTag(null, "config");
                 xs.attribute(null, "ver", String.valueOf(VERSION_CODE));
-                xs.startTag(null, "res_port");
-                xs.text(String.valueOf(Plat.RES_DEFAULT_PORT));
-                xs.endTag(null, "res_port");
+                xs.startTag(null, "hostname");
+                xs.text(BuildConfig.hostname);
+                xs.endTag(null, "hostname");
+                xs.startTag(null, "officename");
+                xs.text(BuildConfig.officename);
+                xs.endTag(null, "officename");
+                xs.startTag(null, "officeid");
+                xs.text(BuildConfig.officeid);
+                xs.endTag(null, "officeid");
+                xs.startTag(null, "default_host");
+                xs.text(BuildConfig.default_host);
+                xs.endTag(null, "default_host");
+                xs.startTag(null, "default_port");
+                xs.text(BuildConfig.default_port);
+                xs.endTag(null, "default_port");
                 xs.startTag(null, "res_path");
                 xs.text(String.valueOf(Plat.RES_DEFAULT_PATH));
                 xs.endTag(null, "res_path");
+                xs.startTag(null, "res_port");
+                xs.text(String.valueOf(Plat.RES_DEFAULT_PORT));
+                xs.endTag(null, "res_port");
                 xs.endTag(null, "config");
                 xs.endDocument();
             } catch (IOException e) {
@@ -152,52 +167,68 @@ public abstract class Plat extends RootPlat {
                 if (fos != null)
                     fos.close();
             }
-        } else {
-            FileInputStream fis = new FileInputStream(file);
-            XmlPullParser xpp = Xml.newPullParser();
-            try {
-                xpp.setInput(fis, "UTF-8");
-                int eventType = xpp.getEventType();
-                while (eventType != XmlPullParser.END_DOCUMENT) {
-                    if (eventType == XmlPullParser.START_TAG) {
-                        String tag = xpp.getName();
-                        if ("config".equals(tag)) {
-                            int ver = Integer.parseInt(xpp.getAttributeValue(null,"ver"));
-                            if (ver != VERSION_CODE) {
-                                if (fis != null)
-                                    fis.close();
-                                file.delete();
-                                return;
-                            }
-                        }
-                        if ("res_port".equals(tag)) {
-                            Plat.RES_DEFAULT_PORT = Short.parseShort(xpp.nextText());
-                        }
-                        if ("res_path".equals(tag)) {
-                            String res_url = xpp.nextText();
-                            if (StringUtils.isNotBlank(res_url)) {
-                                if (res_url.startsWith("/")) {
-                                    res_url = res_url.substring(1, res_url.length());
-                                }
-                                if (res_url.endsWith("/")) {
-                                    res_url = res_url.substring(0, res_url.length() - 1);
-                                }
-                            }
-                            Plat.RES_DEFAULT_PATH = res_url;
+        }
+        readConfigXML(file);
+    }
+
+    private static void readConfigXML(File file) throws IOException {
+        FileInputStream fis = new FileInputStream(file);
+        XmlPullParser xpp = Xml.newPullParser();
+        try {
+            xpp.setInput(fis, "UTF-8");
+            int eventType = xpp.getEventType();
+            while (eventType != XmlPullParser.END_DOCUMENT) {
+                if (eventType == XmlPullParser.START_TAG) {
+                    String tag = xpp.getName();
+                    if ("config".equals(tag)) {
+                        int ver = Integer.parseInt(xpp.getAttributeValue(null, "ver"));
+                        if (ver != VERSION_CODE) {
+                            if (fis != null)
+                                fis.close();
+                            file.delete();
+                            return;
                         }
                     }
-                    eventType = xpp.next();
+
+                    if ("hostname".equals(tag)) {
+                        Plat.HOSNAME = xpp.nextText();
+                    }
+                    if ("officename".equals(tag)) {
+                        Plat.OFFICENAME = xpp.nextText();
+                    }
+                    if ("officeid".equals(tag)) {
+                        Plat.OFFICEID = xpp.nextText();
+                    }
+                    if ("default_host".equals(tag)) {
+                        Plat.DEFAULT_HOST = xpp.nextText();
+                    }
+                    if ("default_port".equals(tag)) {
+                        Plat.DEFAULT_PORT = Short.parseShort(xpp.nextText());
+                    }
+                    if ("res_path".equals(tag)) {
+                        String res_url = xpp.nextText();
+                        if (StringUtils.isNotBlank(res_url)) {
+                            if (res_url.startsWith("/")) {
+                                res_url = res_url.substring(1, res_url.length());
+                            }
+                            if (res_url.endsWith("/")) {
+                                res_url = res_url.substring(0, res_url.length() - 1);
+                            }
+                        }
+                        Plat.RES_DEFAULT_PATH = res_url;
+                    }
+                    if ("res_port".equals(tag)) {
+                        Plat.RES_DEFAULT_PORT = Short.parseShort(xpp.nextText());
+                    }
                 }
-
-            } catch (XmlPullParserException e) {
-                e.printStackTrace();
-            } finally {
-                if (fis != null)
-                    fis.close();
+                eventType = xpp.next();
             }
-
+        } catch (XmlPullParserException e) {
+            e.printStackTrace();
+        } finally {
+            if (fis != null)
+                fis.close();
         }
-
     }
 
 }

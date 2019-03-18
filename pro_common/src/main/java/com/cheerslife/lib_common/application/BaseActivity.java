@@ -21,12 +21,18 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import com.cheerslife.lib_common.Event;
+import com.cheerslife.lib_common.Manage;
 import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.skin.base.BaseSkinActivity;
 import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.ToastUtils;
+import com.cheerslife.utils.third.EventUtils;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -71,23 +77,29 @@ public abstract class BaseActivity extends BaseSkinActivity {
         UIService.getInstance().attachActivity(mFormKey, this, null);
         onCreateInit();
 //        myApplication.addActivity(this);
-        hideBottomUIMenu();
     }
 
-
+    long[] lastTimes = new long[1];
     protected abstract void onCreateInit();
-
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(Event.DateTimeEvent event) {
+        Plat.handler.post(() -> {
+            Manage.doTimeEvent(event, lastTimes);
+        });
+    }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
         UIService.getInstance().detachActivity(mFormKey);
+        EventUtils.unregist(this);
 //        myApplication.removeActivity(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        EventUtils.regist(this);
     }
 
     @Override
@@ -138,7 +150,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
     }
 
 
-    public boolean initPermission(String[] permissions, Activity activity) {
+    public static boolean initPermission(String[] permissions, Activity activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             List<String> permissionList = new ArrayList<>();
             for (int i = 0; i < permissions.length; i++) {
@@ -181,47 +193,9 @@ public abstract class BaseActivity extends BaseSkinActivity {
         }
     }
 
-    final static private int permissionsRequestCode = 100;
-    final static protected int action_manage_overlay_permission = 200;
+    final static public int permissionsRequestCode = 100;
+    final static public int action_manage_overlay_permission = 200;
 
-    // 用户权限 申请 的回调方法
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == permissionsRequestCode) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (grantResults.length > 0) {//安全写法，如果小于0，肯定会出错了
-                    for (int i = 0; i < grantResults.length; i++) {
-                        int grantResult = grantResults[i];
-                        switch (grantResult) {
-                            case PackageManager.PERMISSION_GRANTED://同意授权0
-                                if (!Settings.System.canWrite(BaseActivity.this)) {
-                                    Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                                    intent.setData(Uri.parse("package:" + BaseActivity.this.getPackageName()));
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                                    BaseActivity.this.startActivity(intent);
-                                }
-                                Plat.ISPERMISSION = true;
-                                break;
-                            case PackageManager.PERMISSION_DENIED://拒绝授权-1
-                                ToastUtils.showShort(permissions[i] + "权限获取失败,系统即将关闭");
-                                finish();
-                                break;
-                        }
-                    }
-                    try {
-                        if (Plat.ISPERMISSION)
-                            Plat.pullConfigXml();
-                    } catch (IOException e) {
-                    }
-                }
-            }
-        }
-        if (requestCode == action_manage_overlay_permission) {
-            if (!Settings.canDrawOverlays(this)) {
-                ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
-            }
-        }
-    }
+
 }
 

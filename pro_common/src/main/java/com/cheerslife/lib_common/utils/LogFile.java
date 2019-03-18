@@ -28,7 +28,7 @@ public class LogFile {
             }));
         }
 
-    String path = Plat.BuildConfig.LOGFILE_PATH + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + ".txt";
+    String path = Plat.PlatConfig.LOGFILE_PATH + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + ".txt";
     StackTraceElement traceElement = ((new Exception()).getStackTrace())[1];
     StringBuffer toStringBuffer = new StringBuffer("[").append(traceElement.getFileName())
             .append(" | ").append(traceElement.getLineNumber()).append(" | ")

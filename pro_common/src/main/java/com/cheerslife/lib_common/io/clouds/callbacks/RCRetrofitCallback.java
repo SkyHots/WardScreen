@@ -84,7 +84,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             }
             init_num.remove();
             INIT_NUM.remove();
-        }, Plat.BuildConfig.HTTP_TIMEOUT);
+        }, Plat.PlatConfig.HTTP_TIMEOUT);
         return true;
     }
 

@@ -10,7 +10,11 @@ android {
         targetSdkVersion build_versions.targetSdk
         versionCode 1
         versionName "1.0"
-
+        buildConfigField("String", "hostname", "\"澈蓝医院\"")
+        buildConfigField("String", "officename", "\"外I科病区\"")
+        buildConfigField("String", "officeid", "\"O000000001\"")
+        buildConfigField("String","default_host","\"192.168.2.221\"")
+        buildConfigField("String","default_port","\"900\"")
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
 
     }
