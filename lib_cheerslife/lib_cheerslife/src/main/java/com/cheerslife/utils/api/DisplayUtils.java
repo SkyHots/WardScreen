@@ -99,7 +99,7 @@ public class DisplayUtils {
     public static int dip2px(Context cx, float dpValue) {
 
         final float scale = cx.getResources().getDisplayMetrics().density;
-        return (int) (dpValue * scale * 1.3 + 0.5f);
+        return (int) (dpValue * scale + 0.5f);
     }
 
     public static int px2dip(Context cx, float pxValue) {
@@ -109,7 +109,7 @@ public class DisplayUtils {
 
     public static int sp2px(Context cx, float spValue) {
         final float scale = cx.getResources().getDisplayMetrics().scaledDensity;
-        return (int) (spValue * scale * 1.3 + 0.5f);
+        return (int) (spValue * scale + 0.5f);
     }
 
     public static int px2sp(Context cx, float pxValue) {

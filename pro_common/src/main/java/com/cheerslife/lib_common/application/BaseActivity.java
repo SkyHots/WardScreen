@@ -67,6 +67,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EventUtils.regist(this);
 //        myApplication = (BaseApplication) getApplicationContext();
         setContentView(R.layout.libui_abs_activity);
         nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
@@ -99,7 +100,6 @@ public abstract class BaseActivity extends BaseSkinActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        EventUtils.regist(this);
     }
 
     @Override
@@ -168,13 +168,13 @@ public abstract class BaseActivity extends BaseSkinActivity {
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                    BaseActivity.this.startActivity(intent);
                 }
-                Plat.ISPERMISSION = true;
-                try {
-                    Plat.pullConfigXml();
-                } catch (IOException e) {
-                }
             }
         }
+        Plat.ISPERMISSION = true;
+//        try {
+//            Plat.pullConfigXml();
+//        } catch (IOException e) {
+//        }
         return true;
     }
 

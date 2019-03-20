@@ -1,33 +1,127 @@
 package com.cheerslife.tv.ui.form;
 
-
-import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Message;
+import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewStub;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.plat.pojos.dictionary.ServerOpt;
+import com.cheerslife.plat.pojos.own.place.P_Hospital;
+import com.cheerslife.plat.pojos.own.place.P_Ward;
+import com.cheerslife.plat.service.RestfulService;
+import com.cheerslife.tv.ui.view.KeyBoardShowListener;
+import com.cheerslife.tv.ui.view.SelectOfficeView;
+import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.Utils;
 import com.cheerslife.utils.api.ToastUtils;
+import com.cheerslife.utils.third.EventUtils;
+import com.google.common.collect.Lists;
 
 import org.greenrobot.eventbus.Subscribe;
 
 import java.io.IOException;
+import java.util.List;
 
 
 public class WelcomeActivity extends RegisterWelcomeActivity {
+    class WelRunnable implements Runnable {
+        private String[] input;
+        private View desView;
+
+        public void setInput(String[] input) {
+            this.input = input;
+        }
+
+        public void setDecView(View dest) {
+            desView = dest;
+        }
+
+        private List<P_Hospital> hospitals = Lists.newArrayList();
+
+        public List<P_Hospital> getHospitalView() {
+            return hospitals;
+        }
+
+        public String officeNmae;
+        public String officeID;
+        public String wardID;
+        public String wardName;
+
+        @Override
+        public void run() {
+            try {
+                getHttpInitAndDoOffice(input, new Callback<List<P_Hospital>>() {
+                    @Override
+                    public void onSuccess(List<P_Hospital> p_hospitals) {
+                        hospitals.clear();
+                        hospitals.addAll(p_hospitals);
+                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeActivity.this,
+                                hospitals, v1 -> {
+                            ViewGroup viewGroup = (ViewGroup) v1.getParent();
+                            int index = viewGroup.indexOfChild(v1);
+                            for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                                if (i != index)
+                                    viewGroup.getChildAt(i).setEnabled(true);
+                            }
+                            v1.setEnabled(false);
+                            officeNmae = ((TextView) v1).getText().toString();
+                            officeID = new String((String) v1.getTag());
+                            ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
+                        });
+                        selectOfficeView.setFocusable(true);
+                        selectOfficeView.setOutsideTouchable(true);
+                        selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
+                        selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
+                    }
+
+                    @Override
+                    public void onFailure(Throwable t) {
+
+                    }
+                });
+            } catch (Exception e) {
+            }
+        }
+    }
+
+    private Handler handler = new Handler();
+
+    private void getHttpInitAndDoOffice(String[] string, Callback<List<P_Hospital>> callback) throws Exception {
+        ServerOpt.set(string[0], Integer.parseInt(string[1]));
+        RestfulService.getInstance().setDefaultHost(
+                ServerOpt.getRestfulBaseUrl());
+        Plat.restfulService = RestfulService.getInstance();
+        HttpRestCloudService.initRestfulApi();
+        HttpRestCloudService.FindOfficeNames(callback);
+    }
+
     @Override
     protected int getRegisterContentView() {
         return R.layout.welcome_register;
@@ -40,24 +134,160 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 
     @Override
     protected void initRegister() {
+        final String[] input = new String[2];
+        final WelRunnable welRunnable = new WelRunnable();
+        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                welRunnable.getHospitalView().clear();
+                welRunnable.officeID = "";
+                welRunnable.officeNmae = "";
+                ((TextView) findViewById(R.id.register_office_input)).setText("请选择病区");
+                ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
+                input[0] = s.toString();
+                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
+                    welRunnable.setInput(input);
+                    welRunnable.setDecView(findViewById(R.id.register_ip_input));
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+
+        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                welRunnable.getHospitalView().clear();
+                welRunnable.officeID = "";
+                welRunnable.officeNmae = "";
+                ((TextView) findViewById(R.id.register_office_input)).setText("请选择病区");
+                ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
+                input[1] = s.toString();
+                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
+                    handler.removeCallbacks(welRunnable);
+                    welRunnable.setInput(input);
+                    welRunnable.setDecView(findViewById(R.id.register_office_input_layout));
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+        final boolean[] mSoftShow = new boolean[]{true};
+        findViewById(R.id.register_office_input).setOnClickListener(view -> {
+            if (mSoftShow[0]) {
+                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                imm.toggleSoftInput(0, InputMethodManager.HIDE_NOT_ALWAYS);
+            }
+            handler.removeCallbacks(welRunnable);
+            handler.postDelayed(welRunnable, 500);
+        });
+
+        findViewById(R.id.register_ward_input_layout).setOnClickListener(view -> {
+            if (mSoftShow[0]) {
+                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                imm.toggleSoftInput(0, InputMethodManager.HIDE_NOT_ALWAYS);
+            }
+            if (!TextUtils.isEmpty(welRunnable.officeID)) {
+                HttpRestCloudService.FindWardNames(welRunnable.officeID, new Callback<List<P_Ward>>() {
+                    @Override
+                    public void onSuccess(List<P_Ward> p_wards) {
+                        if (p_wards == null) return;
+                        List<P_Hospital> p_hospitals = Lists.newArrayList();
+                        for (P_Ward ward : p_wards) {
+                            P_Hospital p_hospital = new P_Hospital();
+                            p_hospital.setOfficeID(ward.getWardID());
+                            p_hospital.setOfficeName(ward.getWardName());
+                            p_hospitals.add(p_hospital);
+                        }
+                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeActivity.this,
+                                p_hospitals, v1 -> {
+                            ViewGroup viewGroup = (ViewGroup) v1.getParent();
+                            int index = viewGroup.indexOfChild(v1);
+                            for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                                if (i != index)
+                                    viewGroup.getChildAt(i).setEnabled(true);
+                            }
+                            v1.setEnabled(false);
+                            welRunnable.wardName = ((TextView) v1).getText().toString();
+                            welRunnable.wardID = new String((String) v1.getTag());
+                            ((TextView) findViewById(R.id.register_ward_input)).setText(((TextView) v1).getText().toString());
+                        });
+                        selectOfficeView.setFocusable(true);
+                        selectOfficeView.setOutsideTouchable(true);
+                        selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
+                        selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
+                    }
+
+                    @Override
+                    public void onFailure(Throwable t) {
+
+                    }
+                });
+            }
+
+        });
+        findViewById(R.id.layout_login).setOnClickListener(view -> {
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(WelcomeActivity.this);
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putBoolean("register", false);
+            editor.putString("HOSNAME", null);
+            editor.putString("OFFICEID", welRunnable.officeID);
+            editor.putString("OFFICENAME", welRunnable.officeNmae);
+            editor.putString("WARDNAME", welRunnable.wardName);
+            editor.putString("WARDID", welRunnable.wardID);
+            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
+            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
+            editor.commit();
+            ViewStub layout = findViewById(R.id.register_viewstub);
+            layout.inflate();
+            layout.postDelayed(() -> {
+                initWelEnter();
+                startViewCover();
+            }, 1000);
+
+        });
+        findViewById(R.id.layout_exit).setOnClickListener(view -> {
+            WelcomeActivity.this.finish();
+        });
+        //监听软键盘的状态
+        new KeyBoardShowListener(WelcomeActivity.this).setKeyboardListener(
+                visible -> {
+                    if (visible) {
+                        //软键盘已弹出
+                        mSoftShow[0] = true;
+                    } else {
+                        //软键盘未弹出
+                        mSoftShow[0] = false;
+                    }
+                }, WelcomeActivity.this);
+
     }
 
     @Override
     protected void initWelEnter() {
-        findViewById(R.id.welcome_start).setOnClickListener(v -> {
-            ViewStub viewStub = findViewById(R.id.welcome_login_viewstub);
-            viewStub.inflate();
-            findViewById(R.id.layout_login).setOnClickListener(view -> {
-                endViewCover(MainActivity.class);
-            });
-        });
-        BaseActivity.initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET}, this);
+
     }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EventUtils.regist(this);
     }
 
 
@@ -94,11 +324,12 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                                 break;
                         }
                     }
-                    try {
-                        if (Plat.ISPERMISSION)
-                            Plat.pullConfigXml();
-                    } catch (IOException e) {
-                    }
+//                    try {
+//                        if (Plat.ISPERMISSION) {
+//
+//                        }
+//                    } catch (IOException e) {
+//                    }
                 }
             }
         }
@@ -113,6 +344,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        EventUtils.unregist(this);
     }
 
 }

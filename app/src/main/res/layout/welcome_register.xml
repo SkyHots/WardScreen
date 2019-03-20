@@ -4,4 +4,192 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <LinearLayout
+        android:id="@+id/register_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/basemo_home_pannel_bg"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_300_px"
+            android:focusable="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_55_px"
+            android:layout_marginStart="@dimen/dimen_30_px"
+            android:layout_marginEnd="@dimen/dimen_30_px"
+            android:layout_marginBottom="@dimen/dimen_25_px"
+            android:background="@drawable/shape_inputtext_bg"
+            android:elevation="@dimen/dimen_2_px"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/dimen_10_px">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="服务器地址"
+                android:textColor="@color/libui_text004"
+                android:textSize="@dimen/dimen_for_sp_20_px" />
+
+            <EditText
+                android:id="@+id/register_ip_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:gravity="end|center_vertical"
+                android:hint="请输入服务器地址"
+                android:paddingStart="@dimen/dimen_15_px"
+                android:paddingEnd="@dimen/dimen_15_px"
+                android:textColor="@color/libui_text002"
+                android:textColorHint="@color/libui_text003"
+                android:textCursorDrawable="@null"
+                android:textSize="@dimen/dimen_for_sp_20_px" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_55_px"
+            android:layout_marginStart="@dimen/dimen_30_px"
+            android:layout_marginEnd="@dimen/dimen_30_px"
+            android:layout_marginBottom="@dimen/dimen_25_px"
+            android:background="@drawable/shape_inputtext_bg"
+            android:elevation="@dimen/dimen_2_px"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/dimen_10_px">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="端口"
+                android:textColor="@color/libui_text004"
+                android:textSize="@dimen/dimen_for_sp_20_px" />
+
+            <EditText
+                android:id="@+id/register_port_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:gravity="end|center_vertical"
+                android:hint="请输入端口"
+                android:inputType="number"
+                android:paddingStart="@dimen/dimen_15_px"
+                android:paddingEnd="@dimen/dimen_15_px"
+                android:textColor="@color/libui_text002"
+                android:textColorHint="@color/libui_text003"
+                android:textCursorDrawable="@null"
+                android:textSize="@dimen/dimen_for_sp_20_px" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/register_office_input_layout"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_55_px"
+            android:layout_marginStart="@dimen/dimen_30_px"
+            android:layout_marginEnd="@dimen/dimen_30_px"
+            android:layout_marginBottom="@dimen/dimen_25_px"
+            android:background="@drawable/shape_inputtext_bg"
+            android:elevation="@dimen/dimen_2_px"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/dimen_10_px">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="病区"
+                android:textColor="@color/libui_text004"
+                android:textSize="@dimen/dimen_for_sp_20_px" />
+
+            <TextView
+                android:id="@+id/register_office_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:gravity="end|center_vertical"
+                android:paddingStart="@dimen/dimen_15_px"
+                android:paddingEnd="@dimen/dimen_15_px"
+                android:text="请选择病区"
+                android:textColor="@color/libui_text002"
+                android:textSize="@dimen/dimen_for_sp_20_px" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/register_ward_input_layout"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_55_px"
+            android:layout_marginStart="@dimen/dimen_30_px"
+            android:layout_marginEnd="@dimen/dimen_30_px"
+            android:layout_marginBottom="@dimen/dimen_25_px"
+            android:background="@drawable/shape_inputtext_bg"
+            android:elevation="@dimen/dimen_2_px"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/dimen_10_px">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="服务器地址"
+                android:textColor="@color/libui_text004"
+                android:textSize="@dimen/dimen_for_sp_20_px" />
+
+            <TextView
+                android:id="@+id/register_ward_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:gravity="end|center_vertical"
+                android:paddingStart="@dimen/dimen_15_px"
+                android:paddingEnd="@dimen/dimen_15_px"
+                android:text="请选择病房号"
+                android:textColor="@color/libui_text002"
+                android:textSize="@dimen/dimen_for_sp_20_px" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/layout_login"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_45_px"
+            android:layout_marginStart="@dimen/dimen_30_px"
+            android:layout_marginTop="@dimen/dimen_10_px"
+            android:layout_marginEnd="@dimen/dimen_30_px"
+            android:background="@drawable/selector_welcome_login_drawable"
+            android:clickable="true"
+            android:elevation="@dimen/dimen_2_px"
+            android:gravity="center"
+            android:text="确 定"
+            android:textColor="@color/libui_White"
+            android:textSize="@dimen/dimen_for_sp_18_px" />
+
+        <TextView
+            android:id="@+id/layout_exit"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_45_px"
+            android:layout_marginStart="@dimen/dimen_30_px"
+            android:layout_marginTop="@dimen/dimen_30_px"
+            android:layout_marginEnd="@dimen/dimen_30_px"
+            android:background="@drawable/selector_welcome_login_drawable"
+            android:clickable="true"
+            android:elevation="@dimen/dimen_2_px"
+            android:gravity="center"
+            android:text="退 出"
+            android:textColor="@color/libui_White"
+            android:textSize="@dimen/dimen_for_sp_18_px" />
+
+    </LinearLayout>
+
+    <ViewStub
+        android:id="@+id/register_viewstub"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout="@layout/welcome_layout" />
 </FrameLayout>

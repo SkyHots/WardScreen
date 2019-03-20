@@ -3,7 +3,7 @@
   "forms": [
     {
       "id": "MainForm",
-      "homePage": "HomePage",
+      "homePage": "DoorMain",
       "canFinish": false,
       "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
     }
@@ -16,9 +16,9 @@
       "clazz": "com.cheerslife.tv.ui.HomePage"
     },
     {
-      "id": "PatientHome",
-      "name": "病患",
-      "clazz": "com.cheerslife.pro_patient.page.PatientHomePage"
+      "id": "DoorMain",
+      "name": "门口屏幕主页",
+      "clazz": "com.cheerslife.pro_door.page.DoorMainPage"
     }
   ]
 }

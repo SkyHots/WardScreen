@@ -53,6 +53,8 @@ public abstract class Plat extends RootPlat {
     static public String OFFICEID;//科室ID
     static public String OFFICENAME;//科室名称
     public static String DEFAULT_HOST;//科室IP
+    public static String WARDNAME;//病房名称
+    public static String WARDID;//病房ID
     public static short DEFAULT_PORT;//HTTP端口号
     public static short RES_DEFAULT_PORT = 802;
     public static String RES_DEFAULT_PATH = "";
@@ -78,6 +80,7 @@ public abstract class Plat extends RootPlat {
     }
 
     static public void init(Application app) {
+        IsContextInit = true;
         try {
             PackageInfo packageInfo = app.getApplicationContext()
                     .getPackageManager()
@@ -92,6 +95,8 @@ public abstract class Plat extends RootPlat {
         HOSNAME = prefs.getString("HOSNAME", HOSNAME);
         OFFICEID = prefs.getString("OFFICEID", OFFICEID);
         OFFICENAME = prefs.getString("OFFICENAME", OFFICENAME);
+        WARDNAME = prefs.getString("WARDNAME", WARDNAME);
+        WARDID = prefs.getString("WARDID", WARDID);
         DEFAULT_HOST = prefs.getString("DEFAULT_HOST", DEFAULT_HOST);
         DEFAULT_PORT = (short) prefs.getInt("DEFAULT_PORT", DEFAULT_PORT);
         ServerOpt.set(DEFAULT_HOST, DEFAULT_PORT);
@@ -102,7 +107,11 @@ public abstract class Plat extends RootPlat {
         RestfulService.getInstance().setDefaultHost(
                 ServerOpt.getRestfulBaseUrl());
         Plat.restfulService = RestfulService.getInstance();
-        IsContextInit = true;
+        try {
+            pullConfigXml();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     public static Realm getRealm() {
@@ -138,21 +147,6 @@ public abstract class Plat extends RootPlat {
                 xs.startDocument("UTF-8", true);
                 xs.startTag(null, "config");
                 xs.attribute(null, "ver", String.valueOf(VERSION_CODE));
-                xs.startTag(null, "hostname");
-                xs.text(BuildConfig.hostname);
-                xs.endTag(null, "hostname");
-                xs.startTag(null, "officename");
-                xs.text(BuildConfig.officename);
-                xs.endTag(null, "officename");
-                xs.startTag(null, "officeid");
-                xs.text(BuildConfig.officeid);
-                xs.endTag(null, "officeid");
-                xs.startTag(null, "default_host");
-                xs.text(BuildConfig.default_host);
-                xs.endTag(null, "default_host");
-                xs.startTag(null, "default_port");
-                xs.text(BuildConfig.default_port);
-                xs.endTag(null, "default_port");
                 xs.startTag(null, "res_path");
                 xs.text(String.valueOf(Plat.RES_DEFAULT_PATH));
                 xs.endTag(null, "res_path");

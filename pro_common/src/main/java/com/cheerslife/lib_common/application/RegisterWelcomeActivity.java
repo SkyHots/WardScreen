@@ -1,5 +1,6 @@
 package com.cheerslife.lib_common.application;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -38,8 +39,10 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Log.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity onCreate");
+        BaseActivity.initPermission(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.READ_PHONE_STATE, Manifest.permission.INTERNET}, this);
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        if (prefs.getBoolean("register", false)) {
+        if (prefs.getBoolean("register", true)) {
             setContentView(getRegisterContentView());
             initRegister();
         } else {
@@ -47,29 +50,13 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
             initWelEnter();
             startViewCover();
         }
-    }
 
-    protected ViewTreeObserver.OnGlobalLayoutListener listener = new ViewTreeObserver.OnGlobalLayoutListener() {
-        @Override
-        public void onGlobalLayout() {
-            // TODO Auto-generated method stub
-            getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(listener);
-            getWindow().getDecorView().postDelayed(() -> {
-                BaseApplication app = (BaseApplication) Plat.app;
-                Plat.init(app);//
-                HttpRestCloudService.initRestfulApi();
-                app.initThrid();//
-                app.initModule();//
-                app.startUI();//
-                ToastUtils.showShort("系统初始化完毕");
-            }, 1000);
-        }
-    };
+    }
 
 
     @Override
     public void startViewCover() {
-        getWindow().getDecorView().getViewTreeObserver().addOnGlobalLayoutListener(listener);
+        checInit();
     }
 
     @Override
@@ -78,5 +65,15 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
         finish();
     }
 
-
+    protected void checInit() {
+        if (Plat.ISPERMISSION && !Plat.IsContextInit) {
+            BaseApplication app = (BaseApplication) Plat.app;
+            Plat.init(app);//
+            HttpRestCloudService.initRestfulApi();
+            app.initThrid();//
+            app.initModule();//
+            app.startUI();//
+            ToastUtils.showShort("系统初始化完毕");
+        }
+    }
 }

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?><!--重要数据显示区域-->
-<com.cheerslife.lib_common.view.MenuTabLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/patient_home_menutab"
-    android:layout_width="0dp"
-    android:layout_height="match_parent"
-    android:layout_weight="1"
-    android:fadeScrollbars="false"
-    android:orientation="vertical"
-    android:overScrollMode="never" />

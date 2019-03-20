@@ -16,6 +16,8 @@ import java.io.Serializable;
  */
 public class P_Hospital implements Initialization, IJsonPojo, Serializable {
     boolean isNew = true;
+
+
     public boolean isNew() {
         return isNew;
     }
@@ -55,5 +57,14 @@ public class P_Hospital implements Initialization, IJsonPojo, Serializable {
 
     public String getOfficeName() {
         return OfficeName != null ? OfficeName : "";
+    }
+
+
+    public void setOfficeID(String officeID) {
+        OfficeID = officeID;
+    }
+
+    public void setOfficeName(String officeName) {
+        OfficeName = officeName;
     }
 }
