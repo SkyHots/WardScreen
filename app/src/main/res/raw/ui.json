@@ -19,6 +19,11 @@
       "id": "DoorMain",
       "name": "门口屏幕主页",
       "clazz": "com.cheerslife.pro_door.page.DoorMainPage"
+    },
+    {
+      "id": "DoorIntro",
+      "name": "门口屏介绍",
+      "clazz": "com.cheerslife.pro_door.page.DoorIntroPage"
     }
   ]
 }

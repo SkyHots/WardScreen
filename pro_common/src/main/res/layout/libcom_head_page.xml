@@ -8,7 +8,7 @@
     <com.cheerslife.lib_common.view.TitleBar
         android:id="@+id/head_page_titlebar"
         android:layout_width="match_parent"
-        android:layout_height="30dp"
+        android:layout_height="@dimen/dimen_40_px"
         android:background="@color/libcom_theme_titlebarbg_cheers_skin" />
 
     <FrameLayout

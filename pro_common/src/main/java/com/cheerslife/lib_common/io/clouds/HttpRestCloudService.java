@@ -30,6 +30,7 @@ import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorDoctor;
+import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.plat.pojos.own.door.P_DoorNurse;
 import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
 import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
@@ -209,6 +210,26 @@ public class HttpRestCloudService extends AbsService {
     }
 
     /*************以下是定时刷新使用***********/
+
+    static Call<RCRespone.ConfigInfoRes> GetConfigInfo(Callback<List<P_ColorConfig>> callback) {
+        Call<RCRespone.ConfigInfoRes> call = iClouder.GetConfigInfo();
+        call.enqueue(new RCRetrofitCallback<RCRespone.ConfigInfoRes>(callback) {
+            @Override
+            public void afterSuccessInTransaction(RCRespone.ConfigInfoRes itemRes, Realm realm) {
+                doFalseAllRealm(realm, P_ColorConfig.class);
+                Map<String, P_ColorConfig> map = itemRes.DATA;
+                List<P_ColorConfig> list = Lists.newArrayList();
+                for (Map.Entry entry : map.entrySet()) {
+                    P_ColorConfig p_colorConfig = (P_ColorConfig) entry.getValue();
+                    list.add(p_colorConfig);
+                    p_colorConfig.init(null, entry.getKey());
+                }
+                realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+            }
+        });
+        return call;
+    }
+
     static Call<RCRespone.DoorWayBedNoListInfoRes> FindDoorwayScreenBedNoList(Callback<List<P_DoorBed>> callback) {
         Call<RCRespone.DoorWayBedNoListInfoRes> call = iClouder.FindDoorwayScreenBedNoList(Plat.OFFICEID, Plat.WARDID);
         call.enqueue(new RCRetrofitCallback<RCRespone.DoorWayBedNoListInfoRes>(callback) {
@@ -222,27 +243,40 @@ public class HttpRestCloudService extends AbsService {
                     return;
                 for (P_DoorBed doorBed : result.DATA) {
                     doorBed.init(null);
-//                    P_DoorBed realmbed = realm.copyToRealmOrUpdate(doorBed, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-//                    if (doorBed.getNurse() != null) {
-//                        for (P_DoorNurse nurse : doorBed.getNurse()) {
-//                            P_DoorNurse reamNurse = realm.copyToRealmOrUpdate(nurse, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-//                            realmbed.getReamNurses().add(reamNurse);
-//                        }
-//                    }
-//                    if (doorBed.getDoctor() != null) {
-//                        for (P_DoorDoctor doctor : doorBed.getDoctor()) {
-//                            P_DoorDoctor realmdoctor = realm.copyToRealmOrUpdate(doctor, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-//                            realmbed.getRealmDoctors().add(realmdoctor);
-//                        }
-//                    }
-//                    if (doorBed.getPatientInfo() != null) {
-//                        for (P_PatientInfo patientInfo : doorBed.getPatientInfo()) {
-//                            P_PatientInfo realmpatient = realm.copyToRealmOrUpdate(patientInfo, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-//                            realmbed.getRealmPatientInfos().add(realmpatient);
-//                        }
-//                    }
                 }
                 realm.copyToRealmOrUpdate(result.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+            }
+        });
+        return call;
+    }
+
+    static Call<RCRespone.GetOfficeConfigRes> FindOffice_ConfigByOfficeID(Callback<List<P_FindOfficeConfig>> callback) {
+        Call<RCRespone.GetOfficeConfigRes> call = iClouder.FindOffice_ConfigByOfficeID(Plat.OFFICEID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.GetOfficeConfigRes>(callback) {
+            @Override
+            public void afterSuccessInTransaction(RCRespone.GetOfficeConfigRes itemRes, Realm realm) {
+                doFalseAllRealm(realm, P_FindOfficeConfig.class);
+                List<P_FindOfficeConfig> list = itemRes.DATA;
+                for (P_FindOfficeConfig entry : list) {
+                    entry.init(null);
+                }
+                realm.copyToRealmOrUpdate(list, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+            }
+        });
+        return call;
+    }
+
+    static Call<RCRespone.GetIntroInfoRes> GetDisplayUrl(String screenType, String displayType, Callback<List<P_DoorIntro>> callback) {
+        Call<RCRespone.GetIntroInfoRes> call = iClouder.GetDisplayUrl(screenType, displayType);
+        call.enqueue(new RCRetrofitCallback<RCRespone.GetIntroInfoRes>(callback) {
+            @Override
+            public void afterSuccessInTransaction(RCRespone.GetIntroInfoRes itemRes, Realm realm) {
+                if (itemRes.DATA != null) {
+                    for (P_DoorIntro entry : itemRes.DATA) {
+                        entry.init(null);
+                    }
+                    realm.copyToRealmOrUpdate(itemRes.DATA, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                }
             }
         });
         return call;
@@ -265,7 +299,7 @@ public class HttpRestCloudService extends AbsService {
         public static void refresh() {
             boolean startProfile;
             if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE) {
-                startProfile = RCRetrofitCallback.startProfile(new short[1], new VoidCallback() {
+                startProfile = RCRetrofitCallback.startProfile(new short[8], new VoidCallback() {
                     @Override
                     public void onSuccess() {
                         if (LogLevel.LOG2)
@@ -282,7 +316,7 @@ public class HttpRestCloudService extends AbsService {
                     }
                 });
             } else {
-                startProfile = RCRetrofitCallback.startProfile(new short[1], null);
+                startProfile = RCRetrofitCallback.startProfile(new short[8], null);
             }
             HTTP_REQUEST_TIMES++;
             if (LogLevel.LOG2)
@@ -295,13 +329,20 @@ public class HttpRestCloudService extends AbsService {
                     RestfulService.Init_Request_Url.put(url, false);
                 }
                 RCRequest request = new RCRequest(Plat.OFFICEID);
+                HttpRestCloudService.GetConfigInfo(null);
                 HttpRestCloudService.FindDoorwayScreenBedNoList(null);
+                HttpRestCloudService.FindOffice_ConfigByOfficeID(null);
+                HttpRestCloudService.GetDisplayUrl("Doorway", "0", null);
+                HttpRestCloudService.GetDisplayUrl("Doorway", "1", null);
+                HttpRestCloudService.GetDisplayUrl("Doorway", "2", null);
+                HttpRestCloudService.GetDisplayUrl("Doorway", "3", null);
+                HttpRestCloudService.GetDisplayUrl("Doorway", "4", null);
                 while (true) {
-                    if (RestfulService.Init_Request_Url.size() > 2) {
+                    if (RestfulService.Init_Request_Url.size() > 9) {
                         ToastUtils.showShort(new String("刷新出现错误呀 " + RestfulService.Init_Request_Url.size()));
                     }
-                    if (RestfulService.Init_Request_Url.size() >= 2) {
-                        ToastUtils.showShort(new String("刷新==22  "+RestfulService.Init_Request_Url.size()));
+                    if (RestfulService.Init_Request_Url.size() >= 9) {
+                        ToastUtils.showShort(new String("刷新==22  " + RestfulService.Init_Request_Url.size()));
                         RestfulService.Init_Request_Url.put("isALL", true);
                         break;
                     }

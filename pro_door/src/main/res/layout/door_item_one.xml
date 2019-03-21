@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_marginTop="@dimen/dimen_10_px"
+    android:layout_weight="1"
+    android:background="@color/libui_White"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/dimen_10_px"
+    android:paddingTop="@dimen/dimen_7_px"
+    android:paddingBottom="@dimen/dimen_7_px">
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.3"
+        android:background="@color/libui_text05">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/dimen_15_px"
+            android:paddingBottom="@dimen/dimen_5_px">
+
+            <TextView
+                android:id="@+id/item_bedno"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dimen_25_px"
+                android:gravity="bottom|start"
+                android:textColor="@color/libui_text004"
+                android:textSize="@dimen/dimen_for_sp_40_px" />
+
+            <TextView
+                android:id="@+id/item_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dimen_15_px"
+                android:layout_marginTop="@dimen/dimen_20_px"
+                android:gravity="bottom|start"
+                android:textColor="@color/libui_text005"
+                android:textSize="@dimen/dimen_for_sp_60_px" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="@dimen/dimen_80_px"
+            android:text="请保持安静"
+            android:textColor="@color/libui_text004"
+            android:textSize="@dimen/dimen_50_px" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/dimen_30_px"
+        android:paddingEnd="@dimen/dimen_30_px">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.cheerslife.pro_door.view.DoorRoundImgView
+                android:id="@+id/item_nurse_img"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="@dimen/dimen_10_px"
+                android:layout_weight="1"
+                android:scaleType="centerCrop"
+                android:src="@mipmap/lib_com_mandoctor_default" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/dimen_5_px"
+                android:gravity="center_horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="责任护士"
+                    android:textColor="@color/libui_text003"
+                    android:textSize="@dimen/dimen_23_px" />
+
+                <View
+                    android:layout_width="@dimen/dimen_15_px"
+                    android:layout_height="@dimen/dimen_3_px" />
+
+                <TextView
+                    android:id="@+id/item_nurse_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:textColor="@color/libui_text002"
+                    android:textSize="@dimen/dimen_23_px" />
+
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.cheerslife.pro_door.view.DoorRoundImgView
+                android:id="@+id/item_doctor_img"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginBottom="@dimen/dimen_15_px"
+                android:layout_weight="1"
+                android:scaleType="centerCrop"
+                android:src="@mipmap/lib_com_man_default" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="责任医生"
+                    android:textColor="@color/libui_text003"
+                    android:textSize="@dimen/dimen_23_px" />
+
+                <View
+                    android:layout_width="@dimen/dimen_15_px"
+                    android:layout_height="@dimen/dimen_3_px" />
+
+                <TextView
+                    android:id="@+id/item_doc_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:textColor="@color/libui_text002"
+                    android:textSize="@dimen/dimen_23_px" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

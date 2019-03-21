@@ -16,6 +16,8 @@
     <color name="libui_text002">#ff404040</color>
     <color name="libui_text003">#ff646464</color>
     <color name="libui_text004">#999999</color>
+    <color name="libui_text005">#545662</color>
+    <color name="libui_text05">#ffEFF0F5</color>
     <color name="libui_text06">#ffcccccc</color>
     <color name="libui_bg201">#e0e0e0</color>
     <color name="libui_bg202">#ffcccccc</color>

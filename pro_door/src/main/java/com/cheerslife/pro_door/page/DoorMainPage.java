@@ -1,14 +1,41 @@
 package com.cheerslife.pro_door.page;
 
 
+import android.arch.lifecycle.Observer;
+import android.arch.lifecycle.ViewModelProvider;
+import android.arch.lifecycle.ViewModelProviders;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.support.annotation.Nullable;
+import android.support.v4.app.FragmentActivity;
+import android.support.v4.app.NavUtils;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.application.BaseFragment;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
+import com.cheerslife.plat.pojos.own.door.P_DoorBed;
+import com.cheerslife.plat.pojos.own.door.P_DoorDoctor;
+import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
+import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
+import com.cheerslife.pro_door.DoorPageKey;
 import com.cheerslife.pro_door.R;
+import com.cheerslife.pro_door.view.DoorRoundImgView;
+import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.api.DisplayUtils;
+
+import java.util.List;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -19,7 +46,17 @@ import butterknife.ButterKnife;
  * des:
  */
 public class DoorMainPage extends BaseFragment {
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
+        patientViewModel.getPatients().removeObservers(this);
+    }
+
     TextView door_main_office_num;
+    TextView main_wardname;
+    LinearLayout main_layout_content;
+    LinearLayout main_layout_bom;
 
     @Override
     protected void initWidget() {
@@ -27,13 +64,122 @@ public class DoorMainPage extends BaseFragment {
             mBinder = ButterKnife.bind(DoorMainPage.this, mRootView);
         }
         door_main_office_num = mRootView.findViewById(R.id.door_main_office_num);
-        SpannableString spannableString = new SpannableString("001室");
-        spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, 3, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        main_wardname = mRootView.findViewById(R.id.main_wardname);
+        main_layout_bom = mRootView.findViewById(R.id.main_layout_bom);
+        main_wardname.setText(Plat.OFFICENAME);
+        String wardName = Plat.WARDNAME + "室";
+        SpannableString spannableString = new SpannableString(wardName);
+        spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, wardName.indexOf("室"), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         door_main_office_num.setText(spannableString);
+        main_layout_content = mRootView.findViewById(R.id.main_layout_content);
+        PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
+        patientViewModel.getPatients().observe(this, p_doorBeds -> {
+            main_layout_content.removeAllViews();
+            if (p_doorBeds == null || p_doorBeds.size() <= 0)
+                return;
+            updateView(p_doorBeds);
+        });
     }
 
     @Override
     protected int getLayoutId() {
         return R.layout.door_main_layout;
+    }
+
+    private void updateView(List<P_DoorBed> beds) {
+        List<P_DoorBed> mBeds = Plat.getRealm().copyFromRealm(beds);
+        updateContentView(mBeds.subList(0, 1));
+        updateBotomView();
+    }
+
+    private void updateContentView(List<P_DoorBed> beds) {
+        if (beds.size() > 3) {
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) main_layout_bom.getLayoutParams();
+            params.weight = (float) 0.15;
+            main_layout_bom.setLayoutParams(params);
+            addItemView2(beds, R.layout.door_item_threeormore);
+        } else if (beds.size() > 2) {
+            addItemView2(beds, R.layout.door_item_threeormore);
+        } else if (beds.size() == 2) {
+            addItemView2(beds, R.layout.door_item_two);
+        } else if (beds.size() == 1) {
+            addItemView2(beds, R.layout.door_item_one);
+        }
+    }
+
+    private void addItemView2(List<P_DoorBed> beds, int view) {
+        for (P_DoorBed bed : beds) {
+            LayoutInflater.from(getContext()).inflate(view, main_layout_content);
+            LinearLayout layout = (LinearLayout) main_layout_content.getChildAt(main_layout_content.getChildCount() - 1);
+            TextView textView = layout.findViewById(R.id.item_bedno);
+            String bedContent = bed.getBedNO() + "床";
+            SpannableString string = new SpannableString(bedContent);
+            string.setSpan(new RelativeSizeSpan(3.5f), 0, bedContent.indexOf("床"), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            if (bed.getLevelColor() != null)
+                string.setSpan(new ForegroundColorSpan(Color.parseColor(bed.getLevelColor())),
+                        0, bedContent.indexOf("床"), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            else {
+                string.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text005)),
+                        0, bedContent.indexOf("床"), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+            textView.setText(string);
+            TextView item_name = layout.findViewById(R.id.item_name);
+            item_name.setText(P_FindOfficeConfig.FindNameConfigString(P_FindOfficeConfig.OFFICECONFIG.NAMEDISPLAYED, bed.getPatientInfo().getPatientName()));
+
+            if (beds.size() == 3) {
+                LinearLayout.LayoutParams params2 = (LinearLayout.LayoutParams) layout.findViewById(R.id.door_main_three_nurse).getLayoutParams();
+                params2.rightMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_0_px));
+                layout.findViewById(R.id.door_main_three_nurse).setLayoutParams(params2);
+                LinearLayout.LayoutParams params3 = (LinearLayout.LayoutParams) layout.findViewById(R.id.door_main_three_doctor).getLayoutParams();
+                params3.leftMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_0_px));
+                layout.findViewById(R.id.door_main_three_doctor).setLayoutParams(params3);
+
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) layout.findViewById(R.id.item_nurse_img).getLayoutParams();
+                params.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_5_px));
+                layout.findViewById(R.id.item_nurse_img).setLayoutParams(params);
+                LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) layout.findViewById(R.id.item_nurse_txt).getLayoutParams();
+                params1.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_20_px));
+                layout.findViewById(R.id.item_nurse_txt).setLayoutParams(params1);
+
+                LinearLayout.LayoutParams params4 = (LinearLayout.LayoutParams) layout.findViewById(R.id.item_doctor_img).getLayoutParams();
+                params4.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_5_px));
+                layout.findViewById(R.id.item_doctor_img).setLayoutParams(params4);
+                LinearLayout.LayoutParams params5 = (LinearLayout.LayoutParams) layout.findViewById(R.id.item_doctor_txt).getLayoutParams();
+                params5.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_20_px));
+                layout.findViewById(R.id.item_doctor_txt).setLayoutParams(params5);
+            }
+            if (bed.getNurse() != null) {
+                Glide.with(this).load(bed.getNurse().getWorkPhotoUrl())
+                        .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default)
+                                .error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .into((ImageView) layout.findViewById(R.id.item_nurse_img));
+                ((TextView) layout.findViewById(R.id.item_nurse_name)).setText(bed.getNurse().getMedicalName());
+            }
+
+            if (bed.getDoctor() != null) {
+                Glide.with(this).load(bed.getDoctor().getWorkPhotoUrl())
+                        .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_man_default)
+                                .error(com.cheerslife.lib_common.R.mipmap.lib_com_man_default))
+                        .into((ImageView) layout.findViewById(R.id.item_doctor_img));
+                ((TextView) layout.findViewById(R.id.item_doc_name)).setText(bed.getDoctor().getMedicalName());
+            }
+        }
+    }
+
+    private void updateBotomView() {
+        mRootView.findViewById(R.id.main_layout_hospital).setOnClickListener(view -> loadWebView(0));
+        mRootView.findViewById(R.id.main_layout_office).setOnClickListener(view -> loadWebView(1));
+        mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(null);
+        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
+    }
+
+    private void loadWebView(int DisplayType) {
+        P_DoorIntro doorIntro = Plat.getRealm().where(P_DoorIntro.class).equalTo("DisplayType", DisplayType)
+                .equalTo("isNew", true).findFirst();
+        if (doorIntro != null) {
+            Bundle bundle = new Bundle();
+            bundle.putString("URL", doorIntro.getUrl());
+            UIService.getInstance().postPage(DoorPageKey.DoorIntro, bundle);
+        }
     }
 }

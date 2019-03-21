@@ -85,7 +85,8 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     public void onEvent(Event.HttpRefreshEvent event) {
-        mRefresh.postValue(String.valueOf(++i));
+        if (mRefresh != null)
+            mRefresh.postValue(String.valueOf(++i));
     }
 
 

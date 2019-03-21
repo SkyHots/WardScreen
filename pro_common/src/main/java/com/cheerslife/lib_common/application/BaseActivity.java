@@ -84,9 +84,10 @@ public abstract class BaseActivity extends BaseSkinActivity {
     protected abstract void onCreateInit();
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
-        Plat.handler.post(() -> {
-            Manage.doTimeEvent(event, lastTimes);
-        });
+        if (Plat.IsContextInit)
+            Plat.handler.post(() -> {
+                Manage.doTimeEvent(event, lastTimes);
+            });
     }
 
     @Override

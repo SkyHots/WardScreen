@@ -11,6 +11,7 @@ import com.cheerslife.plat.pojos.own.arrange.P_NurseBedInfo;
 import com.cheerslife.plat.pojos.own.arrange.P_ThreePlanSchedule;
 import com.cheerslife.plat.pojos.own.arrange.P_UserGroup;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
+import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.plat.pojos.own.internet_things.P_BindPatient;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
@@ -80,5 +81,20 @@ public class RCRespone implements IJsonPojo {
     public static class DoorWayBedNoListInfoRes extends RCRespone {
         @JsonProperty
         public List<P_DoorBed> DATA;
+    }
+
+    public static class ConfigInfoRes extends RCRespone {
+        @JsonProperty
+        public Map<String, P_ColorConfig> DATA;
+    }
+
+    public static class GetOfficeConfigRes extends RCRespone {
+        @JsonProperty
+        public List<P_FindOfficeConfig> DATA;
+    }
+
+    public static class GetIntroInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_DoorIntro> DATA;
     }
 }

@@ -4,6 +4,7 @@ import android.support.annotation.NonNull;
 
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.utils.StringUtils;
 
 import io.reactivex.Observable;
 import okhttp3.RequestBody;
@@ -23,6 +24,7 @@ import retrofit2.http.Query;
 public interface IRestService {
     String api_visualCenter = "/api/visualCenter";
     String api_iotCenter = "/api/iotCenter";
+    String api_centerManage = "/api/centerManager";
     String api_rescenter = "/api/resourceCenter";
 
     @PUT(api_visualCenter + "/ScreenBase/GetLargeScreenBaseConfig")
@@ -48,5 +50,23 @@ public interface IRestService {
     Call<RCRespone.DoorWayBedNoListInfoRes> FindDoorwayScreenBedNoList(@Query("officeID") String officeID,
                                                                        @Query("wardID") String wardID);
 
+    /**
+     * 获取颜色配置信息
+     */
+    @GET(api_centerManage + "/ColorConfig/FindColorConfigAll")
+    Call<RCRespone.ConfigInfoRes> GetConfigInfo();
+
+    /**
+     * 科室病人等配置信息
+     */
+    @GET(api_visualCenter + "/Nurse/FindOffice_ConfigByOfficeID")
+    Call<RCRespone.GetOfficeConfigRes> FindOffice_ConfigByOfficeID(@Query("OfficeId") String officeID);
+
+    /**
+     * 获取简介地址
+     */
+    @GET(api_iotCenter + "/Screen/GetDisplayUrl")
+    Call<RCRespone.GetIntroInfoRes> GetDisplayUrl(@Query("screenType") String screenType,
+                                                  @Query("displayType") String displayType);
 
 }

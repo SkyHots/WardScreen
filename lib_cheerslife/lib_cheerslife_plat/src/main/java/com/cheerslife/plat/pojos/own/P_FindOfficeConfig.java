@@ -5,11 +5,13 @@ import android.content.Context;
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.ArrayUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -125,6 +127,7 @@ public class P_FindOfficeConfig implements RealmModel, Initialization, IJsonPojo
         public static String FIRSTPAGEPOPUE = "诊断首页过滤";
         public static String PATIENTLISTPAGE = "诊断关键字过滤";
         public static String PATIENTDETAIPAGE = "诊断医嘱过滤";
+        public static String NAMEDISPLAYED = "大屏病患中心姓名过滤";
     }
 
     public static String FindOfficeConfigString(String configname, String diagnose) {
@@ -169,6 +172,30 @@ public class P_FindOfficeConfig implements RealmModel, Initialization, IJsonPojo
             return diagnose;
         }
 
+    }
+
+    public static String FindNameConfigString(String configname, String name) {
+        try {
+            P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName", configname).findFirst();
+            if ("1个*".equals(officeConfig.OfficeConfigValue)) {
+                char[] names = name.toCharArray();
+                if (names.length > 1)
+                    names[1] = '*';
+                return String.valueOf(names);
+            } else if ("2个*".equals(officeConfig.OfficeConfigValue)) {
+                char[] names = name.toCharArray();
+                if (names.length > 2) {
+                    names[1] = '*';
+                    names[2] = '*';
+                } else if (names.length > 1) {
+                    names[1] = '*';
+                }
+                return Arrays.toString(names);
+            }
+            return name;
+        } catch (Exception e) {
+            return name;
+        }
     }
 
 }

@@ -69,7 +69,7 @@ public class P_DoorNurse implements RealmModel, Initialization, IJsonPojo, Seria
     }
 
     public String getMedicalName() {
-        return MedicalName;
+        return MedicalName != null ? MedicalName : "";
     }
 
     public void setMedicalName(String medicalName) {

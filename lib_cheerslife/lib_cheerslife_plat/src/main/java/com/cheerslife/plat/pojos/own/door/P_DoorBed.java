@@ -4,7 +4,9 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.pojos.IJsonPojo;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -32,6 +34,7 @@ public class P_DoorBed implements RealmModel, Initialization, IJsonPojo, Seriali
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(Plat.OFFICEID + Plat.WARDID + BedNO).hashCode();
+        OfficeID = Plat.OFFICEID;
         if (Nurse != null)
             Nurse.init(null);
         if (Doctor != null)
@@ -45,6 +48,8 @@ public class P_DoorBed implements RealmModel, Initialization, IJsonPojo, Seriali
     @JsonProperty
     private boolean IsDeleted;
 
+    @JsonProperty
+    private String OfficeID;
     @JsonProperty
     private String BedNO;
 
@@ -119,5 +124,33 @@ public class P_DoorBed implements RealmModel, Initialization, IJsonPojo, Seriali
         return WardCardUrl;
     }
 
-
+    /**
+     * 获取护理颜色
+     */
+    public String getLevelColor() {
+        if (PatientInfo != null) {
+            String level;
+            switch (PatientInfo.getNurseLevel()) {
+                case 1:
+                    level = "Ⅰ级护理";
+                    break;
+                case 2:
+                    level = "Ⅱ级护理";
+                    break;
+                case 3:
+                    level = "Ⅲ级护理";
+                    break;
+                case 4:
+                    level = "特级护理";
+                    break;
+                default:
+                    return null;
+            }
+            P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", level)
+                    .equalTo("isNew", true).findFirst();
+            if (colorConfig != null)
+                return colorConfig.getFirstColor();
+        }
+        return null;
+    }
 }

@@ -289,7 +289,11 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
         super.onCreate(savedInstanceState);
         EventUtils.regist(this);
     }
-
+    @Override
+    public void startViewCover() {
+        checInit();
+        endViewCover(MainActivity.class);
+    }
 
     @Subscribe()
     public void onEvent(Event.AppInitErrorEvent event) {

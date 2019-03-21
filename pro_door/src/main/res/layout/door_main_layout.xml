@@ -46,6 +46,7 @@
                 android:layout_weight="1" />
 
             <TextView
+                android:id="@+id/main_wardname"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/dimen_20_px"
@@ -56,61 +57,76 @@
     </LinearLayout>
     <!--中间病人和责任护士医生-->
     <LinearLayout
+        android:id="@+id/main_layout_content"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingTop="@dimen/dimen_10_px"
-        android:paddingBottom="@dimen/dimen_10_px">
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="@color/libui_White"
-            android:orientation="horizontal">
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-            </FrameLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1">
-
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="@color/libui_White"
-            android:layout_marginTop="@dimen/dimen_10_px"
-            android:layout_marginBottom="@dimen/dimen_10_px">
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="@color/libui_White">
-
-        </LinearLayout>
     </LinearLayout>
     <!--医院科室导航等等信息-->
     <LinearLayout
+        android:id="@+id/main_layout_bom"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="0.21"
-        android:orientation="vertical">
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/dimen_5_px"
+        android:paddingTop="@dimen/dimen_8_px"
+        android:paddingEnd="@dimen/dimen_5_px"
+        android:paddingBottom="@dimen/dimen_8_px">
 
+        <LinearLayout
+            android:id="@+id/main_layout_hospital"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/dimen_8_px"
+            android:layout_marginEnd="@dimen/dimen_8_px"
+            android:layout_weight="1"
+            android:background="@drawable/shape_bottom_layout_bg"
+            android:elevation="@dimen/dimen_2_px"
+            android:orientation="vertical">
 
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/main_layout_office"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/dimen_8_px"
+            android:layout_marginEnd="@dimen/dimen_8_px"
+            android:layout_weight="1"
+            android:background="@drawable/shape_bottom_layout_bg"
+            android:elevation="@dimen/dimen_2_px"
+            android:orientation="vertical">
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/main_layout_nav"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/dimen_8_px"
+            android:layout_marginEnd="@dimen/dimen_8_px"
+            android:layout_weight="1"
+            android:background="@drawable/shape_bottom_layout_bg"
+            android:elevation="@dimen/dimen_2_px"
+            android:orientation="vertical">
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/main_layout_notice"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/dimen_8_px"
+            android:layout_marginEnd="@dimen/dimen_8_px"
+            android:layout_weight="1"
+            android:background="@drawable/shape_bottom_layout_bg"
+            android:elevation="@dimen/dimen_2_px"
+            android:orientation="vertical">
+
+        </LinearLayout>
     </LinearLayout>
 
     <!--提醒通知-->
