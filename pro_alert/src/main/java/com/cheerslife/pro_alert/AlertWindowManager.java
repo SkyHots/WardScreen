@@ -23,7 +23,6 @@ import java.util.List;
 
 public class AlertWindowManager {
     private static final String TAG = "AlertWindowManager";
-    private ActivityCallback mCallback;
     private WindowViewHolder mViewHolder;
     private CallEventSubscriber subscriber;
     private AbsObserver nurseObserver;
@@ -49,9 +48,8 @@ public class AlertWindowManager {
         return hasInit;
     }
 
-    public void init(Application application, Activity activity) {
+    public void init(Application application) {
         hasInit = true;
-        mCallback = new ActivityCallback();
         mViewHolder = new WindowViewHolder(application);
         initCallEventListener();
 
@@ -60,10 +58,6 @@ public class AlertWindowManager {
         notifyObserver = new NotifyEventObserver(new NotifyEventListener());
         systemObserver = new SystemEventObserver(new SystemEventListener());
         SubscriberManager.getInstance().subscribe(subscriber);
-        if (activity != null) {
-            mViewHolder.forwardTouchEvent(activity);
-        }
-        application.registerActivityLifecycleCallbacks(mCallback);
     }
 
     private void initCallEventListener() {
@@ -93,7 +87,6 @@ public class AlertWindowManager {
     }
 
     public void release(Application application) {
-        application.unregisterActivityLifecycleCallbacks(mCallback);
         SubscriberManager.getInstance().unsubscribe(subscriber);
         nurseObserver.unObserver();
         iotObserver.unObserver();
@@ -172,41 +165,5 @@ public class AlertWindowManager {
 
     }
 
-    private class ActivityCallback implements Application.ActivityLifecycleCallbacks {
-        @Override
-        public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-
-        }
-
-        @Override
-        public void onActivityStarted(Activity activity) {
-
-        }
-
-        @Override
-        public void onActivityResumed(Activity activity) {
-            mViewHolder.forwardTouchEvent(activity);
-        }
-
-        @Override
-        public void onActivityPaused(Activity activity) {
-            mViewHolder.forwardTouchEvent(null);
-        }
-
-        @Override
-        public void onActivityStopped(Activity activity) {
-
-        }
-
-        @Override
-        public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
-
-        }
-
-        @Override
-        public void onActivityDestroyed(Activity activity) {
-
-        }
-    }
 
 }

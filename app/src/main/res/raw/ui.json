@@ -24,6 +24,10 @@
       "id": "DoorIntro",
       "name": "门口屏介绍",
       "clazz": "com.cheerslife.pro_door.page.DoorIntroPage"
+    },
+    {
+      "id": "FullScreen",
+      "clazz": "com.cheerslife.pro_door.page.FullScreenPage"
     }
   ]
 }

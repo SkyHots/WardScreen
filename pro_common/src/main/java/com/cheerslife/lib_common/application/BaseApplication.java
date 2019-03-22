@@ -52,7 +52,7 @@ public abstract class BaseApplication extends Application {
 
     public void initThrid() {
 //        initTbsX5();
-//        initRabbit();
+        initRabbit();
         CrashReport.initCrashReport(getApplicationContext(), "f7247c8bcb", true);
     }
 

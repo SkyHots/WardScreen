@@ -121,14 +121,14 @@ public class UIService extends AbsService {
         topFormKey = formKey;
     }
 
-    public void postPage(String pageKey) {
-        postPage(pageKey, null);
+    public IPage postPage(String pageKey) {
+        return postPage(pageKey, null);
     }
 
-    public void postPage(String pageKey, Bundle args) {
+    public IPage postPage(String pageKey, Bundle args) {
         if (StringUtils.isBlank(pageKey) || pageKey.equalsIgnoreCase(getTop().getCurrentPageKey()))
-            return;
-        getTop().postPage(pageKey, args);
+            return null;
+       return getTop().postPage(pageKey, args);
     }
 
     public UIService popBack() {

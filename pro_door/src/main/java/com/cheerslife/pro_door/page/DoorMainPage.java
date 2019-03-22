@@ -1,21 +1,17 @@
 package com.cheerslife.pro_door.page;
 
 
-import android.arch.lifecycle.Observer;
-import android.arch.lifecycle.ViewModelProvider;
+import android.app.Application;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.support.annotation.Nullable;
-import android.support.v4.app.FragmentActivity;
-import android.support.v4.app.NavUtils;
 import android.text.Spannable;
 import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
-import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.ViewTreeObserver;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -26,18 +22,15 @@ import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
-import com.cheerslife.plat.pojos.own.door.P_DoorDoctor;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_door.DoorPageKey;
 import com.cheerslife.pro_door.R;
-import com.cheerslife.pro_door.view.DoorRoundImgView;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.DisplayUtils;
 
 import java.util.List;
 
-import butterknife.BindView;
 import butterknife.ButterKnife;
 
 /**
@@ -57,6 +50,7 @@ public class DoorMainPage extends BaseFragment {
     TextView main_wardname;
     LinearLayout main_layout_content;
     LinearLayout main_layout_bom;
+    FrameLayout main_layout_noti;
 
     @Override
     protected void initWidget() {
@@ -66,6 +60,7 @@ public class DoorMainPage extends BaseFragment {
         door_main_office_num = mRootView.findViewById(R.id.door_main_office_num);
         main_wardname = mRootView.findViewById(R.id.main_wardname);
         main_layout_bom = mRootView.findViewById(R.id.main_layout_bom);
+        main_layout_noti = mRootView.findViewById(R.id.main_layout_noti);
         main_wardname.setText(Plat.OFFICENAME);
         String wardName = Plat.WARDNAME + "室";
         SpannableString spannableString = new SpannableString(wardName);
@@ -88,7 +83,7 @@ public class DoorMainPage extends BaseFragment {
 
     private void updateView(List<P_DoorBed> beds) {
         List<P_DoorBed> mBeds = Plat.getRealm().copyFromRealm(beds);
-        updateContentView(mBeds.subList(0, 1));
+        updateContentView(mBeds);
         updateBotomView();
     }
 
@@ -97,6 +92,9 @@ public class DoorMainPage extends BaseFragment {
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) main_layout_bom.getLayoutParams();
             params.weight = (float) 0.15;
             main_layout_bom.setLayoutParams(params);
+            LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) main_layout_noti.getLayoutParams();
+            params1.height = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_140_px));
+            main_layout_noti.setLayoutParams(params1);
             addItemView2(beds, R.layout.door_item_threeormore);
         } else if (beds.size() > 2) {
             addItemView2(beds, R.layout.door_item_threeormore);
@@ -124,7 +122,8 @@ public class DoorMainPage extends BaseFragment {
             }
             textView.setText(string);
             TextView item_name = layout.findViewById(R.id.item_name);
-            item_name.setText(P_FindOfficeConfig.FindNameConfigString(P_FindOfficeConfig.OFFICECONFIG.NAMEDISPLAYED, bed.getPatientInfo().getPatientName()));
+            if (bed.getPatientInfo() != null)
+                item_name.setText(P_FindOfficeConfig.FindNameConfigString(P_FindOfficeConfig.OFFICECONFIG.NAMEDISPLAYED, bed.getPatientInfo().getPatientName()));
 
             if (beds.size() == 3) {
                 LinearLayout.LayoutParams params2 = (LinearLayout.LayoutParams) layout.findViewById(R.id.door_main_three_nurse).getLayoutParams();

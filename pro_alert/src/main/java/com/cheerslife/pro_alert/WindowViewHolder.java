@@ -37,7 +37,10 @@ import com.cheerslife.pro_alert.eventobserver.INurseEvent;
 import com.cheerslife.pro_alert.eventobserver.ISystemEvent;
 import com.cheerslife.pro_alert.subscriber.ICallEventListener;
 import com.cheerslife.pro_alert.view.ClickThroughRecyclerView;
-import com.cheerslife.utils.third.EventUtils;
+import com.cheerslife.pro_door.DoorPageKey;
+import com.cheerslife.pro_door.page.FullScreenPage;
+import com.cheerslife.ui.pojos.IPage;
+import com.cheerslife.ui.service.UIService;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -49,43 +52,25 @@ import static com.cheerslife.utils.api.RecyclerViewUtil.generateDividerItemDecor
 
 class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, INotifyEvent, ISystemEvent {
     private static final String TAG = "WindowViewHolder";
-    private View mRootView;
-    private ClickThroughRecyclerView alertList;
     private ManagerAdapter adapter;
-
-    private WindowManager mWindowManager;
-
     private CenterAlertDialog dialog;
 
     WindowViewHolder(Context context) {
-        mRootView = LayoutInflater.from(context).inflate(R.layout.alert_alert_list_layout, null);
-        Log.d(TAG, "WindowViewHolder1: " + mRootView.getParent());
         init(context);
-//        addView();
-        mWindowManager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
         dialog = new CenterAlertDialog(context);
     }
 
-    private void addView() {
-        WindowManager.LayoutParams params = new WindowManager.LayoutParams();
-        params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-        params.height = 1080;
-        params.type = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
-        params.format = PixelFormat.RGBA_8888;
-        params.gravity = Gravity.TOP | Gravity.START;
-//        params.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
-        params.x = 0;
-        params.y = 0;
+    FullScreenPage fullScreenPage;
 
-        params.flags = WindowManager.LayoutParams.FLAG_FULLSCREEN;
-        int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
-//        mRootView.setSystemUiVisibility(uiOptions);
-        mWindowManager.addView(mRootView, params);
+    private void addView() {
+        if (UIService.getInstance().getPage(DoorPageKey.FullScreen) != null) {
+            fullScreenPage = (FullScreenPage) UIService.getInstance().postPage(DoorPageKey.FullScreen);
+            fullScreenPage.setAdapter(adapter);
+        }
     }
 
     private void init(Context context) {
-        EventUtils.regist(this);
-        initView(context);
+//        EventUtils.regist(this);
         initAdapter();
         initListener();
     }
@@ -102,26 +87,18 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
             @Override
             public void onListEmpty() {
                 removeWindow();
+                fullScreenPage = null;
             }
         });
     }
 
     private void removeWindow() {
         Log.d(TAG, "removeWindow: ");
-        mWindowManager.removeView(mRootView);
+        UIService.getInstance().popBack();
     }
 
     private boolean hasWindowsAdded() {
-        return mRootView.getParent() != null;
-    }
-
-    private void initView(Context context) {
-        alertList = mRootView.findViewById(R.id.alert_list);
-        alertList.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
-        GradientDrawable drawable = (GradientDrawable) context.getResources().getDrawable(R.drawable.alert_transparent_drawable);
-        int offset = context.getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
-        drawable.setSize(offset, offset);
-        alertList.addItemDecoration(generateDividerItemDecoration(context, VERTICAL, drawable));
+        return UIService.getInstance().isCurrentPage(DoorPageKey.FullScreen);
     }
 
     private void initAdapter() {
@@ -138,25 +115,12 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
         adapter.addDelegate(nurseEventAdapter);
         adapter.addDelegate(notifyEventAdapter);
         adapter.addDelegate(systemEventAdapter);
-
-        iotEventAdapter.setOnItemClickListener(this::onItemClicked);
-        nurseEventAdapter.setOnItemClickListener(this::onItemClicked);
-        notifyEventAdapter.setOnItemClickListener(this::onItemClicked);
-        systemEventAdapter.setOnItemClickListener(this::onItemClicked);
-
-        alertList.setAdapter(adapter);
     }
 
-    private void onItemClicked(RecyclerView.ViewHolder holder, Object pojo) {
-        View cancel = holder.itemView.findViewById(R.id.alert_cancel);
-        cancel.setOnClickListener(v -> adapter.remove(pojo));
-        cancel.setVisibility(cancel.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-    }
 
     @Override
     public void onNewCallEnter(CallEventEntity event) {
         adapter.append(0, event);
-        alertList.scrollToPosition(0);
         dialog.showAlert(event);
     }
 
@@ -179,53 +143,9 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
 
     private Activity mActivity;
 
-    @SuppressLint("ClickableViewAccessibility")
-    void forwardTouchEvent(Activity activity) {
-        mActivity = activity;
-        alertList.setOnTouchListener((v, event) -> {
-            Log.d(TAG, "WindowViewHolder2: " + mRootView.getParent());
-            if (activity != null) {
-//                WindowManager.LayoutParams layoutParams = (WindowManager.LayoutParams) mRootView.getLayoutParams();
-//                layoutParams.type = WindowManager.LayoutParams.TYPE_SYSTEM_ALERT;
-//                mRootView.setLayoutParams(layoutParams);
-                event.setLocation(event.getRawX(), event.getRawY());
-                return activity.dispatchTouchEvent(event);
-            } else {
-                mActivity = null;
-//                WindowManager.LayoutParams layoutParams = (WindowManager.LayoutParams) mRootView.getLayoutParams();
-//                layoutParams.type = WindowManager.LayoutParams.TYPE_TOAST;
-//                mRootView.setLayoutParams(layoutParams);
-                return false;
-            }
-        });
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onDialogShow(DialogShowEvent dialogShowEvent) {
-        Dialog dialog = dialogShowEvent.getDialog();
-        alertList.setOnTouchListener((v, event) -> {
-            Log.d(TAG, "WindowViewHolder2: " + mRootView.getParent());
-            if (dialog != null) {
-                return dialog.dispatchTouchEvent(event);
-            }
-            return false;
-        });
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    public void onDialogDismiss(DialogDismissEvent dialogDismissEvent) {
-        alertList.setOnTouchListener((v, event) -> {
-            Log.d(TAG, "WindowViewHolder2: " + mRootView.getParent());
-            if (mActivity != null) {
-                return mActivity.dispatchTouchEvent(event);
-            }
-            return false;
-        });
-    }
 
     void release() {
-        EventUtils.unregist(this);
+//        EventUtils.unregist(this);
     }
 
     @Override

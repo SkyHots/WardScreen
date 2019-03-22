@@ -103,8 +103,8 @@ public class FormManager {
         postPage(pageKey, null);
     }
 
-    synchronized public void postPage(String pageKey, Bundle args) {
-        loader.switchContent(pageKey, args);
+    synchronized public IPage postPage(String pageKey, Bundle args) {
+        return loader.switchContent(pageKey, args);
     }
 
 
@@ -148,7 +148,7 @@ public class FormManager {
         } catch (ClassNotFoundException e) {
         } catch (NoSuchFieldException | IllegalAccessException e) {
             e.printStackTrace();
-        }finally {
+        } finally {
             EventUtils.postEvent(new Event.HomePageEvent("HomePage".equals(pageKey)));
         }
 
