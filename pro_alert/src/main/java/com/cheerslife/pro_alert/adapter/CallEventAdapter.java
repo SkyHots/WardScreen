@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.cheerslife.lib_common.adapter.ManagerAdapter;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.pro_alert.CallHelpTypeCons;
@@ -17,6 +18,7 @@ import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.ui.view.FontIconView;
+import com.cheerslife.ui.view.IconTextView;
 
 import static com.cheerslife.pro_alert.CallHelpTypeCons.NONE;
 
@@ -64,6 +66,11 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
             setBackground(holder, callHelpType);
         }
         holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getBedNo()));
+        holder.alert_del.setOnClickListener(view -> {
+            ((ManagerAdapter) manageAdapter).remove(entity);
+
+        });
+
     }
 
     private void setBackground(ViewHolder holder, String bedNo) {
@@ -87,6 +94,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         }
         holder.itemContainer.setBackgroundColor(color);
     }
+
     private void setBackground(ViewHolder holder, CallHelpTypeCons callHelpType) {
         holder.itemContainer.setBackgroundColor(callHelpType.color());
     }
@@ -108,11 +116,12 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         }
     }
 
-    class ViewHolder extends BaseViewHolder {
+   public class ViewHolder extends BaseViewHolder {
         private View itemContainer;
         private TextView itemAlert;
         private TextView itemType;
         private FontIconView iconView;
+        private IconTextView alert_del;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -120,6 +129,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
             itemAlert = itemView.findViewById(R.id.alert_name);
             itemType = itemView.findViewById(R.id.alert_type);
             iconView = itemView.findViewById(R.id.icon);
+            alert_del = itemView.findViewById(R.id.alert_del);
         }
     }
 }

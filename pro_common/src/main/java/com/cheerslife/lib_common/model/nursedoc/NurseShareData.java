@@ -5,8 +5,6 @@ import android.content.Context;
 import com.cheerslife.interfaces.IDispose;
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.lib_common.Event;
-import com.cheerslife.lib_common.model.schedule.C_DaySchedule;
-import com.cheerslife.lib_common.model.schedule.ScheduleShareData;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
 

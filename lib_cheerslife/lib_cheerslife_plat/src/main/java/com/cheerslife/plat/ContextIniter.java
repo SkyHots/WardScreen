@@ -2,9 +2,11 @@ package com.cheerslife.plat;
 
 import android.app.Application;
 import android.content.Context;
+import android.util.Log;
 
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.service.CrashLogService;
+import com.cheerslife.plat.service.PlatExecutorService;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.api.PreferenceUtils;
 import com.cheerslife.utils.api.ResourcesUtils;
@@ -44,6 +46,7 @@ public class ContextIniter {
                 .build();
         Realm.setDefaultConfiguration(realmConfig);
         Plat.getRealm();
+        PlatExecutorService.newSingleThreadExecutor();
 
         try {
             Class executorClass = RealmThreadPoolExecutor.class;

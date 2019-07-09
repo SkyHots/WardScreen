@@ -29,15 +29,10 @@ import org.xmlpull.v1.XmlSerializer;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
 import io.realm.Realm;
-import io.realm.RealmChangeListener;
-import io.realm.RealmConfiguration;
-import io.realm.RealmQuery;
-import io.realm.RealmResults;
 
 
 /**
@@ -55,22 +50,24 @@ public abstract class Plat extends RootPlat {
     public static String DEFAULT_HOST;//科室IP
     public static String WARDNAME;//病房名称
     public static String WARDID;//病房ID
-    public static short DEFAULT_PORT;//HTTP端口号
-    public static short RES_DEFAULT_PORT = 802;
+    public static int DEFAULT_PORT;//HTTP端口号
+    public static int RES_DEFAULT_PORT = 802;
     public static String RES_DEFAULT_PATH = "";
-    public static boolean IsLockScreen = false; //是否锁屏状态
-    public static boolean IsScreenSave = false; //是否屏保状态
     public static boolean IsSecondPage = false;//是否二级页面
-    public static boolean IsAfterTouchDown = true;//是否距离最后一次触摸10秒
     public static boolean IsContextInit = false;
     public static long INIT_TIME;//APP首次启动时间
     public static boolean SYNC_TIME = false;//同步时间OK？
     public static boolean ISPERMISSION = false;
     public static int VERSION_CODE;
+    /***护手助手***/
+    static public String ACCOUNT;//账号
+    static public String PASSWORD;//密码
+    static public String TOKEN;
+    public static final long START_TIME = System.currentTimeMillis();
 
     public static class PlatConfig {//系统读取配置参数项
         public final static String INIT_TAG = "INIT_TAG";//启动tag标志
-        public final static int HTTP_TIMEOUT = 15 * 1000;//http超时 40s
+        public final static int HTTP_TIMEOUT = 10 * 1000;//http超时 40s
         public final static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟
         public final static short POLLING = 2 * 1000;//2秒心跳
         public final static short AFTERTOUCHTIME = 10 * 1000;//是否已经超过10秒没触摸
@@ -80,7 +77,6 @@ public abstract class Plat extends RootPlat {
     }
 
     static public void init(Application app) {
-        IsContextInit = true;
         try {
             PackageInfo packageInfo = app.getApplicationContext()
                     .getPackageManager()
@@ -91,15 +87,6 @@ public abstract class Plat extends RootPlat {
         }
         if (Plat.handler == null)
             handler = new Handler(Looper.getMainLooper());
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(app);
-        HOSNAME = prefs.getString("HOSNAME", HOSNAME);
-        OFFICEID = prefs.getString("OFFICEID", OFFICEID);
-        OFFICENAME = prefs.getString("OFFICENAME", OFFICENAME);
-        WARDNAME = prefs.getString("WARDNAME", WARDNAME);
-        WARDID = prefs.getString("WARDID", WARDID);
-        DEFAULT_HOST = prefs.getString("DEFAULT_HOST", DEFAULT_HOST);
-        DEFAULT_PORT = (short) prefs.getInt("DEFAULT_PORT", DEFAULT_PORT);
-        ServerOpt.set(DEFAULT_HOST, DEFAULT_PORT);
         iconTypeFace = Typeface.createFromAsset(app.getAssets(), "fonts/icomoon.ttf");
         ContextIniter.init(app);
 
@@ -107,11 +94,7 @@ public abstract class Plat extends RootPlat {
         RestfulService.getInstance().setDefaultHost(
                 ServerOpt.getRestfulBaseUrl());
         Plat.restfulService = RestfulService.getInstance();
-        try {
-            pullConfigXml();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        IsContextInit = true;
     }
 
     public static Realm getRealm() {
@@ -134,9 +117,17 @@ public abstract class Plat extends RootPlat {
     }
 
     static public void pullConfigXml() throws IOException {
+        try {
+            PackageInfo packageInfo = app.getApplicationContext()
+                    .getPackageManager()
+                    .getPackageInfo(app.getPackageName(), 0);
+            VERSION_CODE = packageInfo.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
         String path = Environment.getExternalStorageDirectory()
                 .getPath().concat(File.separator);
-        File file = new File(path + "xicoo_config.xml");
+        File file = new File(path + "cheers_config.xml");
         if (!file.exists()) {
             FileOutputStream fos = null;
             try {
@@ -147,12 +138,30 @@ public abstract class Plat extends RootPlat {
                 xs.startDocument("UTF-8", true);
                 xs.startTag(null, "config");
                 xs.attribute(null, "ver", String.valueOf(VERSION_CODE));
+                xs.startTag(null, "default_host");
+                xs.text(BuildConfig.default_host);
+                xs.endTag(null, "default_host");
+                xs.startTag(null, "default_port");
+                xs.text(BuildConfig.default_port);
+                xs.endTag(null, "default_port");
                 xs.startTag(null, "res_path");
                 xs.text(String.valueOf(Plat.RES_DEFAULT_PATH));
                 xs.endTag(null, "res_path");
                 xs.startTag(null, "res_port");
                 xs.text(String.valueOf(Plat.RES_DEFAULT_PORT));
                 xs.endTag(null, "res_port");
+                xs.startTag(null, "officeid");
+                xs.text("");
+                xs.endTag(null, "officeid");
+                xs.startTag(null, "officename");
+                xs.text("");
+                xs.endTag(null, "officename");
+                xs.startTag(null, "wardid");
+                xs.text("");
+                xs.endTag(null, "wardid");
+                xs.startTag(null, "wardname");
+                xs.text("");
+                xs.endTag(null, "wardname");
                 xs.endTag(null, "config");
                 xs.endDocument();
             } catch (IOException e) {
@@ -180,24 +189,15 @@ public abstract class Plat extends RootPlat {
                             if (fis != null)
                                 fis.close();
                             file.delete();
+                            pullConfigXml();
                             return;
                         }
-                    }
-
-                    if ("hostname".equals(tag)) {
-                        Plat.HOSNAME = xpp.nextText();
-                    }
-                    if ("officename".equals(tag)) {
-                        Plat.OFFICENAME = xpp.nextText();
-                    }
-                    if ("officeid".equals(tag)) {
-                        Plat.OFFICEID = xpp.nextText();
                     }
                     if ("default_host".equals(tag)) {
                         Plat.DEFAULT_HOST = xpp.nextText();
                     }
                     if ("default_port".equals(tag)) {
-                        Plat.DEFAULT_PORT = Short.parseShort(xpp.nextText());
+                        Plat.DEFAULT_PORT = Integer.parseInt(xpp.nextText());
                     }
                     if ("res_path".equals(tag)) {
                         String res_url = xpp.nextText();
@@ -212,7 +212,19 @@ public abstract class Plat extends RootPlat {
                         Plat.RES_DEFAULT_PATH = res_url;
                     }
                     if ("res_port".equals(tag)) {
-                        Plat.RES_DEFAULT_PORT = Short.parseShort(xpp.nextText());
+                        Plat.RES_DEFAULT_PORT = Integer.parseInt(xpp.nextText());
+                    }
+                    if ("officeid".equals(tag)) {
+                        Plat.OFFICEID = xpp.nextText();
+                    }
+                    if ("officename".equals(tag)) {
+                        Plat.OFFICENAME = xpp.nextText();
+                    }
+                    if ("wardid".equals(tag)) {
+                        Plat.WARDID = xpp.nextText();
+                    }
+                    if ("wardname".equals(tag)) {
+                        Plat.WARDNAME = xpp.nextText();
                     }
                 }
                 eventType = xpp.next();
@@ -222,6 +234,7 @@ public abstract class Plat extends RootPlat {
         } finally {
             if (fis != null)
                 fis.close();
+            ServerOpt.set(Plat.DEFAULT_HOST, Plat.DEFAULT_PORT);
         }
     }
 

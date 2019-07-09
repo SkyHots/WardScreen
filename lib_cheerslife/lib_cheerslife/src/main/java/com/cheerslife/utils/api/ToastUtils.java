@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.widget.Toast;
 
 import com.google.common.base.Strings;
+
 /**
  * Author:rent
  * date:2018/11/19

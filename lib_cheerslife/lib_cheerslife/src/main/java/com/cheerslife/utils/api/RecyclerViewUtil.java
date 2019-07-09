@@ -9,8 +9,8 @@ import android.support.v7.widget.DividerItemDecoration;
 public class RecyclerViewUtil {
     @NonNull
     public static DividerItemDecoration generateDividerItemDecoration(Context context,
-                                                                int orientation,
-                                                                @DrawableRes int drawable) {
+                                                                      int orientation,
+                                                                      @DrawableRes int drawable) {
         DividerItemDecoration itemDecoration = new DividerItemDecoration(context, orientation);
         itemDecoration.setDrawable(context.getResources().getDrawable(drawable));
         return itemDecoration;

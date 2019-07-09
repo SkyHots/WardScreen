@@ -3,9 +3,6 @@
   <component name="GradleSettings">
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
-        <compositeConfiguration>
-          <compositeBuild compositeDefinitionSource="SCRIPT" />
-        </compositeConfiguration>
         <option name="distributionType" value="DEFAULT_WRAPPED" />
         <option name="externalProjectPath" value="$PROJECT_DIR$" />
         <option name="modules">
@@ -15,18 +12,11 @@
             <option value="$PROJECT_DIR$/lib_cheerslife/lib_cheerslife" />
             <option value="$PROJECT_DIR$/lib_cheerslife/lib_cheerslife_plat" />
             <option value="$PROJECT_DIR$/lib_cheerslife/lib_cheerslife_ui" />
-            <option value="$PROJECT_DIR$/lib_jiaozivideoplayer" />
             <option value="$PROJECT_DIR$/lib_message_observable" />
             <option value="$PROJECT_DIR$/pro_alert" />
+            <option value="$PROJECT_DIR$/pro_basemodel" />
             <option value="$PROJECT_DIR$/pro_common" />
-            <option value="$PROJECT_DIR$/pro_education" />
-            <option value="$PROJECT_DIR$/pro_internet_things" />
-            <option value="$PROJECT_DIR$/pro_message" />
-            <option value="$PROJECT_DIR$/pro_nursedoctor" />
-            <option value="$PROJECT_DIR$/pro_nursing" />
-            <option value="$PROJECT_DIR$/pro_patient" />
-            <option value="$PROJECT_DIR$/pro_scheduling" />
-            <option value="$PROJECT_DIR$/pro_setting" />
+            <option value="$PROJECT_DIR$/pro_door" />
           </set>
         </option>
         <option name="resolveModulePerSourceSet" value="false" />

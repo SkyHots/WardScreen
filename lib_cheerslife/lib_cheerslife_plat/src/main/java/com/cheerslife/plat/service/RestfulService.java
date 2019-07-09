@@ -71,7 +71,7 @@ public class RestfulService extends AbsService {
                             .build();
                     if (Init_Request_Url.containsKey("isALL") && !Init_Request_Url.get("isALL")) {
                         if (LogLevel.LOG2)
-                            VLog.i("20181224", request.url().toString() + "++++++++++++++");
+                            VLog.i("RestfulService request url", request.url().toString() + "++++++++++++++");
                         Init_Request_Url.put(request.url().toString(), false);
                     }
                     return chain.proceed(request);

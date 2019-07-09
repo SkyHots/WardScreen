@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Message;
 import android.preference.PreferenceManager;
@@ -40,12 +41,14 @@ import com.cheerslife.tv.ui.view.KeyBoardShowListener;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.Utils;
+import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
 
 import org.greenrobot.eventbus.Subscribe;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
@@ -114,10 +117,8 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     private Handler handler = new Handler();
 
     private void getHttpInitAndDoOffice(String[] string, Callback<List<P_Hospital>> callback) throws Exception {
-        ServerOpt.set(string[0], Integer.parseInt(string[1]));
         RestfulService.getInstance().setDefaultHost(
-                ServerOpt.getRestfulBaseUrl());
-        Plat.restfulService = RestfulService.getInstance();
+                String.format("http://%s:%s", string[0], string[1]));
         HttpRestCloudService.initRestfulApi();
         HttpRestCloudService.FindOfficeNames(callback);
     }
@@ -134,8 +135,15 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 
     @Override
     protected void initRegister() {
+        ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
+        viewStub.inflate();
         final String[] input = new String[2];
         final WelRunnable welRunnable = new WelRunnable();
+        ((EditText) findViewById(R.id.register_ip_input)).setText(Plat.DEFAULT_HOST);
+        ((EditText) findViewById(R.id.register_port_input)).setText(String.valueOf(Plat.DEFAULT_PORT));
+        input[0] = Plat.DEFAULT_HOST;
+        input[1] = String.valueOf(Plat.DEFAULT_PORT);
+        welRunnable.setInput(input);
         ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -150,10 +158,11 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_office_input)).setText("请选择病区");
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 input[0] = s.toString();
-                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-                    welRunnable.setInput(input);
-                    welRunnable.setDecView(findViewById(R.id.register_ip_input));
-                }
+                handler.removeCallbacks(welRunnable);
+//                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
+//                    welRunnable.setInput(input);
+//                    welRunnable.setDecView(findViewById(R.id.register_ip_input));
+//                }
             }
 
             @Override
@@ -176,11 +185,12 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_office_input)).setText("请选择病区");
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 input[1] = s.toString();
-                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-                    handler.removeCallbacks(welRunnable);
-                    welRunnable.setInput(input);
-                    welRunnable.setDecView(findViewById(R.id.register_office_input_layout));
-                }
+                handler.removeCallbacks(welRunnable);
+//                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
+//                    handler.removeCallbacks(welRunnable);
+//                    welRunnable.setInput(input);
+//                    welRunnable.setDecView(findViewById(R.id.register_office_input_layout));
+//                }
             }
 
             @Override
@@ -243,22 +253,25 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 
         });
         findViewById(R.id.layout_login).setOnClickListener(view -> {
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(WelcomeActivity.this);
-            SharedPreferences.Editor editor = prefs.edit();
-            editor.putBoolean("register", false);
-            editor.putString("HOSNAME", null);
-            editor.putString("OFFICEID", welRunnable.officeID);
-            editor.putString("OFFICENAME", welRunnable.officeNmae);
-            editor.putString("WARDNAME", welRunnable.wardName);
-            editor.putString("WARDID", welRunnable.wardID);
-            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
-            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
-            editor.commit();
-            ViewStub layout = findViewById(R.id.register_viewstub);
-            layout.inflate();
-            layout.postDelayed(() -> {
+//            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(WelcomeActivity.this);
+//            SharedPreferences.Editor editor = prefs.edit();
+//            editor.putBoolean("register", false);
+//            editor.putString("HOSNAME", null);
+//            editor.putString("OFFICEID", welRunnable.officeID);
+//            editor.putString("OFFICENAME", welRunnable.officeNmae);
+//            editor.putString("WARDNAME", welRunnable.wardName);
+//            editor.putString("WARDID", welRunnable.wardID);
+//            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
+//            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
+//            editor.commit();
+            try {
+                Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
+                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName);
+            } catch (IOException e) {
+            }
+            view.postDelayed(() -> {
                 initWelEnter();
-                startViewCover();
+                endViewCover(MainActivity.class);
             }, 1000);
 
         });
@@ -287,19 +300,28 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.welcome_layout);
         EventUtils.regist(this);
     }
-    @Override
-    public void startViewCover() {
-        checInit();
-        endViewCover(MainActivity.class);
+
+
+
+    @Subscribe()
+    public void onEvent(Event.AppInitEvent event) {
+        VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
+        if (Manage.isAutoLogin()) {
+            HttpRestCloudService.ModelHttp.refresh();
+        } else {
+            initRegister();
+        }
     }
 
     @Subscribe()
-    public void onEvent(Event.AppInitErrorEvent event) {
+    public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
             endViewCover(MainActivity.class);
         } else {
+            ToastUtils.showShort("获取服务失败，请检查网络");
         }
     }
 

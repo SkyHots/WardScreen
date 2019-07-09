@@ -1,11 +1,9 @@
 package com.cheerslife.lib_common.model.nurseitem;
 
-import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecord;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemRecordDetail;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTemp;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItemCondition;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
@@ -16,8 +14,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 
 import io.realm.Realm;
-import io.realm.RealmObject;
-import io.realm.RealmResults;
 
 /**
  * Author:rent

@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -514,7 +513,7 @@ public class FileUtils {
 	 *         <li>if {@link FileUtils#getFolderName(String)} return null,
 	 *         return false</li>
 	 *         <li>if target directory already exists, return true</li>
-	 *         <li>return {@link java.io.File#makeFolder}</li>
+	 *         <li>return {@link File#makeFolder}</li>
 	 *         </ul>
 	 */
 	public static boolean makeDirs(String filePath) {

@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.ArrayUtils;
 import com.cheerslife.utils.StringUtils;
@@ -13,9 +14,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import io.realm.RealmList;
 import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
@@ -26,22 +29,16 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_FindOfficeConfig implements RealmModel, Initialization, IJsonPojo, Serializable {
-    public int getUUID() {
-        return UUID;
-    }
-
+public class P_FindOfficeConfig implements IRealmData, Serializable {
     @PrimaryKey
     private int UUID;
-    boolean isNew = true;
-    long time = TimeUtils.getNowTime();
-
+    private String OFFWARD;
 
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(OfficeConfigID).hashCode();
-        if (IsDeleted)
-            isNew = false;
+        if (!IsDeleted)
+            OFFWARD = Plat.OFFICEID + Plat.WARDID;
     }
 
     @JsonProperty
@@ -198,4 +195,18 @@ public class P_FindOfficeConfig implements RealmModel, Initialization, IJsonPojo
         }
     }
 
+    @Override
+    public int getUUID() {
+        return UUID;
+    }
+
+    @Override
+    public RealmList getRealmList() {
+        return null;
+    }
+
+    @Override
+    public List getSubItems() {
+        return null;
+    }
 }

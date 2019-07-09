@@ -15,7 +15,6 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.TreeMap;
 
-import io.realm.RealmList;
 import io.realm.RealmResults;
 
 /**

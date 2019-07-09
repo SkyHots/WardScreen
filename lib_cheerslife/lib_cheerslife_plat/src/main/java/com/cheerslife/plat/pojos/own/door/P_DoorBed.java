@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.StringUtils;
@@ -25,11 +26,10 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_DoorBed implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable {
+public class P_DoorBed implements IRealmData, Serializable, Cloneable {
     @PrimaryKey
     private int UUID;
-    boolean isNew = true;
-    long time = TimeUtils.getNowTime();
+    private String OFFWARD;
 
     @Override
     public void init(Context cx, Object... params) {
@@ -41,8 +41,8 @@ public class P_DoorBed implements RealmModel, Initialization, IJsonPojo, Seriali
             Doctor.init(null);
         if (PatientInfo != null)
             PatientInfo.init(null);
-        if (IsDeleted)
-            isNew = false;
+        if (!IsDeleted)
+            OFFWARD = Plat.OFFICEID + Plat.WARDID;
     }
 
     @JsonProperty
@@ -104,9 +104,6 @@ public class P_DoorBed implements RealmModel, Initialization, IJsonPojo, Seriali
 //        return realmPatientInfos;
 //    }
 
-    public boolean isNew() {
-        return isNew;
-    }
 
     public String getBedNO() {
         return BedNO;
@@ -151,6 +148,21 @@ public class P_DoorBed implements RealmModel, Initialization, IJsonPojo, Seriali
             if (colorConfig != null)
                 return colorConfig.getFirstColor();
         }
+        return null;
+    }
+
+    @Override
+    public int getUUID() {
+        return UUID;
+    }
+
+    @Override
+    public RealmList getRealmList() {
+        return null;
+    }
+
+    @Override
+    public List getSubItems() {
         return null;
     }
 }

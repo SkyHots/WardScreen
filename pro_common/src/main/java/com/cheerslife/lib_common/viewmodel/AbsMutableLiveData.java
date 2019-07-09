@@ -23,8 +23,17 @@ public class AbsMutableLiveData<T> extends MutableLiveData<T> {
             super.dispatchMessage(msg);
             if (msg != null) {
                 AbsMutableLiveData liveData = (AbsMutableLiveData) msg.obj;
-                if (liveData != null)
-                    liveData.setValue(liveData.t);
+                if (liveData != null) {
+                    if (Looper.getMainLooper().getThread() != Thread.currentThread())
+                        handler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                liveData.setValue(liveData.t);
+                            }
+                        });
+                    else
+                        liveData.setValue(liveData.t);
+                }
             }
         }
     }

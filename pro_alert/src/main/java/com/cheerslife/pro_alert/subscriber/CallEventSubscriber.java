@@ -3,7 +3,6 @@ package com.cheerslife.pro_alert.subscriber;
 import android.util.Log;
 
 import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
-import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.utils.JsonUtils;

@@ -64,6 +64,9 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     protected void afterSuccessInTransaction(T result, Realm realm) {
     }
 
+    protected void afterTransaction(Throwable error) {
+    }
+
     public static boolean startProfile(short[] num, VoidCallback callback) {
         if (INIT_NUM.get() != null)
             return false;
@@ -91,10 +94,6 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     private static boolean isMonitoring(Request request) {
         if (INIT_NUM.get() == null || !isScheduleHttp(request))
             return false;
-        if(request.url().toString().contains("FindPatientInfoByOffice")){
-            Log.i("20190319","FindPatientInfoByOffice    init_num.get() :"+init_num.get()
-            +" INIT_NUM.get() "+INIT_NUM.get());
-        }
         short num = 0;
         try {
             num = init_num.get();
@@ -118,18 +117,8 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     private static boolean isScheduleHttp(Request req) {
 //        RestfulService.Init_Request_Url
         String url = req.url().toString();
-        Log.i("20190319","RestfulService.Init_Request_Url.size()::"+RestfulService.Init_Request_Url.size()+"");
-        if(url.contains("FindPatientInfoByOffice")){
-            Log.i("20190319","FindPatientInfoByOffice    comeing");
-        }
         if (RestfulService.Init_Request_Url.containsKey(url)) {
-            if(url.contains("FindPatientInfoByOffice")){
-                Log.i("20190319","FindPatientInfoByOffice    RestfulService.Init_Request_Url.containsKey(FindPatientInfoByOffice)");
-            }
             if (!RestfulService.Init_Request_Url.get(url)) {
-                if(url.contains("FindPatientInfoByOffice")){
-                    Log.i("20190319","FindPatientInfoByOffice    RestfulService.Init_Request_Url.get(url) "+RestfulService.Init_Request_Url.get(url));
-                }
                 RestfulService.Init_Request_Url.put(url, true);
                 if (LogLevel.LOG2)
                     VLog.i("20181224", url + "-------------------");
@@ -176,11 +165,13 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                             Plat.getRealm().executeTransactionAsync(realm -> {
                                 afterSuccessInTransaction(response.body(), realm);
                             }, () -> {
+                                afterTransaction(null);
                                 Log.i("20190116147", "succe");
 //                                LogFile.saveLog("保存数据源 成功");
                                 if (LogLevel.LOG3)
                                     LogFile.saveLog("保存数据源成功 " + request.toString(), false);
                             }, error -> {
+                                afterTransaction(error);
                                 Log.i("20190116147", "fail");
                                 LogFile.saveLog("保存数据源失败 " + (error != null ? error.getMessage() : ""), true);
                             });
@@ -197,6 +188,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
 
     @Override
     public void onFailure(Call<T> call, Throwable t) {
+        Log.i("req_error_", "请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString());
         LogFile.saveLog("请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString(), true);
         boolean isMonitor = isMonitoring(call.request());
         if (isMonitor) {

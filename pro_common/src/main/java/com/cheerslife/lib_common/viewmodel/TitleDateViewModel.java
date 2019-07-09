@@ -1,33 +1,23 @@
 package com.cheerslife.lib_common.viewmodel;
 
 import android.app.Application;
-import android.arch.lifecycle.AndroidViewModel;
 import android.arch.lifecycle.MutableLiveData;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
-import android.os.SystemClock;
-import android.support.annotation.MainThread;
 import android.support.annotation.NonNull;
 import android.util.Log;
 
 import com.cheerslife.LogLevel;
-import com.cheerslife.interfaces.IDispose;
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AlarmUtils;
-import com.cheerslife.utils.api.TimeUtils;
-import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import java.util.Arrays;
 
 /**
  * Author:rent
@@ -85,6 +75,8 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     public void onEvent(Event.HttpRefreshEvent event) {
+        if(true)
+            return;
         if (mRefresh != null)
             mRefresh.postValue(String.valueOf(++i));
     }

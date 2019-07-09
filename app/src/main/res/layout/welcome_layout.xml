@@ -12,4 +12,10 @@
         android:text="澈蓝科技"
         android:textColor="@color/libui_White"
         android:textSize="@dimen/dimen_for_sp_32_px" />
+
+    <ViewStub
+        android:id="@+id/welcome_register_viewstub"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout="@layout/welcome_register" />
 </FrameLayout>

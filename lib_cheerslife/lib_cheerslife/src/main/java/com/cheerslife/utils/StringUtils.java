@@ -38,13 +38,13 @@ public abstract class StringUtils {
         if (isNullOrEmpty(mobiles))
             return false;
 
-		/*
+        /*
          * 移动：134、135、136、137、138、139、150、151、157(TD)、158、159、187、188
-		 * 联通：130、131、132、152、155、156、185、186 电信：133、153、180、189、（1349卫通）
-		 * 总结起来就是第一位必定为1，第二位必定为3或5或8，其他位置的可以为0-9
-		 */
+         * 联通：130、131、132、152、155、156、185、186 电信：133、153、180、189、（1349卫通）
+         * 总结起来就是第一位必定为1，第二位必定为3或5或8，其他位置的可以为0-9
+         */
         String telRegex = "[1][0123456789]\\d{9}";// "[1]"代表第1位为数字1，"[358]"代表第二位可以为3、5、8中的一个，"\\d{9}"代表后面是可以是0～9的数字，有9位。
-        return mobiles.matches(telRegex)&&((mobiles.trim().length()==11));
+        return mobiles.matches(telRegex) && ((mobiles.trim().length() == 11));
     }
 
     /**
@@ -334,8 +334,8 @@ public abstract class StringUtils {
 
     /**
      * 判断字符串中是否包含中文
-     * @param str
-     * 待校验字符串
+     *
+     * @param str 待校验字符串
      * @return 是否为中文
      * @warn 不能校验是否为中文标点符号
      */
@@ -346,5 +346,17 @@ public abstract class StringUtils {
             return true;
         }
         return false;
+    }
+
+    public static String buildNewLineString(String... strings) {
+        return buildString("\n", strings);
+    }
+
+    public static String buildString(String tab, String... strings) {
+        StringBuilder stringBuilder = new StringBuilder();
+        for (String str : strings) {
+            stringBuilder.append(str + tab);
+        }
+        return stringBuilder.toString();
     }
 }

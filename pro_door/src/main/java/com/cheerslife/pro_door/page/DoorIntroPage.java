@@ -8,6 +8,7 @@ import android.widget.TextView;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.application.HeadPage;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.pro_basemodel.viewmodel.basepage.Doorheadpage;
 import com.cheerslife.pro_door.R;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.ExtWebView;
@@ -19,7 +20,7 @@ import com.cheerslife.utils.api.TimeUtils;
  * date:2019/3/21
  * des:
  */
-public class DoorIntroPage extends HeadPage {
+public class DoorIntroPage extends Doorheadpage {
     @Override
     protected void initWidget() {
         initDefaultwidget();

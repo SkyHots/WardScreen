@@ -26,6 +26,7 @@ public interface IRestService {
     String api_iotCenter = "/api/iotCenter";
     String api_centerManage = "/api/centerManager";
     String api_rescenter = "/api/resourceCenter";
+    String api_iotcenter = "/api/iotCenter";
 
     @PUT(api_visualCenter + "/ScreenBase/GetLargeScreenBaseConfig")
     Call<RCRespone.ServerTimeRes> GetLargeScreenBaseConfig(@Body RequestBody requestBody);
@@ -68,5 +69,8 @@ public interface IRestService {
     @GET(api_iotCenter + "/Screen/GetDisplayUrl")
     Call<RCRespone.GetIntroInfoRes> GetDisplayUrl(@Query("screenType") String screenType,
                                                   @Query("displayType") String displayType);
+
+    @GET(api_iotcenter + "/Screen/GetScreenInfoByCode")
+    Call<RCRespone.GetScreenMQ> getIsRegist2(@Query("screenCode") String paramString);
 
 }

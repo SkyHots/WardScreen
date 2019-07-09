@@ -3,7 +3,7 @@ package com.cheerslife.utils.api;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
-import android.preference.PreferenceManager;
+import android.util.Log;
 
 import java.util.Set;
 
@@ -19,13 +19,20 @@ public class PreferenceUtils {
 
     public static void init(Context cx) {
         PreferenceUtils.cx = cx;
-        prefs = getPrefs(cx);
+        try {
+            prefs = getPrefs(cx);
+        } catch (Exception e) {
+            Log.i("20190704", e.getMessage());
+            e.printStackTrace();
+        }
     }
 
-    static SharedPreferences getPrefs(Context cx) {
-        return PreferenceManager.getDefaultSharedPreferences(cx);
+    static SharedPreferences getPrefs(Context cx) throws Exception {
+        return cx.getSharedPreferences(cx.getPackageName() + "cheerslife", Context.MODE_PRIVATE);
+//       return  PreferenceManager.getDefaultSharedPreferences(cx);
     }
-    public static boolean containKey(String key){
+
+    public static boolean containKey(String key) {
         return prefs.contains(key);
     }
 

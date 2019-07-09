@@ -4,25 +4,23 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
-import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
-import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.WindowManager;
 
 import com.cheerslife.lib_common.adapter.ManagerAdapter;
 import com.cheerslife.lib_common.adapter.MonitorArrayList;
 import com.cheerslife.lib_common.dialog.DialogDismissEvent;
 import com.cheerslife.lib_common.dialog.DialogShowEvent;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.message.P_IOTMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_NotifyMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_SystemMessagePojo;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.pro_alert.adapter.CallEventAdapter;
 import com.cheerslife.pro_alert.adapter.IOTEventAdapter;
 import com.cheerslife.pro_alert.adapter.NotifyEventAdapter;
@@ -37,10 +35,8 @@ import com.cheerslife.pro_alert.eventobserver.INurseEvent;
 import com.cheerslife.pro_alert.eventobserver.ISystemEvent;
 import com.cheerslife.pro_alert.subscriber.ICallEventListener;
 import com.cheerslife.pro_alert.view.ClickThroughRecyclerView;
-import com.cheerslife.pro_door.DoorPageKey;
-import com.cheerslife.pro_door.page.FullScreenPage;
-import com.cheerslife.ui.pojos.IPage;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -52,25 +48,19 @@ import static com.cheerslife.utils.api.RecyclerViewUtil.generateDividerItemDecor
 
 class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, INotifyEvent, ISystemEvent {
     private static final String TAG = "WindowViewHolder";
+    private ClickThroughRecyclerView alertList;
     private ManagerAdapter adapter;
     private CenterAlertDialog dialog;
 
-    WindowViewHolder(Context context) {
-        init(context);
+    WindowViewHolder(Context context, ClickThroughRecyclerView view) {
+        init(context, view);
         dialog = new CenterAlertDialog(context);
     }
 
-    FullScreenPage fullScreenPage;
 
-    private void addView() {
-        if (UIService.getInstance().getPage(DoorPageKey.FullScreen) != null) {
-            fullScreenPage = (FullScreenPage) UIService.getInstance().postPage(DoorPageKey.FullScreen);
-            fullScreenPage.setAdapter(adapter);
-        }
-    }
-
-    private void init(Context context) {
-//        EventUtils.regist(this);
+    private void init(Context context, ClickThroughRecyclerView view) {
+        EventUtils.regist(this);
+        initView(context, view);
         initAdapter();
         initListener();
     }
@@ -80,25 +70,31 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
             @Override
             public void onSizeChanged(int size) {
                 if (!hasWindowsAdded()) {
-                    addView();
                 }
             }
 
             @Override
             public void onListEmpty() {
                 removeWindow();
-                fullScreenPage = null;
             }
         });
     }
 
     private void removeWindow() {
         Log.d(TAG, "removeWindow: ");
-        UIService.getInstance().popBack();
     }
 
     private boolean hasWindowsAdded() {
-        return UIService.getInstance().isCurrentPage(DoorPageKey.FullScreen);
+        return false;
+    }
+
+    private void initView(Context context, ClickThroughRecyclerView view) {
+        alertList = view;
+        alertList.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
+        GradientDrawable drawable = (GradientDrawable) context.getResources().getDrawable(R.drawable.alert_transparent_drawable);
+        int offset = context.getResources().getDimensionPixelOffset(R.dimen.dimen_5_px);
+        drawable.setSize(offset, offset);
+        alertList.addItemDecoration(generateDividerItemDecoration(context, VERTICAL, drawable));
     }
 
     private void initAdapter() {
@@ -115,25 +111,56 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
         adapter.addDelegate(nurseEventAdapter);
         adapter.addDelegate(notifyEventAdapter);
         adapter.addDelegate(systemEventAdapter);
+
+        iotEventAdapter.setOnItemClickListener(this::onItemClicked);
+        nurseEventAdapter.setOnItemClickListener(this::onItemClicked);
+        notifyEventAdapter.setOnItemClickListener(this::onItemClicked);
+        systemEventAdapter.setOnItemClickListener(this::onItemClicked);
+        callEventAdapter.setOnItemClickListener(this::onCallItemClick);
+
+        alertList.setAdapter(adapter);
     }
 
+    private void onItemClicked(RecyclerView.ViewHolder holder, Object pojo) {
+        View cancel = holder.itemView.findViewById(R.id.alert_cancel);
+        cancel.setOnClickListener(v -> adapter.remove(pojo));
+        cancel.setVisibility(cancel.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+    }
+
+    private void onCallItemClick(CallEventAdapter.ViewHolder holder, CallEventEntity pojo) {
+        Plat.handler.post(new Runnable() {
+            @Override
+            public void run() {
+                P_Patient patient= Plat.getRealm().where(P_Patient.class).equalTo("BedNO",pojo.getBody().getBedNo())
+                        .equalTo("OfficeID", Plat.OFFICEID).equalTo("InHosState",0)
+                        .equalTo("isNew",true).findFirst();
+                if(patient!=null){
+                    Bundle bundle = new Bundle();
+                    bundle.putInt("patientID", patient.getUUID());
+                    UIService.getInstance().postPage("PatientDetail", bundle);
+                }
+            }
+        });
+
+    }
 
     @Override
     public void onNewCallEnter(CallEventEntity event) {
         adapter.append(0, event);
-        dialog.showAlert(event);
+        alertList.scrollToPosition(0);
+//        dialog.showAlert(event);
     }
 
     @Override
     public void onCallRepeat(CallEventEntity event) {
         adapter.makeItemTop(event);
-        dialog.showAlert(event);
+//        dialog.showAlert(event);
     }
 
     @Override
     public void onCallCancel(CallEventEntity event) {
         adapter.remove(event);
-        dialog.tryDismissAlert(event);
+//        dialog.tryDismissAlert(event);
     }
 
     @Override
@@ -144,8 +171,30 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
     private Activity mActivity;
 
 
+    @SuppressLint("ClickableViewAccessibility")
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onDialogShow(DialogShowEvent dialogShowEvent) {
+        Dialog dialog = dialogShowEvent.getDialog();
+        alertList.setOnTouchListener((v, event) -> {
+            if (dialog != null) {
+                return dialog.dispatchTouchEvent(event);
+            }
+            return false;
+        });
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    public void onDialogDismiss(DialogDismissEvent dialogDismissEvent) {
+        alertList.setOnTouchListener((v, event) -> {
+            if (mActivity != null) {
+                return mActivity.dispatchTouchEvent(event);
+            }
+            return false;
+        });
+    }
+
     void release() {
-//        EventUtils.unregist(this);
+        EventUtils.unregist(this);
     }
 
     @Override

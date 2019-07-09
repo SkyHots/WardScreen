@@ -17,7 +17,7 @@ public interface IDelegateAdapter<T, VH extends RecyclerView.ViewHolder> {
 
     void setOnItemClickListener(OnItemClickListener<T, VH> listener);
 
-    void setData(List<T> data);
+    void setData(List<T> data,RecyclerView.Adapter<RecyclerView.ViewHolder> adapter);
 
     interface OnItemClickListener<T, VH extends RecyclerView.ViewHolder> {
         void onItemClick(VH holder, T p_systemMessagePojo);

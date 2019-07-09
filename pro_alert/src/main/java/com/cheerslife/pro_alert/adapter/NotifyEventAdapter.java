@@ -1,7 +1,6 @@
 package com.cheerslife.pro_alert.adapter;
 
 import android.support.annotation.NonNull;
-import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,7 +8,6 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.cheerslife.plat.pojos.own.message.P_NotifyMessagePojo;
-import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.pro_alert.R;
 import com.cheerslife.ui.view.FontIconView;
 

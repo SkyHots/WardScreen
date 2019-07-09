@@ -2,31 +2,22 @@ package com.cheerslife.lib_common;
 
 import android.app.AlarmManager;
 import android.content.Context;
-import android.icu.util.TimeZone;
-import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.util.Log;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
-import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseItem;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseItemSub;
-import com.cheerslife.plat.pojos.own.nurse.P_NurseTempItem;
-import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.api.TimeUtils;
-import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
+import com.google.common.collect.Sets;
 
 import java.util.Calendar;
-import java.util.Date;
+import java.util.Set;
 
-import io.realm.RealmResults;
+import io.realm.Realm;
 
 /**
  * Author:rent
@@ -37,8 +28,9 @@ public class Manage {
 
     private static final String SYNC_TIME_TAG = "SYNC_TIME_TAG";
 
-    /**同步本地服务时间
-     * */
+    /**
+     * 同步本地服务时间
+     */
     public static void doSetLocalTime(Context mContext, long time) {
         boolean is24Hour = DateFormat.is24HourFormat(mContext);
         if (LogLevel.LOG1)
@@ -97,115 +89,41 @@ public class Manage {
         calendar.setTimeInMillis(TimeUtils.getNowTime());
         int hour = calendar.get(Calendar.HOUR_OF_DAY);
         int minute = calendar.get(Calendar.MINUTE);
-        if (Old_Minute == -1)
+        if (Old_Minute == -1) {
             Old_Minute = (short) minute;
-        if (minute != Old_Minute) {
+            lastTimes[0] = calendar.getTimeInMillis();
+        }
+        if (minute != Old_Minute && calendar.getTimeInMillis() - lastTimes[0] > 15 * 1000) {
+            lastTimes[0] = calendar.getTimeInMillis();
             if (hour == 0 && minute == 0) {
                 RestfulService.Init_Request_Url.clear();
             }
             EventUtils.postEvent(new Event.MinuteTimeEvent(event.time));
             Old_Minute = (short) minute;
-            if (!Plat.IsScreenSave) {
-                int second = calendar.get(Calendar.SECOND);
-                if ((hour == 0 && minute == 0 && second <= 5)
-                        || (hour == 12 && minute == 0 && second <= 5)) {
-                    EventUtils.postEvent(new Event.ScreenLockEvent((short) 1));
-                    return;
-                }
-            }
-            if (!Plat.IsLockScreen) {
-                long time = TimeUtils.getNowTime();
-                if (lastTimes[0] != 0 && time - lastTimes[0] > Plat.PlatConfig.SCREEN_LOCK) {
-                    EventUtils.postEvent(new Event.ScreenLockEvent((short) 0));
-                    lastTimes[0] = time;
-                    return;
-                }
-            }
-
-//            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
-            updateRemindData();
-            if (!Plat.IsLockScreen && !Plat.IsScreenSave
-                    && Plat.IsAfterTouchDown) {
-                Plat.getRealm().executeTransactionAsync(realm -> {
-                    for (Class clazz : HttpRestCloudService.allRealmPojos) {
-                        RealmResults realmResults = realm.where(clazz).equalTo("isNew", false).findAll();
-                        if (realmResults != null && realmResults.size() > 0) {
-                            realmResults.deleteAllFromRealm();
-                        }
-                    }
-                }, () -> {
-                    if (LogLevel.LOG3)
-                        LogFile.saveLog("刷新前删除所有数据源成功 ", false);
-                }, error -> {
-                    LogFile.saveLog("刷新前删除所有数据源失败 " + (error != null ? error.getMessage() : ""), true);
-                });
-                HttpRestCloudService.ModelHttp.refresh();
-//            new Thread(HttpRestCloudService.ModelHttp::refresh).start();
-            }
+//            updateRemindData();
+            removeTheDeleteData();
+            HttpRestCloudService.ModelHttp.refresh();
         }
     }
 
-    private static void updateRemindData() {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(new Date(TimeUtils.getNowTime()));
-        calendar.add(Calendar.MINUTE, -1);
-        RealmResults<P_RemindData> remindDatas = Plat.getRealm().where(P_RemindData.class).lessThanOrEqualTo("TimeRecord", new Date(TimeUtils.getNowTime()))
-                .greaterThan("TimeRecord", calendar.getTime())
-                .equalTo("OfficeID", Plat.OFFICEID)
-                .equalTo("isNew", true).findAll();
-        if (remindDatas != null && remindDatas.size() > 0) {
-            for (P_RemindData remindData : remindDatas) {
-                try {
-                    P_NurseMessagePojo.Insert insert = new P_NurseMessagePojo.Insert();
-                    P_Patient patient = Plat.getRealm().where(P_Patient.class)
-                            .equalTo("InHosID", remindData.getInHosID())
-                            .equalTo("InHosTimes", remindData.getInHosTimes())
-                            .equalTo("OfficeID", Plat.OFFICEID)
-                            .equalTo("isNew", true).findFirst();
-                    P_NurseItem item = Plat.getRealm().where(P_NurseItem.class).equalTo("OfficeID", Plat.OFFICEID)
-                            .equalTo("ItemID", remindData.getItemID()).equalTo("isNew", true)
-                            .findFirst();
-                    if (item == null)
-                        continue;
-                    insert.bedNo(patient.getBedNO());
-                    boolean isImportant = item.isImportantShow();
-                    String itemType = item.getItemType();
-                    String iteName = item.getItemName();
-                    if ("体温提示".equals(itemType)) {
-                        P_NurseTempItem tempItem = Plat.getRealm().where(P_NurseTempItem.class).equalTo("OfficeID", Plat.OFFICEID)
-                                .equalTo("ItemID", remindData.getItemID()).equalTo("isNew", true).findFirst();
-                        String str = "";
-                        if (tempItem == null)
-                            continue;
-                        str = tempItem.getFrequencyName();
-                        insert.title(patient.getBedNO() + " " + patient.getPatientName() + " " + iteName + "  (" + str + ")");
-                    } else {
-                        P_NurseItemSub itemSub = Plat.getRealm().where(P_NurseItemSub.class).equalTo("OfficeID", Plat.OFFICEID)
-                                .equalTo("ItemID", remindData.getItemID())
-                                .equalTo("PeriodID", remindData.getPeriodID())
-                                .equalTo("OfficeID", Plat.OFFICEID)
-                                .equalTo("isNew", true)
-                                .findFirst();
-                        if (itemSub == null)
-                            continue;
-                        if (!isImportant) {
-                            String bend = patient.getBedNO();
-                            if (patient.getBedNO().lastIndexOf("床") == -1)
-                                bend = patient.getBedNO() + "床";
-                            insert.title(bend + " " + patient.getPatientName() + " " + itemSub.getPeriodName());
-                        } else {
-                            String bend = patient.getBedNO();
-                            if (patient.getBedNO().lastIndexOf("床") == -1)
-                                bend = patient.getBedNO() + "床";
-                            insert.title(bend + " " + patient.getPatientName() + " " + iteName + "  (" + itemSub.getPeriodName() + ")");
-                        }
-                    }
-                    insert.type(P_NurseMessagePojo.ALARM);
-                    insert.insert();
-                } catch (Exception e) {
-                    ToastUtils.showShort(new String("错误日志收集1019"));
+    public static Set<Class> Task_Class = Sets.newHashSet();
+
+    private static void removeTheDeleteData() {
+        //rremoveTheDeleteData P_TASK.CLAS pLAT.GETrEALM WHEREH
+        Plat.getRealm().executeTransaction(new Realm.Transaction() {
+            @Override
+            public void execute(Realm realm) {
+                for (Class clazz : Task_Class) {
+                    realm.where(clazz)
+                            .notEqualTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
+                            .findAll().deleteAllFromRealm();
                 }
             }
-        }
+        });
     }
+
+
+
+
+
 }

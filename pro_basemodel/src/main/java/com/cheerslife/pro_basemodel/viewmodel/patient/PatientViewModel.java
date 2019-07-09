@@ -4,9 +4,11 @@ import android.app.Application;
 import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
 import android.support.annotation.NonNull;
+import android.util.Log;
 
 import com.cheerslife.APPTAG;
 import com.cheerslife.LogLevel;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
@@ -15,6 +17,8 @@ import com.cheerslife.utils.third.EventUtils;
 
 import java.util.List;
 
+import io.realm.OrderedCollectionChangeSet;
+import io.realm.OrderedRealmCollectionChangeListener;
 import io.realm.RealmChangeListener;
 import io.realm.RealmResults;
 
@@ -53,8 +57,8 @@ public class PatientViewModel extends AbsAndroidViewModel {
         @Override
         protected void onActive() {
             super.onActive();
-            mPatientsResult = Plat.getRealm().where(P_DoorBed.class).equalTo("OfficeID", Plat.OFFICEID).equalTo("WardID", Plat.WARDID)
-                    .equalTo("isNew", true).findAllAsync();
+            mPatientsResult = Plat.getRealm().where(P_DoorBed.class)
+                    .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findAllAsync();
             mPatientsResult.addChangeListener(mBedChnageListeren);
         }
 
@@ -66,6 +70,19 @@ public class PatientViewModel extends AbsAndroidViewModel {
             mPatientsResult.removeChangeListener(mBedChnageListeren);
         }
 
-        private RealmChangeListener<RealmResults<P_DoorBed>> mBedChnageListeren = this::postValue;
+        private OrderedRealmCollectionChangeListener<RealmResults<P_DoorBed>> mBedChnageListeren =new OrderedRealmCollectionChangeListener<RealmResults<P_DoorBed>>() {
+            @Override
+            public void onChange(RealmResults<P_DoorBed> p_doorBeds, OrderedCollectionChangeSet changeSet) {
+                if (changeSet.getState() == OrderedCollectionChangeSet.State.INITIAL) {
+                    Log.i(TAG, "P_DoorBed OrderedCollectionChangeSet    OrderedCollectionChangeSet.State.INITIAL");
+                    mPatients.postValue(p_doorBeds);
+                } else if (changeSet.getState() == OrderedCollectionChangeSet.State.ERROR) {
+                    LogFile.saveLog("some error occurred on the background evaluating the query", false);
+                } else {
+                    Log.i(TAG, "P_DoorBed OrderedCollectionChangeSet    OrderedCollectionChangeSet.State.UPDATE");
+                    mPatients.postValue(p_doorBeds);
+                }
+            }
+        };
     };
 }

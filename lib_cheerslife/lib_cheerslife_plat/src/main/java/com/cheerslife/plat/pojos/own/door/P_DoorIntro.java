@@ -3,12 +3,16 @@ package com.cheerslife.plat.pojos.own.door;
 import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
+import java.util.List;
 
+import io.realm.RealmList;
 import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
@@ -19,17 +23,16 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_DoorIntro implements RealmModel, Initialization, IJsonPojo, Serializable {
+public class P_DoorIntro implements IRealmData, Serializable {
     @PrimaryKey
     private int UUID;
-    boolean isNew = true;
-    long time = TimeUtils.getNowTime();
+    private String OFFWARD;
 
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(DisplayType).hashCode();
-        if (IsDeleted)
-            isNew = false;
+        if (!IsDeleted)
+            OFFWARD = Plat.OFFICEID + Plat.WARDID;
     }
 
     @JsonProperty
@@ -45,5 +48,20 @@ public class P_DoorIntro implements RealmModel, Initialization, IJsonPojo, Seria
 
     public String getUrl() {
         return Url;
+    }
+
+    @Override
+    public int getUUID() {
+        return UUID;
+    }
+
+    @Override
+    public RealmList getRealmList() {
+        return null;
+    }
+
+    @Override
+    public List getSubItems() {
+        return null;
     }
 }

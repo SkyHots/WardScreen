@@ -4,12 +4,15 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
+import java.util.List;
 
+import io.realm.RealmList;
 import io.realm.RealmModel;
 import io.realm.RealmResults;
 import io.realm.annotations.LinkingObjects;
@@ -22,21 +25,17 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_PatientInfo implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable {
+public class P_PatientInfo implements IRealmData, Serializable, Cloneable {
     @PrimaryKey
     private int UUID;
-    boolean isNew = true;
-    long time = TimeUtils.getNowTime();
+    private String OFFWARD;
 
-    public boolean isNew() {
-        return isNew;
-    }
 
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(Plat.OFFICEID + Plat.WARDID + InHosID + InHosTimes).hashCode();
-        if (IsDeleted)
-            isNew = false;
+        if (!IsDeleted)
+            OFFWARD = Plat.OFFICEID + Plat.WARDID;
     }
 
     @JsonProperty
@@ -148,5 +147,20 @@ public class P_PatientInfo implements RealmModel, Initialization, IJsonPojo, Ser
 
     public int getBedState() {
         return BedState;
+    }
+
+    @Override
+    public int getUUID() {
+        return UUID;
+    }
+
+    @Override
+    public RealmList getRealmList() {
+        return null;
+    }
+
+    @Override
+    public List getSubItems() {
+        return null;
     }
 }

@@ -1,5 +1,6 @@
 package com.cheerslife.lib_common.io.clouds.pojos;
 
+import com.cheerslife.lib_common.io.clouds.pojos.mq.RegistResponse;
 import com.cheerslife.plat.pojos.ResultCodeManager;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
@@ -96,5 +97,10 @@ public class RCRespone implements IJsonPojo {
     public static class GetIntroInfoRes extends RCRespone {
         @JsonProperty
         public List<P_DoorIntro> DATA;
+    }
+
+    public static class GetScreenMQ extends RCRespone {
+        @JsonProperty
+        public RegistResponse DATA;
     }
 }

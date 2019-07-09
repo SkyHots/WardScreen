@@ -49,7 +49,7 @@ public abstract class ResourcesUtils {
         try {
             inputStream = cx.getResources().openRawResource(resId);
             outputStream = cx.openFileOutput(fileName, Context.MODE_APPEND
-                    | Context.MODE_WORLD_READABLE);
+                    | Context.MODE_PRIVATE);
             byte[] buffer = new byte[1024];
             int length = 0;
             while ((length = inputStream.read(buffer)) > 0) {

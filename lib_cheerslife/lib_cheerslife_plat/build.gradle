@@ -13,7 +13,7 @@ android {
         buildConfigField("String", "hostname", "\"澈蓝医院\"")
         buildConfigField("String", "officename", "\"外I科病区\"")
         buildConfigField("String", "officeid", "\"O000000001\"")
-        buildConfigField("String","default_host","\"192.168.2.221\"")
+        buildConfigField("String","default_host","\"192.168.3.23\"")
         buildConfigField("String","default_port","\"900\"")
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
 

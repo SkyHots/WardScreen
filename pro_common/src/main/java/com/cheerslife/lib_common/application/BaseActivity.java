@@ -162,20 +162,19 @@ public abstract class BaseActivity extends BaseSkinActivity {
             if (!permissionList.isEmpty()) {
                 startRequestPermission(permissionList, activity);
                 return false;
-            } else {
-                if (!Settings.System.canWrite(activity)) {
-                    Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                    intent.setData(Uri.parse("package:" + activity.getPackageName()));
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+            if (!Settings.System.canWrite(activity)) {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+                intent.setData(Uri.parse("package:" + activity.getPackageName()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                    BaseActivity.this.startActivity(intent);
-                }
+            }
+            Plat.ISPERMISSION = true;
+            try {
+                Plat.pullConfigXml();
+            } catch (IOException e) {
             }
         }
-        Plat.ISPERMISSION = true;
-//        try {
-//            Plat.pullConfigXml();
-//        } catch (IOException e) {
-//        }
         return true;
     }
 

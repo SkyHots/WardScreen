@@ -1,12 +1,12 @@
 package com.cheerslife.utils.api;
 
-import java.lang.reflect.Field;
-
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.os.Build;
 import android.view.View;
 import android.view.Window;
+
+import java.lang.reflect.Field;
 
 public class DisplayUtils {
 

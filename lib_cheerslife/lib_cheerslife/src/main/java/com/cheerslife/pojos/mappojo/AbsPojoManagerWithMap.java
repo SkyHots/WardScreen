@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 abstract public class AbsPojoManagerWithMap<Pojo extends IKeyPojo<ID>, ID> extends
-		AbsPojoManager<Pojo, ID> {
+        AbsPojoManager<Pojo, ID> {
 
 	protected Map<ID, Pojo> map = Maps.newLinkedHashMap();
 

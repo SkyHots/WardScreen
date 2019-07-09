@@ -10,10 +10,11 @@ import java.util.List;
 public abstract class AbsDelegateAdapter<T, VH extends RecyclerView.ViewHolder> implements IDelegateAdapter<T, VH> {
     protected OnItemClickListener<T, VH> listener;
     protected List<T> data;
-
+    protected RecyclerView.Adapter<RecyclerView.ViewHolder> manageAdapter;
     @Override
-    public void setData(List<T> data) {
+    public void setData(List<T> data, RecyclerView.Adapter<RecyclerView.ViewHolder> adapter) {
         this.data = data;
+        this.manageAdapter=adapter;
     }
 
     protected int getItemCount() {

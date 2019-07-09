@@ -10,6 +10,8 @@ import com.google.common.collect.Lists;
 
 import java.util.List;
 
+import io.realm.OrderedCollectionChangeSet;
+
 /**
  * Author:rent
  * date:2018/11/3
@@ -20,18 +22,25 @@ public class Event {
     /**
      * app启动成功与否的问题
      */
-    public static class AppInitErrorEvent {
+    public static class AppHttpDataInitErrorEvent {
         public boolean isSuccess;
 
-        public AppInitErrorEvent(boolean isSuc) {
+        public AppHttpDataInitErrorEvent(boolean isSuc) {
             isSuccess = isSuc;
         }
     }
 
-    public static class HttpRefreshEvent{
+    public static class AppInitEvent {
+
+        public AppInitEvent() {
+        }
+    }
+
+    public static class HttpRefreshEvent {
         public HttpRefreshEvent() {
         }
     }
+
     /**
      * 秒定时
      */
@@ -42,6 +51,7 @@ public class Event {
 
         public String time;
     }
+
     /**
      * 分钟定时
      */
@@ -49,16 +59,8 @@ public class Event {
         public MinuteTimeEvent(String time) {
             this.time = time;
         }
+
         public String time;
-    }
-
-
-    public static class AllNurseEvent {
-        public List<P_Nurse> p_nurses = Lists.newArrayList();
-
-        public AllNurseEvent(List<P_Nurse> list) {
-            p_nurses = list;
-        }
     }
 
     //当天责任分组信息
@@ -88,24 +90,8 @@ public class Event {
         }
     }
 
-    //病患详情数据事件
-    public static class PatientDetailRequest {
-        public int UUID;
 
-        public PatientDetailRequest(int id) {
-            this.UUID = id;
-        }
-    }
 
-    public static class PatientDetailRespone {
-        public P_Patient patient;
-        public P_PatientCost cost;
-        public C_Patient patientItem;
 
-        public PatientDetailRespone(P_Patient patient, P_PatientCost cost, C_Patient patientItem) {
-            this.patient = patient;
-            this.cost = cost;
-            this.patientItem = patientItem;
-        }
-    }
+
 }

@@ -4,7 +4,6 @@ import android.text.format.DateUtils;
 
 import com.cheerslife.utils.StringUtils;
 
-import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -19,6 +18,8 @@ import java.util.Locale;
 public final class TimeUtils {
     public static final SimpleDateFormat SDF_DEFAULT = new SimpleDateFormat(
             "yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+    public static final SimpleDateFormat SDF_DATE_0 = new SimpleDateFormat(
+            "yyyy-MM-dd HH:mm", Locale.getDefault());
     public static final SimpleDateFormat SDF_DATE = new SimpleDateFormat(
             "yyyy-MM-dd", Locale.getDefault());
     public static final SimpleDateFormat SDF_DATE_2 = new SimpleDateFormat(
@@ -35,6 +36,8 @@ public final class TimeUtils {
             "HH:mm:ss", Locale.getDefault());
     public static final SimpleDateFormat SDF_HOUR_MINITES = new SimpleDateFormat(
             "HH:mm", Locale.getDefault());
+    public static final SimpleDateFormat SDF_MINITES = new SimpleDateFormat(
+            "mm", Locale.getDefault());
     public static final SimpleDateFormat SDF_SECONDS = new SimpleDateFormat(
             "ss", Locale.getDefault());
     public static final SimpleDateFormat SDF_MM = new SimpleDateFormat(

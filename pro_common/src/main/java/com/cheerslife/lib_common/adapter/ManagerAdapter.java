@@ -23,7 +23,7 @@ public class ManagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 //        Type genericSuperclass = genericInterfaces;
         if (genericInterfaces instanceof ParameterizedType) {
             Class<?> type = (Class<?>) ((ParameterizedType) genericInterfaces).getActualTypeArguments()[0];
-            adapter.setData(data);
+            adapter.setData(data,this);
             delegateAdapters.add(new DelegateWrapper(adapter, type));
         }
     }
