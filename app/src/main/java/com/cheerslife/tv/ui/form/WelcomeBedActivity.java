@@ -12,6 +12,7 @@ import android.support.annotation.Nullable;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
@@ -20,6 +21,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.cheerslife.RootPlat;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
@@ -37,7 +39,6 @@ import com.cheerslife.tv.ui.view.KeyBoardShowListener;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
@@ -327,13 +328,13 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 //            editor.commit();
             try {
                 Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
-                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName,welRunnable.bedNo);
+                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo);
             } catch (IOException e) {
             }
             view.postDelayed(() -> {
                 initWelEnter();
                 endViewCover(MainActivity.class);
-            }, 1000);
+            }, 300);
 
         });
         findViewById(R.id.layout_exit).setOnClickListener(view -> {

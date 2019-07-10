@@ -2,9 +2,11 @@ package com.cheerslife.plat.pojos.own.patient;
 
 import android.content.Context;
 import android.support.annotation.MainThread;
+import android.util.Log;
 
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_Doctor;
 import com.cheerslife.plat.pojos.own.P_Nurse;
@@ -22,6 +24,7 @@ import java.util.Date;
 import java.util.List;
 
 import io.realm.Realm;
+import io.realm.RealmList;
 import io.realm.RealmModel;
 import io.realm.RealmObject;
 import io.realm.RealmResults;
@@ -35,22 +38,32 @@ import io.realm.annotations.Required;
  * des:
  */
 @RealmClass
-public class P_Patient implements RealmModel, Initialization, IJsonPojo, Serializable, Comparable<P_Patient>, Cloneable {
+public class P_Patient implements IRealmData, Serializable, Comparable<P_Patient>, Cloneable {
     @PrimaryKey
     private int UUID;
+    private String OFFWARD;
 
     public int getUUID() {
         return UUID;
     }
 
-    boolean isNew = true;
-    long time = TimeUtils.getNowTime();
+    @Override
+    public RealmList getRealmList() {
+        return null;
+    }
+
+    @Override
+    public List getSubItems() {
+        return null;
+    }
 
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
-        if (IsDeleted)
-            isNew = false;
+        if (!isDeleted()) {
+            OFFWARD = Plat.OFFICEID + Plat.WARDID;
+        }
+
     }
 
     @JsonProperty
@@ -138,11 +151,12 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
 
     public String getNurseLevel() {
         if (StringUtils.isBlank(NurseLevel))
-            return "无";
+            return "";
         return NurseLevel;
     }
-    public String getAge(){
-        if(Age.isEmpty())
+
+    public String getAge() {
+        if (Age.isEmpty())
             return "";
         else
             return Age;
@@ -302,10 +316,10 @@ public class P_Patient implements RealmModel, Initialization, IJsonPojo, Seriali
      * 获取护理颜色
      */
     public String getLevelColor() {
-        P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", getNurseLevel()).equalTo("isNew", true).findFirst();
+        P_ColorConfig colorConfig = Plat.getRealm().where(P_ColorConfig.class).equalTo("Level", getNurseLevel()).findFirst();
         if (colorConfig != null)
             return colorConfig.getFirstColor();
-        return null;
+        return "#FF5A6AC1";
     }
 
     @Override

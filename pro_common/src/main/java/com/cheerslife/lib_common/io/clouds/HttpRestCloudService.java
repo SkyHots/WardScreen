@@ -19,6 +19,8 @@ import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
+import com.cheerslife.plat.pojos.own.patient.P_Patient;
+import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.RestfulService;
@@ -176,6 +178,39 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+    static Call<RCRespone.PatientsInfoRes> findPatients(RCRequest request, Callback<List<P_Patient>> callback) {
+
+        Call<RCRespone.PatientsInfoRes> call = iClouder.FindAllPatientsInfo(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.PatientsInfoRes>(callback) {
+            @Override
+            public void afterSuccessInTransaction(RCRespone.PatientsInfoRes itemRes, Realm realm) {
+//                doFalseAllRealm(realm, P_Patient.class);
+                initializeAndResetData(realm, P_Patient.class, itemRes.DATA, null, null, null);
+            }
+        });
+        return call;
+    }
+
+    static Call<RCRespone.PatientEventRes> findAllPatientsEvent(RCRequest request, Callback<List<P_PatientEvent>> callback) {
+        Call<RCRespone.PatientEventRes> call = iClouder.FindAllPatientsEvent(request.officeID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.PatientEventRes>(callback) {
+            @Override
+            public void afterSuccessInTransaction(RCRespone.PatientEventRes itemRes, Realm realm) {
+                initializeAndResetData(realm, P_PatientEvent.class, itemRes.DATA, null, null, new ComCallback<P_PatientEvent>() {
+                    int index = 0;
+
+                    @Override
+                    public void onComplete(P_PatientEvent result) {
+                        result.init(null, itemRes.DATA, index);
+                        index++;
+                    }
+                });
+            }
+        });
+        return call;
+    }
+
+
     static Call<RCRespone.DoorWayBedNoListInfoRes> FindDoorwayScreenBedNoList(Callback<List<P_DoorBed>> callback) {
         Call<RCRespone.DoorWayBedNoListInfoRes> call = iClouder.FindDoorwayScreenBedNoList(Plat.OFFICEID, Plat.WARDID);
         call.enqueue(new RCRetrofitCallback<RCRespone.DoorWayBedNoListInfoRes>(callback) {
@@ -271,7 +306,7 @@ public class HttpRestCloudService extends AbsService {
 //    }
 
     static int HTTP_REQUEST_TIMES = Integer.MIN_VALUE;//请求次数
-    static int MIN = 8;
+    static int MIN = 10;
     static int MAX = MIN + 1;
 
     public static class ModelHttp {
@@ -308,9 +343,12 @@ public class HttpRestCloudService extends AbsService {
                 for (String url : RestfulService.Init_Request_Url.keySet()) {
                     RestfulService.Init_Request_Url.put(url, false);
                 }
+                RCRequest request = new RCRequest(Plat.OFFICEID);
                 HttpRestCloudService.GetConfigInfo(null);
                 HttpRestCloudService.FindDoorwayScreenBedNoList(null);
                 HttpRestCloudService.FindOffice_ConfigByOfficeID(null);
+                HttpRestCloudService.findPatients(request, null);
+                HttpRestCloudService.findAllPatientsEvent(request, null);
                 HttpRestCloudService.GetDisplayUrl("Doorway", "0", null);
                 HttpRestCloudService.GetDisplayUrl("Doorway", "1", null);
                 HttpRestCloudService.GetDisplayUrl("Doorway", "2", null);

@@ -5,8 +5,10 @@ import android.annotation.TargetApi;
 import android.content.Context;
 import android.os.Build;
 
+import com.cheerslife.RootPlat;
 import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -20,6 +22,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import io.realm.RealmList;
 import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
@@ -30,26 +33,28 @@ import io.realm.annotations.RealmClass;
  * des:
  */
 @RealmClass
-public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Serializable {
-    boolean isNew = true;
-    long time = TimeUtils.getNowTime();
-
+public class P_PatientEvent implements IRealmData, Serializable {
     @PrimaryKey
     private int UUID;
+    private String OFFWARD;
 
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(RecordId).hashCode();
+        patientUUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
         initEventIconAndText((List<P_PatientEvent>) params[0]);
         order = (int) params[1];
-        if (IsDeleted)
-            isNew = false;
+        if (!IsDeleted) {
+            OFFWARD = Plat.OFFICEID + Plat.WARDID;
+        }
+
     }
 
     @JsonProperty
     private boolean IsDeleted;
 
     private int order;
+    private int patientUUID;
     @JsonProperty
     private String RecordId;//记录编号
     @JsonProperty
@@ -92,6 +97,11 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
     private boolean IsChange;//处理标记
     @JsonProperty
     private String DoctorAdviceType;//医嘱类型
+
+
+    public int getPatientUUID() {
+        return patientUUID;
+    }
 
     public String getRecordId() {
         return RecordId;
@@ -286,5 +296,20 @@ public class P_PatientEvent implements RealmModel, Initialization, IJsonPojo, Se
             }
         }
 
+    }
+
+    @Override
+    public int getUUID() {
+        return 0;
+    }
+
+    @Override
+    public RealmList getRealmList() {
+        return null;
+    }
+
+    @Override
+    public List getSubItems() {
+        return null;
     }
 }

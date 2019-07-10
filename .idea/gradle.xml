@@ -15,6 +15,7 @@
             <option value="$PROJECT_DIR$/lib_message_observable" />
             <option value="$PROJECT_DIR$/pro_alert" />
             <option value="$PROJECT_DIR$/pro_basemodel" />
+            <option value="$PROJECT_DIR$/pro_bed" />
             <option value="$PROJECT_DIR$/pro_common" />
             <option value="$PROJECT_DIR$/pro_door" />
           </set>

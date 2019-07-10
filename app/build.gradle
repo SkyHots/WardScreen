@@ -61,4 +61,5 @@ dependencies {
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'
     implementation project(':pro_alert')
     implementation project(':pro_door')
+    implementation project(':pro_bed')
 }

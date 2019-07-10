@@ -58,6 +58,18 @@ public interface IRestService {
     Call<RCRespone.ConfigInfoRes> GetConfigInfo();
 
     /**
+     * 获取当前科室的病人信息
+     */
+    @GET(api_visualCenter + "/Patient/FindPatientInfoByOffice")
+    Call<RCRespone.PatientsInfoRes> FindAllPatientsInfo(@Query("OfficeID") String officeID);
+
+    /**
+     * 获取当前科室的所有的病人事件
+     */
+    @GET(api_visualCenter + "/Patient/FindPatientEventRecordByOffice")
+    Call<RCRespone.PatientEventRes> FindAllPatientsEvent(@Query("OfficeID") String officeID);
+
+    /**
      * 科室病人等配置信息
      */
     @GET(api_visualCenter + "/Nurse/FindOffice_ConfigByOfficeID")

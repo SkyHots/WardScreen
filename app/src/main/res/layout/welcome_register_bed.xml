@@ -16,7 +16,7 @@
             android:layout_gravity="center"
             android:text="CheersLife"
             android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_for_sp_22_px" />
+            android:textSize="@dimen/dimen_for_sp_40_px" />
     </FrameLayout>
 
     <LinearLayout
@@ -223,6 +223,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.2"
+            android:background="@color/libui_White"
             android:orientation="vertical">
 
             <View

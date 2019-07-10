@@ -8,6 +8,7 @@ import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_alert.AlertWindowManager;
+import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 
@@ -21,6 +22,7 @@ public class MainActivity extends BaseActivity {
     protected void onDestroy() {
         super.onDestroy();
         EventUtils.unregist(this);
+        eventDataObserver.dispose();
     }
 
 
@@ -30,7 +32,11 @@ public class MainActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         Log.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
         super.onCreate(savedInstanceState);
+        eventDataObserver = new EventDataObserver();
+        eventDataObserver.init(null);
     }
+
+    EventDataObserver eventDataObserver;
 
     @Override
     protected String createFormKey() {
@@ -46,7 +52,7 @@ public class MainActivity extends BaseActivity {
 
     private void initAlertWindowManager() {
         if (!AlertWindowManager.getInstance().hasInit()) {
-            AlertWindowManager.getInstance().init(RootPlat.app,this, findViewById(R.id.alert_list));
+            AlertWindowManager.getInstance().init(RootPlat.app, this, findViewById(R.id.alert_list));
         }
     }
 }

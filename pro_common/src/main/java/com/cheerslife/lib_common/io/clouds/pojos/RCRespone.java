@@ -103,4 +103,14 @@ public class RCRespone implements IJsonPojo {
         @JsonProperty
         public RegistResponse DATA;
     }
+
+    public static class PatientsInfoRes extends RCRespone {
+        @JsonProperty
+        public List<P_Patient> DATA;
+    }
+
+    public static class PatientEventRes extends RCRespone {
+        @JsonProperty
+        public List<P_PatientEvent> DATA;
+    }
 }

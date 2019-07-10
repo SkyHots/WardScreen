@@ -90,7 +90,9 @@ public class Event {
         }
     }
 
+    public static class PatientInfoAndPatientEvent{
 
+    }
 
 
 
