@@ -266,7 +266,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 //            editor.commit();
             try {
                 Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
-                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName);
+                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, null);
             } catch (IOException e) {
             }
             view.postDelayed(() -> {

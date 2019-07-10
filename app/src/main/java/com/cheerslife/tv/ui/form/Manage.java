@@ -59,7 +59,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
             .getPath().concat(File.separator) + "cheers_config.xml");
 
     static public void refreshConfig(String host, String port, String officeid,
-                                     String officename, String wardid, String wardname) throws IOException {
+                                     String officename, String wardid, String wardname, String bed) throws IOException {
         int ver = 0;
         String path = null;
         int res_port = 0;
@@ -134,6 +134,9 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                 xs.startTag(null, "wardname");
                 xs.text(wardname);
                 xs.endTag(null, "wardname");
+                xs.startTag(null, "bedno");
+                xs.text(bed);
+                xs.endTag(null, "bedno");
                 xs.endTag(null, "config");
                 xs.endDocument();
             } catch (IOException e) {
@@ -186,6 +189,9 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                     }
                     if ("wardname".equals(tag)) {
                         Plat.WARDNAME = xpp.nextText();
+                    }
+                    if ("bedno".equals(tag)) {
+                        Plat.BEDNO = xpp.nextText();
                     }
                 }
                 eventType = xpp.next();

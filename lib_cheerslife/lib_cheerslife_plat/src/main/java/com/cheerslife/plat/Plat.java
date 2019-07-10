@@ -50,6 +50,7 @@ public abstract class Plat extends RootPlat {
     public static String DEFAULT_HOST;//科室IP
     public static String WARDNAME;//病房名称
     public static String WARDID;//病房ID
+    public static String BEDNO;//病床号
     public static int DEFAULT_PORT;//HTTP端口号
     public static int RES_DEFAULT_PORT = 802;
     public static String RES_DEFAULT_PATH = "";
@@ -162,6 +163,9 @@ public abstract class Plat extends RootPlat {
                 xs.startTag(null, "wardname");
                 xs.text("");
                 xs.endTag(null, "wardname");
+                xs.startTag(null, "bedno");
+                xs.text("");
+                xs.endTag(null, "bedno");
                 xs.endTag(null, "config");
                 xs.endDocument();
             } catch (IOException e) {
@@ -225,6 +229,9 @@ public abstract class Plat extends RootPlat {
                     }
                     if ("wardname".equals(tag)) {
                         Plat.WARDNAME = xpp.nextText();
+                    }
+                    if ("bedno".equals(tag)) {
+                        Plat.BEDNO = xpp.nextText();
                     }
                 }
                 eventType = xpp.next();

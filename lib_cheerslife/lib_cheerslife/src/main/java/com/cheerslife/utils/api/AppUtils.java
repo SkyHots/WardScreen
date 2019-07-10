@@ -230,6 +230,25 @@ public class AppUtils {
         return infos;
     }
 
+    public static String getLauncherActivitie(Context activity) {
+        String launcherName = null;
+        Intent localIntent = new Intent("android.intent.action.MAIN", null);
+        localIntent.addCategory("android.intent.category.LAUNCHER");
+        List<ResolveInfo> appList =
+                activity.getPackageManager().queryIntentActivities(localIntent, 0);
+        for (int i = 0; i < appList.size(); i++) {
+            ResolveInfo resolveInfo = appList.get(i);
+            String packageStr = resolveInfo.activityInfo.packageName;
+            if (packageStr.equals(activity.getPackageName())) {
+                //这个就是你想要的那个Activity
+                launcherName = resolveInfo.activityInfo.name;
+                break;
+            }
+        }
+        return launcherName;
+    }
+
+
     public static class ProcessInfo {
         String name;
         Drawable icon;
