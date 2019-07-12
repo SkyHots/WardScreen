@@ -29,7 +29,7 @@ public class P_PatientInfo implements IRealmData, Serializable, Cloneable {
     @PrimaryKey
     private int UUID;
     private String OFFWARD;
-
+    private long time=System.currentTimeMillis();
 
     @Override
     public void init(Context cx, Object... params) {
@@ -86,7 +86,7 @@ public class P_PatientInfo implements IRealmData, Serializable, Cloneable {
     }
 
     public String getPatientName() {
-        return PatientName;
+        return PatientName != null ? PatientName : "";
     }
 
     public String getGender() {

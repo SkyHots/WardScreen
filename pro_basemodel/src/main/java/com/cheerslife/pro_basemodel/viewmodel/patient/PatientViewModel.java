@@ -13,6 +13,7 @@ import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
+import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
@@ -123,22 +124,17 @@ public class PatientViewModel extends AbsAndroidViewModel {
 
         private PatientBedInfo getData() {
             Log.i("EventDataObserver", " getData  getData  getData ---------------");
-            PatientBedInfo patientBedInfo = null;
-            P_Patient patient = Plat.getRealm().where(P_Patient.class)
+            PatientBedInfo patientBedInfo = new PatientBedInfo();
+            P_DoorBed patient = Plat.getRealm().where(P_DoorBed.class)
                     .equalTo("BedNO", Plat.BEDNO)
+                    .equalTo("HisBedNO",Plat.HISBEDNO)
                     .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirst();
             if (patient == null)
                 return patientBedInfo;
-            patientBedInfo = new PatientBedInfo();
             patientBedInfo.patient = patient;
-
-            patientBedInfo.patientEventList = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", patient.getInHosID())
-                    .equalTo("InHosID", patient.getInHosID())
-                    .equalTo("InHosTimes", patient.getInHosTimes())
+            patientBedInfo.patientEventList = Plat.getRealm().where(P_PatientMatter.class).equalTo("BedNO", Plat.BEDNO)
                     .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
-                    .notEqualTo("icon", "-1")
-                    .distinct("content")
-                    .sort("order", Sort.ASCENDING).findAllAsync();
+                    .sort("ShowOrder", Sort.ASCENDING).findAll();
             return patientBedInfo;
         }
 

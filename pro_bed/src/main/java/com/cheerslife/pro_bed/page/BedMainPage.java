@@ -1,7 +1,44 @@
 package com.cheerslife.pro_bed.page;
 
+import android.arch.lifecycle.Observer;
+import android.arch.lifecycle.ViewModelProviders;
+import android.graphics.Color;
+import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
+import android.support.annotation.RequiresApi;
+import android.support.v4.view.PagerAdapter;
+import android.support.v4.view.ViewPager;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.application.BaseFragment;
+import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
+import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
+import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
 import com.cheerslife.pro_bed.R;
+import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.api.TimeUtils;
+
+import java.math.BigInteger;
+import java.util.Arrays;
 
 import butterknife.ButterKnife;
 
@@ -16,15 +53,238 @@ public class BedMainPage extends BaseFragment {
         super.onDestroyView();
     }
 
+    LinearLayout layout;
+    LinearLayout layout_append;
+
     @Override
     protected void initWidget() {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(BedMainPage.this, mRootView);
         }
+
+        ViewPager viewPager = mRootView.findViewById(R.id.bed_main_viewpager);
+        layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_layout, null, false);
+        layout_append = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_layout_append, null, false);
+        for (int index = 0; index < layout_append.getChildCount(); index++) {
+            View view = layout_append.getChildAt(index);
+            if (view instanceof LinearLayout) {
+                LinearLayout group = (LinearLayout) view;
+                for (int ndx = 0; ndx < group.getChildCount(); ndx++) {
+                    View view1 = group.getChildAt(ndx);
+                    if (view1 instanceof FrameLayout) {
+                        Drawable background = view1.getBackground();
+                        if (background instanceof ColorDrawable) {
+                            ColorDrawable colordDrawable = (ColorDrawable) background;
+                            int color = colordDrawable.getColor();
+                            GradientDrawable gradientDrawable = new GradientDrawable();
+                            float px = getContext().getResources().getDimension(R.dimen.dimen_10_px);
+                            gradientDrawable.setCornerRadii(new float[]{px, px, px, px, px, px, px, px});
+                            gradientDrawable.setColor(color);
+                            view1.setBackground(gradientDrawable);
+                        }
+                    }
+                }
+            }
+
+        }
+
+        viewPager.setOffscreenPageLimit(3);
+        viewPager.setAdapter(new PagerAdapter() {
+
+            @Override
+            public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
+                super.destroyItem(container, position, object);
+                if (position == 0)
+                    container.removeView(layout);
+                else if (position == 1) {
+                    container.removeView(layout_append);
+                }
+            }
+
+            @NonNull
+            @Override
+            public Object instantiateItem(@NonNull ViewGroup container, int position) {
+                if (position == 0) {
+                    container.addView(layout);
+                    return layout;
+                } else if (position == 1) {
+                    container.addView(layout_append);
+                    return layout_append;
+                }
+                return new View(getContext());
+            }
+
+            @Override
+            public int getCount() {
+                return 2;
+            }
+
+            @Override
+            public boolean isViewFromObject(@NonNull View view, @NonNull Object o) {
+                return view == o;
+            }
+        });
+
+
+        info_bed_no = layout.findViewById(R.id.info_bed_no);
+        info_bed_name = layout.findViewById(R.id.info_bed_name);
+        info_birthday = layout.findViewById(R.id.info_birthday);
+        info_agesex = layout.findViewById(R.id.info_agesex);
+        info_bed_id = layout.findViewById(R.id.info_bed_id);
+        info_bed_diagnosis = layout.findViewById(R.id.info_bed_diagnosis);
+        info_bed_nurse = layout.findViewById(R.id.info_bed_nurse);
+        info_bed_doctor = layout.findViewById(R.id.info_bed_doctor);
+        info_bed_date = layout.findViewById(R.id.info_bed_date);
+        info_bed_time = layout.findViewById(R.id.info_bed_time);
+        fragment_home_recyc = layout.findViewById(R.id.fragment_home_recyc);
+        LinearLayoutManager manager = new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false);
+        fragment_home_recyc.setLayoutManager(manager);
+        linearLayoutAdapter = new LinearLayoutAdapter();
+        fragment_home_recyc.setAdapter(linearLayoutAdapter);
+        fragment_home_recyc.addItemDecoration(new RecyclerView.ItemDecoration() {
+            @Override
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+                super.getItemOffsets(outRect, view, parent, state);
+                outRect.right = getContext().getResources().getDimensionPixelSize(R.dimen.dimen_7_px);
+            }
+        });
+        PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
+        patientViewModel.getPatientBedInfo().observe(this, info -> {
+            patientBedInfo = info;
+            refreshView();
+        });
     }
+
+    PatientBedInfo patientBedInfo;
 
     @Override
     protected int getLayoutId() {
-        return R.layout.bed_main_layout;
+        return R.layout.bed_main_home;
     }
+
+    TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
+            info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
+
+    private void refreshView() {
+        info_bed_no.setText("");
+        if (patientBedInfo.patient != null) {
+            String bedNo = patientBedInfo.patient.getBedNO();
+            SpannableString spannableString = new SpannableString(bedNo + "床");
+            spannableString.setSpan(new RelativeSizeSpan(4.0f), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            info_bed_no.setText(spannableString);
+        }
+        info_bed_name.setText("");
+        if (patientBedInfo.isInfoValid()) {
+            info_bed_name.setText(patientBedInfo.patient.getPatientInfo().getPatientName());
+        }
+        info_birthday.setText("");
+        if (patientBedInfo.isInfoValid()) {
+            try {
+                info_birthday.setText(TimeUtils.SDF_DATE.format(patientBedInfo.patient.getPatientInfo().getBirthday()));
+            } catch (Exception e) {
+            }
+        }
+
+        info_agesex.setText("");
+        if (patientBedInfo.isInfoValid()) {
+            info_agesex.setText(patientBedInfo.patient.getPatientInfo().getGender() + "  "
+                    + patientBedInfo.patient.getPatientInfo().getAge());
+        }
+        info_bed_id.setText("");
+        if (patientBedInfo.isInfoValid()) {
+            info_bed_id.setText(patientBedInfo.patient.getPatientInfo().getInHosID());
+        }
+        info_bed_diagnosis.setText("");
+        if (patientBedInfo.isInfoValid()) {
+            String dia = patientBedInfo.patient.getPatientInfo().getDiagnosis();
+            info_bed_diagnosis.setText(StringUtils.isBlank(dia) ? "诊断暂无" : dia);
+        }
+        info_bed_nurse.setText("");
+        if (patientBedInfo.patient != null && patientBedInfo.patient.getNurse() != null) {
+            SpannableString spannableString = new SpannableString("护:" + patientBedInfo.patient.getNurse().getMedicalName());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004, null)), 0, 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            } else {
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004)), 0, 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+            info_bed_nurse.setText(spannableString);
+        }
+        info_bed_doctor.setText("");
+        if (patientBedInfo.patient != null && patientBedInfo.patient.getDoctor() != null) {
+            SpannableString spannableString = new SpannableString("医:" + patientBedInfo.patient.getDoctor().getMedicalName());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004, null)), 0, 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            } else {
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004)), 0, 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+            info_bed_doctor.setText(spannableString);
+        }
+        info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
+        info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
+
+        linearLayoutAdapter.notifyDataSetChanged();
+    }
+
+    RecyclerView fragment_home_recyc;
+    LinearLayoutAdapter linearLayoutAdapter;
+
+    class LinearLayoutAdapter extends RecyclerView.Adapter {
+        class ViewHolder extends RecyclerView.ViewHolder {
+
+            public ViewHolder(@NonNull View itemView) {
+                super(itemView);
+            }
+        }
+
+        @NonNull
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
+            LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_right_item, viewGroup, false);
+            return new ViewHolder(layout);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int nj) {
+            P_PatientMatter matter = patientBedInfo.patientEventList.get(nj);
+            GradientDrawable gradientDrawable = new GradientDrawable();
+            float px = getContext().getResources().getDimension(R.dimen.dimen_25_px);
+            gradientDrawable.setCornerRadii(new float[]{px, px, 0, 0, px, px, 0, 0});
+            String color = matter.getBackgroundColor();
+            if (!StringUtils.isNullOrEmpty(color))
+                gradientDrawable.setColor(Color.parseColor(matter.getBackgroundColor()));
+            else
+                gradientDrawable.setColor(getContext().getResources().getColor(R.color.libui_109));
+
+            LinearLayout layout = (LinearLayout) viewHolder.itemView;
+            layout.setBackground(gradientDrawable);
+            IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
+
+            iconTextView.setText(matter.getIconPath());
+
+
+            iconTextView.setTextColor(Color.parseColor(matter.getBackgroundColor()));
+            TextView iconTextView1 = layout.findViewById(R.id.main_item_text);
+            String text = matter.getMatterName();
+            if ("".equals(text) || text == null || text.length() == 0) {
+                return;
+            }
+            int m = text.length();
+            StringBuffer sb = new StringBuffer();
+            for (int i = 0; i < m; i++) {
+                CharSequence index = text.toString().subSequence(i, i + 1);
+                sb.append(index + "\n");
+            }
+            iconTextView1.setText(sb);
+        }
+
+        @Override
+        public int getItemCount() {
+            if (patientBedInfo.patientEventList == null)
+                return 0;
+            else
+                return patientBedInfo.patientEventList.size();
+        }
+    }
+
 }

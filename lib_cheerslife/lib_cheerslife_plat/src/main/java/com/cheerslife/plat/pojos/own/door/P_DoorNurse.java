@@ -35,16 +35,13 @@ public class P_DoorNurse implements IRealmData, Serializable, Cloneable {
 
     @Override
     public void init(Context cx, Object... params) {
-        if (MedicalInfoID == null) {
-            UUID = this.hashCode();
-            Log.i("PatientViewModel",UUID+"");
-        } else {
-            UUID = String.valueOf(MedicalInfoID).hashCode();
-        }
+        UUID = String.valueOf(MedicalInfoID).hashCode();
+        BedNO = (String) params[0];
         if (!IsDeleted)
             OFFWARD = Plat.OFFICEID + Plat.WARDID;
     }
 
+    private String BedNO;
     @JsonProperty
     private boolean IsDeleted;
     @JsonProperty

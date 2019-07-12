@@ -85,4 +85,12 @@ public interface IRestService {
     @GET(api_iotcenter + "/Screen/GetScreenInfoByCode")
     Call<RCRespone.GetScreenMQ> getIsRegist2(@Query("screenCode") String paramString);
 
+    @GET(api_iotcenter + "/BedheadScreen/GetBedInfo")
+    Call<RCRespone.DoorWayBedNoInfoRes> GetBedInfo(@Query("officeID") String officeID,
+                                                   @Query("hisBedNo") String hisBedNo);
+
+    @GET(api_iotcenter + "/BedheadScreen/GetPatientMatters")
+    Call<RCRespone.BedMatterListInfoRes> GetPatientMatters(@Query("officeID") String officeID,
+                                                          @Query("inHosID") String inHosID, @Query("inHosTimes") int inHosTimes);
+
 }

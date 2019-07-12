@@ -96,6 +96,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                             officeNmae = ((TextView) v1).getText().toString();
                             officeID = new String((String) v1.getTag());
                             ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
+                            ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                         });
                         selectOfficeView.setFocusable(true);
                         selectOfficeView.setOutsideTouchable(true);
@@ -265,13 +266,13 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 //            editor.commit();
             try {
                 Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
-                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, null);
+                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, null, null);
             } catch (IOException e) {
             }
             view.postDelayed(() -> {
                 initWelEnter();
                 endViewCover(MainActivity.class);
-            }, 1000);
+            }, 1300);
 
         });
         findViewById(R.id.layout_exit).setOnClickListener(view -> {

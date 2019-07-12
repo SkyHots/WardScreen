@@ -1,7 +1,7 @@
 package com.cheerslife.pro_basemodel.viewmodel.pojos;
 
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
-import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.door.P_DoorBed;
+import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 
 import java.util.List;
 
@@ -11,8 +11,11 @@ import java.util.List;
  * des:
  */
 public class PatientBedInfo {
-    public P_Patient patient;
-    public List<P_PatientEvent> patientEventList;
+    public P_DoorBed patient;
+    public List<P_PatientMatter> patientEventList;
 
+    public boolean isInfoValid() {
+        return patient != null && (patient.getPatientInfo() != null);
+    }
 
 }

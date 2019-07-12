@@ -6,24 +6,17 @@ import android.content.Context;
 import android.os.Build;
 
 import com.cheerslife.RootPlat;
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.interfaces.IRealmData;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import io.realm.RealmList;
-import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 

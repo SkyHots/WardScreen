@@ -3,10 +3,14 @@ package com.cheerslife.tv.ui.form;
 import android.os.Environment;
 import android.util.Xml;
 
-import com.cheerslife.plat.BuildConfig;
+import com.cheerslife.interfaces.Callback;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.pojos.own.P_Wave;
+import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.utils.StringUtils;
 
 import org.xmlpull.v1.XmlPullParser;
@@ -19,7 +23,12 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
+import io.realm.ImportFlag;
+import io.realm.Realm;
+import io.realm.RealmObject;
 import io.realm.RealmResults;
+import retrofit2.Call;
+import retrofit2.Response;
 
 /**
  * Author:rent
@@ -59,7 +68,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
             .getPath().concat(File.separator) + "cheers_config.xml");
 
     static public void refreshConfig(String host, String port, String officeid,
-                                     String officename, String wardid, String wardname, String bed) throws IOException {
+                                     String officename, String wardid, String wardname, String bed, String hisBedNo) throws IOException {
         int ver = 0;
         String path = null;
         int res_port = 0;
@@ -137,6 +146,9 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                 xs.startTag(null, "bedno");
                 xs.text(bed);
                 xs.endTag(null, "bedno");
+                xs.startTag(null, "hisbedno");
+                xs.text(hisBedNo);
+                xs.endTag(null, "hisbedno");
                 xs.endTag(null, "config");
                 xs.endDocument();
             } catch (IOException e) {
@@ -193,6 +205,9 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                     if ("bedno".equals(tag)) {
                         Plat.BEDNO = xpp.nextText();
                     }
+                    if ("hisbedno".equals(tag)) {
+                        Plat.HISBEDNO = xpp.nextText();
+                    }
                 }
                 eventType = xpp.next();
             }
@@ -203,5 +218,32 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                 fis.close();
             ServerOpt.set(Plat.DEFAULT_HOST, Plat.DEFAULT_PORT);
         }
+    }
+
+    public static void requestAndSave(String officeID, String hisBedNo, Callback callback) {
+        Response<RCRespone.DoorWayBedNoInfoRes> bedNoInfoRes = null;
+        Call<RCRespone.DoorWayBedNoInfoRes> call = HttpRestCloudService.getInstance().GetBedInfo(officeID, hisBedNo);
+        call.enqueue(new RCRetrofitCallback<RCRespone.DoorWayBedNoInfoRes>(null) {
+
+            @Override
+            protected boolean afterSuccess(RCRespone.DoorWayBedNoInfoRes result) {
+                if (result != null) {
+                    P_DoorBed doorBed = result.DATA;
+                    if (doorBed != null) {
+                        doorBed.init(null);
+                        Plat.getRealm().executeTransaction(new Realm.Transaction() {
+                            @Override
+                            public void execute(Realm realm) {
+                                realm.copyToRealmOrUpdate(doorBed, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                            }
+                        });
+                        callback.onSuccess(null);
+                        return super.afterSuccess(result);
+                    }
+                }
+                callback.onFailure(null);
+                return super.afterSuccess(result);
+            }
+        });
     }
 }

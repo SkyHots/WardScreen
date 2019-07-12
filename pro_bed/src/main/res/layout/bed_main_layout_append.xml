@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/dimen_5_px">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#0086CF">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="呼叫"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <View
+            android:layout_width="@dimen/dimen_5_px"
+            android:layout_height="match_parent" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#27AE5F">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="医院科室"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <View
+            android:layout_width="@dimen/dimen_5_px"
+            android:layout_height="match_parent" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#8F43AF">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="花费清单"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_5_px" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#E77E23">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="健康宣教"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <View
+            android:layout_width="@dimen/dimen_5_px"
+            android:layout_height="match_parent" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#E84C3D">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="物联体征"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <View
+            android:layout_width="@dimen/dimen_5_px"
+            android:layout_height="match_parent" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#097DBE">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="消息"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_5_px" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#27AE61">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="环境监测"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <View
+            android:layout_width="@dimen/dimen_5_px"
+            android:layout_height="match_parent" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#8F43AF">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="个人档案"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <View
+            android:layout_width="@dimen/dimen_5_px"
+            android:layout_height="match_parent" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#E77E23">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+
+                <com.cheerslife.ui.view.IconTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/dimen_10_px"
+                    android:text="@string/libui_doc"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="患者任务"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_45_px" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

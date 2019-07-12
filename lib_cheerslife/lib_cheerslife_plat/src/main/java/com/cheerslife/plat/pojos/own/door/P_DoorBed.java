@@ -15,8 +15,6 @@ import java.io.Serializable;
 import java.util.List;
 
 import io.realm.RealmList;
-import io.realm.RealmModel;
-import io.realm.annotations.Ignore;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 
@@ -31,16 +29,17 @@ public class P_DoorBed implements IRealmData, Serializable, Cloneable {
     private int UUID;
     private String OFFWARD;
 
+
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(Plat.OFFICEID + Plat.WARDID + BedNO).hashCode();
         OfficeID = Plat.OFFICEID;
         if (Nurse != null)
-            Nurse.init(null);
+            Nurse.init(null, BedNO);
         if (Doctor != null)
-            Doctor.init(null);
+            Doctor.init(null, BedNO);
         if (PatientInfo != null)
-            PatientInfo.init(null);
+            PatientInfo.init(null, BedNO);
         if (!IsDeleted)
             OFFWARD = Plat.OFFICEID + Plat.WARDID;
     }
@@ -164,5 +163,13 @@ public class P_DoorBed implements IRealmData, Serializable, Cloneable {
     @Override
     public List getSubItems() {
         return null;
+    }
+
+
+    public static boolean isValid(P_DoorBed doorBed) {
+        if (doorBed == null || doorBed.getPatientInfo() == null || !Plat.BEDNO.equals(doorBed.getBedNO()))
+            return false;
+        else
+            return true;
     }
 }

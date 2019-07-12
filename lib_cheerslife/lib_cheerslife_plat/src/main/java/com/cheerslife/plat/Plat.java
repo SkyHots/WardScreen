@@ -51,6 +51,7 @@ public abstract class Plat extends RootPlat {
     public static String WARDNAME;//病房名称
     public static String WARDID;//病房ID
     public static String BEDNO;//病床号
+    public static String HISBEDNO;
     public static int DEFAULT_PORT;//HTTP端口号
     public static int RES_DEFAULT_PORT = 802;
     public static String RES_DEFAULT_PATH = "";
@@ -75,6 +76,7 @@ public abstract class Plat extends RootPlat {
         public final static String LOGFILE_PATH = Environment.getExternalStorageDirectory()
                 .getPath().concat(File.separator).concat("_LOGV")
                 .concat(File.separator);
+        public final static boolean DOOR = false;
     }
 
     static public void init(Application app) {
@@ -166,6 +168,9 @@ public abstract class Plat extends RootPlat {
                 xs.startTag(null, "bedno");
                 xs.text("");
                 xs.endTag(null, "bedno");
+                xs.startTag(null, "hisbedno");
+                xs.text("");
+                xs.endTag(null, "hisbedno");
                 xs.endTag(null, "config");
                 xs.endDocument();
             } catch (IOException e) {
@@ -232,6 +237,9 @@ public abstract class Plat extends RootPlat {
                     }
                     if ("bedno".equals(tag)) {
                         Plat.BEDNO = xpp.nextText();
+                    }
+                    if ("hisbedno".equals(tag)) {
+                        Plat.HISBEDNO = xpp.nextText();
                     }
                 }
                 eventType = xpp.next();

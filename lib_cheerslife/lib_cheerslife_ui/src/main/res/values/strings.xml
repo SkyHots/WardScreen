@@ -53,4 +53,11 @@
     <string name="libui_patient_bed">\ue920</string>
     <string name="libui_person">\ue97b</string>
     <string name="libui_return1">\ue9a9</string>
+
+    <string name="libui_classis">\ue9a2</string>
+    <string name="libui_jiandao">/ue921</string>
+    <string name="libui_qingjia">\ue92b</string>
+
+    <string name="libui_broad">\ue907</string>
+    <string name="libui_jiuerb">\ue92b</string>
 </resources>

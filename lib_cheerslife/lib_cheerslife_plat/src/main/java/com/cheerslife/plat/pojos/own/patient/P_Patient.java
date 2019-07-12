@@ -2,9 +2,7 @@ package com.cheerslife.plat.pojos.own.patient;
 
 import android.content.Context;
 import android.support.annotation.MainThread;
-import android.util.Log;
 
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
@@ -12,25 +10,18 @@ import com.cheerslife.plat.pojos.own.P_Doctor;
 import com.cheerslife.plat.pojos.own.P_Nurse;
 import com.cheerslife.plat.pojos.own.nurse.P_NurseDocRelationBed;
 import com.cheerslife.plat.pojos.own.place.P_Bed;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.StringUtils;
-import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.common.collect.Lists;
 
 import java.io.Serializable;
-import java.nio.file.Path;
 import java.util.Date;
 import java.util.List;
 
-import io.realm.Realm;
 import io.realm.RealmList;
-import io.realm.RealmModel;
-import io.realm.RealmObject;
 import io.realm.RealmResults;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
-import io.realm.annotations.Required;
 
 /**
  * Author:rent
@@ -118,7 +109,7 @@ public class P_Patient implements IRealmData, Serializable, Comparable<P_Patient
     private Date DoctorAdviceOutHosDate;//医嘱出院时间
 
     public String getInHosID() {
-        return InHosID;
+        return InHosID != null ? InHosID : "";
     }
 
     public short getInHosTimes() {
@@ -134,7 +125,7 @@ public class P_Patient implements IRealmData, Serializable, Comparable<P_Patient
     }
 
     public String getPatientName() {
-        return PatientName;
+        return PatientName != null ? PatientName : "";
     }
 
     public String getGender() {

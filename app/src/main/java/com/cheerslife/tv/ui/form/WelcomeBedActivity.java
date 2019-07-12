@@ -77,6 +77,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         public String wardID;
         public String wardName;
         public String bedNo;
+        public String hisbedNo;
 
         @Override
         public void run() {
@@ -98,6 +99,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             officeNmae = ((TextView) v1).getText().toString();
                             officeID = new String((String) v1.getTag());
                             ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
+                            ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
+                            ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
                         });
                         selectOfficeView.setFocusable(true);
                         selectOfficeView.setOutsideTouchable(true);
@@ -248,6 +251,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             welRunnable.wardName = ((TextView) v1).getText().toString();
                             welRunnable.wardID = new String((String) v1.getTag());
                             ((TextView) findViewById(R.id.register_ward_input)).setText(((TextView) v1).getText().toString());
+                            ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
                         });
                         selectOfficeView.setFocusable(true);
                         selectOfficeView.setOutsideTouchable(true);
@@ -287,7 +291,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             List<P_Hospital> p_hospitals = Lists.newArrayList();
                             for (P_DoorBed doorBed : doorBeds) {
                                 P_Hospital p_hospital = new P_Hospital();
-                                p_hospital.setOfficeID(doorBed.getBedNO());
+                                p_hospital.setOfficeID(doorBed.getHisBedNO());
                                 p_hospital.setOfficeName(doorBed.getBedNO());
                                 p_hospitals.add(p_hospital);
                             }
@@ -301,6 +305,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                                 }
                                 v1.setEnabled(false);
                                 welRunnable.bedNo = ((TextView) v1).getText().toString();
+                                welRunnable.hisbedNo = new String((String) v1.getTag());
                                 ((TextView) findViewById(R.id.register_bed_input)).setText(((TextView) v1).getText().toString());
                             });
                             selectOfficeView.setFocusable(true);
@@ -326,16 +331,26 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 //            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
 //            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
 //            editor.commit();
-            try {
-                Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
-                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo);
-            } catch (IOException e) {
-            }
-            view.postDelayed(() -> {
-                initWelEnter();
-                endViewCover(MainActivity.class);
-            }, 300);
 
+            Manage.requestAndSave(welRunnable.officeID, welRunnable.hisbedNo, new Callback() {
+                @Override
+                public void onSuccess(Object o) {
+                    try {
+                        Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
+                                welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo, welRunnable.hisbedNo);
+                    } catch (IOException e) {
+                    }
+                    view.postDelayed(() -> {
+                        initWelEnter();
+                        endViewCover(MainActivity.class);
+                    }, 1000);
+                }
+
+                @Override
+                public void onFailure(Throwable t) {
+                    ToastUtils.showShort("服务返回失败");
+                }
+            });
         });
         findViewById(R.id.layout_exit).setOnClickListener(view -> {
             WelcomeBedActivity.this.finish();
@@ -371,7 +386,17 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     public void onEvent(Event.AppInitEvent event) {
         VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
         if (Manage.isAutoLogin()) {
-            HttpRestCloudService.ModelHttp.refresh();
+            Manage.requestAndSave(Plat.OFFICEID, Plat.HISBEDNO, new Callback() {
+                @Override
+                public void onSuccess(Object o) {
+                    HttpRestCloudService.ModelHttp.refresh();
+                }
+
+                @Override
+                public void onFailure(Throwable t) {
+                    ToastUtils.showShort("服务返回失败");
+                }
+            });
         } else {
             initRegister();
         }

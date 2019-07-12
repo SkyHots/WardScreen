@@ -9,8 +9,11 @@ import android.util.Log;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
-import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.door.P_DoorBed;
+import com.cheerslife.plat.pojos.own.door.P_DoorDoctor;
+import com.cheerslife.plat.pojos.own.door.P_DoorNurse;
+import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
+import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.pojos.AbsObject;
 import com.cheerslife.utils.third.EventUtils;
 
@@ -52,32 +55,49 @@ public class EventDataObserver extends AbsObject {
 //        doDataObserver();
     }
 
-    P_Patient patient = null;
+    P_DoorBed patient = null;
 
     public void doDataObserver() {
-        patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", Plat.BEDNO)
+        patient = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                 .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirstAsync();
         Log.i(TAG, "doDataObserver  " + patient);
-        RealmObject.addChangeListener(patient, new RealmChangeListener<P_Patient>() {
-            RealmResults<P_PatientEvent> patientEvents = null;
+        RealmObject.addChangeListener(patient, new RealmChangeListener<P_DoorBed>() {
+            RealmResults<P_PatientMatter> patientEvents = null;
+            P_DoorDoctor paitentDoor = null;
+            P_DoorNurse patientNurse = null;
+            P_PatientInfo patientInfo = null;
 
             @Override
-            public void onChange(P_Patient p_patient) {
-                Log.i(TAG, Plat.BEDNO + " update " + p_patient);
+            public void onChange(P_DoorBed p_patient) {
+                Log.i(TAG, "P_DoorBed --------update-------->  onChange(P_DoorBed p_patient) ");
                 if (patientEvents != null)
                     patientEvents.removeAllChangeListeners();
-                if (p_patient == null) {
+                if (paitentDoor != null)
+                    RealmObject.removeAllChangeListeners(paitentDoor);
+                if (patientNurse != null)
+                    RealmObject.removeAllChangeListeners(patientNurse);
+                if (patientInfo != null)
+                    RealmObject.removeAllChangeListeners(patientInfo);
+                if (!P_DoorBed.isValid(p_patient)) {
                     joinTaskHandler();
                     return;
                 }
-                patientEvents = Plat.getRealm().where(P_PatientEvent.class).equalTo("InHosID", p_patient.getInHosID())
-                        .equalTo("InHosID", p_patient.getInHosID())
-                        .equalTo("InHosTimes", p_patient.getInHosTimes())
+                patientEvents = Plat.getRealm().where(P_PatientMatter.class).equalTo("BedNO", Plat.BEDNO)
                         .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
-                        .notEqualTo("icon", "-1")
-                        .distinct("content")
-                        .sort("order", Sort.ASCENDING).findAllAsync();
+                        .sort("ShowOrder", Sort.ASCENDING).findAllAsync();
                 patientEvents.addChangeListener(realmCollectionChangeListener);
+                patientNurse = Plat.getRealm().where(P_DoorNurse.class).equalTo("BedNO", Plat.BEDNO)
+                        .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirstAsync();
+                RealmObject.addChangeListener(patientNurse, patientNurseChangeListeren);
+
+                paitentDoor = Plat.getRealm().where(P_DoorDoctor.class).equalTo("BedNO", Plat.BEDNO)
+                        .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirstAsync();
+                RealmObject.addChangeListener(paitentDoor, patientDoctorChangeListeren);
+
+                patientInfo = Plat.getRealm().where(P_PatientInfo.class).equalTo("InHosID", p_patient.getPatientInfo().getInHosID())
+                        .equalTo("InHosTimes", p_patient.getPatientInfo().getInHosTimes())
+                        .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirstAsync();
+                RealmObject.addChangeListener(patientInfo, patientInfoChangeListeren);
                 joinTaskHandler();
             }
 
@@ -94,7 +114,22 @@ public class EventDataObserver extends AbsObject {
                     joinTaskHandler();
                 }
             };
+            RealmChangeListener patientNurseChangeListeren = o -> {
+                Log.i(TAG, "P_DoorNurse --------update-------->  onChange(P_DoorNurse patientNurse) ");
+                joinTaskHandler();
+            };
+
+            RealmChangeListener patientDoctorChangeListeren = o -> {
+                Log.i(TAG, "P_DoorDoctor --------update-------->  onChange(P_DoorDoctor patientDoctor) ");
+                joinTaskHandler();
+            };
+
+            RealmChangeListener patientInfoChangeListeren = o -> {
+                Log.i(TAG, "P_PatientInfo --------update-------->  onChange(P_PatientInfo patientInfo) ");
+                joinTaskHandler();
+            };
         });
+
     }
 
     public void joinTaskHandler() {
