@@ -43,10 +43,12 @@
             android:layout_height="match_parent" />
 
         <FrameLayout
+            android:id="@+id/main_hospital_office"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="#27AE5F">
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -78,6 +80,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="#8F43AF">
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -111,10 +114,12 @@
         android:layout_weight="1">
 
         <FrameLayout
+            android:id="@+id/main_propa"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="#E77E23">
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -146,6 +151,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="#E84C3D">
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -177,6 +183,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="#097DBE">
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -214,6 +221,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="#27AE61">
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -245,6 +253,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="#8F43AF">
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -276,6 +285,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="#E77E23">
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

@@ -11,6 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import com.cheerslife.LogLevel;
+import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.view.TitleBar;
 import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
@@ -25,6 +26,7 @@ import com.cheerslife.utils.api.TimeUtils;
  * @author rent
  */
 abstract public class HeadPage extends BaseFragment {
+    private static String TAG = "HeadPage";
 
     public View getmRootView() {
         return mRootView;
@@ -41,9 +43,12 @@ abstract public class HeadPage extends BaseFragment {
 
 
     protected LayoutInflater mInflater;
+
     protected @LayoutRes
     abstract int initLayoutId();
+
     protected abstract void init();
+
     @Override
     public View onCreateView(LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
@@ -130,9 +135,8 @@ abstract public class HeadPage extends BaseFragment {
         super.onDestroyView();
         BaseActivity baseActivity = (BaseActivity) getContext();
         TitleDateViewModel viewModel = baseActivity.getnTitleDateViewModel();
-        viewModel.getmYearLD().removeObservers(this);
         if (LogLevel.LOG3) {
-            VLog.i("20181112", this + " onDestroyView ");
+            VLog.i(TAG, this + " onDestroyView ");
         }
     }
 
@@ -140,7 +144,7 @@ abstract public class HeadPage extends BaseFragment {
     public void onDestroy() {
         super.onDestroy();
         if (LogLevel.LOG3) {
-            VLog.i("20181112", this + " onDestroy ");
+            VLog.i(TAG, this + " onDestroy ");
         }
     }
 
@@ -148,7 +152,7 @@ abstract public class HeadPage extends BaseFragment {
     public void onDetach() {
         super.onDetach();
         if (LogLevel.LOG3) {
-            VLog.i("20181112", this + " onDetach ");
+            VLog.i(TAG, this + " onDetach ");
         }
     }
 }

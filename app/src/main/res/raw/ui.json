@@ -33,6 +33,16 @@
       "id": "BedMain",
       "name": "床头屏主页",
       "clazz": "com.cheerslife.pro_bed.page.BedMainPage"
+    },
+    {
+      "id": "ProeduPage",
+      "name": "",
+      "clazz": "com.cheerslife.pro_bed.page.ProeduPage"
+    },
+    {
+      "id": "HosIntroPage",
+      "name": "",
+      "clazz": "com.cheerslife.pro_bed.page.HosIntroPage"
     }
   ]
 }

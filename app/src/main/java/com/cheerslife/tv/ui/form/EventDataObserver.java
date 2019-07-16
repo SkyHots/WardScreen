@@ -60,7 +60,6 @@ public class EventDataObserver extends AbsObject {
     public void doDataObserver() {
         patient = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                 .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirstAsync();
-        Log.i(TAG, "doDataObserver  " + patient);
         RealmObject.addChangeListener(patient, new RealmChangeListener<P_DoorBed>() {
             RealmResults<P_PatientMatter> patientEvents = null;
             P_DoorDoctor paitentDoor = null;

@@ -7,4 +7,6 @@ package com.cheerslife.pro_bed;
  */
 public class BedPageKey {
     public static String BedMain = "BedMain";
+    public static String ProeduPage = "ProeduPage";
+    public static String HosIntroPage = "HosIntroPage";
 }

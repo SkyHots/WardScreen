@@ -39,6 +39,7 @@ import com.cheerslife.tv.ui.view.KeyBoardShowListener;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
@@ -402,10 +403,15 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         }
     }
 
+    //if (RootPlat.bitmap)
+    @Subscribe()
+    public void onEvent(Event.HttpRefreshEvent event) {
+        endViewCover(MainActivity.class);
+    }
+
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
-            endViewCover(MainActivity.class);
         } else {
             ToastUtils.showShort("获取服务失败，请检查网络");
         }

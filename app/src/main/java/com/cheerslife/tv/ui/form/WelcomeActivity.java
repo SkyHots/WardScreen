@@ -305,7 +305,6 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     }
 
 
-
     @Subscribe()
     public void onEvent(Event.AppInitEvent event) {
         VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
@@ -316,10 +315,15 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
         }
     }
 
+    //if (RootPlat.bitmap)
+    @Subscribe()
+    public void onEvent(Event.HttpRefreshEvent event) {
+        endViewCover(MainActivity.class);
+    }
+
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
-            endViewCover(MainActivity.class);
         } else {
             ToastUtils.showShort("获取服务失败，请检查网络");
         }

@@ -40,7 +40,6 @@ public class P_PatientMatter implements IRealmData, Serializable, Cloneable {
     private String IconPath;
     @JsonProperty
     private int ShowOrder;
-    private long time=System.currentTimeMillis();
     @Override
     public int getUUID() {
         return UUID;

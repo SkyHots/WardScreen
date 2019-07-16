@@ -33,7 +33,9 @@ import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
 import com.cheerslife.pro_bed.R;
+import com.cheerslife.pro_bed.view.BedMainView;
 import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 
@@ -54,7 +56,7 @@ public class BedMainPage extends BaseFragment {
     }
 
     LinearLayout layout;
-    LinearLayout layout_append;
+    ViewGroup layout_append;
 
     @Override
     protected void initWidget() {
@@ -64,9 +66,10 @@ public class BedMainPage extends BaseFragment {
 
         ViewPager viewPager = mRootView.findViewById(R.id.bed_main_viewpager);
         layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_layout, null, false);
-        layout_append = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_layout_append, null, false);
-        for (int index = 0; index < layout_append.getChildCount(); index++) {
-            View view = layout_append.getChildAt(index);
+        layout_append = new BedMainView(getContext());
+        LinearLayout temp_layout = (LinearLayout) layout_append.getChildAt(0);
+        for (int index = 0; index < temp_layout.getChildCount(); index++) {
+            View view = temp_layout.getChildAt(index);
             if (view instanceof LinearLayout) {
                 LinearLayout group = (LinearLayout) view;
                 for (int ndx = 0; ndx < group.getChildCount(); ndx++) {
@@ -90,6 +93,12 @@ public class BedMainPage extends BaseFragment {
 
         viewPager.setOffscreenPageLimit(3);
         viewPager.setAdapter(new PagerAdapter() {
+
+            @Override
+            public float getPageWidth(int position) {
+//                return 0.99f;
+                return 1f;
+            }
 
             @Override
             public void destroyItem(@NonNull ViewGroup container, int position, @NonNull Object object) {
@@ -222,6 +231,12 @@ public class BedMainPage extends BaseFragment {
         }
         info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
         info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
+
+        info_bed_time.setOnClickListener(v -> {
+            if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
+                getActivity().finish();
+            }
+        });
 
         linearLayoutAdapter.notifyDataSetChanged();
     }
