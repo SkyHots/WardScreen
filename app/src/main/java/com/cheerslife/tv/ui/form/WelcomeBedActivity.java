@@ -47,11 +47,11 @@ import com.google.common.collect.Lists;
 import org.greenrobot.eventbus.Subscribe;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
-import io.realm.Realm;
+import io.realm.ImportFlag;
 import retrofit2.Call;
-import retrofit2.Response;
 
 
 public class WelcomeBedActivity extends RegisterWelcomeActivity {
@@ -79,6 +79,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         public String wardName;
         public String bedNo;
         public String hisbedNo;
+        public String inhosID;
+        public int inHosTimes;
 
         @Override
         public void run() {
@@ -292,7 +294,13 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             List<P_Hospital> p_hospitals = Lists.newArrayList();
                             for (P_DoorBed doorBed : doorBeds) {
                                 P_Hospital p_hospital = new P_Hospital();
-                                p_hospital.setOfficeID(doorBed.getHisBedNO());
+                                String inHosId = "00";
+                                int inHosTimes = 0;
+                                if (doorBed.getPatientInfo() != null) {
+                                    inHosId = doorBed.getPatientInfo().getInHosID();
+                                    inHosTimes = doorBed.getPatientInfo().getInHosTimes();
+                                }
+                                p_hospital.setOfficeID(doorBed.getHisBedNO() + "_" + inHosId + "_" + inHosTimes);
                                 p_hospital.setOfficeName(doorBed.getBedNO());
                                 p_hospitals.add(p_hospital);
                             }
@@ -306,7 +314,10 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                                 }
                                 v1.setEnabled(false);
                                 welRunnable.bedNo = ((TextView) v1).getText().toString();
-                                welRunnable.hisbedNo = new String((String) v1.getTag());
+                                String[] strings = ((String) v1.getTag()).split("_");
+                                welRunnable.hisbedNo = strings[0];
+                                welRunnable.inhosID = strings[1];
+                                welRunnable.inHosTimes = Integer.parseInt(strings[2]);
                                 ((TextView) findViewById(R.id.register_bed_input)).setText(((TextView) v1).getText().toString());
                             });
                             selectOfficeView.setFocusable(true);
@@ -335,10 +346,11 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
             Manage.requestAndSave(welRunnable.officeID, welRunnable.hisbedNo, new Callback() {
                 @Override
-                public void onSuccess(Object o) {
+                public void onSuccess(Object bed) {
                     try {
                         Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
-                                welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo, welRunnable.hisbedNo);
+                                welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
+                                welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));
                     } catch (IOException e) {
                     }
                     view.postDelayed(() -> {
@@ -462,7 +474,40 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        EventUtils.unregist(this);
+
     }
 
+    @Override
+    public void endViewCover(Class clazz) {
+        startActivityForResult(new Intent(this, clazz), REQUEST_MAINACTIVITY);
+    }
+
+    private static final int REQUEST_MAINACTIVITY = 1002;
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == RESULT_CANCELED && requestCode == REQUEST_MAINACTIVITY) {
+            ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
+            if (viewStub.getParent() != null) {
+                initRegister();
+            }
+        }
+    }
+
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+    }
 }

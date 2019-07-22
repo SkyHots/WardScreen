@@ -108,6 +108,7 @@ public class RCRequest {
             this.FormOfficeID = Plat.OFFICEID;
 
         }
+
         public BedExchangeRequest(String oldId, String newId) {
             super(Plat.OFFICEID);
             this.OldBedID = oldId;
@@ -153,6 +154,22 @@ public class RCRequest {
 
         public NurseRemindData() {
             super(Plat.OFFICEID);
+        }
+    }
+
+    public static class PatientStatusData extends RCRequest {
+        @JsonProperty
+        private String InHosID;
+        @JsonProperty
+        private short InHosTimes;
+        @JsonProperty
+        private short Status;
+
+        public PatientStatusData(String inHosID, short inHosTimes, short status) {
+            super(Plat.OFFICEID);
+            InHosID = inHosID;
+            InHosTimes = inHosTimes;
+            Status = status;
         }
     }
 }

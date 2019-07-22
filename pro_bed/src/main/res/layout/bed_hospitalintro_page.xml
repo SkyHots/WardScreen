@@ -1,112 +1,157 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#302F41"
-    android:orientation="horizontal">
+    android:background="#302F41">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_weight="257"
-        android:background="#35364B"
-        android:orientation="vertical">
+        android:background="#302F41"
+        android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="#0086CD"
-            android:gravity="center"
-            android:text="医院科室"
-            android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_40_px" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="257"
+            android:background="#35364B"
+            android:orientation="vertical">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/dimen_1_px"
-            android:background="@color/libui_Black" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="#0086CD"
+                android:gravity="center"
+                android:text="医院科室"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_40_px" />
 
-
-        <TextView
-            android:id="@+id/hospital_beddoc"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="主治医生"
-            android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_30_px" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/dimen_1_px"
-            android:background="@color/libui_Black" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dimen_1_px"
+                android:background="@color/libui_Black" />
 
 
-        <TextView
-            android:id="@+id/hospital_bednurse"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="管床护士"
-            android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_30_px" />
+            <TextView
+                android:id="@+id/hospital_beddoc"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="主治医生"
+                android:textColor="#0086CD"
+                android:textSize="@dimen/dimen_30_px" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/dimen_1_px"
-            android:background="@color/libui_Black" />
-
-
-        <TextView
-            android:id="@+id/hospital_hosintro"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="医院简介"
-            android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_30_px" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/dimen_1_px"
-            android:background="@color/libui_Black" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dimen_1_px"
+                android:background="@color/libui_Black" />
 
 
-        <TextView
-            android:id="@+id/hospital_introoffice"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="科室介绍"
-            android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_30_px" />
+            <TextView
+                android:id="@+id/hospital_bednurse"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="管床护士"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_30_px" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/dimen_1_px"
-            android:background="@color/libui_Black" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dimen_1_px"
+                android:background="@color/libui_Black" />
 
-        <TextView
-            android:id="@+id/hospital_eva"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="医护评价"
-            android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_30_px" />
+
+            <TextView
+                android:id="@+id/hospital_hosintro"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="医院简介"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_30_px" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dimen_1_px"
+                android:background="@color/libui_Black" />
+
+
+            <TextView
+                android:id="@+id/hospital_introoffice"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="科室介绍"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_30_px" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/dimen_1_px"
+                android:background="@color/libui_Black" />
+
+            <TextView
+                android:id="@+id/hospital_eva"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="医护评价"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_30_px" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1077"
+            android:background="#00F0F0F8">
+
+            <com.cheerslife.ui.view.ExtWebView
+                android:id="@+id/intro_bed_maindoc"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="visible" />
+
+            <com.cheerslife.ui.view.ExtWebView
+                android:id="@+id/intro_bed_mainnurse"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <com.cheerslife.ui.view.ExtWebView
+                android:id="@+id/intro_bed_hospital"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <com.cheerslife.ui.view.ExtWebView
+                android:id="@+id/intro_bed_office"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <com.cheerslife.ui.view.ExtWebView
+                android:id="@+id/intro_bed_evaluation"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1077"
-        android:background="#00F0F0F8">
-
-    </LinearLayout>
-</LinearLayout>
+    <com.cheerslife.ui.view.IconTextView
+        android:id="@+id/proedu_close"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bed_main_top_close"
+        android:padding="@dimen/dimen_10_px"
+        android:text="@string/libui_del"
+        android:textColor="@color/libui_White"
+        android:textSize="@dimen/dimen_for_sp_20_px" />
+</FrameLayout>

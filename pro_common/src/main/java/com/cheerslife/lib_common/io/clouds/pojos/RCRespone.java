@@ -7,6 +7,7 @@ import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
+import com.cheerslife.plat.pojos.own.door.P_PatientStat;
 import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
@@ -91,5 +92,15 @@ public class RCRespone implements IJsonPojo {
     public static class BedMatterListInfoRes extends RCRespone {
         @JsonProperty
         public List<P_PatientMatter> DATA;
+    }
+
+    public static class PatientStateRespone extends RCRespone {
+        @JsonProperty
+        public P_PatientStat DATA;
+    }
+
+    public static class UpdatePatientStateRespone extends RCRespone {
+        @JsonProperty
+        public boolean DATA;
     }
 }

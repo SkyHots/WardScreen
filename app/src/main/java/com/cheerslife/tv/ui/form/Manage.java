@@ -3,6 +3,7 @@ package com.cheerslife.tv.ui.form;
 import android.os.Environment;
 import android.util.Xml;
 
+import com.cheerslife.RootPlat;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
@@ -68,7 +69,8 @@ public class Manage extends com.cheerslife.lib_common.Manage {
             .getPath().concat(File.separator) + "cheers_config.xml");
 
     static public void refreshConfig(String host, String port, String officeid,
-                                     String officename, String wardid, String wardname, String bed, String hisBedNo) throws IOException {
+                                     String officename, String wardid, String wardname,
+                                     String bed, String hisBedNo, String InHosID, String InHosTimes) throws IOException {
         int ver = 0;
         String path = null;
         int res_port = 0;
@@ -149,6 +151,12 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                 xs.startTag(null, "hisbedno");
                 xs.text(hisBedNo);
                 xs.endTag(null, "hisbedno");
+                xs.startTag(null, "InHosID");
+                xs.text(InHosID);
+                xs.endTag(null, "InHosID");
+                xs.startTag(null, "InHosTimes");
+                xs.text(InHosTimes);
+                xs.endTag(null, "InHosTimes");
                 xs.endTag(null, "config");
                 xs.endDocument();
             } catch (IOException e) {

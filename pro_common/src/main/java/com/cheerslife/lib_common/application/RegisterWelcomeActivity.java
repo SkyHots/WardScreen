@@ -75,11 +75,8 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalLayoutListener(listener);
     }
 
-    @Override
-    public void endViewCover(Class clazz) {
-        startActivity(new Intent(this, clazz));
-        finish();
-    }
+
+    public abstract void endViewCover(Class clazz);
 
     private static final int REQUEST_PERMISSION_SETTING = 1001;
 

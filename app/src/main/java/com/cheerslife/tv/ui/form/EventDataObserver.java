@@ -14,6 +14,7 @@ import com.cheerslife.plat.pojos.own.door.P_DoorDoctor;
 import com.cheerslife.plat.pojos.own.door.P_DoorNurse;
 import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
+import com.cheerslife.plat.pojos.own.door.P_PatientStat;
 import com.cheerslife.pojos.AbsObject;
 import com.cheerslife.utils.third.EventUtils;
 
@@ -44,7 +45,9 @@ public class EventDataObserver extends AbsObject {
 
     @Override
     public void dispose() {
-        RealmObject.removeAllChangeListeners(patient);
+        if (RealmObject.isManaged(patient))
+            patient = Plat.getRealm().copyFromRealm(patient);
+//        RealmObject.removeAllChangeListeners(patient);
     }
 
     @Override
@@ -65,6 +68,7 @@ public class EventDataObserver extends AbsObject {
             P_DoorDoctor paitentDoor = null;
             P_DoorNurse patientNurse = null;
             P_PatientInfo patientInfo = null;
+            P_PatientStat patientStat = null;
 
             @Override
             public void onChange(P_DoorBed p_patient) {
@@ -77,6 +81,8 @@ public class EventDataObserver extends AbsObject {
                     RealmObject.removeAllChangeListeners(patientNurse);
                 if (patientInfo != null)
                     RealmObject.removeAllChangeListeners(patientInfo);
+                if (patientStat != null)
+                    RealmObject.removeAllChangeListeners(patientStat);
                 if (!P_DoorBed.isValid(p_patient)) {
                     joinTaskHandler();
                     return;
@@ -85,6 +91,7 @@ public class EventDataObserver extends AbsObject {
                         .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                         .sort("ShowOrder", Sort.ASCENDING).findAllAsync();
                 patientEvents.addChangeListener(realmCollectionChangeListener);
+
                 patientNurse = Plat.getRealm().where(P_DoorNurse.class).equalTo("BedNO", Plat.BEDNO)
                         .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirstAsync();
                 RealmObject.addChangeListener(patientNurse, patientNurseChangeListeren);
@@ -97,21 +104,23 @@ public class EventDataObserver extends AbsObject {
                         .equalTo("InHosTimes", p_patient.getPatientInfo().getInHosTimes())
                         .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirstAsync();
                 RealmObject.addChangeListener(patientInfo, patientInfoChangeListeren);
+
+                patientStat = Plat.getRealm().where(P_PatientStat.class).equalTo("InHosID", p_patient.getPatientInfo().getInHosID())
+                        .equalTo("InHosTimes", p_patient.getPatientInfo().getInHosTimes())
+                        .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirstAsync();
+                RealmObject.addChangeListener(patientStat, patientSateChangeListeren);
                 joinTaskHandler();
             }
 
-            OrderedRealmCollectionChangeListener realmCollectionChangeListener = new OrderedRealmCollectionChangeListener() {
-                @Override
-                public void onChange(Object o, OrderedCollectionChangeSet changeSet) {
-                    if (changeSet.getState() == OrderedCollectionChangeSet.State.INITIAL) {
-                        Log.i(TAG, "P_PatientEvent OrderedCollectionChangeSet    OrderedCollectionChangeSet.State.INITIAL");
-                    } else if (changeSet.getState() == OrderedCollectionChangeSet.State.ERROR) {
-                        LogFile.saveLog("some error occurred on the background evaluating the query", false);
-                    } else {
-                        Log.i(TAG, "P_PatientEvent OrderedCollectionChangeSet    OrderedCollectionChangeSet.State.UPDATE");
-                    }
-                    joinTaskHandler();
+            OrderedRealmCollectionChangeListener realmCollectionChangeListener = (o, changeSet) -> {
+                if (changeSet.getState() == OrderedCollectionChangeSet.State.INITIAL) {
+                    Log.i(TAG, "P_PatientEvent OrderedCollectionChangeSet    OrderedCollectionChangeSet.State.INITIAL");
+                } else if (changeSet.getState() == OrderedCollectionChangeSet.State.ERROR) {
+                    LogFile.saveLog("some error occurred on the background evaluating the query", false);
+                } else {
+                    Log.i(TAG, "P_PatientEvent OrderedCollectionChangeSet    OrderedCollectionChangeSet.State.UPDATE");
                 }
+                joinTaskHandler();
             };
             RealmChangeListener patientNurseChangeListeren = o -> {
                 Log.i(TAG, "P_DoorNurse --------update-------->  onChange(P_DoorNurse patientNurse) ");
@@ -125,6 +134,11 @@ public class EventDataObserver extends AbsObject {
 
             RealmChangeListener patientInfoChangeListeren = o -> {
                 Log.i(TAG, "P_PatientInfo --------update-------->  onChange(P_PatientInfo patientInfo) ");
+                joinTaskHandler();
+            };
+
+            RealmChangeListener patientSateChangeListeren = o -> {
+                Log.i(TAG, "P_PatientStat --------update-------->  onChange(P_PatientStat patientStat) ");
                 joinTaskHandler();
             };
         });

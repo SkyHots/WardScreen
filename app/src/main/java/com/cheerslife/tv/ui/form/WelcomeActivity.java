@@ -266,7 +266,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 //            editor.commit();
             try {
                 Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
-                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, null, null);
+                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, null, null, null, null);
             } catch (IOException e) {
             }
             view.postDelayed(() -> {
@@ -374,7 +374,35 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        EventUtils.unregist(this);
+            EventUtils.unregist(this);
     }
 
+    private static final int REQUEST_MAINACTIVITY = 1002;
+
+    @Override
+    public void endViewCover(Class clazz) {
+        startActivityForResult(new Intent(this, clazz), REQUEST_MAINACTIVITY);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == RESULT_OK && requestCode == REQUEST_MAINACTIVITY) {
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+    }
 }

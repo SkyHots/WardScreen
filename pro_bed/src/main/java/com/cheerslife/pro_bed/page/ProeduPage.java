@@ -2,10 +2,12 @@ package com.cheerslife.pro_bed.page;
 
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.view.View;
 import android.widget.LinearLayout;
 
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.pro_bed.R;
+import com.cheerslife.ui.service.UIService;
 
 /**
  * Author:rent
@@ -31,6 +33,8 @@ public class ProeduPage extends BaseFragment {
         drawable3.setColor(Color.parseColor("#FF27AE61"));
         LinearLayout layout3 = mRootView.findViewById(R.id.proedu_layout3);
         layout3.setBackground(drawable3);
+
+        mRootView.findViewById(R.id.proedu_close).setOnClickListener(v -> UIService.getInstance().returnHome());
     }
 
     @Override

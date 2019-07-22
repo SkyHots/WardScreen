@@ -1,6 +1,5 @@
 package com.cheerslife.pro_bed.page;
 
-import android.arch.lifecycle.Observer;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -9,8 +8,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.support.annotation.NonNull;
-import android.support.annotation.Nullable;
-import android.support.annotation.RequiresApi;
 import android.support.v4.view.PagerAdapter;
 import android.support.v4.view.ViewPager;
 import android.support.v7.widget.LinearLayoutManager;
@@ -19,12 +16,12 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import com.cheerslife.RootPlat;
@@ -32,6 +29,7 @@ import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
+import com.cheerslife.pro_bed.BedHelper;
 import com.cheerslife.pro_bed.R;
 import com.cheerslife.pro_bed.view.BedMainView;
 import com.cheerslife.ui.view.IconTextView;
@@ -40,7 +38,6 @@ import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 
 import java.math.BigInteger;
-import java.util.Arrays;
 
 import butterknife.ButterKnife;
 
@@ -53,6 +50,8 @@ public class BedMainPage extends BaseFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
+        patientViewModel.getPatientBedInfo().removeObservers(this);
     }
 
     LinearLayout layout;
@@ -143,6 +142,7 @@ public class BedMainPage extends BaseFragment {
         info_bed_diagnosis = layout.findViewById(R.id.info_bed_diagnosis);
         info_bed_nurse = layout.findViewById(R.id.info_bed_nurse);
         info_bed_doctor = layout.findViewById(R.id.info_bed_doctor);
+        info_bed_state = layout.findViewById(R.id.info_bed_state);
         info_bed_date = layout.findViewById(R.id.info_bed_date);
         info_bed_time = layout.findViewById(R.id.info_bed_time);
         fragment_home_recyc = layout.findViewById(R.id.fragment_home_recyc);
@@ -173,6 +173,7 @@ public class BedMainPage extends BaseFragment {
 
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
             info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
+    IconTextView info_bed_state;
 
     private void refreshView() {
         info_bed_no.setText("");
@@ -229,6 +230,39 @@ public class BedMainPage extends BaseFragment {
             }
             info_bed_doctor.setText(spannableString);
         }
+
+        if (patientBedInfo.patientStat != null) {
+            switch (patientBedInfo.patientStat.getStatus()) {
+                case 0:
+                    info_bed_state.setText(getResources().getString(R.string.libui_patient_bed));
+                    break;
+                case 1:
+                    info_bed_state.setText(getResources().getString(R.string.libui_jiandao));
+                    break;
+                case 2:
+                    info_bed_state.setText(getResources().getString(R.string.libui_qingjia));
+                    break;
+                default:
+                    info_bed_state.setText(getResources().getString(R.string.libui_patient_bed));
+                    break;
+            }
+            info_bed_state.setOnClickListener(v -> {
+                if (ButtonUtils.isButtonLock(650))
+                    return;
+                LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_popue_state,
+                        null, false);
+                int width = getResources().getDimensionPixelSize(R.dimen.dimen_120_px);
+                int height = getResources().getDimensionPixelSize(R.dimen.dimen_200_px);
+                PopupWindow popupWindow = new PopupWindow(layout, width, height, false);
+                popupWindow.setTouchable(true);
+                popupWindow.setOutsideTouchable(true);
+                popupWindow.showAsDropDown(info_bed_state, v.getWidth() / 2 - width / 2, v.getHeight() / 3);
+                BedHelper.setStateListeren(getContext(), layout, popupWindow, info_bed_state);
+            });
+        } else
+            info_bed_state.setText(getResources().getString(R.string.libui_patient_bed));
+
+
         info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
         info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
 
@@ -274,7 +308,6 @@ public class BedMainPage extends BaseFragment {
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
             layout.setBackground(gradientDrawable);
             IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
-
             iconTextView.setText(matter.getIconPath());
 
 

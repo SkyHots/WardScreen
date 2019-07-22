@@ -146,17 +146,9 @@
             android:layout_weight="1.3"
             android:background="@drawable/bed_main_botom_action">
 
-            <com.cheerslife.ui.view.IconTextView
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/libui_classis"
-                android:textColor="@color/libui_102"
-                android:textSize="@dimen/dimen_for_sp_45_px" />
-
             <!--libui_jiandao   libui_qingjia-->
             <com.cheerslife.ui.view.IconTextView
+                android:id="@+id/info_bed_state"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"

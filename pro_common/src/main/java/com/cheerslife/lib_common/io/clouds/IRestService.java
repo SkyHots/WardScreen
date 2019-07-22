@@ -13,6 +13,7 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.HTTP;
 import retrofit2.http.Headers;
+import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Query;
 
@@ -91,6 +92,12 @@ public interface IRestService {
 
     @GET(api_iotcenter + "/BedheadScreen/GetPatientMatters")
     Call<RCRespone.BedMatterListInfoRes> GetPatientMatters(@Query("officeID") String officeID,
-                                                          @Query("inHosID") String inHosID, @Query("inHosTimes") int inHosTimes);
+                                                           @Query("inHosID") String inHosID, @Query("inHosTimes") int inHosTimes);
 
+    @GET(api_iotcenter + "/BedheadScreen/GetPatientStatus")
+    Call<RCRespone.PatientStateRespone> GetPatientStatus(@Query("officeID") String officeID,
+                                                         @Query("inHosID") String inHosID, @Query("inHosTimes") int inHosTimes);
+
+    @POST(api_iotcenter + "/BedheadScreen/AddOrUpdatePatientStatus")
+    Call<RCRespone.UpdatePatientStateRespone> AddOrUpdatePatientStatus(@Body RCRequest.PatientStatusData task);
 }
