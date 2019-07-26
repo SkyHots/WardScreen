@@ -98,7 +98,7 @@ public class Manage {
             if (hour == 0 && minute == 0) {
                 RestfulService.Init_Request_Url.clear();
             }
-            EventUtils.postEvent(new Event.MinuteTimeEvent(event.time));
+//           EventUtils.postEvent(new Event.MinuteTimeEvent(event.time));
             Old_Minute = (short) minute;
 //            updateRemindData();
             removeTheDeleteData();

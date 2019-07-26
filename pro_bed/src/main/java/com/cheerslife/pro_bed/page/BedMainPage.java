@@ -25,8 +25,10 @@ import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import com.cheerslife.RootPlat;
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
+import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
 import com.cheerslife.pro_bed.BedHelper;
@@ -37,9 +39,14 @@ import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
 import java.math.BigInteger;
 
 import butterknife.ButterKnife;
+
+import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
 
 /**
  * Author:rent
@@ -52,6 +59,14 @@ public class BedMainPage extends BaseFragment {
         super.onDestroyView();
         PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
         patientViewModel.getPatientBedInfo().removeObservers(this);
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(Event.MinuteTimeEvent event) {
+        info_bed_date = layout.findViewById(R.id.info_bed_date);
+        info_bed_time = layout.findViewById(R.id.info_bed_time);
+        info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
+        info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
     }
 
     LinearLayout layout;
@@ -143,6 +158,7 @@ public class BedMainPage extends BaseFragment {
         info_bed_nurse = layout.findViewById(R.id.info_bed_nurse);
         info_bed_doctor = layout.findViewById(R.id.info_bed_doctor);
         info_bed_state = layout.findViewById(R.id.info_bed_state);
+        info_bed_speed = layout.findViewById(R.id.info_bed_speed);
         info_bed_date = layout.findViewById(R.id.info_bed_date);
         info_bed_time = layout.findViewById(R.id.info_bed_time);
         fragment_home_recyc = layout.findViewById(R.id.fragment_home_recyc);
@@ -173,7 +189,7 @@ public class BedMainPage extends BaseFragment {
 
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
             info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
-    IconTextView info_bed_state;
+    IconTextView info_bed_state, info_bed_speed;
 
     private void refreshView() {
         info_bed_no.setText("");
@@ -259,8 +275,11 @@ public class BedMainPage extends BaseFragment {
                 popupWindow.showAsDropDown(info_bed_state, v.getWidth() / 2 - width / 2, v.getHeight() / 3);
                 BedHelper.setStateListeren(getContext(), layout, popupWindow, info_bed_state);
             });
-        } else
+        } else {
             info_bed_state.setText(getResources().getString(R.string.libui_patient_bed));
+            info_bed_state.setVisibility(View.INVISIBLE);
+            info_bed_speed.setVisibility(View.INVISIBLE);
+        }
 
 
         info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
@@ -308,8 +327,8 @@ public class BedMainPage extends BaseFragment {
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
             layout.setBackground(gradientDrawable);
             IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
-            iconTextView.setText(matter.getIconPath());
 
+            iconTextView.setText(matter.getIconPath());
 
             iconTextView.setTextColor(Color.parseColor(matter.getBackgroundColor()));
             TextView iconTextView1 = layout.findViewById(R.id.main_item_text);

@@ -29,7 +29,6 @@ public class P_DoorBed implements IRealmData, Serializable, Cloneable {
     private int UUID;
     private String OFFWARD;
 
-
     @Override
     public void init(Context cx, Object... params) {
         UUID = String.valueOf(Plat.OFFICEID + Plat.WARDID + BedNO).hashCode();

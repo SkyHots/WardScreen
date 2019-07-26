@@ -13,6 +13,7 @@ import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AlarmUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -60,6 +61,7 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
     }
 
     String date;
+    String minutes;
 
     @Subscribe()
     public void onEvent(Event.DateTimeEvent event) {
@@ -69,13 +71,19 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
                 date = event.time;
             }
         }
+        String mm = TimeUtils.getNowFormatTime(TimeUtils.SDF_MINITES);
+        if (minutes == null || !minutes.equals(mm)) {
+            minutes = mm;
+            EventUtils.postEvent(new Event.MinuteTimeEvent(event.time));
+        }
+
     }
 
     int i = 0;
 
     @Subscribe(threadMode = ThreadMode.BACKGROUND)
     public void onEvent(Event.HttpRefreshEvent event) {
-        if(true)
+        if (true)
             return;
         if (mRefresh != null)
             mRefresh.postValue(String.valueOf(++i));
@@ -91,7 +99,5 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
     public void init(Context cx, Object... params) {
         EventUtils.regist(this);
         AlarmUtils.startPollingWithBroadcast(cx, DevicePollingReceiver.getIntent(getApplication()), Plat.PlatConfig.POLLING);
-        if (LogLevel.LOG1)
-            Log.i("polling", System.currentTimeMillis() + " start");
     }
 }

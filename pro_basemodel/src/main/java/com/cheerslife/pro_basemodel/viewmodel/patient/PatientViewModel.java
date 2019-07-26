@@ -129,9 +129,9 @@ public class PatientViewModel extends AbsAndroidViewModel {
                     .equalTo("BedNO", Plat.BEDNO)
                     .equalTo("HisBedNO", Plat.HISBEDNO)
                     .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirst();
+            patientBedInfo.patient = patient;
             if (patient == null || patient.getPatientInfo() == null)
                 return patientBedInfo;
-            patientBedInfo.patient = patient;
             patientBedInfo.patientEventList = Plat.getRealm().where(P_PatientMatter.class).equalTo("BedNO", Plat.BEDNO)
                     .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                     .sort("ShowOrder", Sort.ASCENDING).findAll();

@@ -315,6 +315,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                                 v1.setEnabled(false);
                                 welRunnable.bedNo = ((TextView) v1).getText().toString();
                                 String[] strings = ((String) v1.getTag()).split("_");
+                                Log.i("20190723", Arrays.toString(strings));
                                 welRunnable.hisbedNo = strings[0];
                                 welRunnable.inhosID = strings[1];
                                 welRunnable.inHosTimes = Integer.parseInt(strings[2]);
@@ -390,6 +391,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout_bed);
         EventUtils.regist(this);
     }
@@ -415,7 +417,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         }
     }
 
-    //if (RootPlat.bitmap)
     @Subscribe()
     public void onEvent(Event.HttpRefreshEvent event) {
         endViewCover(MainActivity.class);

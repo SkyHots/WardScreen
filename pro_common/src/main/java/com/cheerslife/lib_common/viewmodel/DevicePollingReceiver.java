@@ -31,12 +31,10 @@ public class DevicePollingReceiver extends BroadcastReceiver {
 
     //     head_page_titlebar.updateRightFrameDate(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES),
 //            TimeUtils.getNowWeek(), TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE_2));
-    static ExecutorService singleThreadPool;
 
     @Override
     public void onReceive(Context cx, Intent i) {
-        if (singleThreadPool == null)
-            singleThreadPool = PlatExecutorService.newSingleThreadExecutor();
+        ExecutorService singleThreadPool = PlatExecutorService.newSingleThreadExecutor();
 
         StringBuilder stringBuffer = new StringBuilder();
         stringBuffer.append(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES) + ",")

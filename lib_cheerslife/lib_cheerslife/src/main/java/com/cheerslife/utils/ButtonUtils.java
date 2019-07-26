@@ -35,6 +35,23 @@ public class ButtonUtils {
         return ButtonLock;
     }
 
+    public static boolean isButtonLockInObject(View object, int millisecond) {
+        if (object.getTag() == null)
+            object.setTag(Boolean.FALSE);
+        Boolean buttonLock = (Boolean) object.getTag();
+        if (!buttonLock) {
+            timer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    object.setTag(Boolean.FALSE);
+                }
+            }, millisecond);
+            object.setTag(Boolean.TRUE);
+            return false;
+        }
+        return (boolean) object.getTag();
+    }
+
     public static boolean isButtonClickTimes(View view, short times, long time) {
         if (view == null || times <= 0 || time < 50)
             return false;

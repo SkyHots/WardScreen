@@ -278,11 +278,12 @@ public class HttpRestCloudService extends AbsService {
             @Override
             protected void afterSuccessInTransaction(RCRespone.DoorWayBedNoInfoRes result, Realm realm) {
                 P_DoorBed doorBed = result.DATA;
-                if (!P_DoorBed.isValid(doorBed)) {
+                if (doorBed == null || !Plat.BEDNO.equals(doorBed.getBedNO())) {
                     P_DoorBed doorBed1 = realm.where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                             .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirst();
-                    if (doorBed1 != null)
+                    if (doorBed1 != null) {
                         RealmObject.deleteFromRealm(doorBed1);
+                    }
                 } else {
                     doorBed.init(null);
                     realm.copyToRealmOrUpdate(doorBed, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
@@ -491,8 +492,11 @@ public class HttpRestCloudService extends AbsService {
 
     public static class ModelHttp {
         public static void refresh() {
-            if (Plat.PlatConfig.DOOR)
+            if (Plat.PlatConfig.DOOR) {
                 MIN = 8;
+                MAX = MIN + 1;
+            }
+
             boolean startProfile;
             if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE) {
                 startProfile = RCRetrofitCallback.startProfile(new short[MIN], new VoidCallback() {
@@ -521,6 +525,7 @@ public class HttpRestCloudService extends AbsService {
             if (!startProfile)
                 return;
             synchronized (HttpRestCloudService.class) {
+                RestfulService.Init_Request_Url.clear();
                 RestfulService.Init_Request_Url.put("isALL", false);
                 for (String url : RestfulService.Init_Request_Url.keySet()) {
                     RestfulService.Init_Request_Url.put(url, false);

@@ -9,7 +9,9 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -18,6 +20,7 @@ import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
@@ -27,11 +30,18 @@ import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_door.DoorPageKey;
 import com.cheerslife.pro_door.R;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.TimeUtils;
+
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.List;
 
 import butterknife.ButterKnife;
+
+import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
 
 /**
  * Author:rent
@@ -46,8 +56,14 @@ public class DoorMainPage extends BaseFragment {
         patientViewModel.getPatients().removeObservers(this);
     }
 
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(Event.MinuteTimeEvent event) {
+        main_time = mRootView.findViewById(R.id.main_time);
+        main_time.setText(TimeUtils.getNowFormatTime(SDF_HOUR_MINITES));
+    }
+
     TextView door_main_office_num;
-    TextView main_wardname;
+    TextView main_wardname, main_time;
     LinearLayout main_layout_content;
     LinearLayout main_layout_bom;
     FrameLayout main_layout_noti;
@@ -59,6 +75,13 @@ public class DoorMainPage extends BaseFragment {
         }
         door_main_office_num = mRootView.findViewById(R.id.door_main_office_num);
         main_wardname = mRootView.findViewById(R.id.main_wardname);
+        main_time = mRootView.findViewById(R.id.main_time);
+        main_time.setText(TimeUtils.getNowFormatTime(SDF_HOUR_MINITES));
+        main_time.setOnClickListener(v -> {
+            if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
+                getActivity().finish();
+            }
+        });
         main_layout_bom = mRootView.findViewById(R.id.main_layout_bom);
         main_layout_noti = mRootView.findViewById(R.id.main_layout_noti);
         main_wardname.setText(Plat.OFFICENAME);
