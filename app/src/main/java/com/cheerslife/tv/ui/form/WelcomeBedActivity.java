@@ -391,7 +391,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout_bed);
         EventUtils.regist(this);
     }

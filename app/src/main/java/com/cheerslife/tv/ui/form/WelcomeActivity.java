@@ -300,6 +300,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.welcome_layout);
         EventUtils.regist(this);
     }
 

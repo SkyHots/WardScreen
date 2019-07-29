@@ -1,5 +1,9 @@
 package com.cheerslife.tv.ui.form;
 
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -16,13 +20,15 @@ import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.service.PlatExecutorService;
 import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.utils.ButtonUtils;
-import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.third.EventUtils;
+import com.google.common.collect.Maps;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -109,6 +115,12 @@ public class MainActivity extends BaseActivity {
         }
     }
 
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(Event.MinuteTimeEvent event) {
+        Manage.setFeedDog();
+//        collectDeviceInfo(this);
+    }
+
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         // TODO Auto-generated method stub
@@ -118,5 +130,33 @@ public class MainActivity extends BaseActivity {
 //            android.os.Process.killProcess(android.os.Process.myPid());
         }
         return false;
+    }
+
+    Map<String, String> infos = Maps.newHashMap();
+
+    private void collectDeviceInfo(Context ctx) {
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            PackageInfo pi = pm.getPackageInfo(ctx.getPackageName(),
+                    PackageManager.GET_ACTIVITIES);
+            if (pi != null) {
+                String versionName = pi.versionName == null ? "null"
+                        : pi.versionName;
+                String versionCode = pi.versionCode + "";
+                infos.put("versionName", versionName);
+                infos.put("versionCode", versionCode);
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
+        Field[] fields = Build.class.getDeclaredFields();
+        for (Field field : fields) {
+            try {
+                field.setAccessible(true);
+                infos.put(field.getName(), field.get(null).toString());
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
     }
 }
