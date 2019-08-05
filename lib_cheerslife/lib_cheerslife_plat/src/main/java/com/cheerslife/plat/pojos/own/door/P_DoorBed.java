@@ -28,6 +28,7 @@ public class P_DoorBed implements IRealmData, Serializable, Cloneable {
     @PrimaryKey
     private int UUID;
     private String OFFWARD;
+    long time = System.currentTimeMillis();
 
     @Override
     public void init(Context cx, Object... params) {

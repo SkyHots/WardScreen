@@ -135,6 +135,8 @@ abstract public class HeadPage extends BaseFragment {
         super.onDestroyView();
         BaseActivity baseActivity = (BaseActivity) getContext();
         TitleDateViewModel viewModel = baseActivity.getnTitleDateViewModel();
+        viewModel.getmYearLD().removeObservers(this);
+        viewModel.getRefreshNum().removeObservers(this);
         if (LogLevel.LOG3) {
             VLog.i(TAG, this + " onDestroyView ");
         }

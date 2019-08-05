@@ -241,7 +241,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                         selectOfficeView.setFocusable(true);
                         selectOfficeView.setOutsideTouchable(true);
                         selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
-                        selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
+                        selectOfficeView.showAsDropDown(findViewById(R.id.register_ward_input_layout));
                     }
 
                     @Override
@@ -271,7 +271,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
             }
             view.postDelayed(() -> {
                 initWelEnter();
-                endViewCover(MainActivity.class);
+                HttpRestCloudService.ModelHttp.refresh();
             }, 1300);
 
         });
@@ -300,8 +300,8 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout);
-        EventUtils.regist(this);
     }
 
 
@@ -374,7 +374,6 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        EventUtils.unregist(this);
     }
 
     private static final int REQUEST_MAINACTIVITY = 1002;
@@ -389,7 +388,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == RESULT_CANCELED && requestCode == REQUEST_MAINACTIVITY) {
             ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
-            if (viewStub.getParent() != null) {
+            if (viewStub != null && viewStub.getParent() != null) {
                 initRegister();
             }
         }
@@ -398,11 +397,13 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        EventUtils.regist(this);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        EventUtils.unregist(this);
     }
 
     @Override

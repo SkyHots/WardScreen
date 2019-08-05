@@ -26,6 +26,10 @@ public class LogFile {
     public synchronized static void saveLog(String content, boolean isShowInApp) {
         if (singleThreadExecutor == null)
             singleThreadExecutor = PlatExecutorService.newSingleThreadExecutor();
+        StackTraceElement traceElement = ((new Exception()).getStackTrace())[1];
+        StringBuffer buffer = new StringBuffer("[").append(traceElement.getFileName())
+                .append(" | ").append(traceElement.getLineNumber()).append(" | ")
+                .append(traceElement.getMethodName()).append("()").append("]");
         singleThreadExecutor.execute(new Runnable() {
             @Override
             public void run() {
@@ -41,10 +45,6 @@ public class LogFile {
 
                 String path = Plat.PlatConfig.LOGFILE_PATH + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + ".txt";
                 String date = TimeUtils.getNowTimeToString(TimeUtils.SDF_DEFAULT);
-                StackTraceElement traceElement = ((new Exception()).getStackTrace())[1];
-                StringBuffer buffer = new StringBuffer("[").append(traceElement.getFileName())
-                        .append(" | ").append(traceElement.getLineNumber()).append(" | ")
-                        .append(traceElement.getMethodName()).append("()").append("]");
                 String TAG = "\r\n" + date + "----->" + buffer.toString() + "\r\n";
                 FileUtils.writeFile(path, TAG + content, true);
             }

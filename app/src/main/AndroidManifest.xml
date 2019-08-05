@@ -24,8 +24,9 @@
         android:theme="@style/Theme.AppCompat.NoActionBar"
         tools:ignore="GoogleAppIndexingWarning">
         <activity
-            android:name="com.cheerslife.tv.ui.form.WelcomeActivity"
-            android:screenOrientation="portrait">
+            android:name="com.cheerslife.tv.ui.form.WelcomeBedActivity"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -35,7 +36,7 @@
         <activity
             android:name="com.cheerslife.tv.ui.form.MainActivity"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
+            android:screenOrientation="landscape"
             android:windowSoftInputMode="stateUnspecified|stateHidden" />
 
     </application>

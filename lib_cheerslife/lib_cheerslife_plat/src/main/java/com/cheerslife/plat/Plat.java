@@ -76,7 +76,7 @@ public abstract class Plat extends RootPlat {
         public final static String LOGFILE_PATH = Environment.getExternalStorageDirectory()
                 .getPath().concat(File.separator).concat("_LOGV")
                 .concat(File.separator);
-        public final static boolean DOOR = true;
+        public final static boolean DOOR = false;
     }
 
     static public void init(Application app) {

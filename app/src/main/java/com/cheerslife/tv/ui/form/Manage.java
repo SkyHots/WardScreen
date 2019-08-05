@@ -1,9 +1,14 @@
 package com.cheerslife.tv.ui.form;
 
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Environment;
 import android.util.Log;
 import android.util.Xml;
 
+import com.cheerslife.RootPlat;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
@@ -25,9 +30,11 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.reflect.Field;
 
 import io.realm.ImportFlag;
 import io.realm.Realm;
+import io.realm.RealmObject;
 import io.realm.RealmResults;
 import retrofit2.Call;
 import retrofit2.Response;
@@ -239,14 +246,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                 if (result != null) {
                     P_DoorBed doorBed = result.DATA;
                     if (doorBed != null) {
-                        doorBed.init(null);
-                        Plat.getRealm().executeTransaction(new Realm.Transaction() {
-                            @Override
-                            public void execute(Realm realm) {
-                                realm.copyToRealmOrUpdate(doorBed, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                            }
-                        });
-                        callback.onSuccess(null);
+                        callback.onSuccess(doorBed);
                         return super.afterSuccess(result);
                     }
                 }

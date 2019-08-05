@@ -16,7 +16,10 @@
 
 package android.serialport;
 
+import android.os.SystemClock;
 import android.util.Log;
+
+import com.cheerslife.tv.serialdog.serialutil.SystemManager;
 
 import java.io.File;
 import java.io.FileDescriptor;
@@ -27,12 +30,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 public class SerialPort {
-    static {
-        System.loadLibrary("serial_port");
-    }
-    private static final String DEFAULT_SU_PATH = "/system/bin/su";
+
     private static final String TAG = "SerialPort";
-    private static String sSuPath = "/system/bin/su";
+
     /*
      * Do not remove or rename the field mFd: it is used by native method close();
      */
@@ -44,20 +44,12 @@ public class SerialPort {
         /* Check access permission */
         if (!device.canRead() || !device.canWrite()) {
             try {
-
-                Process localProcess = Runtime.getRuntime().exec(sSuPath);
-                String str = "chmod 666 " + device.getAbsolutePath() + "\nexit\n";
-                localProcess.getOutputStream().write(str.getBytes());
-                if ((localProcess.waitFor() != 0) || (!device.canRead()) || (!device.canWrite())) {
-                    throw new SecurityException();
-                }
-
                 /* Missing read/write permission, trying to chmod the file */
-//                SystemManager systemManager = new SystemManager();
-//                String cmd = "chmod 666 " + device.getAbsolutePath() + "\n"
-//                        + "exit\n";
-//                systemManager.RootCommand(cmd);
-//                SystemClock.sleep(2000);
+                SystemManager systemManager = new SystemManager();
+                String cmd = "chmod 666 " + device.getAbsolutePath() + "\n"
+                        + "exit\n";
+                systemManager.RootCommand(cmd);
+                SystemClock.sleep(2000);
             } catch (Exception e) {
                 e.printStackTrace();
                 throw new SecurityException();
@@ -84,8 +76,8 @@ public class SerialPort {
 
     // JNI
     private native static FileDescriptor open(String path, int baudrate, int flags);
-
     public native void close();
-
-
+    static {
+        System.loadLibrary("serial_port");
+    }
 }

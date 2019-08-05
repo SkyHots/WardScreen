@@ -324,7 +324,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             selectOfficeView.setFocusable(true);
                             selectOfficeView.setOutsideTouchable(true);
                             selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
-                            selectOfficeView.showAsDropDown(findViewById(R.id.register_ward_input_layout));
+                            selectOfficeView.showAsDropDown(findViewById(R.id.register_bed_input_layout));
 
                             return super.afterSuccess(bedNoListInfoRes);
                         }
@@ -352,11 +352,20 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
                                 welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
                                 welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));
+                        P_DoorBed doorBed = (P_DoorBed) bed;
+                        doorBed.init(null);
+                        Plat.getRealm().executeTransaction(realm -> realm.copyToRealmOrUpdate(doorBed, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET));
                     } catch (IOException e) {
                     }
                     view.postDelayed(() -> {
                         initWelEnter();
-                        endViewCover(MainActivity.class);
+                        P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
+                                .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirst();
+                        if (doorBed != null && doorBed.getPatientInfo() != null)
+                            HttpRestCloudService.ModelHttp.refresh();
+                        else {
+                            endViewCover(MainActivity.class);
+                        }
                     }, 1000);
                 }
 
@@ -391,8 +400,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout_bed);
-        EventUtils.regist(this);
     }
 
 
@@ -489,7 +498,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == RESULT_CANCELED && requestCode == REQUEST_MAINACTIVITY) {
             ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
-            if (viewStub.getParent() != null) {
+            if (viewStub != null && viewStub.getParent() != null) {
                 initRegister();
             }
         }
@@ -499,11 +508,13 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        EventUtils.regist(this);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        EventUtils.unregist(this);
     }
 
     @Override

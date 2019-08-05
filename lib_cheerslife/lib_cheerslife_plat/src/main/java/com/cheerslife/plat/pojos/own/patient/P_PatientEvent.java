@@ -293,7 +293,7 @@ public class P_PatientEvent implements IRealmData, Serializable {
 
     @Override
     public int getUUID() {
-        return 0;
+        return UUID;
     }
 
     @Override

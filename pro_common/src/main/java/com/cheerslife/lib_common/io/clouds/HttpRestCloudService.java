@@ -454,8 +454,12 @@ public class HttpRestCloudService extends AbsService {
                     for (F item : type.getSubItems()) {
                         item.init(null, type.getUUID());
                         list1.add(item.getUUID());
-                        F realmItem = realm.copyToRealmOrUpdate(item, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
-                        realmType.getRealmList().add(realmItem);
+                        if (e_class == null) {
+                            realm.copyToRealmOrUpdate(item, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                        } else {
+                            F realmItem = realm.copyToRealmOrUpdate(item, ImportFlag.CHECK_SAME_VALUES_BEFORE_SET);
+                            realmType.getRealmList().add(realmItem);
+                        }
                     }
                 }
             }

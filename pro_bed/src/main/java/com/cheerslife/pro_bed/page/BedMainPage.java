@@ -328,7 +328,31 @@ public class BedMainPage extends BaseFragment {
             layout.setBackground(gradientDrawable);
             IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
 
-            iconTextView.setText(matter.getIconPath());
+            String string = matter.getIconPath();
+            char[] strings = string.toCharArray();
+            String[] strings1 = new String[2];
+            strings1[0] = String.valueOf(strings[0]);
+            strings1[1] = String.valueOf(strings[1]);
+            int ten = Integer.parseInt(new BigInteger(strings1[0], 16).toString());
+            int unit = Integer.parseInt(new BigInteger(strings1[1], 16).toString());
+            int gent = 238;
+            int gent1 = 164;
+            int gent2 = 128;
+            if (ten <= 3) {
+                gent2 = ten * 16 + unit + 128;
+            } else if (ten >= 4 && ten < 8) {
+                gent1++;
+                gent2 = (ten - 4) * 16 + unit + 128;
+            } else if (ten >= 8 && ten < 12) {
+                gent1 = gent1 + 2;
+                gent2 = (ten - 8) * 16 + unit + 128;
+            }
+            byte[] bytes = new byte[3];
+            bytes[0] = (byte) gent;
+            bytes[1] = (byte) gent1;
+            bytes[2] = (byte) gent2;
+            iconTextView.setText(new String(bytes));
+
 
             iconTextView.setTextColor(Color.parseColor(matter.getBackgroundColor()));
             TextView iconTextView1 = layout.findViewById(R.id.main_item_text);

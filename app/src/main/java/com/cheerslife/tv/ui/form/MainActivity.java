@@ -19,7 +19,10 @@ import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.service.PlatExecutorService;
 import com.cheerslife.pro_alert.AlertWindowManager;
+import com.cheerslife.tv.serialdog.SerialManager;
 import com.cheerslife.utils.ButtonUtils;
+import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Maps;
 
@@ -29,9 +32,12 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Map;
+import java.util.Random;
 
 import retrofit2.Call;
 import retrofit2.Response;
+
+import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
 
 
 /**
@@ -46,19 +52,25 @@ public class MainActivity extends BaseActivity {
         EventUtils.unregist(this);
         if (eventDataObserver != null)
             eventDataObserver.dispose();
+        if (serialManager != null) {
+            serialManager.stopSerial();
+        }
     }
 
 
     static final String FORM_KEY = "MainForm";
+    private SerialManager serialManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Log.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
+        DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
         if (!Plat.PlatConfig.DOOR) {
             eventDataObserver = new EventDataObserver();
             eventDataObserver.init(null);
-        }
+        } else
+            serialManager = new SerialManager();
     }
 
     EventDataObserver eventDataObserver;
@@ -86,9 +98,12 @@ public class MainActivity extends BaseActivity {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
         if (Plat.IsContextInit) {
-            if (Plat.PlatConfig.DOOR)
+            if (Plat.PlatConfig.DOOR) {
                 super.onEvent(event);
-            else {
+//                Random random = new Random();
+//                if (random.nextInt(3) == 0)
+//                    Manage.setFeedDog();
+            } else {
                 if (mView == null)
                     mView = new View(getApplicationContext());
                 P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
@@ -117,7 +132,7 @@ public class MainActivity extends BaseActivity {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.MinuteTimeEvent event) {
-        Manage.setFeedDog();
+        //  Manage.setFeedDog();
 //        collectDeviceInfo(this);
     }
 
@@ -158,5 +173,6 @@ public class MainActivity extends BaseActivity {
                 e.printStackTrace();
             }
         }
+        Log.i("123", "1321313");
     }
 }
