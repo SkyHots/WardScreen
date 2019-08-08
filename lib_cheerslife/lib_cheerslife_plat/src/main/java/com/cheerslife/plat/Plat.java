@@ -1,27 +1,18 @@
 package com.cheerslife.plat;
 
 import android.app.Application;
-import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
-import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.preference.PreferenceManager;
 import android.util.Xml;
-import android.widget.EditText;
-import android.widget.TextView;
 
-import com.cheerslife.LogLevel;
 import com.cheerslife.RootPlat;
-import com.cheerslife.plat.dao.Test;
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.StringUtils;
-import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.ToastUtils;
 
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
@@ -76,7 +67,7 @@ public abstract class Plat extends RootPlat {
         public final static String LOGFILE_PATH = Environment.getExternalStorageDirectory()
                 .getPath().concat(File.separator).concat("_LOGV")
                 .concat(File.separator);
-        public final static boolean DOOR = false;
+        public final static boolean DOOR = true;
     }
 
     static public void init(Application app) {

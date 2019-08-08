@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.os.Build;
 import android.view.View;
 import android.view.Window;
@@ -13,6 +14,18 @@ import android.view.WindowManager;
 import java.lang.reflect.Field;
 
 public class DisplayUtils {
+
+    public static boolean isSoftShowing(Window window) {
+        //获取当前屏幕内容的高度
+        int screenHeight = window.getDecorView().getHeight();
+        //获取View可见区域的bottom
+        Rect rect = new Rect();
+        //DecorView即为activity的顶级view
+        window.getDecorView().getWindowVisibleDisplayFrame(rect);
+        //考虑到虚拟导航栏的情况（虚拟导航栏情况下：screenHeight = rect.bottom + 虚拟导航栏高度）
+        //选取screenHeight*2/3进行判断
+        return screenHeight*2/3 > rect.bottom;
+    }
 
     /**
      * 隐藏底部虚拟导航栏

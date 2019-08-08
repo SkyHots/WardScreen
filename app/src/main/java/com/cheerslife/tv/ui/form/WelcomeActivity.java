@@ -1,22 +1,20 @@
 package com.cheerslife.tv.ui.form;
 
+import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
-import android.os.Message;
-import android.preference.PreferenceManager;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
-import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
@@ -25,7 +23,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.cheerslife.RootPlat;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
@@ -33,11 +30,9 @@ import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.RestfulService;
-import com.cheerslife.tv.ui.view.KeyBoardShowListener;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
@@ -47,7 +42,6 @@ import com.google.common.collect.Lists;
 
 import org.greenrobot.eventbus.Subscribe;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.List;
 
@@ -99,6 +93,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                             ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                         });
                         selectOfficeView.setFocusable(true);
+                        selectOfficeView.setTouchable(true);
                         selectOfficeView.setOutsideTouchable(true);
                         selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
                         selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
@@ -159,10 +154,10 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 input[0] = s.toString();
                 handler.removeCallbacks(welRunnable);
-//                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-//                    welRunnable.setInput(input);
-//                    welRunnable.setDecView(findViewById(R.id.register_ip_input));
-//                }
+                //                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
+                //                    welRunnable.setInput(input);
+                //                    welRunnable.setDecView(findViewById(R.id.register_ip_input));
+                //                }
             }
 
             @Override
@@ -186,11 +181,11 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 input[1] = s.toString();
                 handler.removeCallbacks(welRunnable);
-//                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-//                    handler.removeCallbacks(welRunnable);
-//                    welRunnable.setInput(input);
-//                    welRunnable.setDecView(findViewById(R.id.register_office_input_layout));
-//                }
+                //                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
+                //                    handler.removeCallbacks(welRunnable);
+                //                    welRunnable.setInput(input);
+                //                    welRunnable.setDecView(findViewById(R.id.register_office_input_layout));
+                //                }
             }
 
             @Override
@@ -198,26 +193,27 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 
             }
         });
-        final boolean[] mSoftShow = new boolean[]{true};
+        //        final boolean[] mSoftShow = new boolean[]{true};
         findViewById(R.id.register_office_input).setOnClickListener(view -> {
-            if (mSoftShow[0]) {
+            /*if (mSoftShow[0]) {
                 InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
                 imm.toggleSoftInput(0, InputMethodManager.HIDE_NOT_ALWAYS);
-            }
+            }*/
             handler.removeCallbacks(welRunnable);
-            handler.postDelayed(welRunnable, 500);
+            handler.postDelayed(welRunnable, 0);
         });
 
         findViewById(R.id.register_ward_input_layout).setOnClickListener(view -> {
-            if (mSoftShow[0]) {
+            /*if (mSoftShow[0]) {
                 InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
                 imm.toggleSoftInput(0, InputMethodManager.HIDE_NOT_ALWAYS);
-            }
+            }*/
             if (!TextUtils.isEmpty(welRunnable.officeID)) {
                 HttpRestCloudService.FindWardNames(welRunnable.officeID, new Callback<List<P_Ward>>() {
                     @Override
                     public void onSuccess(List<P_Ward> p_wards) {
-                        if (p_wards == null) return;
+                        if (p_wards == null)
+                            return;
                         List<P_Hospital> p_hospitals = Lists.newArrayList();
                         for (P_Ward ward : p_wards) {
                             P_Hospital p_hospital = new P_Hospital();
@@ -234,13 +230,22 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                                     viewGroup.getChildAt(i).setEnabled(true);
                             }
                             v1.setEnabled(false);
+
                             welRunnable.wardName = ((TextView) v1).getText().toString();
                             welRunnable.wardID = new String((String) v1.getTag());
                             ((TextView) findViewById(R.id.register_ward_input)).setText(((TextView) v1).getText().toString());
                         });
-                        selectOfficeView.setFocusable(true);
+                        selectOfficeView.setFocusable(false);
+                        selectOfficeView.setTouchable(true);
                         selectOfficeView.setOutsideTouchable(true);
                         selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
+                        /*WindowManager.LayoutParams lp = getWindow().getAttributes();
+                        lp.alpha=.5f;
+                        getWindow().setAttributes(lp);
+                        selectOfficeView.setOnDismissListener(() -> {
+                            lp.alpha=1;
+                            getWindow().setAttributes(lp);
+                        });*/
                         selectOfficeView.showAsDropDown(findViewById(R.id.register_ward_input_layout));
                     }
 
@@ -253,17 +258,17 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 
         });
         findViewById(R.id.layout_login).setOnClickListener(view -> {
-//            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(WelcomeActivity.this);
-//            SharedPreferences.Editor editor = prefs.edit();
-//            editor.putBoolean("register", false);
-//            editor.putString("HOSNAME", null);
-//            editor.putString("OFFICEID", welRunnable.officeID);
-//            editor.putString("OFFICENAME", welRunnable.officeNmae);
-//            editor.putString("WARDNAME", welRunnable.wardName);
-//            editor.putString("WARDID", welRunnable.wardID);
-//            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
-//            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
-//            editor.commit();
+            //            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(WelcomeActivity.this);
+            //            SharedPreferences.Editor editor = prefs.edit();
+            //            editor.putBoolean("register", false);
+            //            editor.putString("HOSNAME", null);
+            //            editor.putString("OFFICEID", welRunnable.officeID);
+            //            editor.putString("OFFICENAME", welRunnable.officeNmae);
+            //            editor.putString("WARDNAME", welRunnable.wardName);
+            //            editor.putString("WARDID", welRunnable.wardID);
+            //            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
+            //            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
+            //            editor.commit();
             try {
                 Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
                         welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, "", "", "", "");
@@ -279,7 +284,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
             WelcomeActivity.this.finish();
         });
         //监听软键盘的状态
-        new KeyBoardShowListener(WelcomeActivity.this).setKeyboardListener(
+        /*new KeyBoardShowListener(WelcomeActivity.this).setKeyboardListener(
                 visible -> {
                     if (visible) {
                         //软键盘已弹出
@@ -288,7 +293,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                         //软键盘未弹出
                         mSoftShow[0] = false;
                     }
-                }, WelcomeActivity.this);
+                }, WelcomeActivity.this);*/
 
     }
 
@@ -302,6 +307,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
         super.onCreate(savedInstanceState);
         DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout);
+        DisplayUtils.hideBottomNav(getWindow());
     }
 
 
@@ -344,7 +350,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                                     Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                                     intent.setData(Uri.parse("package:" + WelcomeActivity.this.getPackageName()));
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                                    BaseActivity.this.startActivity(intent);
+                                    //                                    BaseActivity.this.startActivity(intent);
                                 }
                                 Plat.ISPERMISSION = true;
                                 break;
@@ -354,12 +360,12 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                                 break;
                         }
                     }
-//                    try {
-//                        if (Plat.ISPERMISSION) {
-//
-//                        }
-//                    } catch (IOException e) {
-//                    }
+                    //                    try {
+                    //                        if (Plat.ISPERMISSION) {
+                    //
+                    //                        }
+                    //                    } catch (IOException e) {
+                    //                    }
                 }
             }
         }
@@ -407,7 +413,22 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            if (isSoftShowing()) {
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(), InputMethodManager.HIDE_NOT_ALWAYS);
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private boolean isSoftShowing() {
+        //获取当前屏幕内容的高度
+        int screenHeight = getWindow().getDecorView().getHeight();
+        //获取View可见区域的bottom
+        Rect rect = new Rect();
+        getWindow().getDecorView().getWindowVisibleDisplayFrame(rect);
+        return screenHeight - rect.bottom > 200;
     }
 }

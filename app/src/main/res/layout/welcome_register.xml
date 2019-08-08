@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
+             xmlns:app="http://schemas.android.com/apk/res-auto"
+             android:layout_width="match_parent"
+             android:layout_height="match_parent">
 
     <LinearLayout
         android:id="@+id/register_layout"
@@ -14,7 +14,7 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/dimen_300_px"
-            android:focusable="true" />
+            android:focusable="true"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -33,7 +33,7 @@
                 android:layout_height="wrap_content"
                 android:text="服务器地址"
                 android:textColor="@color/libui_text004"
-                android:textSize="@dimen/dimen_for_sp_20_px" />
+                android:textSize="@dimen/dimen_for_sp_20_px"/>
 
             <EditText
                 android:id="@+id/register_ip_input"
@@ -48,7 +48,7 @@
                 android:textColor="@color/libui_text002"
                 android:textColorHint="@color/libui_text003"
                 android:textCursorDrawable="@null"
-                android:textSize="@dimen/dimen_for_sp_20_px" />
+                android:textSize="@dimen/dimen_for_sp_20_px"/>
         </LinearLayout>
 
         <LinearLayout
@@ -68,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:text="端口"
                 android:textColor="@color/libui_text004"
-                android:textSize="@dimen/dimen_for_sp_20_px" />
+                android:textSize="@dimen/dimen_for_sp_20_px"/>
 
             <EditText
                 android:id="@+id/register_port_input"
@@ -84,7 +84,7 @@
                 android:textColor="@color/libui_text002"
                 android:textColorHint="@color/libui_text003"
                 android:textCursorDrawable="@null"
-                android:textSize="@dimen/dimen_for_sp_20_px" />
+                android:textSize="@dimen/dimen_for_sp_20_px"/>
         </LinearLayout>
 
         <LinearLayout
@@ -105,7 +105,7 @@
                 android:layout_height="wrap_content"
                 android:text="病区"
                 android:textColor="@color/libui_text004"
-                android:textSize="@dimen/dimen_for_sp_20_px" />
+                android:textSize="@dimen/dimen_for_sp_20_px"/>
 
             <TextView
                 android:id="@+id/register_office_input"
@@ -113,12 +113,14 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@null"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
                 android:gravity="end|center_vertical"
                 android:paddingStart="@dimen/dimen_15_px"
                 android:paddingEnd="@dimen/dimen_15_px"
                 android:text="请选择病区"
                 android:textColor="@color/libui_text002"
-                android:textSize="@dimen/dimen_for_sp_20_px" />
+                android:textSize="@dimen/dimen_for_sp_20_px"/>
         </LinearLayout>
 
         <LinearLayout
@@ -130,6 +132,7 @@
             android:layout_marginBottom="@dimen/dimen_25_px"
             android:background="@drawable/shape_inputtext_bg"
             android:elevation="@dimen/dimen_2_px"
+            android:focusableInTouchMode="false"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="@dimen/dimen_10_px">
@@ -137,9 +140,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="服务器地址"
+                android:text="病房"
                 android:textColor="@color/libui_text004"
-                android:textSize="@dimen/dimen_for_sp_20_px" />
+                android:textSize="@dimen/dimen_for_sp_20_px"/>
 
             <TextView
                 android:id="@+id/register_ward_input"
@@ -147,12 +150,13 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@null"
+                android:focusable="false"
                 android:gravity="end|center_vertical"
                 android:paddingStart="@dimen/dimen_15_px"
                 android:paddingEnd="@dimen/dimen_15_px"
                 android:text="请选择病房号"
                 android:textColor="@color/libui_text002"
-                android:textSize="@dimen/dimen_for_sp_20_px" />
+                android:textSize="@dimen/dimen_for_sp_20_px"/>
         </LinearLayout>
 
         <TextView
@@ -168,7 +172,7 @@
             android:gravity="center"
             android:text="确 定"
             android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_for_sp_18_px" />
+            android:textSize="@dimen/dimen_for_sp_18_px"/>
 
         <TextView
             android:id="@+id/layout_exit"
@@ -183,7 +187,7 @@
             android:gravity="center"
             android:text="退 出"
             android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_for_sp_18_px" />
+            android:textSize="@dimen/dimen_for_sp_18_px"/>
 
     </LinearLayout>
 
@@ -191,5 +195,5 @@
         android:id="@+id/register_viewstub"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout="@layout/welcome_layout" />
+        android:layout="@layout/welcome_layout"/>
 </FrameLayout>
