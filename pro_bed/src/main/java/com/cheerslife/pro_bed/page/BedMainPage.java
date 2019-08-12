@@ -16,6 +16,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,11 +25,10 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
 
-import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
+import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
-import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
 import com.cheerslife.pro_bed.BedHelper;
@@ -45,8 +45,6 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.math.BigInteger;
 
 import butterknife.ButterKnife;
-
-import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
 
 /**
  * Author:rent
@@ -67,6 +65,25 @@ public class BedMainPage extends BaseFragment {
         info_bed_time = layout.findViewById(R.id.info_bed_time);
         info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
         info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
+
+        update();
+    }
+
+    boolean flag;
+
+    public void update() {
+        Log.e("Tag", "update: 检查更新软件");
+        if (!flag) {
+            flag = true;
+            DownloadUtils downloadUtils = new DownloadUtils(this);
+            /*String url = "http://p.gdown.baidu" +
+                    ".com" +
+                    "/120253099b034cdabe6a284182402b252e43e750eeba90017cd3b9a8f20d1413bbccfbeec10b0263e4a6aa6d93f346ed59059fd03" +
+                    "e8553294dd4e14dc8d793105b3109547b8e04f8d35db7e61d4253259e1c4254f8323d77a841b59858f206365e0534141d943897fe4" +
+                    "7289e829981044aab6849ed46593c98e1b22eed9b6a62e6479ce8ed18f193b8420f96f1a4d67c";*/
+            String url = "http://b.xiazaicc.com/apk2/apkccsaaqprov9.3.1_downcc.com.apk";
+            downloadUtils.downloadAPK(url, "CheersLife" + System.currentTimeMillis() + ".apk");
+        }
     }
 
     LinearLayout layout;

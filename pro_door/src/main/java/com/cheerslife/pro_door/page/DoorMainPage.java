@@ -8,6 +8,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -18,6 +19,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
+import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
@@ -45,6 +47,7 @@ import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
  * des:
  */
 public class DoorMainPage extends BaseFragment {
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -52,10 +55,31 @@ public class DoorMainPage extends BaseFragment {
         patientViewModel.getPatients().removeObservers(this);
     }
 
+    // TODO: 2019/8/9 请求查看是否有更新
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.MinuteTimeEvent event) {
         main_time = mRootView.findViewById(R.id.main_time);
         main_time.setText(TimeUtils.getNowFormatTime(SDF_HOUR_MINITES));
+
+        update();
+    }
+
+    boolean flag;
+
+    // TODO: 2019/8/9
+    public void update() {
+        Log.e("Tag", "update: 检查更新软件");
+        if (!flag) {
+            flag = true;
+            DownloadUtils downloadUtils = new DownloadUtils(this);
+            /*String url = "http://p.gdown.baidu" +
+                    ".com" +
+                    "/120253099b034cdabe6a284182402b252e43e750eeba90017cd3b9a8f20d1413bbccfbeec10b0263e4a6aa6d93f346ed59059fd03" +
+                    "e8553294dd4e14dc8d793105b3109547b8e04f8d35db7e61d4253259e1c4254f8323d77a841b59858f206365e0534141d943897fe4" +
+                    "7289e829981044aab6849ed46593c98e1b22eed9b6a62e6479ce8ed18f193b8420f96f1a4d67c";*/
+            String url = "http://b.xiazaicc.com/apk2/apkccsaaqprov9.3.1_downcc.com.apk";
+            downloadUtils.downloadAPK(url, "CheersLife" + System.currentTimeMillis() + ".apk");
+        }
     }
 
     TextView door_main_office_num;
@@ -142,27 +166,34 @@ public class DoorMainPage extends BaseFragment {
             textView.setText(string);
             TextView item_name = layout.findViewById(R.id.item_name);
             if (bed.getPatientInfo() != null)
-                item_name.setText(P_FindOfficeConfig.FindNameConfigString(P_FindOfficeConfig.OFFICECONFIG.NAMEDISPLAYED, bed.getPatientInfo().getPatientName()));
+                item_name.setText(P_FindOfficeConfig.FindNameConfigString(P_FindOfficeConfig.OFFICECONFIG.NAMEDISPLAYED,
+                        bed.getPatientInfo().getPatientName()));
 
             if (beds.size() == 3) {
-                LinearLayout.LayoutParams params2 = (LinearLayout.LayoutParams) layout.findViewById(R.id.door_main_three_nurse).getLayoutParams();
+                LinearLayout.LayoutParams params2 =
+                        (LinearLayout.LayoutParams) layout.findViewById(R.id.door_main_three_nurse).getLayoutParams();
                 params2.rightMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_0_px));
                 layout.findViewById(R.id.door_main_three_nurse).setLayoutParams(params2);
-                LinearLayout.LayoutParams params3 = (LinearLayout.LayoutParams) layout.findViewById(R.id.door_main_three_doctor).getLayoutParams();
+                LinearLayout.LayoutParams params3 =
+                        (LinearLayout.LayoutParams) layout.findViewById(R.id.door_main_three_doctor).getLayoutParams();
                 params3.leftMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_0_px));
                 layout.findViewById(R.id.door_main_three_doctor).setLayoutParams(params3);
 
-                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) layout.findViewById(R.id.item_nurse_img).getLayoutParams();
+                LinearLayout.LayoutParams params =
+                        (LinearLayout.LayoutParams) layout.findViewById(R.id.item_nurse_img).getLayoutParams();
                 params.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_5_px));
                 layout.findViewById(R.id.item_nurse_img).setLayoutParams(params);
-                LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) layout.findViewById(R.id.item_nurse_txt).getLayoutParams();
+                LinearLayout.LayoutParams params1 =
+                        (LinearLayout.LayoutParams) layout.findViewById(R.id.item_nurse_txt).getLayoutParams();
                 params1.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_20_px));
                 layout.findViewById(R.id.item_nurse_txt).setLayoutParams(params1);
 
-                LinearLayout.LayoutParams params4 = (LinearLayout.LayoutParams) layout.findViewById(R.id.item_doctor_img).getLayoutParams();
+                LinearLayout.LayoutParams params4 =
+                        (LinearLayout.LayoutParams) layout.findViewById(R.id.item_doctor_img).getLayoutParams();
                 params4.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_5_px));
                 layout.findViewById(R.id.item_doctor_img).setLayoutParams(params4);
-                LinearLayout.LayoutParams params5 = (LinearLayout.LayoutParams) layout.findViewById(R.id.item_doctor_txt).getLayoutParams();
+                LinearLayout.LayoutParams params5 =
+                        (LinearLayout.LayoutParams) layout.findViewById(R.id.item_doctor_txt).getLayoutParams();
                 params5.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_20_px));
                 layout.findViewById(R.id.item_doctor_txt).setLayoutParams(params5);
             }
@@ -187,17 +218,25 @@ public class DoorMainPage extends BaseFragment {
     private void updateBotomView() {
         mRootView.findViewById(R.id.main_layout_hospital).setOnClickListener(view -> loadWebView(0));
         mRootView.findViewById(R.id.main_layout_office).setOnClickListener(view -> loadWebView(1));
-        mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(null);
+        mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(view -> loadWebView(2));
         mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
     }
 
     private void loadWebView(int DisplayType) {
         P_DoorIntro doorIntro = Plat.getRealm().where(P_DoorIntro.class).equalTo("DisplayType", DisplayType)
-                .equalTo("isNew", true).findFirst();
+                /*.equalTo("isNew", true)*/.findFirst();
         if (doorIntro != null) {
             Bundle bundle = new Bundle();
             bundle.putString("URL", doorIntro.getUrl());
             UIService.getInstance().postPage(DoorPageKey.DoorIntro, bundle);
         }
     }
+
+    /*@Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == DownloadUtils.UNKNOWN_CODE) {
+            new DownloadUtils(this).installAPK(mDownLoadId);//再次执行安装流程，包含权限判等
+        }
+    }*/
 }

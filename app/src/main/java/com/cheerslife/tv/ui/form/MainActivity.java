@@ -22,7 +22,6 @@ import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.tv.serialdog.SerialManager;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
-import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Maps;
 
@@ -32,12 +31,9 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.Map;
-import java.util.Random;
 
 import retrofit2.Call;
 import retrofit2.Response;
-
-import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
 
 
 /**
@@ -69,8 +65,8 @@ public class MainActivity extends BaseActivity {
         if (!Plat.PlatConfig.DOOR) {
             eventDataObserver = new EventDataObserver();
             eventDataObserver.init(null);
-        } else
-            serialManager = new SerialManager();
+        } /*else
+            serialManager = new SerialManager();*/
     }
 
     EventDataObserver eventDataObserver;
@@ -175,4 +171,5 @@ public class MainActivity extends BaseActivity {
         }
         Log.i("123", "1321313");
     }
+
 }
