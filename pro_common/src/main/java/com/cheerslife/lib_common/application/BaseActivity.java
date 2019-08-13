@@ -1,6 +1,5 @@
 package com.cheerslife.lib_common.application;
 
-import android.Manifest;
 import android.app.Activity;
 import android.arch.lifecycle.ViewModelProviders;
 import android.content.Intent;
@@ -10,17 +9,14 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.Settings;
-import android.support.annotation.NonNull;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
-import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.Manage;
@@ -29,7 +25,6 @@ import com.cheerslife.lib_common.skin.base.BaseSkinActivity;
 import com.cheerslife.lib_common.viewmodel.TitleDateViewModel;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.ui.service.UIService;
-import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -168,7 +163,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
                 Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                 intent.setData(Uri.parse("package:" + activity.getPackageName()));
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                    BaseActivity.this.startActivity(intent);
+//                    Plat.app.startActivity(intent);
             }
             Plat.ISPERMISSION = true;
             try {

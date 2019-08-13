@@ -1,11 +1,9 @@
 package com.cheerslife.lib_common.utils;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.ContentObserver;
@@ -16,48 +14,46 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
-import android.provider.Settings;
-import android.support.annotation.RequiresApi;
-import android.support.v4.app.Fragment;
 import android.util.Log;
 
 import com.cheerslife.plat.Plat;
-import com.cheerslife.utils.FileUtils;
 
 import java.io.File;
 import java.util.Objects;
 
+import static android.os.Environment.DIRECTORY_DOWNLOADS;
+
 public class DownloadUtils {
 
     public static DownloadManager downloadManager;
-    private Fragment mFragment;
     private Activity mActivity;
     private long downloadId;
-    private static final String mFilePath =
-            Environment.getExternalStorageDirectory().getAbsolutePath().concat(File.separator).concat("CheersLifeApk");
+    private String mFilePath;
+    private String mAPKName;
 
-    public DownloadUtils(Fragment context) {
-        this.mFragment = context;
-        mActivity = mFragment.getActivity();
+    public DownloadUtils(Activity activity) {
+        this.mActivity = activity;
     }
 
     //下载apk
     public void downloadAPK(String url, String name) {
-        FileUtils.deleteFile(mFilePath);
+        mAPKName = name;
         Log.e("Tag", "downloadAPK: 开始下载");
         //创建下载任务
         DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
         //移动网络情况下是否允许漫游
-        request.setAllowedOverRoaming(false);
+        request.setAllowedOverRoaming(true);
 
         //在通知栏中显示，默认就是显示的
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+        request.setMimeType("application/vnd.android.package-archive");
         request.setTitle("新版本Apk");
         request.setDescription("正在下载安装包...");
         request.setVisibleInDownloadsUi(true);
 
+        mFilePath = Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS).getAbsolutePath();
         //设置下载的路径
-        request.setDestinationInExternalPublicDir(mFilePath, name);
+        request.setDestinationInExternalPublicDir(mFilePath, mAPKName);
 
         //获取DownloadManager
         downloadManager = (DownloadManager) Plat.app.getSystemService(Context.DOWNLOAD_SERVICE);
@@ -173,57 +169,34 @@ public class DownloadUtils {
     //下载到本地后执行安装
     public void installAPK() {
         Log.e("Tag", "installAPK: 安装阶段");
-        //获取下载文件的Uri
-        Uri downloadFileUri = downloadManager.getUriForDownloadedFile(downloadId);
-        if (downloadFileUri != null) {
+        File file = new File(mFilePath, mAPKName);
+        Log.e("Tag", "installAPK: 文件是否存在" + file.exists());
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(downloadFileUri, "application/vnd.android.package-archive");
+            try {
+                Process p = Runtime.getRuntime().exec("chmod 755 " + file);
+                p.waitFor();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            Uri uri = Uri.fromFile(file);
+            Log.e("Tag", "installAPK: " + uri.toString());
+
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            mFragment.startActivity(intent);
-            Plat.app.unregisterReceiver(receiver);
-        }
-    }
-
-    //下载到本地后执行安装
-    public void installAPK(long downloadId) {
-        Log.e("Tag", "installAPK: 安装阶段");
-        //获取下载文件的Uri
-        Uri downloadFileUri = downloadManager.getUriForDownloadedFile(downloadId);
-        if (downloadFileUri != null) {
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(downloadFileUri, "application/vnd.android.package-archive");
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            mFragment.startActivity(intent);
-            Plat.app.unregisterReceiver(receiver);
-        }
-    }
-
-    public static int UNKNOWN_CODE = 2018;
-
-    private void checkPermissionAndInstall() {
-        boolean isGranted;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            isGranted = Plat.app.getPackageManager().canRequestPackageInstalls();
+            mActivity.startActivity(intent);
         } else {
-            isGranted = true;
+            //获取下载文件的Uri
+            Uri downloadFileUri = downloadManager.getUriForDownloadedFile(downloadId);
+            if (downloadFileUri != null) {
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setDataAndType(downloadFileUri, "application/vnd.android.package-archive");
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                mActivity.startActivity(intent);
+            }
         }
-        if (isGranted)
-            installAPK();
-        else
-            new AlertDialog.Builder(mActivity)
-                    .setCancelable(false)
-                    .setTitle("安装应用需要打开未知来源权限，请去设置中开启权限")
-                    .setPositiveButton("确定", new DialogInterface.OnClickListener() {
-                        @RequiresApi(api = Build.VERSION_CODES.O)
-                        public void onClick(DialogInterface d, int w) {
-                            Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            mFragment.startActivityForResult(intent, UNKNOWN_CODE);
-                        }
-                    })
-                    .show();
+        Plat.app.unregisterReceiver(receiver);
     }
 
 }

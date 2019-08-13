@@ -65,8 +65,8 @@ public class MainActivity extends BaseActivity {
         if (!Plat.PlatConfig.DOOR) {
             eventDataObserver = new EventDataObserver();
             eventDataObserver.init(null);
-        } /*else
-            serialManager = new SerialManager();*/
+        } else
+            serialManager = new SerialManager();
     }
 
     EventDataObserver eventDataObserver;
