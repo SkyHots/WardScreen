@@ -3,7 +3,7 @@
   "forms": [
     {
       "id": "MainForm",
-      "homePage": "BedMain",
+      "homePage": "DoorMain",
       "canFinish": false,
       "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
     }

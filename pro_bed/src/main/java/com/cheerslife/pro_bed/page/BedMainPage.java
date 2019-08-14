@@ -7,6 +7,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.view.PagerAdapter;
 import android.support.v4.view.ViewPager;
@@ -69,7 +70,13 @@ public class BedMainPage extends BaseFragment {
         update();
     }
 
-    boolean flag;
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        flag = false;
+    }
+
+    private boolean flag;
 
     public void update() {
         Log.e("Tag", "update: 检查更新软件");
@@ -127,7 +134,7 @@ public class BedMainPage extends BaseFragment {
 
             @Override
             public float getPageWidth(int position) {
-//                return 0.99f;
+                //                return 0.99f;
                 return 1f;
             }
 
@@ -185,7 +192,8 @@ public class BedMainPage extends BaseFragment {
         fragment_home_recyc.setAdapter(linearLayoutAdapter);
         fragment_home_recyc.addItemDecoration(new RecyclerView.ItemDecoration() {
             @Override
-            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+            public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent,
+                                       @NonNull RecyclerView.State state) {
                 super.getItemOffsets(outRect, view, parent, state);
                 outRect.right = getContext().getResources().getDimensionPixelSize(R.dimen.dimen_7_px);
             }
@@ -247,9 +255,11 @@ public class BedMainPage extends BaseFragment {
         if (patientBedInfo.patient != null && patientBedInfo.patient.getNurse() != null) {
             SpannableString spannableString = new SpannableString("护:" + patientBedInfo.patient.getNurse().getMedicalName());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004, null)), 0, 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004, null)), 0, 2,
+                        Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             } else {
-                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004)), 0, 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004)), 0, 2,
+                        Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             }
             info_bed_nurse.setText(spannableString);
         }
@@ -257,9 +267,11 @@ public class BedMainPage extends BaseFragment {
         if (patientBedInfo.patient != null && patientBedInfo.patient.getDoctor() != null) {
             SpannableString spannableString = new SpannableString("医:" + patientBedInfo.patient.getDoctor().getMedicalName());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004, null)), 0, 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004, null)), 0, 2,
+                        Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             } else {
-                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004)), 0, 2, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                spannableString.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text004)), 0, 2,
+                        Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             }
             info_bed_doctor.setText(spannableString);
         }
@@ -325,7 +337,8 @@ public class BedMainPage extends BaseFragment {
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup viewGroup, int i) {
-            LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_right_item, viewGroup, false);
+            LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_right_item,
+                    viewGroup, false);
             return new ViewHolder(layout);
         }
 

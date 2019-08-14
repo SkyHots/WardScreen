@@ -46,7 +46,7 @@ import java.io.IOException;
 import java.util.List;
 
 
-public class WelcomeActivity extends RegisterWelcomeActivity {
+public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     class WelRunnable implements Runnable {
         private String[] input;
         private View desView;
@@ -78,7 +78,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                     public void onSuccess(List<P_Hospital> p_hospitals) {
                         hospitals.clear();
                         hospitals.addAll(p_hospitals);
-                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeActivity.this,
+                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
                                 hospitals, v1 -> {
                             ViewGroup viewGroup = (ViewGroup) v1.getParent();
                             int index = viewGroup.indexOfChild(v1);
@@ -221,7 +221,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                             p_hospital.setOfficeName(ward.getWardName());
                             p_hospitals.add(p_hospital);
                         }
-                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeActivity.this,
+                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
                                 p_hospitals, v1 -> {
                             ViewGroup viewGroup = (ViewGroup) v1.getParent();
                             int index = viewGroup.indexOfChild(v1);
@@ -281,7 +281,7 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
 
         });
         findViewById(R.id.layout_exit).setOnClickListener(view -> {
-            WelcomeActivity.this.finish();
+            WelcomeDoorActivity.this.finish();
         });
         //监听软键盘的状态
         /*new KeyBoardShowListener(WelcomeActivity.this).setKeyboardListener(
@@ -346,9 +346,9 @@ public class WelcomeActivity extends RegisterWelcomeActivity {
                         int grantResult = grantResults[i];
                         switch (grantResult) {
                             case PackageManager.PERMISSION_GRANTED://同意授权0
-                                if (!Settings.System.canWrite(WelcomeActivity.this)) {
+                                if (!Settings.System.canWrite(WelcomeDoorActivity.this)) {
                                     Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                                    intent.setData(Uri.parse("package:" + WelcomeActivity.this.getPackageName()));
+                                    intent.setData(Uri.parse("package:" + WelcomeDoorActivity.this.getPackageName()));
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     //                                    BaseActivity.this.startActivity(intent);
                                 }

@@ -44,6 +44,7 @@ import retrofit2.Response;
 public class MainActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
+        Log.e("MainActivity", "onDestroy: ");
         super.onDestroy();
         EventUtils.unregist(this);
         if (eventDataObserver != null)
@@ -59,6 +60,7 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Log.e("MainActivity", "onCreate: ");
         Log.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);

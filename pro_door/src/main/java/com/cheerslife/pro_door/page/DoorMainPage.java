@@ -51,6 +51,7 @@ public class DoorMainPage extends BaseFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        Log.e("DoorMainPage", "onDestroyView: ");
         PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
         patientViewModel.getPatients().removeObservers(this);
     }
@@ -64,12 +65,20 @@ public class DoorMainPage extends BaseFragment {
         update();
     }
 
-    boolean flag;
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        flag = false;
+        Log.e("DoorMainPage", "onCreate: ");
+    }
+
+    private boolean flag;
 
     // TODO: 2019/8/9
     public void update() {
         Log.e("Tag", "update: 检查更新软件");
         if (!flag) {
+            Log.e("Tag", "update: 开始更新软件");
             flag = true;
             DownloadUtils downloadUtils = new DownloadUtils(getActivity());
             /*String url = "http://p.gdown.baidu" +

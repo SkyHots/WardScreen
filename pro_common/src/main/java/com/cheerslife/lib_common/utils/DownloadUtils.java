@@ -53,7 +53,7 @@ public class DownloadUtils {
 
         mFilePath = Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS).getAbsolutePath();
         //设置下载的路径
-        request.setDestinationInExternalPublicDir(mFilePath, mAPKName);
+        request.setDestinationInExternalPublicDir(DIRECTORY_DOWNLOADS, mAPKName);
 
         //获取DownloadManager
         downloadManager = (DownloadManager) Plat.app.getSystemService(Context.DOWNLOAD_SERVICE);
@@ -65,8 +65,9 @@ public class DownloadUtils {
         filter.addAction(DownloadManager.ACTION_NOTIFICATION_CLICKED);
         Plat.app.registerReceiver(receiver, filter);
 
-        /*Uri uri = Uri.parse("content://downloads/all_downloads/" + downloadId);
-        mFragment.getContentResolver().registerContentObserver(uri, true, new DownloadContentObserver());*/
+        /*Uri uri = Uri.parse("content://downloads/all_downloads/" + downloadId);;
+        Log.e("Tag", "uri: " + uri.toString());
+        mActivity.getContentResolver().registerContentObserver(uri, true, new DownloadContentObserver());*/
     }
 
     //广播监听下载的各个状态
@@ -173,13 +174,7 @@ public class DownloadUtils {
         Log.e("Tag", "installAPK: 文件是否存在" + file.exists());
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            try {
-                Process p = Runtime.getRuntime().exec("chmod 755 " + file);
-                p.waitFor();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            Uri uri = Uri.fromFile(file);
+            Uri uri = Uri.fromFile(file)/*Uri.parse("file:///storage/emulated/0/storage/emulated/0/Download/" + mAPKName)*/;
             Log.e("Tag", "installAPK: " + uri.toString());
 
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
