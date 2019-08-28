@@ -3,6 +3,7 @@ package com.cheerslife.pro_bed.page;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -53,6 +54,9 @@ import butterknife.ButterKnife;
  * des:
  */
 public class BedMainPage extends BaseFragment {
+
+    private PopupWindow mPopupWindow;
+
     @Override
     public void onDestroyView() {
         super.onDestroyView();
@@ -298,11 +302,17 @@ public class BedMainPage extends BaseFragment {
                         null, false);
                 int width = getResources().getDimensionPixelSize(R.dimen.dimen_120_px);
                 int height = getResources().getDimensionPixelSize(R.dimen.dimen_200_px);
-                PopupWindow popupWindow = new PopupWindow(layout, width, height, false);
-                popupWindow.setTouchable(true);
-                popupWindow.setOutsideTouchable(true);
-                popupWindow.showAsDropDown(info_bed_state, v.getWidth() / 2 - width / 2, v.getHeight() / 3);
-                BedHelper.setStateListeren(getContext(), layout, popupWindow, info_bed_state);
+                if (mPopupWindow == null)
+                    mPopupWindow = new PopupWindow(layout, width, height, false);
+                mPopupWindow.setFocusable(false);
+                mPopupWindow.setBackgroundDrawable(new BitmapDrawable());
+                mPopupWindow.setOutsideTouchable(true);
+                mPopupWindow.setTouchable(true);
+                if (!mPopupWindow.isShowing())
+                    mPopupWindow.showAsDropDown(info_bed_state, /*v.getWidth() / 2 - width / 2*/0, /*v.getHeight() / 3*/0);
+                else
+                    mPopupWindow.dismiss();
+                BedHelper.setStateListeren(getContext(), layout, mPopupWindow, info_bed_state);
             });
         } else {
             info_bed_state.setText(getResources().getString(R.string.libui_patient_bed));

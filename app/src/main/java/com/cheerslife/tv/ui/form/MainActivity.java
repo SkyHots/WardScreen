@@ -5,7 +5,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 
@@ -21,6 +20,7 @@ import com.cheerslife.plat.service.PlatExecutorService;
 import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.tv.serialdog.SerialManager;
 import com.cheerslife.utils.ButtonUtils;
+import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Maps;
@@ -44,7 +44,7 @@ import retrofit2.Response;
 public class MainActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
-        Log.e("MainActivity", "onDestroy: ");
+        VLog.e("MainActivity", "onDestroy: ");
         super.onDestroy();
         EventUtils.unregist(this);
         if (eventDataObserver != null)
@@ -60,15 +60,15 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        Log.e("MainActivity", "onCreate: ");
-        Log.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
+        VLog.e("MainActivity", "onCreate: ");
+        VLog.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
         if (!Plat.PlatConfig.DOOR) {
             eventDataObserver = new EventDataObserver();
             eventDataObserver.init(null);
-        } else
-            serialManager = new SerialManager();
+        } /*else
+            serialManager = new SerialManager();*/
     }
 
     EventDataObserver eventDataObserver;
@@ -171,7 +171,7 @@ public class MainActivity extends BaseActivity {
                 e.printStackTrace();
             }
         }
-        Log.i("123", "1321313");
+        VLog.i("123", "1321313");
     }
 
 }

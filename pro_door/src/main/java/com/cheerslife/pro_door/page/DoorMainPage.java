@@ -86,8 +86,23 @@ public class DoorMainPage extends BaseFragment {
                     "/120253099b034cdabe6a284182402b252e43e750eeba90017cd3b9a8f20d1413bbccfbeec10b0263e4a6aa6d93f346ed59059fd03" +
                     "e8553294dd4e14dc8d793105b3109547b8e04f8d35db7e61d4253259e1c4254f8323d77a841b59858f206365e0534141d943897fe4" +
                     "7289e829981044aab6849ed46593c98e1b22eed9b6a62e6479ce8ed18f193b8420f96f1a4d67c";*/
-            String url = "http://b.xiazaicc.com/apk2/apkccsaaqprov9.3.1_downcc.com.apk";
-            downloadUtils.downloadAPK(url, "apkccsaaqprov9.3.1_downcc.com.apk");
+            /*String url = "http://b.xiazaicc.com/apk2/apkccsaaqprov9.3.1_downcc.com.apk";
+            downloadUtils.downloadAPK(url, "apkccsaaqprov9.3.1_downcc.com.apk");*/
+
+            /*String baidu = "http://route.showapi.com/1706-1";
+            Call<VersionAndApk> call = HttpRestCloudService.getInstance().GetVersionAndApk(baidu);
+            call.enqueue(new Callback<VersionAndApk>() {
+                @Override
+                public void onResponse(Call<VersionAndApk> call,
+                                       Response<VersionAndApk> response) {
+                        Log.e("baidu", "update: 获取百度成功了" + response.body().toString());
+                }
+
+                @Override
+                public void onFailure(Call<VersionAndApk> call, Throwable t) {
+                    Log.e("baidu", "update: 获取百度失败了" + t.getMessage());
+                }
+            });*/
         }
     }
 

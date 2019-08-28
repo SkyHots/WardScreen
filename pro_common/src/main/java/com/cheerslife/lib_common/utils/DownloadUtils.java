@@ -14,9 +14,10 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
-import android.util.Log;
 
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.FileUtils;
+import com.cheerslife.utils.VLog;
 
 import java.io.File;
 import java.util.Objects;
@@ -25,9 +26,9 @@ import static android.os.Environment.DIRECTORY_DOWNLOADS;
 
 public class DownloadUtils {
 
-    public static DownloadManager downloadManager;
+    private DownloadManager mDownloadManager;
     private Activity mActivity;
-    private long downloadId;
+    private long mDownloadId;
     private String mFilePath;
     private String mAPKName;
 
@@ -37,8 +38,13 @@ public class DownloadUtils {
 
     //下载apk
     public void downloadAPK(String url, String name) {
+        if (FileUtils.deleteFile(Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS).getAbsolutePath())){
+            VLog.e("Tag", "downloadAPK: 删除成功");
+        }else {
+            VLog.e("Tag", "downloadAPK: 删除失败");
+        }
         mAPKName = name;
-        Log.e("Tag", "downloadAPK: 开始下载");
+        VLog.e("Tag", "downloadAPK: 开始下载");
         //创建下载任务
         DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
         //移动网络情况下是否允许漫游
@@ -56,17 +62,17 @@ public class DownloadUtils {
         request.setDestinationInExternalPublicDir(DIRECTORY_DOWNLOADS, mAPKName);
 
         //获取DownloadManager
-        downloadManager = (DownloadManager) Plat.app.getSystemService(Context.DOWNLOAD_SERVICE);
+        mDownloadManager = (DownloadManager) Plat.app.getSystemService(Context.DOWNLOAD_SERVICE);
         //将下载请求加入下载队列，加入下载队列后会给该任务返回一个long型的id，通过该id可以取消任务，重启任务、获取下载的文件等等
-        downloadId = downloadManager.enqueue(request);
+        mDownloadId = mDownloadManager.enqueue(request);
 
         //注册广播接收者，监听下载状态
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
         filter.addAction(DownloadManager.ACTION_NOTIFICATION_CLICKED);
         Plat.app.registerReceiver(receiver, filter);
 
-        /*Uri uri = Uri.parse("content://downloads/all_downloads/" + downloadId);;
-        Log.e("Tag", "uri: " + uri.toString());
+        /*Uri uri = Uri.parse("content://downloads/all_downloads/" + mDownloadId);;
+        VLog.e("Tag", "uri: " + uri.toString());
         mActivity.getContentResolver().registerContentObserver(uri, true, new DownloadContentObserver());*/
     }
 
@@ -75,7 +81,7 @@ public class DownloadUtils {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (Objects.equals(intent.getAction(), DownloadManager.ACTION_NOTIFICATION_CLICKED)) {
-                Log.e("Tag", "onReceive: Clicked");
+                VLog.e("Tag", "onReceive: Clicked");
             } else {
                 checkStatus();
             }
@@ -86,7 +92,7 @@ public class DownloadUtils {
         @Override
         public void handleMessage(Message msg) {
             if (msg.what == 0) {
-                Log.e("Tag", "当前进度: " + ((int) (msg.arg1 * 100f / msg.arg2)) + "%" + "status: " + msg.obj);
+                VLog.e("Tag", "当前进度: " + ((int) (msg.arg1 * 100f / msg.arg2)) + "%" + "status: " + msg.obj);
             }
         }
     };
@@ -104,7 +110,7 @@ public class DownloadUtils {
     }
 
     private void updateView() {
-        int[] bytesAndStatus = getBytesAndStatus(downloadId);
+        int[] bytesAndStatus = getBytesAndStatus(mDownloadId);
         int currentSize = bytesAndStatus[0];//当前大小
         int totalSize = bytesAndStatus[1];//总大小
         int status = bytesAndStatus[2];//下载状态
@@ -116,7 +122,7 @@ public class DownloadUtils {
         DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
         Cursor c = null;
         try {
-            c = downloadManager.query(query);
+            c = mDownloadManager.query(query);
             if (c != null && c.moveToFirst()) {
                 bytesAndStatus[0] = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
                 bytesAndStatus[1] = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
@@ -135,32 +141,31 @@ public class DownloadUtils {
     private void checkStatus() {
         DownloadManager.Query query = new DownloadManager.Query();
         //通过下载的id查找
-        query.setFilterById(downloadId);
-        Cursor c = downloadManager.query(query);
+        query.setFilterById(mDownloadId);
+        Cursor c = mDownloadManager.query(query);
         if (c.moveToFirst()) {
             int status = c.getInt(c.getColumnIndex(DownloadManager.COLUMN_STATUS));
             switch (status) {
                 //下载暂停
                 case DownloadManager.STATUS_PAUSED:
-                    Log.e("Tag", "checkStatus: 下载暂停");
+                    VLog.e("Tag", "checkStatus: 下载暂停");
                     break;
                 //下载延迟
                 case DownloadManager.STATUS_PENDING:
-                    Log.e("Tag", "checkStatus: 下载延迟");
+                    VLog.e("Tag", "checkStatus: 下载延迟");
                     break;
                 //正在下载
                 case DownloadManager.STATUS_RUNNING:
-                    Log.e("Tag", "checkStatus: 下载中");
+                    VLog.e("Tag", "checkStatus: 下载中");
                     break;
                 //下载完成
                 case DownloadManager.STATUS_SUCCESSFUL:
-                    Log.e("Tag", "checkStatus: 下载完成");
+                    VLog.e("Tag", "checkStatus: 下载完成");
                     installAPK();
-                    //                    checkPermissionAndInstall();
                     break;
                 //下载失败
                 case DownloadManager.STATUS_FAILED:
-                    Log.e("Tag", "checkStatus: 下载失败");
+                    VLog.e("Tag", "checkStatus: 下载失败");
                     break;
             }
         }
@@ -169,20 +174,21 @@ public class DownloadUtils {
 
     //下载到本地后执行安装
     public void installAPK() {
-        Log.e("Tag", "installAPK: 安装阶段");
+        VLog.e("Tag", "installAPK: 安装阶段");
         File file = new File(mFilePath, mAPKName);
-        Log.e("Tag", "installAPK: 文件是否存在" + file.exists());
+        VLog.e("Tag", "installAPK: 文件是否存在" + file.exists());
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            Uri uri = Uri.fromFile(file)/*Uri.parse("file:///storage/emulated/0/storage/emulated/0/Download/" + mAPKName)*/;
-            Log.e("Tag", "installAPK: " + uri.toString());
+            Uri uri = Uri.fromFile(file);
+            VLog.e("Tag", "installAPK: " + uri.toString());
 
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             mActivity.startActivity(intent);
         } else {
             //获取下载文件的Uri
-            Uri downloadFileUri = downloadManager.getUriForDownloadedFile(downloadId);
+            Uri downloadFileUri = mDownloadManager.getUriForDownloadedFile(mDownloadId);
+            VLog.e("Tag", "7.0以上系统安装包的uri: " + downloadFileUri);
             if (downloadFileUri != null) {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setDataAndType(downloadFileUri, "application/vnd.android.package-archive");

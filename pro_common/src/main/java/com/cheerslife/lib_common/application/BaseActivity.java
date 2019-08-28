@@ -165,11 +165,11 @@ public abstract class BaseActivity extends BaseSkinActivity {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                    Plat.app.startActivity(intent);
             }
-            Plat.ISPERMISSION = true;
-            try {
-                Plat.pullConfigXml();
-            } catch (IOException e) {
-            }
+        }
+        Plat.ISPERMISSION = true;
+        try {
+            Plat.pullConfigXml();
+        } catch (IOException e) {
         }
         return true;
     }

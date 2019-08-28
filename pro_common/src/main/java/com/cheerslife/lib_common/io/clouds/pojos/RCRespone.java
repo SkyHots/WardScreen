@@ -2,6 +2,7 @@ package com.cheerslife.lib_common.io.clouds.pojos;
 
 import com.cheerslife.lib_common.io.clouds.pojos.mq.RegistResponse;
 import com.cheerslife.plat.pojos.ResultCodeManager;
+import com.cheerslife.plat.pojos.VersionAndApk;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
@@ -102,5 +103,10 @@ public class RCRespone implements IJsonPojo {
     public static class UpdatePatientStateRespone extends RCRespone {
         @JsonProperty
         public boolean DATA;
+    }
+
+    public static class VersionAndApkResponse extends RCRespone {
+        @JsonProperty
+        public VersionAndApk DATA;
     }
 }

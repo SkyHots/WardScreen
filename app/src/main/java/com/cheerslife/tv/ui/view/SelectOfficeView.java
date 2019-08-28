@@ -28,7 +28,7 @@ public class SelectOfficeView extends PopupWindow {
         return DisplayUtils.dip2px(Plat.app, dpValue);
     }
 
-    private static View initView(List<P_Hospital> pHospitals,View.OnClickListener listener, Context mCtx) {
+    private static View initView(List<P_Hospital> pHospitals, View.OnClickListener listener, Context mCtx) {
         WrapLayout wrapLayout = (WrapLayout) LayoutInflater.from(mCtx).inflate(
                 R.layout.selectview, null);
 
@@ -47,14 +47,13 @@ public class SelectOfficeView extends PopupWindow {
             textView.setBackground(mCtx.getResources().getDrawable(R.drawable.selector_office_select));
             textView.setPadding(dtp(5), dtp(3), dtp(5), dtp(3));
             wrapLayout.addView(textView);
-           textView.setOnClickListener(listener);
+            textView.setOnClickListener(listener);
         }
         return wrapLayout;
     }
 
-    public SelectOfficeView(Context context, List<P_Hospital> pHospitals,View.OnClickListener listener) {
-        super(initView(pHospitals, listener, context), DisplayUtils.getScreenWidthPixels(context),
-               ViewGroup.LayoutParams.WRAP_CONTENT);
+    public SelectOfficeView(Context context, List<P_Hospital> pHospitals, View.OnClickListener listener) {
+        super(initView(pHospitals, listener, context), ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
 

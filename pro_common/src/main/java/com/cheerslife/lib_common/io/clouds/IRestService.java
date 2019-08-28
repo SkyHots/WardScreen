@@ -1,21 +1,17 @@
 package com.cheerslife.lib_common.io.clouds;
 
-import android.support.annotation.NonNull;
-
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.utils.StringUtils;
+import com.cheerslife.plat.pojos.VersionAndApk;
 
-import io.reactivex.Observable;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
-import retrofit2.http.HTTP;
-import retrofit2.http.Headers;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Query;
+import retrofit2.http.Url;
 
 /**
  * Author:rent
@@ -100,4 +96,8 @@ public interface IRestService {
 
     @POST(api_iotcenter + "/BedheadScreen/AddOrUpdatePatientStatus")
     Call<RCRespone.UpdatePatientStateRespone> AddOrUpdatePatientStatus(@Body RCRequest.PatientStatusData task);
+
+    // TODO: 2019/8/14 获取服务器版本号
+    @GET()
+    Call<VersionAndApk> GetVersionAndApk(@Url String path);
 }

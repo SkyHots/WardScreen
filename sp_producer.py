@@ -13,6 +13,6 @@ def generate_dp_xml(px_2_sp_f):
 
 
 def px_2_sp(px):
-    return px * 1
+    return px * (160/180)*0.8
 
 generate_dp_xml(px_2_sp)
