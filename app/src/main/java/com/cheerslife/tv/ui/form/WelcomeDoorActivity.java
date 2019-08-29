@@ -182,11 +182,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 input[1] = s.toString();
                 handler.removeCallbacks(welRunnable);
-                //                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-                //                    handler.removeCallbacks(welRunnable);
-                //                    welRunnable.setInput(input);
-                //                    welRunnable.setDecView(findViewById(R.id.register_office_input_layout));
-                //                }
             }
 
             @Override
@@ -194,21 +189,12 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
             }
         });
-        //        final boolean[] mSoftShow = new boolean[]{true};
         findViewById(R.id.register_office_input).setOnClickListener(view -> {
-            /*if (mSoftShow[0]) {
-                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-                imm.toggleSoftInput(0, InputMethodManager.HIDE_NOT_ALWAYS);
-            }*/
             handler.removeCallbacks(welRunnable);
             handler.postDelayed(welRunnable, 0);
         });
 
         findViewById(R.id.register_ward_input_layout).setOnClickListener(view -> {
-            /*if (mSoftShow[0]) {
-                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
-                imm.toggleSoftInput(0, InputMethodManager.HIDE_NOT_ALWAYS);
-            }*/
             if (!TextUtils.isEmpty(welRunnable.officeID)) {
                 HttpRestCloudService.FindWardNames(welRunnable.officeID, new Callback<List<P_Ward>>() {
                     @Override
@@ -259,17 +245,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
         });
         findViewById(R.id.layout_login).setOnClickListener(view -> {
-            //            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(WelcomeActivity.this);
-            //            SharedPreferences.Editor editor = prefs.edit();
-            //            editor.putBoolean("register", false);
-            //            editor.putString("HOSNAME", null);
-            //            editor.putString("OFFICEID", welRunnable.officeID);
-            //            editor.putString("OFFICENAME", welRunnable.officeNmae);
-            //            editor.putString("WARDNAME", welRunnable.wardName);
-            //            editor.putString("WARDID", welRunnable.wardID);
-            //            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
-            //            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
-            //            editor.commit();
             try {
                 if (StringUtils.isBlank(welRunnable.officeID)) {
                     ToastUtils.show("病区不能为空", Toast.LENGTH_SHORT);
@@ -291,18 +266,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         findViewById(R.id.layout_exit).setOnClickListener(view -> {
             WelcomeDoorActivity.this.finish();
         });
-        //监听软键盘的状态
-        /*new KeyBoardShowListener(WelcomeActivity.this).setKeyboardListener(
-                visible -> {
-                    if (visible) {
-                        //软键盘已弹出
-                        mSoftShow[0] = true;
-                    } else {
-                        //软键盘未弹出
-                        mSoftShow[0] = false;
-                    }
-                }, WelcomeActivity.this);*/
-
     }
 
     @Override
@@ -368,12 +331,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                                 break;
                         }
                     }
-                    //                    try {
-                    //                        if (Plat.ISPERMISSION) {
-                    //
-                    //                        }
-                    //                    } catch (IOException e) {
-                    //                    }
                 }
             }
         }

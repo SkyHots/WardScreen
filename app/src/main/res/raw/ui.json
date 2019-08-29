@@ -11,11 +11,6 @@
   "menus": [],
   "pages": [
     {
-      "id": "HomePage",
-      "name": "主页",
-      "clazz": "com.cheerslife.tv.ui.HomePage"
-    },
-    {
       "id": "DoorMain",
       "name": "门口屏幕主页",
       "clazz": "com.cheerslife.pro_door.page.DoorMainPage"

@@ -38,9 +38,9 @@ public class DownloadUtils {
 
     //下载apk
     public void downloadAPK(String url, String name) {
-        if (FileUtils.deleteFile(Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS).getAbsolutePath())){
+        if (FileUtils.deleteFile(Environment.getExternalStoragePublicDirectory(DIRECTORY_DOWNLOADS).getAbsolutePath())) {
             VLog.e("Tag", "downloadAPK: 删除成功");
-        }else {
+        } else {
             VLog.e("Tag", "downloadAPK: 删除失败");
         }
         mAPKName = name;
@@ -120,18 +120,13 @@ public class DownloadUtils {
     private int[] getBytesAndStatus(long downloadId) {
         int[] bytesAndStatus = new int[]{-1, -1, 0};
         DownloadManager.Query query = new DownloadManager.Query().setFilterById(downloadId);
-        Cursor c = null;
-        try {
-            c = mDownloadManager.query(query);
+        try (Cursor c = mDownloadManager.query(query)) {
             if (c != null && c.moveToFirst()) {
                 bytesAndStatus[0] = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
                 bytesAndStatus[1] = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
                 bytesAndStatus[2] = c.getInt(c.getColumnIndex(DownloadManager.COLUMN_STATUS));
             }
-        } finally {
-            if (c != null) {
-                c.close();
-            }
+        } catch (Exception ignored) {
         }
         return bytesAndStatus;
     }
@@ -173,7 +168,7 @@ public class DownloadUtils {
     }
 
     //下载到本地后执行安装
-    public void installAPK() {
+    private void installAPK() {
         VLog.e("Tag", "installAPK: 安装阶段");
         File file = new File(mFilePath, mAPKName);
         VLog.e("Tag", "installAPK: 文件是否存在" + file.exists());

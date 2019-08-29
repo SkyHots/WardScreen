@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.WindowManager;
 
 import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.Event;
@@ -67,8 +68,8 @@ public class MainActivity extends BaseActivity {
         if (!Plat.PlatConfig.DOOR) {
             eventDataObserver = new EventDataObserver();
             eventDataObserver.init(null);
-        } /*else
-            serialManager = new SerialManager();*/
+        } else
+            serialManager = new SerialManager();
     }
 
     EventDataObserver eventDataObserver;
@@ -98,9 +99,9 @@ public class MainActivity extends BaseActivity {
         if (Plat.IsContextInit) {
             if (Plat.PlatConfig.DOOR) {
                 super.onEvent(event);
-//                Random random = new Random();
-//                if (random.nextInt(3) == 0)
-//                    Manage.setFeedDog();
+                //                Random random = new Random();
+                //                if (random.nextInt(3) == 0)
+                //                    Manage.setFeedDog();
             } else {
                 if (mView == null)
                     mView = new View(getApplicationContext());
@@ -112,7 +113,8 @@ public class MainActivity extends BaseActivity {
                     if (ButtonUtils.isButtonLockInObject(mView, 20 * 1000))
                         return;
                     PlatExecutorService.newSingleThreadExecutor().execute(() -> {
-                        Call<RCRespone.DoorWayBedNoInfoRes> call = HttpRestCloudService.getInstance().GetBedInfo(Plat.OFFICEID, Plat.HISBEDNO);
+                        Call<RCRespone.DoorWayBedNoInfoRes> call = HttpRestCloudService.getInstance().GetBedInfo(Plat.OFFICEID,
+                                Plat.HISBEDNO);
                         try {
                             Response<RCRespone.DoorWayBedNoInfoRes> response = call.execute();
                             if (response.isSuccessful() && response.body() != null
@@ -131,16 +133,16 @@ public class MainActivity extends BaseActivity {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.MinuteTimeEvent event) {
         //  Manage.setFeedDog();
-//        collectDeviceInfo(this);
+        //        collectDeviceInfo(this);
     }
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         // TODO Auto-generated method stub
         if (keyCode == KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
-//            Plat.dispose();
-//            PlatExecutorService.close();
-//            android.os.Process.killProcess(android.os.Process.myPid());
+            //            Plat.dispose();
+            //            PlatExecutorService.close();
+            //            android.os.Process.killProcess(android.os.Process.myPid());
         }
         return false;
     }
@@ -174,4 +176,15 @@ public class MainActivity extends BaseActivity {
         VLog.i("123", "1321313");
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
 }
