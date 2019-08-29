@@ -350,7 +350,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         doorBed.init(null);
                         Plat.getRealm().executeTransaction(realm -> realm.copyToRealmOrUpdate(doorBed,
                                 ImportFlag.CHECK_SAME_VALUES_BEFORE_SET));
-                    } catch (IOException e) {
+                    } catch (IOException ignored) {
                     }
                     view.postDelayed(() -> {
                         initWelEnter();

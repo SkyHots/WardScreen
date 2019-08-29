@@ -34,6 +34,7 @@ import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
@@ -270,9 +271,16 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             //            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
             //            editor.commit();
             try {
+                if (StringUtils.isBlank(welRunnable.officeID)) {
+                    ToastUtils.show("病区不能为空", Toast.LENGTH_SHORT);
+                    return;
+                } else if (StringUtils.isBlank(welRunnable.wardID)) {
+                    ToastUtils.show("病床号不能为空", Toast.LENGTH_SHORT);
+                    return;
+                }
                 Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
                         welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, "", "", "", "");
-            } catch (IOException e) {
+            } catch (IOException ignored) {
             }
             view.postDelayed(() -> {
                 initWelEnter();
