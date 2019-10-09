@@ -31,7 +31,6 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
-import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
@@ -55,9 +54,13 @@ import java.util.List;
 
 import io.realm.ImportFlag;
 import retrofit2.Call;
+import retrofit2.Response;
 
 
 public class WelcomeBedActivity extends RegisterWelcomeActivity {
+
+    private static final String TAG = "WelcomeBedActivity";
+
     class WelRunnable implements Runnable {
         private String[] input;
         private View desView;
@@ -162,6 +165,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         input[0] = Plat.DEFAULT_HOST;
         input[1] = String.valueOf(Plat.DEFAULT_PORT);
         welRunnable.setInput(input);
+
+        //服务器ip修改
         ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -192,6 +197,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             }
         });
 
+        //服务器端口修改
         ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -222,6 +228,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
             }
         });
+
+        //病区选择
         findViewById(R.id.register_office_input).setOnClickListener(view -> {
             if (ButtonUtils.isButtonLock(1000))
                 return;
@@ -229,6 +237,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             handler.postDelayed(welRunnable, 500);
         });
 
+        //病房选择
         findViewById(R.id.register_ward_input_layout).setOnClickListener(view -> {
             if (ButtonUtils.isButtonLock(1000))
                 return;
@@ -270,74 +279,71 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             }
         });
 
-        findViewById(R.id.register_bed_input_layout).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (ButtonUtils.isButtonLock(1000))
-                    return;
-                if (!TextUtils.isEmpty(welRunnable.officeID) && !TextUtils.isEmpty(welRunnable.wardID)) {
-                    Call<RCRespone.DoorWayBedNoListInfoRes> call =
-                            HttpRestCloudService.getInstance().FindDoorwayScreenBedNoList(welRunnable.officeID,
-                                    welRunnable.wardID);
-                    call.enqueue(new RCRetrofitCallback<RCRespone.DoorWayBedNoListInfoRes>(null) {
-                        @Override
-                        protected boolean afterSuccess(RCRespone.DoorWayBedNoListInfoRes bedNoListInfoRes) {
-                            List<P_DoorBed> doorBeds = null;
-                            if (bedNoListInfoRes != null) {
-                                doorBeds = bedNoListInfoRes.DATA;
-                            }
-                            if (doorBeds == null)
-                                doorBeds = Lists.newArrayList();
-
-                            List<P_Hospital> p_hospitals = Lists.newArrayList();
-                            for (P_DoorBed doorBed : doorBeds) {
-                                P_Hospital p_hospital = new P_Hospital();
-                                String inHosId = "00";
-                                int inHosTimes = 0;
-                                if (doorBed.getPatientInfo() != null) {
-                                    inHosId = doorBed.getPatientInfo().getInHosID();
-                                    inHosTimes = doorBed.getPatientInfo().getInHosTimes();
-                                }
-                                p_hospital.setOfficeID(doorBed.getHisBedNO() + "_" + inHosId + "_" + inHosTimes);
-                                p_hospital.setOfficeName(doorBed.getBedNO());
-                                p_hospitals.add(p_hospital);
-                            }
-                            SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
-                                    p_hospitals, v1 -> {
-                                ViewGroup viewGroup = (ViewGroup) v1.getParent();
-                                int index = viewGroup.indexOfChild(v1);
-                                for (int i = 0; i < viewGroup.getChildCount(); i++) {
-                                    if (i != index)
-                                        viewGroup.getChildAt(i).setEnabled(true);
-                                }
-                                v1.setEnabled(false);
-                                welRunnable.bedNo = ((TextView) v1).getText().toString();
-                                String[] strings = ((String) v1.getTag()).split("_");
-                                Log.i("20190723", Arrays.toString(strings));
-                                welRunnable.hisbedNo = strings[0];
-                                welRunnable.inhosID = strings[1];
-                                welRunnable.inHosTimes = Integer.parseInt(strings[2]);
-                                ((TextView) findViewById(R.id.register_bed_input)).setText(((TextView) v1).getText().toString());
-                            });
-                            showPopWindow(R.id.register_bed_input_layout, selectOfficeView);
-                            return super.afterSuccess(bedNoListInfoRes);
+        //病床选择
+        findViewById(R.id.register_bed_input_layout).setOnClickListener(v -> {
+            if (ButtonUtils.isButtonLock(1000))
+                return;
+            if (!TextUtils.isEmpty(welRunnable.officeID) && !TextUtils.isEmpty(welRunnable.wardID)) {
+                Call<RCRespone.DoorWayBedNoListInfoRes> call =
+                        HttpRestCloudService.getInstance().FindDoorwayScreenBedNoList(welRunnable.officeID,
+                                welRunnable.wardID);
+                call.enqueue(new retrofit2.Callback<RCRespone.DoorWayBedNoListInfoRes>() {
+                    @Override
+                    public void onResponse(Call<RCRespone.DoorWayBedNoListInfoRes> call,
+                                           Response<RCRespone.DoorWayBedNoListInfoRes> response) {
+                        RCRespone.DoorWayBedNoListInfoRes bedNoListInfoRes = response.body();
+                        List<P_DoorBed> doorBeds = null;
+                        if (bedNoListInfoRes != null) {
+                            doorBeds = bedNoListInfoRes.DATA;
                         }
-                    });
-                }
+                        if (doorBeds == null || doorBeds.size() == 0) {
+                            ToastUtils.show("该病房没有病床", Toast.LENGTH_SHORT);
+                            return;
+                        }
+
+                        List<P_Hospital> p_hospitals = Lists.newArrayList();
+                        for (P_DoorBed doorBed : doorBeds) {
+                            P_Hospital p_hospital = new P_Hospital();
+                            String inHosId = "00";
+                            int inHosTimes = 0;
+                            if (doorBed.getPatientInfo() != null) {
+                                inHosId = doorBed.getPatientInfo().getInHosID();
+                                inHosTimes = doorBed.getPatientInfo().getInHosTimes();
+                            }
+                            p_hospital.setOfficeID(doorBed.getHisBedNO() + "_" + inHosId + "_" + inHosTimes);
+                            p_hospital.setOfficeName(doorBed.getBedNO());
+                            p_hospitals.add(p_hospital);
+                        }
+                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
+                                p_hospitals, v1 -> {
+                            ViewGroup viewGroup = (ViewGroup) v1.getParent();
+                            int index = viewGroup.indexOfChild(v1);
+                            for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                                if (i != index)
+                                    viewGroup.getChildAt(i).setEnabled(true);
+                            }
+                            v1.setEnabled(false);
+                            welRunnable.bedNo = ((TextView) v1).getText().toString();
+                            String[] strings = ((String) v1.getTag()).split("_");
+                            Log.i("20190723", Arrays.toString(strings));
+                            welRunnable.hisbedNo = strings[0];
+                            welRunnable.inhosID = strings[1];
+                            welRunnable.inHosTimes = Integer.parseInt(strings[2]);
+                            ((TextView) findViewById(R.id.register_bed_input)).setText(((TextView) v1).getText().toString());
+                        });
+                        showPopWindow(R.id.register_bed_input_layout, selectOfficeView);
+                    }
+
+                    @Override
+                    public void onFailure(Call<RCRespone.DoorWayBedNoListInfoRes> call, Throwable t) {
+                        ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                    }
+                });
             }
         });
+
+        //登录按钮
         findViewById(R.id.layout_login).setOnClickListener(view -> {
-            //            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(WelcomeActivity.this);
-            //            SharedPreferences.Editor editor = prefs.edit();
-            //            editor.putBoolean("register", false);
-            //            editor.putString("HOSNAME", null);
-            //            editor.putString("OFFICEID", welRunnable.officeID);
-            //            editor.putString("OFFICENAME", welRunnable.officeNmae);
-            //            editor.putString("WARDNAME", welRunnable.wardName);
-            //            editor.putString("WARDID", welRunnable.wardID);
-            //            editor.putString("DEFAULT_HOST", ServerOpt.ecsHost);
-            //            editor.putInt("DEFAULT_PORT", ServerOpt.ecsPort);
-            //            editor.commit();
 
             Manage.requestAndSave(welRunnable.officeID, welRunnable.hisbedNo, new Callback() {
                 @Override
@@ -370,9 +376,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 }
             });
         });
-        findViewById(R.id.layout_exit).setOnClickListener(view -> {
-            WelcomeBedActivity.this.finish();
-        });
+
+        //退出
+        findViewById(R.id.layout_exit).setOnClickListener(view -> WelcomeBedActivity.this.finish());
     }
 
     @Override
@@ -383,7 +389,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout_bed);
         DisplayUtils.hideBottomNav(getWindow());
     }
@@ -416,6 +421,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
+            Log.e(TAG, "onEvent: isSuccess");
         } else {
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
@@ -447,12 +453,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                                 break;
                         }
                     }
-                    //                    try {
-                    //                        if (Plat.ISPERMISSION) {
-                    //
-                    //                        }
-                    //                    } catch (IOException e) {
-                    //                    }
                 }
             }
         }
@@ -461,13 +461,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
             }
         }
-    }
-
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-
     }
 
     @Override
@@ -509,10 +502,5 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onStop() {
         super.onStop();
         EventUtils.unregist(this);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
     }
 }
