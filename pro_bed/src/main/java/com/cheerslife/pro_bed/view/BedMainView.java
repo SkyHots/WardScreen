@@ -33,11 +33,11 @@ public class BedMainView extends FrameLayout {
         init();
     }
 
-    public BedMainView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
+    /*public BedMainView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
         init();
     }
-
+*/
     private void init() {
         LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_layout_append,
                 null, false);
@@ -50,6 +50,20 @@ public class BedMainView extends FrameLayout {
             @Override
             public void onClick(View v) {
                 UIService.getInstance().postPage(BedPageKey.HosIntroPage);
+            }
+        });
+        /*findViewById(R.id.main_call).setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //呼叫
+                //                UIService.getInstance().postPage(BedPageKey.CallPage);
+            }
+        });*/
+        findViewById(R.id.main_cost_list).setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //花费清单
+                //                UIService.getInstance().postPage(BedPageKey.CostListPage);
             }
         });
     }

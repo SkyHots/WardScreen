@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/libui_White"
+    tools:context=".page.CostListPage">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/rl_left"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3.5"
+            android:background="#0086CD"
+            android:orientation="vertical">
+
+            <RelativeLayout
+                android:id="@+id/rl_top"
+                android:layout_width="match_parent"
+                android:layout_height="60dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginLeft="35dp"
+                    android:text="花费清单"
+                    android:textColor="@color/libui_White"
+                    android:textSize="25sp"/>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:orientation="horizontal">
+
+                    <RelativeLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvLastDay"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bed_cost_list_left_corner_bg"
+                            android:text="前一天"
+                            android:textColor="#444559"
+                            android:textSize="22sp"/>
+
+                        <com.cheerslife.pro_bed.view.TriangleView
+                            android:layout_below="@id/tvLastDay"
+                            android:layout_centerHorizontal="true"
+                            android:layout_width="16dp"
+                            android:layout_height="8dp"
+                            app:trv_color="#D6D7EC"
+                            app:trv_direction="bottom"/>
+
+                    </RelativeLayout>
+
+                    <TextView
+                        android:id="@+id/tv_day_cost"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bed_cost_list_right_corner_bg"
+                        android:text="后一天"
+                        android:textColor="@color/libui_White"
+                        android:textSize="22sp"/>
+
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentRight="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginRight="@dimen/dimen_16_px"
+                    android:text="2018-10-1花费"
+                    android:textColor="#D6D7EC"
+                    android:textSize="18sp"/>
+
+            </RelativeLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <com.fxc.roundcornerlayout.RoundCornerLinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="55dp"
+                    android:layout_marginLeft="@dimen/dimen_10_px"
+                    android:layout_marginTop="@dimen/dimen_10_px"
+                    android:layout_marginRight="@dimen/dimen_10_px"
+                    android:background="#D6D7EC"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    app:roundBottomLeft="false"
+                    app:roundBottomRight="false"
+                    app:roundTopLeft="true"
+                    app:roundTopRight="true"
+                    app:roundedCornerRadius="@dimen/dimen_10_px">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="@dimen/dimen_16_px"
+                        android:layout_weight="2"
+                        android:text="消费项"
+                        android:textColor="#01A0F4"
+                        android:textSize="@dimen/dimen_for_sp_22_px"/>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.5"
+                        android:text="单位"
+                        android:textColor="#01A0F4"
+                        android:textSize="@dimen/dimen_for_sp_22_px"/>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.5"
+                        android:text="单价"
+                        android:textColor="#01A0F4"
+                        android:textSize="@dimen/dimen_for_sp_22_px"/>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.5"
+                        android:text="总数"
+                        android:textColor="#01A0F4"
+                        android:textSize="@dimen/dimen_for_sp_22_px"/>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.5"
+                        android:text="总消费"
+                        android:textColor="#01A0F4"
+                        android:textSize="@dimen/dimen_for_sp_22_px"/>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="@dimen/dimen_16_px"
+                        android:layout_weight="1"
+                        android:text="记录时间"
+                        android:textColor="#01A0F4"
+                        android:textSize="@dimen/dimen_for_sp_22_px"/>
+                </com.fxc.roundcornerlayout.RoundCornerLinearLayout>
+
+                <com.fxc.roundcornerlayout.RoundCornerLinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="@dimen/dimen_10_px"
+                    android:layout_marginRight="@dimen/dimen_10_px"
+                    android:layout_marginBottom="@dimen/dimen_10_px"
+                    android:background="@color/libui_White"
+                    app:roundBottomLeft="true"
+                    app:roundBottomRight="true"
+                    app:roundTopLeft="false"
+                    app:roundTopRight="false"
+                    app:roundedCornerRadius="@dimen/dimen_10_px">
+
+                    <android.support.v7.widget.RecyclerView
+                        android:id="@+id/recyclerView_bed_day_cost"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:overScrollMode="never">
+                    </android.support.v7.widget.RecyclerView>
+
+                </com.fxc.roundcornerlayout.RoundCornerLinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/ll_right"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#35364A"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/dimen_16_px"
+                android:layout_marginTop="@dimen/dimen_16_px"
+                android:layout_marginRight="@dimen/dimen_16_px"
+                android:text="预存：5000元"
+                android:textColor="#D6D7EC"
+                android:textSize="@dimen/dimen_for_sp_22_px"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/dimen_16_px"
+                android:layout_marginTop="@dimen/dimen_16_px"
+                android:layout_marginRight="@dimen/dimen_16_px"
+                android:text="消费：6321.5元"
+                android:textColor="#D6D7EC"
+                android:textSize="@dimen/dimen_for_sp_22_px"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/dimen_16_px"
+                android:layout_marginTop="@dimen/dimen_16_px"
+                android:layout_marginRight="@dimen/dimen_16_px"
+                android:text="余额：-1321.5元"
+                android:textColor="#D6D7EC"
+                android:textSize="@dimen/dimen_for_sp_22_px"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <com.cheerslife.ui.view.IconTextView
+        android:id="@+id/day_cost_close"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_marginLeft="@dimen/dimen_16_px"
+        android:layout_marginBottom="@dimen/dimen_16_px"
+        android:alpha="0.8"
+        android:background="@drawable/bed_main_top_close"
+        android:padding="@dimen/dimen_16_px"
+        android:text="@string/libui_del"
+        android:textColor="@color/libui_White"
+        android:textSize="@dimen/dimen_for_sp_20_px"/>
+
+</RelativeLayout>

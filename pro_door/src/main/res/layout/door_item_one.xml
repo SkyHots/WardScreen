@@ -3,13 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="0dp"
-    android:layout_marginTop="@dimen/dimen_10_px"
-    android:layout_weight="1"
+    android:layout_weight="0.6"
     android:background="@color/libui_White"
     android:orientation="horizontal"
     android:paddingStart="@dimen/dimen_10_px"
-    android:paddingTop="@dimen/dimen_7_px"
-    android:paddingBottom="@dimen/dimen_7_px">
+    android:paddingTop="@dimen/dimen_3_px"
+    android:paddingBottom="@dimen/dimen_3_px">
 
     <FrameLayout
         android:layout_width="0dp"

@@ -11,7 +11,7 @@
         android:layout_gravity="center"
         android:text="澈蓝科技"
         android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_32_px" />
+        android:textSize="@dimen/dimen_for_sp_65_px" />
 
     <ViewStub
         android:id="@+id/welcome_register_viewstub"

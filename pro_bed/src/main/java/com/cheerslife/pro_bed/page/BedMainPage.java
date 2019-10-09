@@ -18,7 +18,6 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -83,7 +82,6 @@ public class BedMainPage extends BaseFragment {
     private boolean flag;
 
     public void update() {
-        Log.e("Tag", "update: 检查更新软件");
         if (!flag) {
             flag = true;
             DownloadUtils downloadUtils = new DownloadUtils(getActivity());
@@ -302,16 +300,16 @@ public class BedMainPage extends BaseFragment {
                         null, false);
                 int width = getResources().getDimensionPixelSize(R.dimen.dimen_120_px);
                 int height = getResources().getDimensionPixelSize(R.dimen.dimen_200_px);
-                if (mPopupWindow == null)
+                if (mPopupWindow == null) {
                     mPopupWindow = new PopupWindow(layout, width, height, false);
-                mPopupWindow.setFocusable(false);
-                mPopupWindow.setBackgroundDrawable(new BitmapDrawable());
-                mPopupWindow.setOutsideTouchable(true);
-                mPopupWindow.setTouchable(true);
-                if (!mPopupWindow.isShowing())
-                    mPopupWindow.showAsDropDown(info_bed_state, /*v.getWidth() / 2 - width / 2*/0, /*v.getHeight() / 3*/0);
-                else
-                    mPopupWindow.dismiss();
+                    mPopupWindow.setFocusable(false);
+                    mPopupWindow.setBackgroundDrawable(new BitmapDrawable());
+                    mPopupWindow.setOutsideTouchable(true);
+                    mPopupWindow.setTouchable(true);
+                }
+                if (!mPopupWindow.isShowing()){
+                    mPopupWindow.showAsDropDown(info_bed_state, 0, 0);
+                }
                 BedHelper.setStateListeren(getContext(), layout, mPopupWindow, info_bed_state);
             });
         } else {

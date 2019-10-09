@@ -3,7 +3,7 @@
   "forms": [
     {
       "id": "MainForm",
-      "homePage": "BedMain",
+      "homePage": "DoorMain",
       "canFinish": false,
       "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
     }
@@ -38,6 +38,21 @@
       "id": "HosIntroPage",
       "name": "",
       "clazz": "com.cheerslife.pro_bed.page.HosIntroPage"
+    },
+    {
+      "id": "CallPage",
+      "name": "",
+      "clazz": "com.cheerslife.pro_bed.page.CallPage"
+    },
+    {
+      "id": "CostListPage",
+      "name": "",
+      "clazz": "com.cheerslife.pro_bed.page.CostListPage"
+    },
+    {
+      "id": "DayCostPage",
+      "name": "",
+      "clazz": "com.cheerslife.pro_bed.page.DayCostPage"
     }
   ]
 }

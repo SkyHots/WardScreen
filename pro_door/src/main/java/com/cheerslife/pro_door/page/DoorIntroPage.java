@@ -2,12 +2,7 @@ package com.cheerslife.pro_door.page;
 
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.TextView;
 
-import com.cheerslife.lib_common.application.BaseFragment;
-import com.cheerslife.lib_common.application.HeadPage;
-import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_basemodel.viewmodel.basepage.Doorheadpage;
 import com.cheerslife.pro_door.R;
 import com.cheerslife.ui.service.UIService;
@@ -21,13 +16,16 @@ import com.cheerslife.utils.api.TimeUtils;
  * des:
  */
 public class DoorIntroPage extends Doorheadpage {
+
+    private static final String TAG = "DoorIntroPage";
+
     @Override
     protected void initWidget() {
         initDefaultwidget();
         Bundle bundle = getArguments();
         String url = bundle.getString("URL");
         ExtWebView webView = mRootView.findViewById(R.id.intro_webview);
-        webView.loadUrl("www.baidu.com");
+        webView.loadUrl(url);
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.cheerslife.pro_door.page;
 
 
 import android.arch.lifecycle.ViewModelProviders;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Spannable;
@@ -31,6 +32,7 @@ import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -63,6 +65,10 @@ public class DoorMainPage extends BaseFragment {
         main_time.setText(TimeUtils.getNowFormatTime(SDF_HOUR_MINITES));
 
         update();
+
+        /*String s = "cheerslife.wardscreen-Ver1.0.0.0.apk";
+        String result = s.substring(s.indexOf("Ver") + 3, s.indexOf(".apk"));
+        Log.e("Door", "result: " + result);*/
     }
 
     @Override
@@ -76,7 +82,6 @@ public class DoorMainPage extends BaseFragment {
 
     // TODO: 2019/8/9
     public void update() {
-        Log.e("Tag", "update: 检查更新软件");
         if (!flag) {
             Log.e("Tag", "update: 开始更新软件");
             flag = true;
@@ -86,8 +91,8 @@ public class DoorMainPage extends BaseFragment {
                     "/120253099b034cdabe6a284182402b252e43e750eeba90017cd3b9a8f20d1413bbccfbeec10b0263e4a6aa6d93f346ed59059fd03" +
                     "e8553294dd4e14dc8d793105b3109547b8e04f8d35db7e61d4253259e1c4254f8323d77a841b59858f206365e0534141d943897fe4" +
                     "7289e829981044aab6849ed46593c98e1b22eed9b6a62e6479ce8ed18f193b8420f96f1a4d67c";*/
-            String url = "http://b.xiazaicc.com/apk2/apkccsaaqprov9.3.1_downcc.com.apk";
-            downloadUtils.downloadAPK(url, "apkccsaaqprov9.3.1_downcc.com.apk");
+            /*String url = "http://b.xiazaicc.com/apk2/apkccsaaqprov9.3.1_downcc.com.apk";
+            downloadUtils.downloadAPK(url, "apkccsaaqprov9.3.1_downcc.com.apk");*/
 
             /*String baidu = "http://route.showapi.com/1706-1";
             Call<VersionAndApk> call = HttpRestCloudService.getInstance().GetVersionAndApk(baidu);
@@ -129,9 +134,9 @@ public class DoorMainPage extends BaseFragment {
         main_layout_bom = mRootView.findViewById(R.id.main_layout_bom);
         main_layout_noti = mRootView.findViewById(R.id.main_layout_noti);
         main_wardname.setText(Plat.OFFICENAME);
-        String wardName = Plat.WARDNAME + "室";
+        String wardName = Plat.WARDNAME + " ";
         SpannableString spannableString = new SpannableString(wardName);
-        spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, wardName.indexOf("室"), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        spannableString.setSpan(new RelativeSizeSpan(4f), 0, wardName.indexOf(" "), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         door_main_office_num.setText(spannableString);
         main_layout_content = mRootView.findViewById(R.id.main_layout_content);
         PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
@@ -157,13 +162,13 @@ public class DoorMainPage extends BaseFragment {
     private void updateContentView(List<P_DoorBed> beds) {
         if (beds.size() > 3) {
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) main_layout_bom.getLayoutParams();
-            params.weight = (float) 0.15;
+            params.weight = (float) 0.18;
             main_layout_bom.setLayoutParams(params);
             LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) main_layout_noti.getLayoutParams();
             params1.height = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_140_px));
             main_layout_noti.setLayoutParams(params1);
             addItemView2(beds, R.layout.door_item_threeormore);
-        } else if (beds.size() > 2) {
+        } else if (beds.size() == 3) {
             addItemView2(beds, R.layout.door_item_threeormore);
         } else if (beds.size() == 2) {
             addItemView2(beds, R.layout.door_item_two);
@@ -243,24 +248,25 @@ public class DoorMainPage extends BaseFragment {
         mRootView.findViewById(R.id.main_layout_hospital).setOnClickListener(view -> loadWebView(0));
         mRootView.findViewById(R.id.main_layout_office).setOnClickListener(view -> loadWebView(1));
         mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(view -> loadWebView(2));
-        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
+        //        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
+        ImageView zingCode = mRootView.findViewById(R.id.iv_zing_code);
+
+        zingCode.setImageBitmap(generateCode());
+
+    }
+
+    private Bitmap generateCode() {
+        //设置二维码内容
+        String context = "我爱你中国！";
+        return CodeCreator.createQRCode(context, 400, 400, null);
     }
 
     private void loadWebView(int DisplayType) {
-        P_DoorIntro doorIntro = Plat.getRealm().where(P_DoorIntro.class).equalTo("DisplayType", DisplayType)
-                /*.equalTo("isNew", true)*/.findFirst();
+        P_DoorIntro doorIntro = Plat.getRealm().where(P_DoorIntro.class).equalTo("DisplayType", DisplayType).findFirst();
         if (doorIntro != null) {
             Bundle bundle = new Bundle();
             bundle.putString("URL", doorIntro.getUrl());
             UIService.getInstance().postPage(DoorPageKey.DoorIntro, bundle);
         }
     }
-
-    /*@Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == DownloadUtils.UNKNOWN_CODE) {
-            new DownloadUtils(this).installAPK(mDownLoadId);//再次执行安装流程，包含权限判等
-        }
-    }*/
 }
