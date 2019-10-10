@@ -30,14 +30,20 @@ import com.cheerslife.pro_door.DoorPageKey;
 import com.cheerslife.pro_door.R;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.ButtonUtils;
+import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
+import org.apache.commons.net.ftp.FTP;
+import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.net.InetAddress;
 import java.util.List;
+import java.util.concurrent.Executors;
 
 import butterknife.ButterKnife;
 
@@ -65,10 +71,6 @@ public class DoorMainPage extends BaseFragment {
         main_time.setText(TimeUtils.getNowFormatTime(SDF_HOUR_MINITES));
 
         update();
-
-        /*String s = "cheerslife.wardscreen-Ver1.0.0.0.apk";
-        String result = s.substring(s.indexOf("Ver") + 3, s.indexOf(".apk"));
-        Log.e("Door", "result: " + result);*/
     }
 
     @Override
@@ -80,35 +82,41 @@ public class DoorMainPage extends BaseFragment {
 
     private boolean flag;
 
-    // TODO: 2019/8/9
+    // TODO: 2019/10/10
     public void update() {
-        if (!flag) {
-            Log.e("Tag", "update: 开始更新软件");
-            flag = true;
-            DownloadUtils downloadUtils = new DownloadUtils(getActivity());
-            /*String url = "http://p.gdown.baidu" +
-                    ".com" +
-                    "/120253099b034cdabe6a284182402b252e43e750eeba90017cd3b9a8f20d1413bbccfbeec10b0263e4a6aa6d93f346ed59059fd03" +
-                    "e8553294dd4e14dc8d793105b3109547b8e04f8d35db7e61d4253259e1c4254f8323d77a841b59858f206365e0534141d943897fe4" +
-                    "7289e829981044aab6849ed46593c98e1b22eed9b6a62e6479ce8ed18f193b8420f96f1a4d67c";*/
-            /*String url = "http://b.xiazaicc.com/apk2/apkccsaaqprov9.3.1_downcc.com.apk";
-            downloadUtils.downloadAPK(url, "apkccsaaqprov9.3.1_downcc.com.apk");*/
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                FTPClient ftpClient = new FTPClient();
+                ftpClient.connect(InetAddress.getByName("192.168.3.23"));
+                boolean login = ftpClient.login("123", "123456");
+                Log.e(TAG, "status: " + ftpClient.getStatus());
+                ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+                ftpClient.enterLocalPassiveMode();
+                Log.e(TAG, "login: " + login);
 
-            /*String baidu = "http://route.showapi.com/1706-1";
-            Call<VersionAndApk> call = HttpRestCloudService.getInstance().GetVersionAndApk(baidu);
-            call.enqueue(new Callback<VersionAndApk>() {
-                @Override
-                public void onResponse(Call<VersionAndApk> call,
-                                       Response<VersionAndApk> response) {
-                        Log.e("baidu", "update: 获取百度成功了" + response.body().toString());
+                FTPFile[] ftpFiles = ftpClient.listFiles();
+                for (FTPFile ftpFile : ftpFiles) {
+                    String name = ftpFile.getName();
+                    if (name.endsWith(".apk")) {
+                        if (!flag) {
+                            String result = name.substring(name.indexOf("Ver") + 3, name.indexOf(".apk"));
+                            String versionName = AppUtils.getVersionName(getActivity());
+                            Log.e("Door", "result: " + result + " versionName: " + versionName);
+                            if (!result.equals(versionName)) {
+                                Log.e("Tag", "update: 开始更新软件");
+                                flag = true;
+                                DownloadUtils downloadUtils = new DownloadUtils(getActivity());
+                                String url = "http://192.168.3.23:8090/app/" + name;
+                                downloadUtils.downloadAPK(url, name);
+                            }
+                        }
+                        return;
+                    }
                 }
-
-                @Override
-                public void onFailure(Call<VersionAndApk> call, Throwable t) {
-                    Log.e("baidu", "update: 获取百度失败了" + t.getMessage());
-                }
-            });*/
-        }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     TextView door_main_office_num;
@@ -248,10 +256,10 @@ public class DoorMainPage extends BaseFragment {
         mRootView.findViewById(R.id.main_layout_hospital).setOnClickListener(view -> loadWebView(0));
         mRootView.findViewById(R.id.main_layout_office).setOnClickListener(view -> loadWebView(1));
         mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(view -> loadWebView(2));
-        //        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
-        ImageView zingCode = mRootView.findViewById(R.id.iv_zing_code);
+        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
+        /*ImageView zingCode = mRootView.findViewById(R.id.iv_zing_code);
 
-        zingCode.setImageBitmap(generateCode());
+        zingCode.setImageBitmap(generateCode());*/
 
     }
 

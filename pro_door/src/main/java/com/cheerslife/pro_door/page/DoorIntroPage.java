@@ -1,10 +1,18 @@
 package com.cheerslife.pro_door.page;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.View;
+import android.view.animation.AlphaAnimation;
+import android.view.animation.Animation;
+import android.view.animation.AnimationSet;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
 
 import com.cheerslife.pro_basemodel.viewmodel.basepage.Doorheadpage;
 import com.cheerslife.pro_door.R;
+import com.cheerslife.pro_door.view.WebProgressBarView;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.ExtWebView;
 import com.cheerslife.ui.view.IconTextView;
@@ -18,6 +26,8 @@ import com.cheerslife.utils.api.TimeUtils;
 public class DoorIntroPage extends Doorheadpage {
 
     private static final String TAG = "DoorIntroPage";
+    boolean isContinue;
+    private WebProgressBarView mProgressBarView;
 
     @Override
     protected void initWidget() {
@@ -25,7 +35,66 @@ public class DoorIntroPage extends Doorheadpage {
         Bundle bundle = getArguments();
         String url = bundle.getString("URL");
         ExtWebView webView = mRootView.findViewById(R.id.intro_webview);
-        webView.loadUrl(url);
+
+        mProgressBarView = (WebProgressBarView) mRootView.findViewById(R.id.webprogress);
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                super.onProgressChanged(view, newProgress);
+
+                //如果进度条隐藏则让它显示
+                if (View.GONE == mProgressBarView.getVisibility()) {
+                    mProgressBarView.setVisibility(View.VISIBLE);
+                }
+
+                if (newProgress >= 100) {
+                    if (isContinue) {
+                        return;
+                    }
+                    isContinue = true;
+                    mProgressBarView.setCurProgress(1000, new WebProgressBarView.EventEndListener() {
+                        @Override
+                        public void onEndEvent() {
+                            isContinue = false;
+                            if (mProgressBarView.getVisibility() == View.VISIBLE) {
+                                hideProgress();
+                            }
+                        }
+                    });
+                } else {
+                    mProgressBarView.setNormalProgress(newProgress);
+                }
+            }
+        });
+        webView.loadUrl(url/*"http://www.baidu.com/"*/);
+    }
+
+    private void hideProgress() {
+        AnimationSet animation = getDismissAnim(getActivity());
+        animation.setAnimationListener(new Animation.AnimationListener() {
+            @Override
+            public void onAnimationStart(Animation animation) {
+            }
+
+            @Override
+            public void onAnimationEnd(Animation animation) {
+                mProgressBarView.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void onAnimationRepeat(Animation animation) {
+            }
+        });
+        mProgressBarView.startAnimation(animation);
+    }
+
+    private AnimationSet getDismissAnim(Context context) {
+        AnimationSet dismiss = new AnimationSet(context, null);
+        AlphaAnimation alpha = new AlphaAnimation(1.0f, 0.0f);
+        alpha.setDuration(1000);
+        dismiss.addAnimation(alpha);
+        return dismiss;
     }
 
     @Override

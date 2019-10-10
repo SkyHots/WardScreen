@@ -188,12 +188,33 @@
             android:layout_weight="1"
             android:background="@drawable/shape_bottom_layout_bg"
             android:elevation="@dimen/dimen_2_px"
+            android:gravity="center"
             android:orientation="vertical">
 
-            <ImageView
+            <com.cheerslife.ui.view.IconTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginStart="5dp"
+                android:gravity="center"
+                android:text=""
+                android:textColor="@color/libui_text004"
+                android:textSize="30sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dimen_5_px"
+                android:layout_marginTop="5dp"
+                android:background="@null"
+                android:gravity="center"
+                android:text="一周通知"
+                android:textColor="@color/libui_text004"
+                android:textSize="18sp"/>
+            <!--<ImageView
                 android:id="@+id/iv_zing_code"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"/>
+                android:layout_height="match_parent"/>-->
 
         </LinearLayout>
     </LinearLayout>

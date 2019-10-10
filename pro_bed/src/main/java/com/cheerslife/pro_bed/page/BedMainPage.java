@@ -18,6 +18,7 @@ import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,12 +39,18 @@ import com.cheerslife.pro_bed.view.BedMainView;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.TimeUtils;
 
+import org.apache.commons.net.ftp.FTP;
+import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.math.BigInteger;
+import java.net.InetAddress;
+import java.util.concurrent.Executors;
 
 import butterknife.ButterKnife;
 
@@ -82,17 +89,39 @@ public class BedMainPage extends BaseFragment {
     private boolean flag;
 
     public void update() {
-        if (!flag) {
-            flag = true;
-            DownloadUtils downloadUtils = new DownloadUtils(getActivity());
-            /*String url = "http://p.gdown.baidu" +
-                    ".com" +
-                    "/120253099b034cdabe6a284182402b252e43e750eeba90017cd3b9a8f20d1413bbccfbeec10b0263e4a6aa6d93f346ed59059fd03" +
-                    "e8553294dd4e14dc8d793105b3109547b8e04f8d35db7e61d4253259e1c4254f8323d77a841b59858f206365e0534141d943897fe4" +
-                    "7289e829981044aab6849ed46593c98e1b22eed9b6a62e6479ce8ed18f193b8420f96f1a4d67c";*/
-            /*String url = "http://b.xiazaicc.com/apk2/apkccsaaqprov9.3.1_downcc.com.apk";
-            downloadUtils.downloadAPK(url, "apkccsaaqprov9.3.1_downcc.com.apk");*/
-        }
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                FTPClient ftpClient = new FTPClient();
+                ftpClient.connect(InetAddress.getByName("192.168.3.23"));
+                boolean login = ftpClient.login("123", "123456");
+                Log.e(TAG, "status: " + ftpClient.getStatus());
+                ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+                ftpClient.enterLocalPassiveMode();
+                Log.e(TAG, "login: " + login);
+
+                FTPFile[] ftpFiles = ftpClient.listFiles();
+                for (FTPFile ftpFile : ftpFiles) {
+                    String name = ftpFile.getName();
+                    if (name.endsWith(".apk")) {
+                        if (!flag) {
+                            String result = name.substring(name.indexOf("Ver") + 3, name.indexOf(".apk"));
+                            String versionName = AppUtils.getVersionName(getActivity());
+                            Log.e("Door", "result: " + result + " versionName: " + versionName);
+                            if (!result.equals(versionName)) {
+                                Log.e("Tag", "update: 开始更新软件");
+                                flag = true;
+                                DownloadUtils downloadUtils = new DownloadUtils(getActivity());
+                                String url = "http://192.168.3.23:8090/app/" + name;
+                                downloadUtils.downloadAPK(url, name);
+                            }
+                        }
+                        return;
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     LinearLayout layout;
@@ -307,7 +336,7 @@ public class BedMainPage extends BaseFragment {
                     mPopupWindow.setOutsideTouchable(true);
                     mPopupWindow.setTouchable(true);
                 }
-                if (!mPopupWindow.isShowing()){
+                if (!mPopupWindow.isShowing()) {
                     mPopupWindow.showAsDropDown(info_bed_state, 0, 0);
                 }
                 BedHelper.setStateListeren(getContext(), layout, mPopupWindow, info_bed_state);
