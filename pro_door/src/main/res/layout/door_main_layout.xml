@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:tools="http://schemas.android.com/tools"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
               android:background="@color/basemo_home_pannel_bg"
@@ -191,7 +192,7 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <com.cheerslife.ui.view.IconTextView
+            <!--<com.cheerslife.ui.view.IconTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -210,11 +211,12 @@
                 android:gravity="center"
                 android:text="一周通知"
                 android:textColor="@color/libui_text004"
-                android:textSize="18sp"/>
-            <!--<ImageView
+                android:textSize="18sp"/>-->
+            <ImageView
                 android:id="@+id/iv_zing_code"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"/>-->
+                android:layout_height="match_parent"
+                tools:ignore="ContentDescription"/>
 
         </LinearLayout>
     </LinearLayout>

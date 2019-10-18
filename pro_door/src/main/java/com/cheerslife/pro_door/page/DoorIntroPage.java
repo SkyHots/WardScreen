@@ -34,6 +34,7 @@ public class DoorIntroPage extends Doorheadpage {
         initDefaultwidget();
         Bundle bundle = getArguments();
         String url = bundle.getString("URL");
+//        ToastUtils.show(url, Toast.LENGTH_SHORT);
         ExtWebView webView = mRootView.findViewById(R.id.intro_webview);
 
         mProgressBarView = (WebProgressBarView) mRootView.findViewById(R.id.webprogress);

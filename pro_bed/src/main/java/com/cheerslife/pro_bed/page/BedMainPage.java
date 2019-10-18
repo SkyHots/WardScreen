@@ -1,6 +1,7 @@
 package com.cheerslife.pro_bed.page;
 
 import android.arch.lifecycle.ViewModelProviders;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
@@ -23,6 +24,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
@@ -30,6 +32,7 @@ import android.widget.TextView;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.utils.DownloadUtils;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
@@ -41,6 +44,7 @@ import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
@@ -92,7 +96,7 @@ public class BedMainPage extends BaseFragment {
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
                 FTPClient ftpClient = new FTPClient();
-                ftpClient.connect(InetAddress.getByName("192.168.3.23"));
+                ftpClient.connect(InetAddress.getByName(Plat.DEFAULT_HOST));
                 boolean login = ftpClient.login("123", "123456");
                 Log.e(TAG, "status: " + ftpClient.getStatus());
                 ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
@@ -102,7 +106,7 @@ public class BedMainPage extends BaseFragment {
                 FTPFile[] ftpFiles = ftpClient.listFiles();
                 for (FTPFile ftpFile : ftpFiles) {
                     String name = ftpFile.getName();
-                    if (name.endsWith(".apk")) {
+                    if (name.endsWith(".apk") && name.contains("bed")) {
                         if (!flag) {
                             String result = name.substring(name.indexOf("Ver") + 3, name.indexOf(".apk"));
                             String versionName = AppUtils.getVersionName(getActivity());
@@ -111,7 +115,7 @@ public class BedMainPage extends BaseFragment {
                                 Log.e("Tag", "update: 开始更新软件");
                                 flag = true;
                                 DownloadUtils downloadUtils = new DownloadUtils(getActivity());
-                                String url = "http://192.168.3.23:8090/app/" + name;
+                                String url = "http://" + Plat.DEFAULT_HOST + ":8090/app/" + name;
                                 downloadUtils.downloadAPK(url, name);
                             }
                         }
@@ -205,6 +209,7 @@ public class BedMainPage extends BaseFragment {
 
 
         info_bed_no = layout.findViewById(R.id.info_bed_no);
+        ivQRcode = layout.findViewById(R.id.ivQRcode);
         info_bed_name = layout.findViewById(R.id.info_bed_name);
         info_birthday = layout.findViewById(R.id.info_birthday);
         info_agesex = layout.findViewById(R.id.info_agesex);
@@ -231,7 +236,7 @@ public class BedMainPage extends BaseFragment {
         });
         PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
         patientViewModel.getPatientBedInfo().observe(this, info -> {
-            patientBedInfo = info;
+            this.patientBedInfo = info;
             refreshView();
         });
     }
@@ -245,7 +250,17 @@ public class BedMainPage extends BaseFragment {
 
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
             info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
+    ImageView ivQRcode;
     IconTextView info_bed_state, info_bed_speed;
+
+    private Bitmap generateCode() {
+        /*SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA);
+        String dynamicTimeString = format.format(new Date());
+        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);*/
+        //设置二维码内容
+        String content = Plat.BEDNO /*+ "|" + dynamicTimeString*/;
+        return CodeCreator.createQRCode(content, 400, 400, null);
+    }
 
     private void refreshView() {
         info_bed_no.setText("");
@@ -255,6 +270,8 @@ public class BedMainPage extends BaseFragment {
             spannableString.setSpan(new RelativeSizeSpan(4.0f), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             info_bed_no.setText(spannableString);
+
+            ivQRcode.setImageBitmap(generateCode());
         }
         info_bed_name.setText("");
         if (patientBedInfo.isInfoValid()) {

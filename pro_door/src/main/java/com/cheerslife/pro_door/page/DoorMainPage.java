@@ -46,6 +46,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 
 import butterknife.ButterKnife;
+import io.reactivex.disposables.Disposable;
 
 import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
 
@@ -55,6 +56,10 @@ import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
  * des:
  */
 public class DoorMainPage extends BaseFragment {
+
+    private static final String TAG = "DoorMainPage";
+
+    private Disposable mUpdateQRCodeSubscribe;
 
     @Override
     public void onDestroyView() {
@@ -87,7 +92,7 @@ public class DoorMainPage extends BaseFragment {
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
                 FTPClient ftpClient = new FTPClient();
-                ftpClient.connect(InetAddress.getByName("192.168.3.23"));
+                ftpClient.connect(InetAddress.getByName(Plat.DEFAULT_HOST));
                 boolean login = ftpClient.login("123", "123456");
                 Log.e(TAG, "status: " + ftpClient.getStatus());
                 ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
@@ -97,7 +102,7 @@ public class DoorMainPage extends BaseFragment {
                 FTPFile[] ftpFiles = ftpClient.listFiles();
                 for (FTPFile ftpFile : ftpFiles) {
                     String name = ftpFile.getName();
-                    if (name.endsWith(".apk")) {
+                    if (name.endsWith(".apk") && name.contains("door")) {
                         if (!flag) {
                             String result = name.substring(name.indexOf("Ver") + 3, name.indexOf(".apk"));
                             String versionName = AppUtils.getVersionName(getActivity());
@@ -106,7 +111,7 @@ public class DoorMainPage extends BaseFragment {
                                 Log.e("Tag", "update: 开始更新软件");
                                 flag = true;
                                 DownloadUtils downloadUtils = new DownloadUtils(getActivity());
-                                String url = "http://192.168.3.23:8090/app/" + name;
+                                String url = "http://"+Plat.DEFAULT_HOST+":8090/app/" + name;
                                 downloadUtils.downloadAPK(url, name);
                             }
                         }
@@ -256,17 +261,32 @@ public class DoorMainPage extends BaseFragment {
         mRootView.findViewById(R.id.main_layout_hospital).setOnClickListener(view -> loadWebView(0));
         mRootView.findViewById(R.id.main_layout_office).setOnClickListener(view -> loadWebView(1));
         mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(view -> loadWebView(2));
-        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
-        /*ImageView zingCode = mRootView.findViewById(R.id.iv_zing_code);
+        //        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
 
-        zingCode.setImageBitmap(generateCode());*/
+        ImageView zingCode = mRootView.findViewById(R.id.iv_zing_code);
 
+        if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
+            mUpdateQRCodeSubscribe.dispose();
+        }
+        zingCode.setImageBitmap(generateCode());
+        /*mUpdateQRCodeSubscribe = Observable.interval(0, 5, TimeUnit.SECONDS)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(aLong -> {
+                    VLog.e("更新了二维码: ");
+                    zingCode.setImageBitmap(generateCode());
+                }, throwable -> {
+                    ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
+                });*/
     }
 
     private Bitmap generateCode() {
+        /*SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA);
+        String dynamicTimeString = format.format(new Date());
+        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);*/
         //设置二维码内容
-        String context = "我爱你中国！";
-        return CodeCreator.createQRCode(context, 400, 400, null);
+        String content = Plat.WARDID /*+ "|" + dynamicTimeString*/;
+        return CodeCreator.createQRCode(content, 400, 400, null);
     }
 
     private void loadWebView(int DisplayType) {

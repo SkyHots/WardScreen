@@ -116,7 +116,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
                     @Override
                     public void onFailure(Throwable t) {
-
+                        ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                        Log.e(TAG, "onFailure: "+t.getMessage());
                     }
                 });
             } catch (Exception ignored) {

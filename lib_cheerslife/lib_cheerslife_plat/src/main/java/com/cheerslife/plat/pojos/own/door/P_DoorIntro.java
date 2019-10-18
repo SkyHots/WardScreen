@@ -2,18 +2,14 @@ package com.cheerslife.plat.pojos.own.door;
 
 import android.content.Context;
 
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.interfaces.IRealmData;
-import com.cheerslife.pojos.IJsonPojo;
-import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.List;
 
 import io.realm.RealmList;
-import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 
@@ -63,5 +59,16 @@ public class P_DoorIntro implements IRealmData, Serializable {
     @Override
     public List getSubItems() {
         return null;
+    }
+
+    @Override
+    public String toString() {
+        return "P_DoorIntro{" +
+                "UUID=" + UUID +
+                ", OFFWARD='" + OFFWARD + '\'' +
+                ", IsDeleted=" + IsDeleted +
+                ", DisplayType=" + DisplayType +
+                ", Url='" + Url + '\'' +
+                '}';
     }
 }
