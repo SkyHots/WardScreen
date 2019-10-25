@@ -22,8 +22,6 @@ public interface IRestService {
     String api_visualCenter = "/api/visualCenter";
     String api_iotCenter = "/api/iotCenter";
     String api_centerManage = "/api/centerManager";
-    String api_rescenter = "/api/resourceCenter";
-    String api_iotcenter = "/api/iotCenter";
 
     @PUT(api_visualCenter + "/ScreenBase/GetLargeScreenBaseConfig")
     Call<RCRespone.ServerTimeRes> GetLargeScreenBaseConfig(@Body RequestBody requestBody);
@@ -79,22 +77,23 @@ public interface IRestService {
     Call<RCRespone.GetIntroInfoRes> GetDisplayUrl(@Query("screenType") String screenType,
                                                   @Query("displayType") String displayType);
 
-    @GET(api_iotcenter + "/Screen/GetScreenInfoByCode")
+    @GET(api_iotCenter + "/Screen/GetScreenInfoByCode")
     Call<RCRespone.GetScreenMQ> getIsRegist2(@Query("screenCode") String paramString);
 
-    @GET(api_iotcenter + "/BedheadScreen/GetBedInfo")
+    // TODO: 2019/10/25 显示护士医生的工作照缺少baseUrl
+    @GET(api_iotCenter + "/BedheadScreen/GetBedInfo")
     Call<RCRespone.DoorWayBedNoInfoRes> GetBedInfo(@Query("officeID") String officeID,
                                                    @Query("hisBedNo") String hisBedNo);
 
-    @GET(api_iotcenter + "/BedheadScreen/GetPatientMatters")
+    @GET(api_iotCenter + "/BedheadScreen/GetPatientMatters")
     Call<RCRespone.BedMatterListInfoRes> GetPatientMatters(@Query("officeID") String officeID,
                                                            @Query("inHosID") String inHosID, @Query("inHosTimes") int inHosTimes);
 
-    @GET(api_iotcenter + "/BedheadScreen/GetPatientStatus")
+    @GET(api_iotCenter + "/BedheadScreen/GetPatientStatus")
     Call<RCRespone.PatientStateRespone> GetPatientStatus(@Query("officeID") String officeID,
                                                          @Query("inHosID") String inHosID, @Query("inHosTimes") int inHosTimes);
 
-    @POST(api_iotcenter + "/BedheadScreen/AddOrUpdatePatientStatus")
+    @POST(api_iotCenter + "/BedheadScreen/AddOrUpdatePatientStatus")
     Call<RCRespone.UpdatePatientStateRespone> AddOrUpdatePatientStatus(@Body RCRequest.PatientStatusData task);
 
     // TODO: 2019/8/14 获取服务器版本号

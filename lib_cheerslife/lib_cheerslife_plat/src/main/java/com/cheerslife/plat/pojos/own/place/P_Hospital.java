@@ -29,42 +29,28 @@ public class P_Hospital implements Initialization, IJsonPojo, Serializable {
             isNew = false;
     }
 
-
-    public String getHospitalName() {
-        return HospitalName != null ? HospitalName : " ";
-    }
+    @JsonProperty
+    private String OFFICE_ID;
 
     @JsonProperty
-    private String HospitalName;
-
-    @JsonProperty
-    private String OrgNo;
-
-    @JsonProperty
-    private String Version;
-
-    @JsonProperty
-    private String OfficeID;
-
-    @JsonProperty
-    private String OfficeName;
+    private String OFFICE_NAME;
     @JsonProperty
     private boolean IsDeleted;//是否删除
 
     public String getOfficeID() {
-        return OfficeID;
+        return OFFICE_ID;
     }
 
     public String getOfficeName() {
-        return OfficeName != null ? OfficeName : "";
+        return OFFICE_NAME != null ? OFFICE_NAME : "";
     }
 
 
     public void setOfficeID(String officeID) {
-        OfficeID = officeID;
+        OFFICE_ID = officeID;
     }
 
     public void setOfficeName(String officeName) {
-        OfficeName = officeName;
+        OFFICE_NAME = officeName;
     }
 }

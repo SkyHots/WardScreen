@@ -2,24 +2,17 @@ package com.cheerslife.plat.pojos.own;
 
 import android.content.Context;
 
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.interfaces.IRealmData;
-import com.cheerslife.pojos.IJsonPojo;
-import com.cheerslife.utils.ArrayUtils;
 import com.cheerslife.utils.StringUtils;
-import com.cheerslife.utils.api.TimeUtils;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import io.realm.RealmList;
-import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
 import io.realm.annotations.RealmClass;
 
@@ -36,12 +29,26 @@ public class P_FindOfficeConfig implements IRealmData, Serializable {
 
     @Override
     public void init(Context cx, Object... params) {
-        UUID = String.valueOf(OfficeConfigID).hashCode();
-        if (!IsDeleted)
+        UUID = String.valueOf(CONFIG_ID).hashCode();
+        if (!IS_DELETED)
             OFFWARD = Plat.OFFICEID + Plat.WARDID;
     }
 
-    @JsonProperty
+    private String CONFIG_ID;
+    private String CONFIG_NAME;
+    private String MODULE_NAME;
+    private int CONFIG_VALUE_TYPE;
+    private String CONFIG_VALUE_OPTIONS;
+    private String REMARK;
+    private String CREATE_TIME;
+    private boolean IS_DELETED;
+    private String CREATED_BY;
+    private String MODIFY_TIME;
+    private String MODIFIED_BY;
+    private String OfficeConfigValue;
+    private String OfficeConfigType;
+
+    /*@JsonProperty
     private String OfficeConfigID;
     @JsonProperty
     private String OfficeConfigName;
@@ -66,58 +73,11 @@ public class P_FindOfficeConfig implements IRealmData, Serializable {
     @JsonProperty
     private String OfficeConfigValue;
     @JsonProperty
-    private String OfficeConfigType;
+    private String OfficeConfigType;*/
 
-    public String getOfficeConfigID() {
-        return OfficeConfigID;
-    }
-
-    public String getOfficeConfigName() {
-        return OfficeConfigName;
-    }
-
-    public String getServiceObject() {
-        return ServiceObject;
-    }
-
-    public int getAssignValueType() {
-        return AssignValueType;
-    }
-
-    public String getSelectValueLibrary() {
-        return SelectValueLibrary;
-    }
-
-    public String getRemark() {
-        return Remark;
-    }
-
-    public String getCreateTime() {
-        return CreateTime;
-    }
-
-    public boolean isDeleted() {
-        return IsDeleted;
-    }
-
-    public String getCreatedBy() {
-        return CreatedBy;
-    }
-
-    public String getModifyTime() {
-        return ModifyTime;
-    }
-
-    public String getModifiedBy() {
-        return ModifiedBy;
-    }
 
     public String getOfficeConfigValue() {
         return OfficeConfigValue;
-    }
-
-    public String getOfficeConfigType() {
-        return OfficeConfigType;
     }
 
     public static class OFFICECONFIG {
@@ -131,7 +91,8 @@ public class P_FindOfficeConfig implements IRealmData, Serializable {
         try {
             if (StringUtils.isBlank(diagnose))
                 return "";
-            P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName", configname).findFirst();
+            P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName",
+                    configname).findFirst();
             if (officeConfig != null && officeConfig.OfficeConfigValue != null) {
                 if (officeConfig.OfficeConfigValue.contains("EMPTY")) {
                     return "";
@@ -173,7 +134,8 @@ public class P_FindOfficeConfig implements IRealmData, Serializable {
 
     public static String FindNameConfigString(String configname, String name) {
         try {
-            P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName", configname).findFirst();
+            P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName",
+                    configname).findFirst();
             if ("1个*".equals(officeConfig.OfficeConfigValue)) {
                 char[] names = name.toCharArray();
                 if (names.length > 1)

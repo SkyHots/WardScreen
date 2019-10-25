@@ -285,16 +285,17 @@ public class BedMainPage extends BaseFragment {
             info_bed_no.setText(spannableString);
 
             if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
-                mUpdateQRCodeSubscribe.dispose();
+                //                mUpdateQRCodeSubscribe.dispose();
+            } else {
+                mUpdateQRCodeSubscribe = Observable.interval(0, 300, TimeUnit.SECONDS)
+                        .subscribeOn(Schedulers.io())
+                        .observeOn(AndroidSchedulers.mainThread())
+                        .subscribe(aLong -> {
+                            ivQRcode.setImageBitmap(generateCode());
+                        }, throwable -> {
+                            ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
+                        });
             }
-            mUpdateQRCodeSubscribe = Observable.interval(0, 5, TimeUnit.MINUTES)
-                    .subscribeOn(Schedulers.io())
-                    .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(aLong -> {
-                        ivQRcode.setImageBitmap(generateCode());
-                    }, throwable -> {
-                        ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
-                    });
         }
         info_bed_name.setText("");
         if (patientBedInfo.isInfoValid()) {

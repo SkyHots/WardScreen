@@ -7,7 +7,6 @@ import android.util.Log;
 import android.util.Xml;
 
 import com.cheerslife.LogLevel;
-import com.cheerslife.RootPlat;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.ComCallback;
 import com.cheerslife.interfaces.VoidCallback;
@@ -18,7 +17,6 @@ import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.interfaces.IRealmData;
-import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
@@ -29,7 +27,6 @@ import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.services.AbsService;
-import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
@@ -75,8 +72,8 @@ public class HttpRestCloudService extends AbsService {
     }
 
     //     static public IRestService initRestfulApi(String host) {
-//        return Plat.restfulService.createApi(host,IRestService.class);
-//    }
+    //        return Plat.restfulService.createApi(host,IRestService.class);
+    //    }
     static public IRestService initRestfulApi() {
         if (iClouder != null)
             return iClouder;
@@ -197,7 +194,8 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    static public Call<RCRespone.GetIntroInfoRes> GetDisplayUrl_Bed(String screenType, String displayType, Callback<List<P_DoorIntro>> callback) {
+    static public Call<RCRespone.GetIntroInfoRes> GetDisplayUrl_Bed(String screenType, String displayType,
+                                                                    Callback<List<P_DoorIntro>> callback) {
         Call<RCRespone.GetIntroInfoRes> call = iClouder.GetDisplayUrl(screenType, displayType);
         call.enqueue(new RCRetrofitCallback<RCRespone.GetIntroInfoRes>(callback) {
             @Override
@@ -230,37 +228,39 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-//    static Call<RCRespone.PatientsInfoRes> findPatients(RCRequest request, Callback<List<P_Patient>> callback) {
-//
-//        Call<RCRespone.PatientsInfoRes> call = iClouder.FindAllPatientsInfo(request.officeID);
-//        call.enqueue(new RCRetrofitCallback<RCRespone.PatientsInfoRes>(callback) {
-//            @Override
-//            public void afterSuccessInTransaction(RCRespone.PatientsInfoRes itemRes, Realm realm) {
-////                doFalseAllRealm(realm, P_Patient.class);
-//                initializeAndResetData(realm, P_Patient.class, itemRes.DATA, null, null, null);
-//            }
-//        });
-//        return call;
-//    }
+    //    static Call<RCRespone.PatientsInfoRes> findPatients(RCRequest request, Callback<List<P_Patient>> callback) {
+    //
+    //        Call<RCRespone.PatientsInfoRes> call = iClouder.FindAllPatientsInfo(request.officeID);
+    //        call.enqueue(new RCRetrofitCallback<RCRespone.PatientsInfoRes>(callback) {
+    //            @Override
+    //            public void afterSuccessInTransaction(RCRespone.PatientsInfoRes itemRes, Realm realm) {
+    ////                doFalseAllRealm(realm, P_Patient.class);
+    //                initializeAndResetData(realm, P_Patient.class, itemRes.DATA, null, null, null);
+    //            }
+    //        });
+    //        return call;
+    //    }
 
-//    static Call<RCRespone.PatientEventRes> findAllPatientsEvent(RCRequest request, Callback<List<P_PatientEvent>> callback) {
-//        Call<RCRespone.PatientEventRes> call = iClouder.FindAllPatientsEvent(request.officeID);
-//        call.enqueue(new RCRetrofitCallback<RCRespone.PatientEventRes>(callback) {
-//            @Override
-//            public void afterSuccessInTransaction(RCRespone.PatientEventRes itemRes, Realm realm) {
-//                initializeAndResetData(realm, P_PatientEvent.class, itemRes.DATA, null, null, new ComCallback<P_PatientEvent>() {
-//                    int index = 0;
-//
-//                    @Override
-//                    public void onComplete(P_PatientEvent result) {
-//                        result.init(null, itemRes.DATA, index);
-//                        index++;
-//                    }
-//                });
-//            }
-//        });
-//        return call;
-//    }
+    //    static Call<RCRespone.PatientEventRes> findAllPatientsEvent(RCRequest request, Callback<List<P_PatientEvent>>
+    //    callback) {
+    //        Call<RCRespone.PatientEventRes> call = iClouder.FindAllPatientsEvent(request.officeID);
+    //        call.enqueue(new RCRetrofitCallback<RCRespone.PatientEventRes>(callback) {
+    //            @Override
+    //            public void afterSuccessInTransaction(RCRespone.PatientEventRes itemRes, Realm realm) {
+    //                initializeAndResetData(realm, P_PatientEvent.class, itemRes.DATA, null, null, new
+    //                ComCallback<P_PatientEvent>() {
+    //                    int index = 0;
+    //
+    //                    @Override
+    //                    public void onComplete(P_PatientEvent result) {
+    //                        result.init(null, itemRes.DATA, index);
+    //                        index++;
+    //                    }
+    //                });
+    //            }
+    //        });
+    //        return call;
+    //    }
 
 
     static Call<RCRespone.DoorWayBedNoListInfoRes> FindDoorwayScreenBedNoList(Callback<List<P_DoorBed>> callback) {
@@ -334,6 +334,7 @@ public class HttpRestCloudService extends AbsService {
         Call<RCRespone.BedMatterListInfoRes> call = iClouder.GetPatientMatters(Plat.OFFICEID,
                 InHosID,
                 InHosTimes);
+        Log.e("aa", "GetPatientMatters: " + Plat.OFFICEID + "|" + InHosID + "|" + InHosTimes);
         call.enqueue(new RCRetrofitCallback<RCRespone.BedMatterListInfoRes>(callback) {
             @Override
             protected void afterSuccessInTransaction(RCRespone.BedMatterListInfoRes result, Realm realm) {
@@ -356,7 +357,8 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    static public Call<RCRespone.GetIntroInfoRes> GetDisplayUrl(String screenType, String displayType, Callback<List<P_DoorIntro>> callback) {
+    static public Call<RCRespone.GetIntroInfoRes> GetDisplayUrl(String screenType, String displayType,
+                                                                Callback<List<P_DoorIntro>> callback) {
         Call<RCRespone.GetIntroInfoRes> call = iClouder.GetDisplayUrl(screenType, displayType);
         call.enqueue(new RCRetrofitCallback<RCRespone.GetIntroInfoRes>(callback) {
             @Override
@@ -487,11 +489,11 @@ public class HttpRestCloudService extends AbsService {
 
     public static Set<Class> allRealmPojos = Sets.newHashSet();
 
-//    public static <T extends RealmModel> void doFalseAllRealm(Realm realm, Class<T> clazz) {
-//        allRealmPojos.add(clazz);
-//        RealmResults<T> realmResults = realm.where(clazz).findAll();
-//        realmResults.setBoolean("isNew", false);
-//    }
+    //    public static <T extends RealmModel> void doFalseAllRealm(Realm realm, Class<T> clazz) {
+    //        allRealmPojos.add(clazz);
+    //        RealmResults<T> realmResults = realm.where(clazz).findAll();
+    //        realmResults.setBoolean("isNew", false);
+    //    }
 
     static int HTTP_REQUEST_TIMES = Integer.MIN_VALUE;//请求次数
     static int MIN = 5;
@@ -561,8 +563,8 @@ public class HttpRestCloudService extends AbsService {
                         ToastUtils.showShort(new String("刷新出现错误呀 " + RestfulService.Init_Request_Url.size()));
                     }
                     if (RestfulService.Init_Request_Url.size() >= MAX) {
-//                        if (HTTP_REQUEST_TIMES - 1 > Integer.MIN_VALUE)
-//                            ToastUtils.showShort("刷新==" + RestfulService.Init_Request_Url.size());
+                        //                        if (HTTP_REQUEST_TIMES - 1 > Integer.MIN_VALUE)
+                        //                            ToastUtils.showShort("刷新==" + RestfulService.Init_Request_Url.size());
                         RestfulService.Init_Request_Url.put("isALL", true);
                         break;
                     }

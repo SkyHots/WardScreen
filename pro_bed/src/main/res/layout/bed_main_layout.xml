@@ -32,12 +32,12 @@
 
                 <ImageView
                     android:id="@+id/ivQRcode"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
+                    android:layout_alignParentBottom="true"
                     android:layout_marginLeft="2dp"
                     android:layout_marginRight="2dp"
-                    android:layout_toRightOf="@id/info_bed_no"/>
+                    android:layout_toEndOf="@id/info_bed_no"/>
 
             </RelativeLayout>
 

@@ -200,6 +200,7 @@ public class DoorMainPage extends BaseFragment {
         }
     }
 
+    // TODO: 2019/10/25 获取工作照 
     private void addItemView2(List<P_DoorBed> beds, int view) {
         for (P_DoorBed bed : beds) {
             LayoutInflater.from(getContext()).inflate(view, main_layout_content);
@@ -279,7 +280,7 @@ public class DoorMainPage extends BaseFragment {
             mUpdateQRCodeSubscribe.dispose();
         }
         //        zingCode.setImageBitmap(generateCode());
-        mUpdateQRCodeSubscribe = Observable.interval(0, 5, TimeUnit.MINUTES)
+        mUpdateQRCodeSubscribe = Observable.interval(0, 300, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> {
