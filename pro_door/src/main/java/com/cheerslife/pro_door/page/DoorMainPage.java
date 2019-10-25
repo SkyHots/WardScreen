@@ -200,7 +200,7 @@ public class DoorMainPage extends BaseFragment {
         }
     }
 
-    // TODO: 2019/10/25 获取工作照 
+    // TODO: 2019/10/25 获取工作照
     private void addItemView2(List<P_DoorBed> beds, int view) {
         for (P_DoorBed bed : beds) {
             LayoutInflater.from(getContext()).inflate(view, main_layout_content);
@@ -250,8 +250,11 @@ public class DoorMainPage extends BaseFragment {
                 params5.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_20_px));
                 layout.findViewById(R.id.item_doctor_txt).setLayoutParams(params5);
             }
+            String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900;
             if (bed.getNurse() != null) {
-                Glide.with(this).load(bed.getNurse().getWorkPhotoUrl())
+                String url = baseUrl + bed.getNurse().getWorkPhotoUrl();
+                Log.e(TAG, "nurseWorkPhotoUrl: " + url);
+                Glide.with(this).load(url)
                         .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default)
                                 .error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into((ImageView) layout.findViewById(R.id.item_nurse_img));
@@ -259,7 +262,9 @@ public class DoorMainPage extends BaseFragment {
             }
 
             if (bed.getDoctor() != null) {
-                Glide.with(this).load(bed.getDoctor().getWorkPhotoUrl())
+                String url = baseUrl + bed.getDoctor().getWorkPhotoUrl();
+                Log.e(TAG, "doctorWorkPhotoUrl: " + url);
+                Glide.with(this).load(url)
                         .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_man_default)
                                 .error(com.cheerslife.lib_common.R.mipmap.lib_com_man_default))
                         .into((ImageView) layout.findViewById(R.id.item_doctor_img));
@@ -277,17 +282,17 @@ public class DoorMainPage extends BaseFragment {
         ImageView zingCode = mRootView.findViewById(R.id.iv_zing_code);
 
         if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
-            mUpdateQRCodeSubscribe.dispose();
+//            mUpdateQRCodeSubscribe.dispose();
+        }else {
+            mUpdateQRCodeSubscribe = Observable.interval(0, 300, TimeUnit.SECONDS)
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(aLong -> {
+                        zingCode.setImageBitmap(generateCode());
+                    }, throwable -> {
+                        ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
+                    });
         }
-        //        zingCode.setImageBitmap(generateCode());
-        mUpdateQRCodeSubscribe = Observable.interval(0, 300, TimeUnit.SECONDS)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(aLong -> {
-                    zingCode.setImageBitmap(generateCode());
-                }, throwable -> {
-                    ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
-                });
     }
 
     private Bitmap generateCode() {
