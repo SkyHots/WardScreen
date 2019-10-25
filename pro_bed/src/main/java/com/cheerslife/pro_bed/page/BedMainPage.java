@@ -28,6 +28,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
@@ -42,8 +43,10 @@ import com.cheerslife.pro_bed.view.BedMainView;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
+import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.apache.commons.net.ftp.FTP;
@@ -54,9 +57,17 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.math.BigInteger;
 import java.net.InetAddress;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import butterknife.ButterKnife;
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 
 /**
  * Author:rent
@@ -66,6 +77,7 @@ import butterknife.ButterKnife;
 public class BedMainPage extends BaseFragment {
 
     private PopupWindow mPopupWindow;
+    private Disposable mUpdateQRCodeSubscribe;
 
     @Override
     public void onDestroyView() {
@@ -254,11 +266,12 @@ public class BedMainPage extends BaseFragment {
     IconTextView info_bed_state, info_bed_speed;
 
     private Bitmap generateCode() {
-        /*SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA);
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
         String dynamicTimeString = format.format(new Date());
-        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);*/
+        //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
+        VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
-        String content = Plat.BEDNO /*+ "|" + dynamicTimeString*/;
+        String content = Plat.BEDNO + "|" + dynamicTimeString;
         return CodeCreator.createQRCode(content, 400, 400, null);
     }
 
@@ -271,7 +284,17 @@ public class BedMainPage extends BaseFragment {
             spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             info_bed_no.setText(spannableString);
 
-            ivQRcode.setImageBitmap(generateCode());
+            if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
+                mUpdateQRCodeSubscribe.dispose();
+            }
+            mUpdateQRCodeSubscribe = Observable.interval(0, 5, TimeUnit.MINUTES)
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(aLong -> {
+                        ivQRcode.setImageBitmap(generateCode());
+                    }, throwable -> {
+                        ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
+                    });
         }
         info_bed_name.setText("");
         if (patientBedInfo.isInfoValid()) {

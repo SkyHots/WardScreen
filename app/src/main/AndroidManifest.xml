@@ -39,7 +39,7 @@
 
         <activity
             android:name="com.cheerslife.tv.ui.form.WelcomeBedActivity"
-            android:screenOrientation="portrait">
+            android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 
@@ -49,7 +49,7 @@
         <activity
             android:name="com.cheerslife.tv.ui.form.MainActivity"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
+            android:screenOrientation="landscape"
             android:windowSoftInputMode="stateUnspecified|stateHidden"/>
 
     </application>

@@ -15,6 +15,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
@@ -30,9 +31,11 @@ import com.cheerslife.pro_door.DoorPageKey;
 import com.cheerslife.pro_door.R;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.ButtonUtils;
+import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.apache.commons.net.ftp.FTP;
@@ -42,11 +45,18 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.net.InetAddress;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import butterknife.ButterKnife;
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 
 import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
 
@@ -111,7 +121,7 @@ public class DoorMainPage extends BaseFragment {
                                 Log.e("Tag", "update: 开始更新软件");
                                 flag = true;
                                 DownloadUtils downloadUtils = new DownloadUtils(getActivity());
-                                String url = "http://"+Plat.DEFAULT_HOST+":8090/app/" + name;
+                                String url = "http://" + Plat.DEFAULT_HOST + ":8090/app/" + name;
                                 downloadUtils.downloadAPK(url, name);
                             }
                         }
@@ -268,24 +278,24 @@ public class DoorMainPage extends BaseFragment {
         if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
             mUpdateQRCodeSubscribe.dispose();
         }
-        zingCode.setImageBitmap(generateCode());
-        /*mUpdateQRCodeSubscribe = Observable.interval(0, 5, TimeUnit.SECONDS)
+        //        zingCode.setImageBitmap(generateCode());
+        mUpdateQRCodeSubscribe = Observable.interval(0, 5, TimeUnit.MINUTES)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> {
-                    VLog.e("更新了二维码: ");
                     zingCode.setImageBitmap(generateCode());
                 }, throwable -> {
                     ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
-                });*/
+                });
     }
 
     private Bitmap generateCode() {
-        /*SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA);
+        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
         String dynamicTimeString = format.format(new Date());
-        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);*/
+        //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
+        VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
-        String content = Plat.WARDID /*+ "|" + dynamicTimeString*/;
+        String content = Plat.WARDID + "|" + dynamicTimeString;
         return CodeCreator.createQRCode(content, 400, 400, null);
     }
 
