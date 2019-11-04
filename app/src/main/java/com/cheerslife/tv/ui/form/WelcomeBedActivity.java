@@ -60,17 +60,13 @@ import retrofit2.Response;
 public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
     private static final String TAG = "WelcomeBedActivity";
+    private Handler mHandler = new Handler();
 
     class WelRunnable implements Runnable {
         private String[] input;
-        private View desView;
 
         public void setInput(String[] input) {
             this.input = input;
-        }
-
-        public void setDecView(View dest) {
-            desView = dest;
         }
 
         private List<P_Hospital> hospitals = Lists.newArrayList();
@@ -90,38 +86,35 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
         @Override
         public void run() {
-            try {
-                getHttpInitAndDoOffice(input, new Callback<List<P_Hospital>>() {
-                    @Override
-                    public void onSuccess(List<P_Hospital> p_hospitals) {
-                        hospitals.clear();
-                        hospitals.addAll(p_hospitals);
-                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
-                                hospitals, v1 -> {
-                            ViewGroup viewGroup = (ViewGroup) v1.getParent();
-                            int index = viewGroup.indexOfChild(v1);
-                            for (int i = 0; i < viewGroup.getChildCount(); i++) {
-                                if (i != index)
-                                    viewGroup.getChildAt(i).setEnabled(true);
-                            }
-                            v1.setEnabled(false);
-                            officeNmae = ((TextView) v1).getText().toString();
-                            officeID = new String((String) v1.getTag());
-                            ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
-                            ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
-                            ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
-                        });
-                        showPopWindow(R.id.register_office_input_layout, selectOfficeView);
-                    }
+            HttpRestCloudService.FindOfficeNames(new Callback<List<P_Hospital>>() {
+                @Override
+                public void onSuccess(List<P_Hospital> p_hospitals) {
+                    hospitals.clear();
+                    hospitals.addAll(p_hospitals);
+                    SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
+                            hospitals, v1 -> {
+                        ViewGroup viewGroup = (ViewGroup) v1.getParent();
+                        int index = viewGroup.indexOfChild(v1);
+                        for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                            if (i != index)
+                                viewGroup.getChildAt(i).setEnabled(true);
+                        }
+                        v1.setEnabled(false);
+                        officeNmae = ((TextView) v1).getText().toString();
+                        officeID = (String) v1.getTag();
+                        ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
+                        ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
+                        ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
+                    });
+                    showPopWindow(R.id.register_office_input_layout, selectOfficeView);
+                }
 
-                    @Override
-                    public void onFailure(Throwable t) {
-                        ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
-                        Log.e(TAG, "onFailure: "+t.getMessage());
-                    }
-                });
-            } catch (Exception ignored) {
-            }
+                @Override
+                public void onFailure(Throwable t) {
+                    ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                    VLog.e(TAG, "onFailure: " + t.getMessage());
+                }
+            });
         }
     }
 
@@ -134,15 +127,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         int[] location = new int[2];
         view.getLocationOnScreen(location);
         selectOfficeView.showAtLocation(view, Gravity.NO_GRAVITY, location[0], location[1] + view.getMeasuredHeight());
-    }
-
-    private Handler handler = new Handler();
-
-    private void getHttpInitAndDoOffice(String[] string, Callback<List<P_Hospital>> callback) throws Exception {
-        RestfulService.getInstance().setDefaultHost(
-                String.format("http://%s:%s", string[0], string[1]));
-        HttpRestCloudService.initRestfulApi();
-        HttpRestCloudService.FindOfficeNames(callback);
     }
 
     @Override
@@ -160,7 +144,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
         viewStub.inflate();
         final String[] input = new String[2];
-        final WelRunnable welRunnable = new WelRunnable();
+        WelRunnable welRunnable = new WelRunnable();
         ((EditText) findViewById(R.id.register_ip_input)).setText(Plat.DEFAULT_HOST);
         ((EditText) findViewById(R.id.register_port_input)).setText(String.valueOf(Plat.DEFAULT_PORT));
         input[0] = Plat.DEFAULT_HOST;
@@ -185,11 +169,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 ((TextView) findViewById(R.id.register_bed_input)).setText("请选择床号");
                 input[0] = s.toString();
-                handler.removeCallbacks(welRunnable);
-                //                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-                //                    welRunnable.setInput(input);
-                //                    welRunnable.setDecView(findViewById(R.id.register_ip_input));
-                //                }
+                mHandler.removeCallbacksAndMessages(null);
             }
 
             @Override
@@ -216,9 +196,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 ((TextView) findViewById(R.id.register_bed_input)).setText("请选择床号");
                 input[1] = s.toString();
-                handler.removeCallbacks(welRunnable);
+                mHandler.removeCallbacks(welRunnable);
                 //                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-                //                    handler.removeCallbacks(welRunnable);
+                //                    mHandler.removeCallbacks(welRunnable);
                 //                    welRunnable.setInput(input);
                 //                    welRunnable.setDecView(findViewById(R.id.register_office_input_layout));
                 //                }
@@ -234,8 +214,11 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         findViewById(R.id.register_office_input).setOnClickListener(view -> {
             if (ButtonUtils.isButtonLock(1000))
                 return;
-            handler.removeCallbacks(welRunnable);
-            handler.postDelayed(welRunnable, 500);
+            mHandler.removeCallbacksAndMessages(null);
+            RestfulService.getInstance().setDefaultHost(String.format("http://%s:%s", welRunnable.input[0],
+                    welRunnable.input[1]));
+            HttpRestCloudService.changeRestfulApi();
+            mHandler.post(welRunnable);
         });
 
         //病房选择

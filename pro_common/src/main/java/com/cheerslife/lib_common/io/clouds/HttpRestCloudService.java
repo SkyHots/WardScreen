@@ -99,6 +99,28 @@ public class HttpRestCloudService extends AbsService {
         return iClouder;
     }
 
+    static public IRestService changeRestfulApi() {
+        iClouder = Plat.restfulService.createApi(IRestService.class);
+        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), "");
+        Call<RCRespone.ServerTimeRes> call = iClouder.GetLargeScreenBaseConfig(body);
+        call.enqueue(new RCRetrofitCallback<RCRespone.ServerTimeRes>(null) {
+            @Override
+            protected boolean afterSuccess(RCRespone.ServerTimeRes result) {
+                try {
+                    if (result.DATA != null) {
+                        long serverTime = (int) result.DATA.get("ServerTime");
+                        long time = serverTime * 1000;
+                        Manage.doSetLocalTime(Plat.app, time);
+                    }
+                } catch (Exception e) {
+                    Log.i("HttpRestCloudService", e.getMessage());
+                }
+                return super.afterSuccess(result);
+            }
+        });
+        return iClouder;
+    }
+
     /**
      * 手动调用
      */

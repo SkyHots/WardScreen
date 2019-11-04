@@ -15,7 +15,6 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.MotionEvent;
-import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
 import android.view.inputmethod.InputMethodManager;
@@ -48,16 +47,15 @@ import java.util.List;
 
 
 public class WelcomeDoorActivity extends RegisterWelcomeActivity {
+
+    private Handler mHandler = new Handler();
+
     class WelRunnable implements Runnable {
+
         private String[] input;
-        private View desView;
 
         public void setInput(String[] input) {
             this.input = input;
-        }
-
-        public void setDecView(View dest) {
-            desView = dest;
         }
 
         private List<P_Hospital> hospitals = Lists.newArrayList();
@@ -73,50 +71,38 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
         @Override
         public void run() {
-            try {
-                getHttpInitAndDoOffice(input, new Callback<List<P_Hospital>>() {
-                    @Override
-                    public void onSuccess(List<P_Hospital> p_hospitals) {
-                        hospitals.clear();
-                        hospitals.addAll(p_hospitals);
-                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
-                                hospitals, v1 -> {
-                            ViewGroup viewGroup = (ViewGroup) v1.getParent();
-                            int index = viewGroup.indexOfChild(v1);
-                            for (int i = 0; i < viewGroup.getChildCount(); i++) {
-                                if (i != index)
-                                    viewGroup.getChildAt(i).setEnabled(true);
-                            }
-                            v1.setEnabled(false);
-                            officeNmae = ((TextView) v1).getText().toString();
-                            officeID = new String((String) v1.getTag());
-                            ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
-                            ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
-                        });
-                        selectOfficeView.setFocusable(true);
-                        selectOfficeView.setTouchable(true);
-                        selectOfficeView.setOutsideTouchable(true);
-                        selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
-                        selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
-                    }
+            HttpRestCloudService.FindOfficeNames(new Callback<List<P_Hospital>>() {
+                @Override
+                public void onSuccess(List<P_Hospital> p_hospitals) {
+                    hospitals.clear();
+                    hospitals.addAll(p_hospitals);
+                    SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
+                            hospitals, v1 -> {
+                        ViewGroup viewGroup = (ViewGroup) v1.getParent();
+                        int index = viewGroup.indexOfChild(v1);
+                        for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                            if (i != index)
+                                viewGroup.getChildAt(i).setEnabled(true);
+                        }
+                        v1.setEnabled(false);
+                        officeNmae = ((TextView) v1).getText().toString();
+                        officeID = (String) v1.getTag();
+                        ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
+                        ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
+                    });
+                    selectOfficeView.setFocusable(true);
+                    selectOfficeView.setTouchable(true);
+                    selectOfficeView.setOutsideTouchable(true);
+                    selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
+                    selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
+                }
 
-                    @Override
-                    public void onFailure(Throwable t) {
+                @Override
+                public void onFailure(Throwable t) {
 
-                    }
-                });
-            } catch (Exception e) {
-            }
+                }
+            });
         }
-    }
-
-    private Handler handler = new Handler();
-
-    private void getHttpInitAndDoOffice(String[] string, Callback<List<P_Hospital>> callback) throws Exception {
-        RestfulService.getInstance().setDefaultHost(
-                String.format("http://%s:%s", string[0], string[1]));
-        HttpRestCloudService.initRestfulApi();
-        HttpRestCloudService.FindOfficeNames(callback);
     }
 
     @Override
@@ -154,11 +140,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_office_input)).setText("请选择病区");
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 input[0] = s.toString();
-                handler.removeCallbacks(welRunnable);
-                //                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-                //                    welRunnable.setInput(input);
-                //                    welRunnable.setDecView(findViewById(R.id.register_ip_input));
-                //                }
+                mHandler.removeCallbacksAndMessages(null);
             }
 
             @Override
@@ -181,7 +163,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_office_input)).setText("请选择病区");
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 input[1] = s.toString();
-                handler.removeCallbacks(welRunnable);
+                mHandler.removeCallbacksAndMessages(null);
             }
 
             @Override
@@ -190,8 +172,11 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             }
         });
         findViewById(R.id.register_office_input).setOnClickListener(view -> {
-            handler.removeCallbacks(welRunnable);
-            handler.postDelayed(welRunnable, 0);
+            mHandler.removeCallbacksAndMessages(null);
+            RestfulService.getInstance().setDefaultHost(
+                    String.format("http://%s:%s", welRunnable.input[0], welRunnable.input[1]));
+            HttpRestCloudService.changeRestfulApi();
+            mHandler.post(welRunnable);
         });
 
         findViewById(R.id.register_ward_input_layout).setOnClickListener(view -> {
@@ -335,8 +320,10 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             }
         }
         if (requestCode == BaseActivity.action_manage_overlay_permission) {
-            if (!Settings.canDrawOverlays(this)) {
-                ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (!Settings.canDrawOverlays(this)) {
+                    ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
+                }
             }
         }
     }
