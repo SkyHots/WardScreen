@@ -250,7 +250,7 @@ public class DoorMainPage extends BaseFragment {
                 params5.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_20_px));
                 layout.findViewById(R.id.item_doctor_txt).setLayoutParams(params5);
             }
-            String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900;
+            String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900 + "/api/resourceCenter";
             if (bed.getNurse() != null) {
                 String url = baseUrl + bed.getNurse().getWorkPhotoUrl();
                 Log.e(TAG, "nurseWorkPhotoUrl: " + url);
@@ -282,8 +282,8 @@ public class DoorMainPage extends BaseFragment {
         ImageView zingCode = mRootView.findViewById(R.id.iv_zing_code);
 
         if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
-//            mUpdateQRCodeSubscribe.dispose();
-        }else {
+            //            mUpdateQRCodeSubscribe.dispose();
+        } else {
             mUpdateQRCodeSubscribe = Observable.interval(0, 300, TimeUnit.SECONDS)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
@@ -310,6 +310,7 @@ public class DoorMainPage extends BaseFragment {
         if (doorIntro != null) {
             Bundle bundle = new Bundle();
             bundle.putString("URL", doorIntro.getUrl());
+            VLog.e("webUrl", doorIntro.getUrl());
             UIService.getInstance().postPage(DoorPageKey.DoorIntro, bundle);
         }
     }

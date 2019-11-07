@@ -9,11 +9,9 @@ import com.cheerslife.services.AbsService;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.PreferenceUtils;
-import com.cheerslife.utils.third.EventUtils;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 
 import java.io.IOException;
 import java.net.CookieHandler;
@@ -22,16 +20,13 @@ import java.net.CookiePolicy;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLContext;
 
-import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
-import okhttp3.Response;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.jackson.JacksonConverterFactory;
@@ -75,6 +70,8 @@ public class RestfulService extends AbsService {
                             VLog.i("RestfulService request url", request.url().toString() + "++++++++++++++");
                         Init_Request_Url.put(request.url().toString(), false);
                     }
+                    VLog.e("url",request.url().url().getPath());
+                    VLog.e("url",request.url().url().getHost());
                     return chain.proceed(request);
                 })
                 .addInterceptor(loggingInterceptor);

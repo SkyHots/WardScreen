@@ -126,6 +126,8 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         input[0] = Plat.DEFAULT_HOST;
         input[1] = String.valueOf(Plat.DEFAULT_PORT);
         welRunnable.setInput(input);
+
+        //服务器修改
         ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -149,6 +151,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             }
         });
 
+        //服务器端口修改
         ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -171,6 +174,8 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
             }
         });
+
+        //病区
         findViewById(R.id.register_office_input).setOnClickListener(view -> {
             mHandler.removeCallbacksAndMessages(null);
             RestfulService.getInstance().setDefaultHost(
@@ -179,6 +184,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             mHandler.post(welRunnable);
         });
 
+        //病房号
         findViewById(R.id.register_ward_input_layout).setOnClickListener(view -> {
             if (!TextUtils.isEmpty(welRunnable.officeID)) {
                 HttpRestCloudService.FindWardNames(welRunnable.officeID, new Callback<List<P_Ward>>() {
