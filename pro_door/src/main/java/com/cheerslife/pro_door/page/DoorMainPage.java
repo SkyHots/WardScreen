@@ -74,7 +74,11 @@ public class DoorMainPage extends BaseFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        Log.e("DoorMainPage", "onDestroyView: ");
+        if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
+            mUpdateQRCodeSubscribe.dispose();
+            mUpdateQRCodeSubscribe = null;
+        }
+        VLog.e("DoorMainPage", "onDestroyView: ");
         PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
         patientViewModel.getPatients().removeObservers(this);
     }
@@ -92,7 +96,7 @@ public class DoorMainPage extends BaseFragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         flag = false;
-        Log.e("DoorMainPage", "onCreate: ");
+        VLog.e("DoorMainPage", "onCreate: ");
     }
 
     private boolean flag;
@@ -142,6 +146,7 @@ public class DoorMainPage extends BaseFragment {
 
     @Override
     protected void initWidget() {
+        VLog.e(TAG, "initWidget" + mUpdateQRCodeSubscribe);
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(DoorMainPage.this, mRootView);
         }

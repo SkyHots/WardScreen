@@ -15,13 +15,15 @@
 
         <TextView
             android:id="@+id/door_main_office_num"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="match_parent"
             android:layout_marginStart="@dimen/dimen_15_px"
             android:textColor="@color/libui_White"
             android:textSize="@dimen/dimen_for_sp_50_px"/>
 
         <View
+            android:visibility="gone"
             android:layout_width="0dp"
             android:layout_height="5px"
             android:layout_weight="1"/>

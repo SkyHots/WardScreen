@@ -89,6 +89,10 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             HttpRestCloudService.FindOfficeNames(new Callback<List<P_Hospital>>() {
                 @Override
                 public void onSuccess(List<P_Hospital> p_hospitals) {
+                    if (p_hospitals == null || p_hospitals.size() == 0) {
+                        onFailure(new Throwable("未找到病区"));
+                        return;
+                    }
                     hospitals.clear();
                     hospitals.addAll(p_hospitals);
                     SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
@@ -229,8 +233,10 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 HttpRestCloudService.FindWardNames(welRunnable.officeID, new Callback<List<P_Ward>>() {
                     @Override
                     public void onSuccess(List<P_Ward> p_wards) {
-                        if (p_wards == null)
+                        if (p_wards == null || p_wards.size() == 0) {
+                            onFailure(new Throwable("该病区无病房"));
                             return;
+                        }
                         List<P_Hospital> p_hospitals = Lists.newArrayList();
                         for (P_Ward ward : p_wards) {
                             P_Hospital p_hospital = new P_Hospital();
@@ -257,7 +263,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
                     @Override
                     public void onFailure(Throwable t) {
-
+                        ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
                     }
                 });
             }
