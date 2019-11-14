@@ -362,7 +362,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
                 @Override
                 public void onFailure(Throwable t) {
-                    ToastUtils.showShort("服务返回失败");
+                    ToastUtils.showLong("服务返回失败");
                 }
             });
         });
@@ -395,7 +395,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
                 @Override
                 public void onFailure(Throwable t) {
-                    ToastUtils.showShort("服务返回失败");
+                    ToastUtils.showLong("服务返回失败");
                 }
             });
         } else {

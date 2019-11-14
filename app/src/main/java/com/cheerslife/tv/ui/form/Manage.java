@@ -1,17 +1,11 @@
 package com.cheerslife.tv.ui.form;
 
-import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Environment;
 import android.util.Log;
 import android.util.Xml;
 
-import com.cheerslife.RootPlat;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
-import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
@@ -30,11 +24,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Field;
 
-import io.realm.ImportFlag;
-import io.realm.Realm;
-import io.realm.RealmObject;
 import io.realm.RealmResults;
 import retrofit2.Call;
 import retrofit2.Response;
@@ -237,21 +227,22 @@ public class Manage extends com.cheerslife.lib_common.Manage {
     }
 
     public static void requestAndSave(String officeID, String hisBedNo, Callback callback) {
-        Response<RCRespone.DoorWayBedNoInfoRes> bedNoInfoRes = null;
         Call<RCRespone.DoorWayBedNoInfoRes> call = HttpRestCloudService.getInstance().GetBedInfo(officeID, hisBedNo);
-        call.enqueue(new RCRetrofitCallback<RCRespone.DoorWayBedNoInfoRes>(null) {
-
+        call.enqueue(new retrofit2.Callback<RCRespone.DoorWayBedNoInfoRes>() {
             @Override
-            protected boolean afterSuccess(RCRespone.DoorWayBedNoInfoRes result) {
+            public void onResponse(Call<RCRespone.DoorWayBedNoInfoRes> call, Response<RCRespone.DoorWayBedNoInfoRes> response) {
+                RCRespone.DoorWayBedNoInfoRes result = response.body();
                 if (result != null) {
                     P_DoorBed doorBed = result.DATA;
                     if (doorBed != null) {
                         callback.onSuccess(doorBed);
-                        return super.afterSuccess(result);
                     }
                 }
-                callback.onFailure(null);
-                return super.afterSuccess(result);
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.DoorWayBedNoInfoRes> call, Throwable t) {
+                callback.onFailure(t);
             }
         });
     }

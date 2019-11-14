@@ -70,8 +70,7 @@ public class RestfulService extends AbsService {
                             VLog.i("RestfulService request url", request.url().toString() + "++++++++++++++");
                         Init_Request_Url.put(request.url().toString(), false);
                     }
-                    VLog.e("url",request.url().url().getPath());
-                    VLog.e("url",request.url().url().getHost());
+                    VLog.e("url",request.url().url().toString());
                     return chain.proceed(request);
                 })
                 .addInterceptor(loggingInterceptor);
