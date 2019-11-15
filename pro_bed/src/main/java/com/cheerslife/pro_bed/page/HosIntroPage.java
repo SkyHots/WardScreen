@@ -121,7 +121,7 @@ public class HosIntroPage extends BaseFragment {
                             str.append("?officeID=");
                             str.append(Plat.OFFICEID).append("&")
                                     .append("type=").append("1")
-                                    .append("&").append("StaffID=")
+                                    .append("&").append("id=")
                                     .append(doorBed.getNurse().getMedicalInfoID());
                             VLog.e(TAG, "管床护士url: " + str.toString());
                             intro_bed_mainnurse.loadUrl(str.toString());
