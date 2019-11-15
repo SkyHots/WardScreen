@@ -88,10 +88,10 @@ public class HosIntroPage extends BaseFragment {
                         String url = doorIntro.getUrl();
                         if (StringUtils.isNotBlank(url)) {
                             StringBuilder str = new StringBuilder(url);
-                            str.append("?OfficeID=");
+                            str.append("?officeID=");
                             str.append(Plat.OFFICEID).append("&")
-                                    .append("staffType=").append("医生")
-                                    .append("&").append("StaffID=")
+                                    .append("type=").append("0")
+                                    .append("&").append("id=")
                                     .append(doorBed.getDoctor().getMedicalInfoID());
                             VLog.e(TAG, "主治医生url: " + str.toString());
                             intro_bed_maindoc.loadUrl(str.toString());
@@ -118,9 +118,9 @@ public class HosIntroPage extends BaseFragment {
                         String url = doorIntro.getUrl();
                         if (StringUtils.isNotBlank(url)) {
                             StringBuilder str = new StringBuilder(url);
-                            str.append("?OfficeID=");
+                            str.append("?officeID=");
                             str.append(Plat.OFFICEID).append("&")
-                                    .append("staffType=").append("护士")
+                                    .append("type=").append("1")
                                     .append("&").append("StaffID=")
                                     .append(doorBed.getNurse().getMedicalInfoID());
                             VLog.e(TAG, "管床护士url: " + str.toString());
@@ -172,7 +172,7 @@ public class HosIntroPage extends BaseFragment {
                     String url = doorIntro.getUrl();
                     if (StringUtils.isNotBlank(url)) {
                         StringBuilder str = new StringBuilder(url);
-                        str.append("?OfficeID=");
+                        str.append("?officeID=");
                         str.append(Plat.OFFICEID);
                         VLog.e(TAG, "科室介绍url: " + str.toString());
                         intro_bed_office.loadUrl(str.toString());
