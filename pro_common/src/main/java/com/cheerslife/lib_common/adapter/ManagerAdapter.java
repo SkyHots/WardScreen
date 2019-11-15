@@ -114,9 +114,9 @@ public class ManagerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     public int getItemViewType(int position) {
         Object entity = getData().get(position);
         for (DelegateWrapper delegateAdapter : delegateAdapters) {
-            Log.d(TAG, "getItemViewType1: " + (entity.getClass().equals(delegateAdapter.type)));
-            Log.d(TAG, "getItemViewType2: " + entity.getClass());
-            Log.d(TAG, "getItemViewType3: " + delegateAdapter.type);
+            Log.e(TAG, "getItemViewType1: " + (entity.getClass().equals(delegateAdapter.type)));
+            Log.e(TAG, "getItemViewType2: " + entity.getClass());
+            Log.e(TAG, "getItemViewType3: " + delegateAdapter.type);
             if ((entity.getClass().equals(delegateAdapter.type) || delegateAdapter.type.isAssignableFrom(entity.getClass()))
                     && delegateAdapter.adapter.isAvailable(entity)) {
                 return delegateAdapters.indexOf(delegateAdapter);

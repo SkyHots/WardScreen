@@ -83,7 +83,7 @@ abstract public class AbsLoader extends AbsService implements ILayoutLoader {
         String pageKey = page.getPageKey();
 
         if (mFm.findFragmentByTag(pageKey) != null) {
-            Log.d(TAG, String.format("page exist: %s", pageKey));
+            Log.e(TAG, String.format("page exist: %s", pageKey));
             return page;
         }
 
@@ -100,13 +100,13 @@ abstract public class AbsLoader extends AbsService implements ILayoutLoader {
                     .addToBackStack(pageKey).attach(frm)
                     .commitAllowingStateLoss();
 
-            Log.d(TAG,
+            Log.e(TAG,
                     String.format("page added: %s", pageKey.toString()));
         } else {
             ft.add(containerResId, frm, pageKey).addToBackStack(pageKey)
                     .commitAllowingStateLoss();
 
-            Log.d(TAG, String.format("page add: %s", pageKey.toString()));
+            Log.e(TAG, String.format("page add: %s", pageKey.toString()));
         }
         Log.i("onViewCreated", "page" + page);
         return page;
@@ -153,7 +153,7 @@ abstract public class AbsLoader extends AbsService implements ILayoutLoader {
     public void popBack(FragmentManager frmMng, String currentPage, Activity main, FormInfo info) {
         int count = frmMng.getBackStackEntryCount();
         if (count > 1) {
-            Log.d("fragment", String.format("page removed: %s", currentPage));
+            Log.e("fragment", String.format("page removed: %s", currentPage));
 
             FragmentTransaction ft = frmMng.beginTransaction();
             IPage page = UIService.getInstance().getPage(currentPage);

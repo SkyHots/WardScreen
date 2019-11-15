@@ -1,6 +1,5 @@
 package com.cheerslife.lib_common.rabbit;
 
-import android.nfc.Tag;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -43,9 +42,9 @@ public class ReceiveService implements IMQService {
         String string = "Connectivity to MQ has failed.  It was caused by "
                 + applInit + " at the " + hardError
                 + " level.  Reason received " + cause.getReason();
-        Log.d(TAG, string);
+        Log.e(TAG, string);
         LogFile.saveLog(string, true);
-//        reconnect();
+        //        reconnect();
     };
 
     private static final String TAG = "ReceiveService";
@@ -81,11 +80,11 @@ public class ReceiveService implements IMQService {
             consumerTag = consumer.getConsumerTag();
             mChannel.basicConsume(queueName, false, consumer);
             if (LogLevel.LOG2)
-                Log.d(TAG, "connect mq success");
+                Log.e(TAG, "connect mq success");
         } catch (Exception e) {
             e.printStackTrace();
             if (LogLevel.LOG2)
-                Log.d(TAG, "connect mq fail");
+                Log.e(TAG, "connect mq fail");
         }
     }
 
@@ -101,11 +100,11 @@ public class ReceiveService implements IMQService {
             @Override
             public void handleRecovery(Recoverable recoverable) {
                 if (recoverable instanceof Connection) {
-                    Log.d(TAG, "Connection was recovered.");
+                    Log.e(TAG, "Connection was recovered.");
                     LogFile.saveLog("MQ已恢复连接", true);
                 } else if (recoverable instanceof Channel) {
                     int channelNumber = ((Channel) recoverable).getChannelNumber();
-                    Log.d(TAG, "Connection to channel #"
+                    Log.e(TAG, "Connection to channel #"
                             + channelNumber + " was recovered.");
                     LogFile.saveLog("MQ开始重新连接", true);
                 }
@@ -114,10 +113,10 @@ public class ReceiveService implements IMQService {
             @Override
             public void handleRecoveryStarted(Recoverable recoverable) {
                 if (recoverable instanceof Connection) {
-                    Log.d(TAG, "Connection was handleRecoveryStarted.");
+                    Log.e(TAG, "Connection was handleRecoveryStarted.");
                 } else if (recoverable instanceof Channel) {
                     int channelNumber = ((Channel) recoverable).getChannelNumber();
-                    Log.d(TAG, "Connection to channel #"
+                    Log.e(TAG, "Connection to channel #"
                             + channelNumber + " was handleRecoveryStarted.");
                 }
             }
@@ -163,18 +162,18 @@ public class ReceiveService implements IMQService {
             }
             try {
                 if (LogLevel.LOG2)
-                    Log.d(TAG, "handleDelivery: start");
+                    Log.e(TAG, "handleDelivery: start");
                 service.mChannel.basicAck(envelope.getDeliveryTag(), false);
                 String message = new String(body, "utf-8");
                 if (LogLevel.LOG2)
-                    Log.d(TAG, "handleDelivery:->  " + message);
+                    Log.e(TAG, "handleDelivery:->  " + message);
                 service.callback(message);
                 if (LogLevel.LOG2)
-                    Log.d(TAG, "handleDelivery: end");
+                    Log.e(TAG, "handleDelivery: end");
             } catch (Exception e) {
                 e.printStackTrace();
                 if (LogLevel.LOG2)
-                    Log.d(TAG, "handleDelivery: exception " + e.getMessage() + "  " + e.getCause());
+                    Log.e(TAG, "handleDelivery: exception " + e.getMessage() + "  " + e.getCause());
             }
         }
     }

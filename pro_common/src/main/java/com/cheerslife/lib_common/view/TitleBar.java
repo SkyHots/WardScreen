@@ -146,14 +146,14 @@ public class TitleBar extends FrameLayout {
             try {
                 android.os.Debug.dumpHprofData(hprofPath);
                 bool = true;
-                Log.d("ANDROID_LAB", "create dumpfile done!");
+                Log.e("ANDROID_LAB", "create dumpfile done!");
             } catch (IOException e) {
                 e.printStackTrace();
             }
             ToastUtils.showShort("已经抓取内存分析文件");
         } else {
             bool = false;
-            Log.d("ANDROID_LAB", "nosdcard!");
+            Log.e("ANDROID_LAB", "nosdcard!");
         }
 
         return bool;

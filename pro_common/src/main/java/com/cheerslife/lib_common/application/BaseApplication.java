@@ -5,11 +5,7 @@ import android.app.Application;
 import android.util.Log;
 
 import com.cheerslife.LogLevel;
-import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
-import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
-import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.io.clouds.pojos.mq.MqConfigEntity;
-import com.cheerslife.lib_common.io.clouds.pojos.mq.RegistResponse;
 import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.lib_common.rabbit.SubscriberManager;
 import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
@@ -23,8 +19,6 @@ import com.tencent.bugly.crashreport.CrashReport;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import retrofit2.Call;
 
 
 /**
@@ -63,9 +57,9 @@ public abstract class BaseApplication extends Application {
         CrashReport.initCrashReport(getApplicationContext(), "f7247c8bcb", true);
     }
 
-    private void initRabbit() {
+    public static void initRabbit() {
 
-        Call<RCRespone.GetScreenMQ> call = HttpRestCloudService.getInstance()
+        /*Call<RCRespone.GetScreenMQ> call = HttpRestCloudService.getInstance()
                 .getIsRegist2("S44338000218");
         call.enqueue(new RCRetrofitCallback<RCRespone.GetScreenMQ>(null) {
             @Override
@@ -106,7 +100,23 @@ public abstract class BaseApplication extends Application {
                 RabbitMQManager.getInstance().init(config);
                 RabbitMQManager.getInstance().connectMQ();
             }
-        });
+        });*/
+
+        ArrayList<String> routKey = new ArrayList<>();
+        routKey.add("CallControl." + Plat.OFFICEID + ".#");
+        routKey.add("CallEvent." + Plat.OFFICEID + ".#");
+        RabbitConfig config = new RabbitConfig.Builder()
+                .host(Plat.DEFAULT_HOST)
+                .rotingKeyArray(routKey)
+                .exchange("SmartScreenBus")
+                .port(5672)
+                .subscriber(SubscriberManager.getInstance())
+                .userName("lifescreen")
+                .password("lifescreen")
+                .type("topic")
+                .build();
+        RabbitMQManager.getInstance().init(config);
+        RabbitMQManager.getInstance().connectMQ();
 
     }
 

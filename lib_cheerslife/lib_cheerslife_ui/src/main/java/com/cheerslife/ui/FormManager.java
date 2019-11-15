@@ -1,11 +1,9 @@
 package com.cheerslife.ui;
 
 import android.os.Bundle;
-import android.support.v4.app.Fragment;
 import android.support.v4.app.FragmentActivity;
 import android.support.v4.app.FragmentManager;
 import android.support.v4.app.FragmentManager.OnBackStackChangedListener;
-import android.support.v4.app.FragmentTransaction;
 import android.util.Log;
 
 import com.cheerslife.events.Event;
@@ -15,7 +13,6 @@ import com.cheerslife.ui.pojos.ILayoutLoader;
 import com.cheerslife.ui.pojos.IPage;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.third.EventUtils;
-import com.google.common.base.Objects;
 import com.google.common.base.Strings;
 
 import java.lang.reflect.Field;
@@ -129,13 +126,13 @@ public class FormManager {
     private void onFragmentChanged() {
 
         int count = frmMng.getBackStackEntryCount();
-        Log.d("fragment", String.format("page count: %s", count));
+        Log.e("fragment", String.format("page count: %s", count));
 
         if (count == 0)
             return;
 
         String pageKey = frmMng.getBackStackEntryAt(count - 1).getName();
-        Log.d("fragment", String.format("page current: %s", pageKey));
+        Log.e("fragment", String.format("page current: %s", pageKey));
 
         loader.onPageInActivated(mCurPageKey);
         mCurPageKey = pageKey;

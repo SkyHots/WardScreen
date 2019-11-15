@@ -288,7 +288,7 @@ public class AppUtils {
                     .getPackageManager()
                     .getPackageInfo(ctx.getPackageName(), 0);
             localVersion = packageInfo.versionCode;
-            Log.d("TAG", "當前软件的版本号: " + localVersion);
+            Log.e("TAG", "當前软件的版本号: " + localVersion);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }
@@ -305,7 +305,7 @@ public class AppUtils {
                     .getPackageManager()
                     .getPackageInfo(ctx.getPackageName(), 0);
             localVersion = packageInfo.versionName;
-            Log.d("TAG", "當前软件的版本号：" + localVersion);
+            Log.e("TAG", "當前软件的版本号：" + localVersion);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }

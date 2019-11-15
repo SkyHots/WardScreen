@@ -25,6 +25,7 @@ import android.widget.Toast;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
+import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.mobhelp.R;
@@ -247,9 +248,12 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                     ToastUtils.show("病区不能为空", Toast.LENGTH_SHORT);
                     return;
                 } else if (StringUtils.isBlank(welRunnable.wardID)) {
-                    ToastUtils.show("病床号不能为空", Toast.LENGTH_SHORT);
+                    ToastUtils.show("病房号不能为空", Toast.LENGTH_SHORT);
                     return;
                 }
+                //重新连接rabbit
+                BaseApplication.initRabbit();
+
                 Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
                         welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, "", "", "", "");
             } catch (IOException ignored) {

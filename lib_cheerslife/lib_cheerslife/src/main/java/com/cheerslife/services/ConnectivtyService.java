@@ -114,7 +114,7 @@ public class ConnectivtyService extends AbsService {
                 String localIP = NetworkUtils.getLocalIp();
                 String gateIP = NetworkUtils.getGatewayIpAddress(cx);
 
-                Log.d(TAG, String.format("[wifi] Gate:%s Local:%s", gateIP,
+                Log.e(TAG, String.format("[wifi] Gate:%s Local:%s", gateIP,
                         localIP));
                 EventUtils.postEvent(new WifiConnectEvent(gateIP, localIP));
 

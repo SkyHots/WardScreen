@@ -28,7 +28,7 @@ public abstract class AbsObserver<T extends RealmObject> {
             throw new RuntimeException();
         }
         mChangeListener = (pojos, changeSet) -> {
-            Log.d(TAG, "observer: " + AbsObserver.this.getClass() + " data changed");
+            Log.e(TAG, "observer: " + AbsObserver.this.getClass() + " data changed");
             if (changeSet.getState() == OrderedCollectionChangeSet.State.INITIAL) {
                 return;
             }

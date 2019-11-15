@@ -65,10 +65,10 @@ public class MemoryUtils {
 
 	public static void logMemory() {
 
-		Log.d("MEM", String.format("总内存: %s KB", getAppNavtiveSize() / 1024F));
-		Log.d("MEM",
+		Log.e("MEM", String.format("总内存: %s KB", getAppNavtiveSize() / 1024F));
+		Log.e("MEM",
 				String.format("已用内存: %s KB", getAppAllocatedSize() / 1024F));
-		Log.d("MEM", String.format("空闲内存: %s KB", getAppFreeSize() / 1024F));
+		Log.e("MEM", String.format("空闲内存: %s KB", getAppFreeSize() / 1024F));
 	}
 
 	public static void printMemory() {

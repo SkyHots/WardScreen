@@ -81,7 +81,7 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
     }
 
     private void removeWindow() {
-        Log.d(TAG, "removeWindow: ");
+        Log.e(TAG, "removeWindow: ");
     }
 
     private boolean hasWindowsAdded() {

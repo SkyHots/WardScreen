@@ -29,6 +29,7 @@ import android.widget.Toast;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
+import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
@@ -339,6 +340,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 @Override
                 public void onSuccess(Object bed) {
                     try {
+                        //重新连接rabbit
+                        BaseApplication.initRabbit();
+
                         Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
                                 welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
                                 welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));

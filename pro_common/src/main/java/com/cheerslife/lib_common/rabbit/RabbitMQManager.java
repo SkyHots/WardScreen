@@ -46,7 +46,7 @@ public class RabbitMQManager {
     }
 
     private void onDispatchMessage(String message) {
-        Log.d(TAG, "onDispatchMessage: " + message);
+        Log.e(TAG, "onDispatchMessage: " + message);
         formatMessage(message);
     }
 
@@ -63,7 +63,7 @@ public class RabbitMQManager {
         }
     }
 
-    private synchronized void disconnect() {
+    public synchronized void disconnect() {
         try {
             mSenderService.disconnect();
             mReceiveService.disconnect();
