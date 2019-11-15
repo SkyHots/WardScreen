@@ -91,7 +91,7 @@ public class ToastUtils {
      * @param context
      * @param message
      */
-    public static void showToast(Context context, String message, int duration) {
+    private static void showToast(Context context, String message, int duration) {
         if (toast == null) {
             toast = Toast.makeText(context, message, duration);
             toast.show();

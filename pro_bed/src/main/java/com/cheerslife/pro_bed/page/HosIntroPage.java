@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
@@ -16,6 +17,7 @@ import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.ExtWebView;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.ToastUtils;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -71,19 +73,19 @@ public class HosIntroPage extends BaseFragment {
 
         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO).equalTo("OFFWARD",
                 Plat.OFFICEID + Plat.WARDID).findFirst();
-        VLog.e("getDoctor", doorBed.getDoctor().toString());
-        VLog.e("getDoctor", doorBed.getDoctor().getMedicalInfoID());
+        if (doorBed != null && doorBed.getDoctor() != null) {
+            VLog.e("getDoctor", doorBed.getDoctor().toString());
+            VLog.e("getDoctor", doorBed.getDoctor().getMedicalInfoID());
+        }
 
-        if (doorBed.getDoctor() != null && StringUtils.isNotBlank(doorBed.getDoctor().getMedicalInfoID())) {
+        if (doorBed != null && doorBed.getDoctor() != null && StringUtils.isNotBlank(doorBed.getDoctor().getMedicalInfoID())) {
             Call<RCRespone.GetIntroInfoRes> call = HttpRestCloudService.getInstance().GetDisplayUrl("Bedhead", "2");
             call.enqueue(new Callback<RCRespone.GetIntroInfoRes>() {
                 @Override
                 public void onResponse(Call<RCRespone.GetIntroInfoRes> call, Response<RCRespone.GetIntroInfoRes> response) {
-                    VLog.e(TAG, "主治医生成功: ");
                     if (response.body().DATA != null && response.body().DATA.size() > 0) {
                         P_DoorIntro doorIntro = response.body().DATA.get(0);
                         String url = doorIntro.getUrl();
-                        VLog.e(TAG, "主治医生url: " + url);
                         if (StringUtils.isNotBlank(url)) {
                             StringBuilder str = new StringBuilder(url);
                             str.append("?OfficeID=");
@@ -91,9 +93,10 @@ public class HosIntroPage extends BaseFragment {
                                     .append("staffType=").append("医生")
                                     .append("&").append("StaffID=")
                                     .append(doorBed.getDoctor().getMedicalInfoID());
+                            VLog.e(TAG, "主治医生url: " + str.toString());
                             intro_bed_maindoc.loadUrl(str.toString());
-                        }else {
-                            intro_bed_maindoc.loadUrl("http://www.51cto.com/");
+                        } else {
+                            ToastUtils.show("获取的主治医生url为空", Toast.LENGTH_SHORT);
                         }
                     }
                 }
@@ -104,7 +107,7 @@ public class HosIntroPage extends BaseFragment {
                 }
             });
         }
-        if (doorBed.getNurse() != null && StringUtils.isNotBlank(doorBed.getNurse().getMedicalInfoID())) {
+        if (doorBed != null && doorBed.getNurse() != null && StringUtils.isNotBlank(doorBed.getNurse().getMedicalInfoID())) {
             Call<RCRespone.GetIntroInfoRes> call = HttpRestCloudService.getInstance().GetDisplayUrl("Bedhead", "3");
             call.enqueue(new Callback<RCRespone.GetIntroInfoRes>() {
                 @Override
@@ -113,7 +116,6 @@ public class HosIntroPage extends BaseFragment {
                     if (result.DATA != null && result.DATA.size() > 0) {
                         P_DoorIntro doorIntro = result.DATA.get(0);
                         String url = doorIntro.getUrl();
-                        VLog.e(TAG, "管床护士url: " + url);
                         if (StringUtils.isNotBlank(url)) {
                             StringBuilder str = new StringBuilder(url);
                             str.append("?OfficeID=");
@@ -121,9 +123,10 @@ public class HosIntroPage extends BaseFragment {
                                     .append("staffType=").append("护士")
                                     .append("&").append("StaffID=")
                                     .append(doorBed.getNurse().getMedicalInfoID());
+                            VLog.e(TAG, "管床护士url: " + str.toString());
                             intro_bed_mainnurse.loadUrl(str.toString());
-                        }else {
-                            intro_bed_mainnurse.loadUrl("http://www.baidu.com/");
+                        } else {
+                            ToastUtils.show("获取的管床护士url为空", Toast.LENGTH_SHORT);
                         }
                     }
                 }
@@ -147,8 +150,8 @@ public class HosIntroPage extends BaseFragment {
                     VLog.e(TAG, "医院简介url: " + url);
                     if (StringUtils.isNotBlank(url)) {
                         intro_bed_hospital.loadUrl(url);
-                    }else {
-                        intro_bed_hospital.loadUrl("http://www.sougou.com/");
+                    } else {
+                        ToastUtils.show("获取的医院简介url为空", Toast.LENGTH_SHORT);
                     }
                 }
             }
@@ -167,11 +170,14 @@ public class HosIntroPage extends BaseFragment {
                 if (result.DATA != null && result.DATA.size() > 0) {
                     P_DoorIntro doorIntro = result.DATA.get(0);
                     String url = doorIntro.getUrl();
-                    VLog.e(TAG, "科室介绍url: " + url);
                     if (StringUtils.isNotBlank(url)) {
-                        intro_bed_office.loadUrl(url);
-                    }else {
-                        intro_bed_office.loadUrl("http://www.tencent.com/");
+                        StringBuilder str = new StringBuilder(url);
+                        str.append("?OfficeID=");
+                        str.append(Plat.OFFICEID);
+                        VLog.e(TAG, "科室介绍url: " + str.toString());
+                        intro_bed_office.loadUrl(str.toString());
+                    } else {
+                        ToastUtils.show("获取的科室介绍url为空", Toast.LENGTH_SHORT);
                     }
                 }
             }
