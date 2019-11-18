@@ -57,7 +57,7 @@ public class P_PatientMatter implements IRealmData, Serializable, Cloneable {
 
     @Override
     public void init(Context cx, Object... params) {
-        UUID = MatterID.hashCode();
+        UUID = MatterConfigID.hashCode();
         BedNO = Plat.BEDNO;
         if (!IsDeleted)
             OFFWARD = Plat.OFFICEID + Plat.WARDID;

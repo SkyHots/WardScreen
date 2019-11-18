@@ -27,7 +27,6 @@ import java.util.List;
 
 import io.realm.OrderedCollectionChangeSet;
 import io.realm.OrderedRealmCollectionChangeListener;
-import io.realm.RealmChangeListener;
 import io.realm.RealmResults;
 import io.realm.Sort;
 
@@ -45,12 +44,12 @@ public class PatientViewModel extends AbsAndroidViewModel {
 
     @Override
     public void dispose() {
-//        EventUtils.unregist(this);
+        //        EventUtils.unregist(this);
     }
 
     @Override
     public void init(Context cx, Object... params) {
-//        EventUtils.regist(this);
+        //        EventUtils.regist(this);
     }
 
     /***
@@ -79,7 +78,8 @@ public class PatientViewModel extends AbsAndroidViewModel {
             mPatientsResult.removeChangeListener(mBedChnageListeren);
         }
 
-        private OrderedRealmCollectionChangeListener<RealmResults<P_DoorBed>> mBedChnageListeren = new OrderedRealmCollectionChangeListener<RealmResults<P_DoorBed>>() {
+        private OrderedRealmCollectionChangeListener<RealmResults<P_DoorBed>> mBedChnageListeren =
+                new OrderedRealmCollectionChangeListener<RealmResults<P_DoorBed>>() {
             @Override
             public void onChange(RealmResults<P_DoorBed> p_doorBeds, OrderedCollectionChangeSet changeSet) {
                 if (changeSet.getState() == OrderedCollectionChangeSet.State.INITIAL) {
@@ -135,7 +135,6 @@ public class PatientViewModel extends AbsAndroidViewModel {
             patientBedInfo.patientEventList = Plat.getRealm().where(P_PatientMatter.class).equalTo("BedNO", Plat.BEDNO)
                     .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                     .sort("ShowOrder", Sort.ASCENDING).findAll();
-
             P_PatientInfo patientInfo = patient.getPatientInfo();
             P_PatientStat patientStat = Plat.getRealm().where(P_PatientStat.class).equalTo("InHosID", patientInfo.getInHosID())
                     .equalTo("InHosTimes", patientInfo.getInHosTimes())

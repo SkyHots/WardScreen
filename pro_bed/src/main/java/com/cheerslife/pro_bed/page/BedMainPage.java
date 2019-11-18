@@ -471,8 +471,8 @@ public class BedMainPage extends BaseFragment {
             int m = text.length();
             StringBuffer sb = new StringBuffer();
             for (int i = 0; i < m; i++) {
-                CharSequence index = text.toString().subSequence(i, i + 1);
-                sb.append(index + "\n");
+                CharSequence index = text.subSequence(i, i + 1);
+                sb.append(index).append("\n");
             }
             iconTextView1.setText(sb);
         }
