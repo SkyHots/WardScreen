@@ -4,9 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.support.annotation.ColorInt;
-import android.support.v7.widget.AppCompatTextView;
 import android.text.Html;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -56,7 +54,7 @@ public class FontIconView extends TextView {
         }
     };
 
-    private void initStyle(AttributeSet attrs) {
+    protected void initStyle(AttributeSet attrs) {
         TypedArray array = getContext().obtainStyledAttributes(attrs, R.styleable.FontIconView);
         int num = array.getIndexCount();
         for (int i = 0; i < num; i++) {
@@ -90,7 +88,7 @@ public class FontIconView extends TextView {
         setTextColor(color);
     }
 
-    private void initFont() {
+    protected void initFont() {
         setTypeface(RootPlat.iconTypeFace);
     }
 

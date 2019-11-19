@@ -70,6 +70,7 @@ public class DoorMainPage extends BaseFragment {
     private static final String TAG = "DoorMainPage";
 
     private Disposable mUpdateQRCodeSubscribe;
+    private ImageView mZingCode;
 
     @Override
     public void onDestroyView() {
@@ -150,6 +151,8 @@ public class DoorMainPage extends BaseFragment {
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(DoorMainPage.this, mRootView);
         }
+        mZingCode = mRootView.findViewById(R.id.iv_zing_code);
+        mZingCode.setImageBitmap(generateCode());
         door_main_office_num = mRootView.findViewById(R.id.door_main_office_num);
         main_wardname = mRootView.findViewById(R.id.main_wardname);
         main_time = mRootView.findViewById(R.id.main_time);
@@ -284,8 +287,6 @@ public class DoorMainPage extends BaseFragment {
         mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(view -> loadWebView(2));
         //        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
 
-        ImageView zingCode = mRootView.findViewById(R.id.iv_zing_code);
-
         if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
             //            mUpdateQRCodeSubscribe.dispose();
         } else {
@@ -293,7 +294,7 @@ public class DoorMainPage extends BaseFragment {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(aLong -> {
-                        zingCode.setImageBitmap(generateCode());
+                        mZingCode.setImageBitmap(generateCode());
                     }, throwable -> {
                         ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
                     });

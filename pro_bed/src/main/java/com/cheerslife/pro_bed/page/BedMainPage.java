@@ -47,6 +47,7 @@ import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
+import com.fxc.roundcornerlayout.RoundCornerFrameLayout;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.apache.commons.net.ftp.FTP;
@@ -220,8 +221,11 @@ public class BedMainPage extends BaseFragment {
         });
 
 
+        mFl_patient_level = layout.findViewById(R.id.fl_patient_level);
+        mTv_patient_level = layout.findViewById(R.id.tv_patient_level);
         info_bed_no = layout.findViewById(R.id.info_bed_no);
         ivQRcode = layout.findViewById(R.id.ivQRcode);
+        ivQRcode.setImageBitmap(generateCode());
         info_bed_name = layout.findViewById(R.id.info_bed_name);
         info_birthday = layout.findViewById(R.id.info_birthday);
         info_agesex = layout.findViewById(R.id.info_agesex);
@@ -262,6 +266,8 @@ public class BedMainPage extends BaseFragment {
 
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
             info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
+    RoundCornerFrameLayout mFl_patient_level;
+    TextView mTv_patient_level;
     ImageView ivQRcode;
     IconTextView info_bed_state, info_bed_speed;
 
@@ -276,11 +282,34 @@ public class BedMainPage extends BaseFragment {
     }
 
     private void refreshView() {
+        // TODO: 2019/11/19
+        String levelColor = patientBedInfo.patient.getLevelColor();
+        int nurseLevel = patientBedInfo.patient.getPatientInfo().getNurseLevel();
+        String level;
+        switch (nurseLevel) {
+            case 1:
+                level = "Ⅰ";
+                break;
+            case 2:
+                level = "Ⅱ";
+                break;
+            case 3:
+                level = "Ⅲ";
+                break;
+            case 4:
+                level = "特";
+                break;
+            default:
+                level = "空";
+        }
+        mTv_patient_level.setText(level);
+        mFl_patient_level.setBackgroundColor(Color.parseColor(levelColor));
+
         info_bed_no.setText("");
         if (patientBedInfo.patient != null) {
             String bedNo = patientBedInfo.patient.getBedNO();
             SpannableString spannableString = new SpannableString(bedNo + "床");
-            spannableString.setSpan(new RelativeSizeSpan(4.0f), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             info_bed_no.setText(spannableString);
 
@@ -323,7 +352,7 @@ public class BedMainPage extends BaseFragment {
             String dia = patientBedInfo.patient.getPatientInfo().getDiagnosis();
             info_bed_diagnosis.setText(StringUtils.isBlank(dia) ? "诊断暂无" : dia);
         }
-        info_bed_nurse.setText("");
+        info_bed_nurse.setText("护:");
         if (patientBedInfo.patient != null && patientBedInfo.patient.getNurse() != null) {
             SpannableString spannableString = new SpannableString("护:" + patientBedInfo.patient.getNurse().getMedicalName());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -335,7 +364,7 @@ public class BedMainPage extends BaseFragment {
             }
             info_bed_nurse.setText(spannableString);
         }
-        info_bed_doctor.setText("");
+        info_bed_doctor.setText("医:");
         if (patientBedInfo.patient != null && patientBedInfo.patient.getDoctor() != null) {
             SpannableString spannableString = new SpannableString("医:" + patientBedInfo.patient.getDoctor().getMedicalName());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -392,7 +421,9 @@ public class BedMainPage extends BaseFragment {
         info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
         info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
 
-        info_bed_time.setOnClickListener(v -> {
+        info_bed_time.setOnClickListener(v ->
+
+        {
             if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
                 getActivity().finish();
             }

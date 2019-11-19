@@ -38,9 +38,9 @@ public abstract class BaseApplication extends Application {
         CrashLogService.getInstance().setOnCrashedListener(crashedListener);
 
 
-//        Plat.init(this);
-//        initThrid();
-//        initModule();
+        //        Plat.init(this);
+        //        initThrid();
+        //        initModule();
     }
 
     @Override
@@ -52,7 +52,7 @@ public abstract class BaseApplication extends Application {
     }
 
     public void initThrid() {
-//        initTbsX5();
+        //        initTbsX5();
         initRabbit();
         CrashReport.initCrashReport(getApplicationContext(), "f7247c8bcb", true);
     }
@@ -104,7 +104,7 @@ public abstract class BaseApplication extends Application {
 
         ArrayList<String> routKey = new ArrayList<>();
         routKey.add("CallControl." + Plat.OFFICEID + ".#");
-        routKey.add("CallEvent." + Plat.OFFICEID + ".#");
+        routKey.add("CallEvent." + /*Plat.OFFICEID +*/ "O000000056.#");
         RabbitConfig config = new RabbitConfig.Builder()
                 .host(Plat.DEFAULT_HOST)
                 .rotingKeyArray(routKey)
@@ -125,7 +125,8 @@ public abstract class BaseApplication extends Application {
         UIService.getInstance().loadConfig(uiConfig);
     }
 
-    public void startMQManager(MqConfigEntity paramMqConfigEntity, String paramString1, String paramString2, List<String> paramList, String paramString3) {
+    public void startMQManager(MqConfigEntity paramMqConfigEntity, String paramString1, String paramString2,
+                               List<String> paramList, String paramString3) {
         RabbitConfig config = new RabbitConfig.Builder().userName(paramMqConfigEntity.UserName)
                 .password(paramMqConfigEntity.Password)
                 .host("47.102.117.20")

@@ -18,7 +18,7 @@
             android:id="@+id/alert_container"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="@color/colorAccent"
+            android:background="@color/alert_colorAccent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingLeft="@dimen/dimen_50_px"

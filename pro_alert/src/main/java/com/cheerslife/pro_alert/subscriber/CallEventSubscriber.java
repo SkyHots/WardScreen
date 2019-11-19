@@ -62,8 +62,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
         }
         if (isNormal(header)) {
             onNormalCallEvent(entities, header);
-        }
-        if (isSOS(header)) {
+        } else if (isSOS(header)) {
             onSOSEvent(entities, header);
         }
 
