@@ -3,7 +3,7 @@
   "forms": [
     {
       "id": "MainForm",
-      "homePage": "BedMain",
+      "homePage": "DoorMain",
       "canFinish": false,
       "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
     }
@@ -22,6 +22,7 @@
     },
     {
       "id": "FullScreen",
+      "name": "",
       "clazz": "com.cheerslife.pro_door.page.FullScreenPage"
     },
     {

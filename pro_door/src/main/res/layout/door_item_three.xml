@@ -42,7 +42,7 @@
                 android:layout_weight="0.6"
                 android:gravity="bottom|start"
                 android:textColor="@color/libui_text005"
-                android:textSize="@dimen/dimen_for_sp_39_px" />
+                android:textSize="@dimen/dimen_for_sp_50_px" />
         </LinearLayout>
     </FrameLayout>
 

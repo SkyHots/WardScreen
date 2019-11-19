@@ -166,7 +166,7 @@
                 android:layout_gravity="center"
                 android:layout_marginStart="5dp"
                 android:gravity="center"
-                android:text=""
+                android:text=""
                 android:textColor="@color/libui_text004"
                 android:textSize="30sp"/>
 
@@ -177,7 +177,7 @@
                 android:layout_marginTop="5dp"
                 android:background="@null"
                 android:gravity="center"
-                android:text="一周通知"
+                android:text="院内导航"
                 android:textColor="@color/libui_text004"
                 android:textSize="18sp"/>
         </LinearLayout>

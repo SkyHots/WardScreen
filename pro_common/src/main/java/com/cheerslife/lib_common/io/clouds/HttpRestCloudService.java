@@ -391,6 +391,11 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+    static public Call<RCRespone.GetOfficeNavigationRes> GetOfficeNavigation(String officeID) {
+        Call<RCRespone.GetOfficeNavigationRes> call = iClouder.GetOfficeNavigation(officeID);
+        return call;
+    }
+
     static Call<RCRespone.PatientStateRespone> GetPatientStatus(Callback<P_PatientMatter> callback) {
         String InHosId = null;
         int InHosTime = 0;

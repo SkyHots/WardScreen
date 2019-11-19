@@ -70,6 +70,11 @@ public class RCRespone implements IJsonPojo {
         public List<P_DoorIntro> DATA;
     }
 
+    public static class GetOfficeNavigationRes extends RCRespone {
+        @JsonProperty
+        public String DATA;
+    }
+
     public static class GetScreenMQ extends RCRespone {
         @JsonProperty
         public RegistResponse DATA;

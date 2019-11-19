@@ -41,7 +41,7 @@
                 android:layout_marginTop="@dimen/dimen_20_px"
                 android:gravity="bottom|start"
                 android:textColor="@color/libui_text005"
-                android:textSize="@dimen/dimen_for_sp_60_px" />
+                android:textSize="@dimen/dimen_for_sp_80_px" />
         </LinearLayout>
 
         <TextView

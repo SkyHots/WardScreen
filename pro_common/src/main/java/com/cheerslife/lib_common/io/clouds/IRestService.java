@@ -77,6 +77,12 @@ public interface IRestService {
     Call<RCRespone.GetIntroInfoRes> GetDisplayUrl(@Query("screenType") String screenType,
                                                   @Query("displayType") String displayType);
 
+    /**
+     * 获取院内导航
+     */
+    @GET(api_iotCenter + "/DoorwayScreen/GetOfficeNavigation")
+    Call<RCRespone.GetOfficeNavigationRes> GetOfficeNavigation(@Query("officeid") String officeid);
+
     @GET(api_iotCenter + "/Screen/GetScreenInfoByCode")
     Call<RCRespone.GetScreenMQ> getIsRegist2(@Query("screenCode") String paramString);
 
