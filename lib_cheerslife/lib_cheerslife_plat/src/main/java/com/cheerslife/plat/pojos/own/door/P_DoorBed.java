@@ -2,13 +2,9 @@ package com.cheerslife.plat.pojos.own.door;
 
 import android.content.Context;
 
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
-import com.cheerslife.pojos.IJsonPojo;
-import com.cheerslife.utils.StringUtils;
-import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;

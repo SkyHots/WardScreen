@@ -284,7 +284,7 @@ public class BedMainPage extends BaseFragment {
     private void refreshView() {
         // TODO: 2019/11/19
         String levelColor = patientBedInfo.patient.getLevelColor();
-        int nurseLevel = patientBedInfo.patient.getPatientInfo().getNurseLevel();
+        int nurseLevel = getLevel();
         String level;
         switch (nurseLevel) {
             case 1:
@@ -303,7 +303,12 @@ public class BedMainPage extends BaseFragment {
                 level = "空";
         }
         mTv_patient_level.setText(level);
-        mFl_patient_level.setBackgroundColor(Color.parseColor(levelColor));
+        if (levelColor != null) {
+            mFl_patient_level.setVisibility(View.VISIBLE);
+            mFl_patient_level.setBackgroundColor(Color.parseColor(levelColor));
+        } else {
+            mFl_patient_level.setVisibility(View.GONE);
+        }
 
         info_bed_no.setText("");
         if (patientBedInfo.patient != null) {
@@ -430,6 +435,14 @@ public class BedMainPage extends BaseFragment {
         });
 
         linearLayoutAdapter.notifyDataSetChanged();
+    }
+
+    private int getLevel() {
+        try {
+            return patientBedInfo.patient.getPatientInfo().getNurseLevel();
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     RecyclerView fragment_home_recyc;

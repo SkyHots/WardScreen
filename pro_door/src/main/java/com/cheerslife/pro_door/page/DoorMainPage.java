@@ -31,6 +31,7 @@ import com.cheerslife.pro_door.DoorPageKey;
 import com.cheerslife.pro_door.R;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.ButtonUtils;
+import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
@@ -282,9 +283,12 @@ public class DoorMainPage extends BaseFragment {
     }
 
     private void updateBotomView() {
+        //医院介绍
         mRootView.findViewById(R.id.main_layout_hospital).setOnClickListener(view -> loadWebView(0));
+        //科室介绍
         mRootView.findViewById(R.id.main_layout_office).setOnClickListener(view -> loadWebView(1));
-        mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(view -> loadWebView(2));
+        //一周通知
+        mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(view -> loadWebView(4));
         //        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
 
         if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
@@ -314,10 +318,28 @@ public class DoorMainPage extends BaseFragment {
     private void loadWebView(int DisplayType) {
         P_DoorIntro doorIntro = Plat.getRealm().where(P_DoorIntro.class).equalTo("DisplayType", DisplayType).findFirst();
         if (doorIntro != null) {
-            Bundle bundle = new Bundle();
-            bundle.putString("URL", doorIntro.getUrl());
-            VLog.e("webUrl", doorIntro.getUrl());
-            UIService.getInstance().postPage(DoorPageKey.DoorIntro, bundle);
+            if (DisplayType==1){//科室简介
+                String url = doorIntro.getUrl();
+                if (StringUtils.isNotBlank(url)) {
+                    StringBuilder str = new StringBuilder(url);
+                    str.append("?officeID=");
+                    str.append(Plat.OFFICEID);
+                    String webUrl = str.toString();
+                    VLog.e(TAG, "科室介绍url: " + webUrl);
+
+                    Bundle bundle = new Bundle();
+                    bundle.putString("URL", webUrl);
+                    UIService.getInstance().postPage(DoorPageKey.DoorIntro, bundle);
+                } else {
+                    ToastUtils.show("获取的科室介绍url为空", Toast.LENGTH_SHORT);
+                }
+            }else {
+                Bundle bundle = new Bundle();
+                bundle.putString("URL", doorIntro.getUrl());
+                VLog.e("webUrl", doorIntro.getUrl());
+                UIService.getInstance().postPage(DoorPageKey.DoorIntro, bundle);
+            }
+
         }
     }
 }
