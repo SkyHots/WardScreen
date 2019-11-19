@@ -25,13 +25,14 @@
         android:id="@+id/fl_back"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
         android:layout_alignParentBottom="true"
         android:layout_marginBottom="85dp"
-        app:roundBottomLeft="false"
-        app:roundBottomRight="true"
-        android:background="#A1A1A1"
-        app:roundTopLeft="false"
-        app:roundTopRight="true"
+        android:background="#0086CD"
+        app:roundBottomLeft="true"
+        app:roundBottomRight="false"
+        app:roundTopLeft="true"
+        app:roundTopRight="false"
         app:roundedCornerRadius="@dimen/dimen_45_px">
 
         <com.cheerslife.ui.view.IconTextView
@@ -43,7 +44,7 @@
             android:layout_marginRight="25dp"
             android:layout_marginBottom="10dp"
             android:text=""
-            android:textColor="@color/libui_Red"
+            android:textColor="@color/libui_White"
             android:textSize="55sp"/>
     </com.fxc.roundcornerlayout.RoundCornerFrameLayout>
 
