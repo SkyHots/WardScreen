@@ -81,23 +81,24 @@
 
                             <com.fxc.roundcornerlayout.RoundCornerFrameLayout
                                 android:id="@+id/fl_patient_level"
-                                android:layout_width="50dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_centerHorizontal="true"
                                 app:roundBottomLeft="true"
                                 app:roundBottomRight="true"
+                                android:background="@color/libui_Red"
                                 app:roundTopLeft="false"
                                 app:roundTopRight="false"
-                                app:roundedCornerRadius="22dp">
+                                app:roundedCornerRadius="25dp">
 
                                 <TextView
                                     android:id="@+id/tv_patient_level"
-                                    android:layout_width="match_parent"
+                                    android:layout_width="55dp"
                                     android:layout_height="wrap_content"
                                     android:layout_centerHorizontal="true"
                                     android:gravity="center"
-                                    android:paddingTop="15dp"
-                                    android:paddingBottom="15dp"
+                                    android:paddingTop="18dp"
+                                    android:paddingBottom="18dp"
                                     android:textColor="@color/libui_White"
                                     android:textSize="30sp"
                                     tools:text="三"/>
