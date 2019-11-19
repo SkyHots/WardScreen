@@ -32,6 +32,7 @@ public class HosIntroPage extends BaseFragment {
     private View.OnClickListener listener = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
+            mClose.setVisibility(View.VISIBLE);
             LinearLayout layout = (LinearLayout) v.getParent();
             for (int index = 0; index < layout.getChildCount(); index++) {
                 View view = layout.getChildAt(index);
@@ -50,9 +51,11 @@ public class HosIntroPage extends BaseFragment {
         }
     };
     ExtWebView intro_bed_maindoc, intro_bed_mainnurse, intro_bed_hospital, intro_bed_office, intro_bed_evaluation;
+    private View mClose;
 
     @Override
     protected void initWidget() {
+        mClose = mRootView.findViewById(R.id.proedu_close);
         intro_bed_maindoc = mRootView.findViewById(R.id.intro_bed_maindoc);
         intro_bed_mainnurse = mRootView.findViewById(R.id.intro_bed_mainnurse);
         intro_bed_hospital = mRootView.findViewById(R.id.intro_bed_hospital);
@@ -187,7 +190,7 @@ public class HosIntroPage extends BaseFragment {
                 VLog.e(TAG, "科室介绍出错: " + t.getMessage());
             }
         });
-        mRootView.findViewById(R.id.proedu_close).setOnClickListener(v -> UIService.getInstance().returnHome());
+        mClose.setOnClickListener(v -> UIService.getInstance().returnHome());
     }
 
     @Override
