@@ -81,17 +81,12 @@
                             android:layout_marginRight="20dp"
                             android:layout_weight="1">
 
-                            <com.fxc.roundcornerlayout.RoundCornerFrameLayout
+                            <FrameLayout
                                 android:id="@+id/fl_patient_level"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_centerHorizontal="true"
-                                android:background="@color/libui_Red"
-                                app:roundBottomLeft="true"
-                                app:roundBottomRight="true"
-                                app:roundTopLeft="false"
-                                app:roundTopRight="false"
-                                app:roundedCornerRadius="35dp">
+                                android:background="@drawable/bed_bg_nurse_level">
 
                                 <TextView
                                     android:id="@+id/tv_patient_level"
@@ -104,7 +99,7 @@
                                     android:textColor="@color/libui_White"
                                     android:textSize="33sp"
                                     tools:text="三"/>
-                            </com.fxc.roundcornerlayout.RoundCornerFrameLayout>
+                            </FrameLayout>
 
                         </RelativeLayout>
 

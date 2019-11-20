@@ -45,9 +45,9 @@ import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
+import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
-import com.fxc.roundcornerlayout.RoundCornerFrameLayout;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.apache.commons.net.ftp.FTP;
@@ -266,7 +266,7 @@ public class BedMainPage extends BaseFragment {
 
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
             info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
-    RoundCornerFrameLayout mFl_patient_level;
+    FrameLayout mFl_patient_level;
     TextView mTv_patient_level;
     ImageView ivQRcode;
     IconTextView info_bed_state, info_bed_speed;
@@ -305,7 +305,12 @@ public class BedMainPage extends BaseFragment {
         mTv_patient_level.setText(level);
         if (levelColor != null) {
             mFl_patient_level.setVisibility(View.VISIBLE);
-            mFl_patient_level.setBackgroundColor(Color.parseColor(levelColor));
+
+            GradientDrawable gradientDrawable = new GradientDrawable();
+            float px = DisplayUtils.dip2px(getActivity(), 45);
+            gradientDrawable.setCornerRadii(new float[]{0, 0, 0, 0, px, px, px, px});
+            gradientDrawable.setColor(Color.parseColor(levelColor));
+            mFl_patient_level.setBackground(gradientDrawable);
         } else {
             mFl_patient_level.setVisibility(View.GONE);
         }

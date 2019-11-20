@@ -37,6 +37,39 @@ public class HosIntroPage extends BaseFragment {
             for (int index = 0; index < layout.getChildCount(); index++) {
                 View view = layout.getChildAt(index);
                 if (view instanceof TextView) {
+                    /*int id = view.getId();
+                    if (id == R.id.hospital_beddoc) {
+                        intro_bed_maindoc.setVisibility(View.VISIBLE);
+                        intro_bed_mainnurse.setVisibility(View.GONE);
+                        intro_bed_hospital.setVisibility(View.GONE);
+                        intro_bed_office.setVisibility(View.GONE);
+                        intro_bed_evaluation.setVisibility(View.GONE);
+                    } else if (id == R.id.hospital_bednurse) {
+                        intro_bed_maindoc.setVisibility(View.GONE);
+                        intro_bed_mainnurse.setVisibility(View.VISIBLE);
+                        intro_bed_hospital.setVisibility(View.GONE);
+                        intro_bed_office.setVisibility(View.GONE);
+                        intro_bed_evaluation.setVisibility(View.GONE);
+                    } else if (id == R.id.hospital_hosintro) {
+                        intro_bed_maindoc.setVisibility(View.GONE);
+                        intro_bed_mainnurse.setVisibility(View.GONE);
+                        intro_bed_hospital.setVisibility(View.VISIBLE);
+                        intro_bed_office.setVisibility(View.GONE);
+                        intro_bed_evaluation.setVisibility(View.GONE);
+                    } else if (id == R.id.hospital_introoffice) {
+                        intro_bed_maindoc.setVisibility(View.GONE);
+                        intro_bed_mainnurse.setVisibility(View.GONE);
+                        intro_bed_hospital.setVisibility(View.GONE);
+                        intro_bed_office.setVisibility(View.VISIBLE);
+                        intro_bed_evaluation.setVisibility(View.GONE);
+                    } else if (id == R.id.hospital_eva) {
+                        intro_bed_maindoc.setVisibility(View.GONE);
+                        intro_bed_mainnurse.setVisibility(View.GONE);
+                        intro_bed_hospital.setVisibility(View.GONE);
+                        intro_bed_office.setVisibility(View.GONE);
+                        intro_bed_evaluation.setVisibility(View.VISIBLE);
+                    }*/
+
                     if (v == view) {
                         ((TextView) view).setTextColor(Color.parseColor("#0086CD"));
                         if (view.getTag() != null)
@@ -44,7 +77,7 @@ public class HosIntroPage extends BaseFragment {
                     } else {
                         ((TextView) view).setTextColor(getResources().getColor(R.color.libui_White));
                         if (view.getTag() != null)
-                            ((View) view.getTag()).setVisibility(View.GONE);
+                            ((View) view.getTag()).setVisibility(View.INVISIBLE);
                     }
                 }
             }
@@ -61,6 +94,7 @@ public class HosIntroPage extends BaseFragment {
         intro_bed_hospital = mRootView.findViewById(R.id.intro_bed_hospital);
         intro_bed_office = mRootView.findViewById(R.id.intro_bed_office);
         intro_bed_evaluation = mRootView.findViewById(R.id.intro_bed_evaluation);
+
         mRootView.findViewById(R.id.hospital_beddoc).setOnClickListener(listener);
         mRootView.findViewById(R.id.hospital_beddoc).setTag(intro_bed_maindoc);
 
@@ -72,7 +106,9 @@ public class HosIntroPage extends BaseFragment {
 
         mRootView.findViewById(R.id.hospital_introoffice).setOnClickListener(listener);
         mRootView.findViewById(R.id.hospital_introoffice).setTag(intro_bed_office);
+
         mRootView.findViewById(R.id.hospital_eva).setOnClickListener(listener);
+//        mRootView.findViewById(R.id.hospital_eva).setTag(intro_bed_evaluation);
 
         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO).equalTo("OFFWARD",
                 Plat.OFFICEID + Plat.WARDID).findFirst();

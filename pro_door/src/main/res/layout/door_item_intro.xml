@@ -21,19 +21,15 @@
         android:layout_height="match_parent"
         android:layout_below="@id/webprogress"/>
 
-    <com.fxc.roundcornerlayout.RoundCornerFrameLayout
+    <FrameLayout
         android:id="@+id/fl_back"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
         android:layout_alignParentBottom="true"
         android:layout_marginBottom="85dp"
-        android:background="#0086CD"
-        app:roundBottomLeft="true"
-        app:roundBottomRight="false"
-        app:roundTopLeft="true"
-        app:roundTopRight="false"
-        app:roundedCornerRadius="@dimen/dimen_45_px">
+        android:alpha="0.7"
+        android:background="@drawable/door_bg_instro_back">
 
         <com.cheerslife.ui.view.IconTextView
             android:id="@+id/back"
@@ -46,7 +42,7 @@
             android:text=""
             android:textColor="@color/libui_White"
             android:textSize="55sp"/>
-    </com.fxc.roundcornerlayout.RoundCornerFrameLayout>
+    </FrameLayout>
 
 
 </RelativeLayout>
