@@ -7,11 +7,10 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.cheerslife.lib_common.adapter.ManagerAdapter;
-import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.pro_alert.CallHelpTypeCons;
 import com.cheerslife.pro_alert.R;
 import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
@@ -19,6 +18,7 @@ import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.ui.view.FontIconView;
 import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.utils.api.DisplayUtils;
 
 import static com.cheerslife.pro_alert.CallHelpTypeCons.NONE;
 
@@ -74,7 +74,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
     }
 
     private void setBackground(ViewHolder holder, String bedNo) {
-        int color;
+        /*int color;
         int defaultColor = Color.BLUE;
         if (TextUtils.isEmpty(bedNo)) {
             color = defaultColor;
@@ -92,11 +92,13 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         } catch (Exception e) {
             color = defaultColor;
         }
-        holder.itemContainer.setBackgroundColor(color);
+        holder.itemContainer.setBackgroundColor(color);*/
+        holder.itemContainer.setBackgroundColor(Color.parseColor("#0086CD"));
     }
 
     private void setBackground(ViewHolder holder, CallHelpTypeCons callHelpType) {
-        holder.itemContainer.setBackgroundColor(callHelpType.color());
+        //        holder.itemContainer.setBackgroundColor(callHelpType.color());
+        holder.itemContainer.setBackgroundColor(Color.parseColor("#0086CD"));
     }
 
     private void setCallType(ViewHolder holder, CallHelpTypeCons callHelpType) {
@@ -116,7 +118,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         }
     }
 
-   public class ViewHolder extends BaseViewHolder {
+    public class ViewHolder extends BaseViewHolder {
         private View itemContainer;
         private TextView itemAlert;
         private TextView itemType;
@@ -126,6 +128,8 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             itemContainer = itemView.findViewById(R.id.item_container);
+            itemContainer.setLayoutParams(new LinearLayout.LayoutParams(DisplayUtils.getScreenWidthPixels(itemView.getContext()),
+                    DisplayUtils.getScreenHeightPixels(itemView.getContext()) + ((int) DisplayUtils.getActionBarHeight(itemView.getContext()) + 1)));
             itemAlert = itemView.findViewById(R.id.alert_name);
             itemType = itemView.findViewById(R.id.alert_type);
             iconView = itemView.findViewById(R.id.icon);

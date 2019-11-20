@@ -133,7 +133,7 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
             public void run() {
                 P_Patient patient= Plat.getRealm().where(P_Patient.class).equalTo("BedNO",pojo.getBody().getBedNo())
                         .equalTo("OfficeID", Plat.OFFICEID).equalTo("InHosState",0)
-                        .equalTo("isNew",true).findFirst();
+                        /*.equalTo("isNew",true)*/.findFirst();
                 if(patient!=null){
                     Bundle bundle = new Bundle();
                     bundle.putInt("patientID", patient.getUUID());

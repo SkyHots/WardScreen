@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -33,11 +34,11 @@
                         android:layout_height="wrap_content"
                         android:text="@string/libui_ruyuan"
                         android:textColor="@color/libui_White"
-                        android:textSize="@dimen/dimen_for_sp_65_px" />
+                        android:textSize="@dimen/dimen_for_sp_65_px"/>
 
                     <View
                         android:layout_width="@dimen/dimen_15_px"
-                        android:layout_height="2px" />
+                        android:layout_height="2px"/>
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -45,7 +46,7 @@
                         android:layout_gravity="center_vertical"
                         android:text="入院须知"
                         android:textColor="@color/libui_White"
-                        android:textSize="@dimen/dimen_for_sp_45_px" />
+                        android:textSize="@dimen/dimen_for_sp_45_px"/>
                 </LinearLayout>
             </FrameLayout>
 
@@ -59,7 +60,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerInside"
-                    android:src="@mipmap/bed_test11" />
+                    android:src="@mipmap/bed_test11"/>
             </FrameLayout>
 
             <TextView
@@ -69,7 +70,7 @@
                 android:layout_marginBottom="@dimen/dimen_10_px"
                 android:text="扫码了解"
                 android:textColor="@color/libui_White"
-                android:textSize="@dimen/dimen_for_sp_40_px" />
+                android:textSize="@dimen/dimen_for_sp_40_px"/>
         </LinearLayout>
 
         <LinearLayout
@@ -96,11 +97,11 @@
                         android:layout_height="wrap_content"
                         android:text="@string/libui_officeknowage"
                         android:textColor="@color/libui_White"
-                        android:textSize="@dimen/dimen_for_sp_65_px" />
+                        android:textSize="@dimen/dimen_for_sp_65_px"/>
 
                     <View
                         android:layout_width="@dimen/dimen_15_px"
-                        android:layout_height="2px" />
+                        android:layout_height="2px"/>
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -108,7 +109,7 @@
                         android:layout_gravity="center_vertical"
                         android:text="科室知识"
                         android:textColor="@color/libui_White"
-                        android:textSize="@dimen/dimen_for_sp_45_px" />
+                        android:textSize="@dimen/dimen_for_sp_45_px"/>
                 </LinearLayout>
             </FrameLayout>
 
@@ -122,7 +123,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerInside"
-                    android:src="@mipmap/bed_test11" />
+                    android:src="@mipmap/bed_test11"/>
             </FrameLayout>
 
             <TextView
@@ -132,7 +133,7 @@
                 android:layout_marginBottom="@dimen/dimen_10_px"
                 android:text="扫码了解"
                 android:textColor="@color/libui_White"
-                android:textSize="@dimen/dimen_for_sp_40_px" />
+                android:textSize="@dimen/dimen_for_sp_40_px"/>
         </LinearLayout>
 
         <LinearLayout
@@ -159,11 +160,11 @@
                         android:layout_height="wrap_content"
                         android:text="@string/libui_patientknowage"
                         android:textColor="@color/libui_White"
-                        android:textSize="@dimen/dimen_for_sp_65_px" />
+                        android:textSize="@dimen/dimen_for_sp_65_px"/>
 
                     <View
                         android:layout_width="@dimen/dimen_15_px"
-                        android:layout_height="2px" />
+                        android:layout_height="2px"/>
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -171,7 +172,7 @@
                         android:layout_gravity="center_vertical"
                         android:text="病情知识"
                         android:textColor="@color/libui_White"
-                        android:textSize="@dimen/dimen_for_sp_45_px" />
+                        android:textSize="@dimen/dimen_for_sp_45_px"/>
                 </LinearLayout>
             </FrameLayout>
 
@@ -185,7 +186,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerInside"
-                    android:src="@mipmap/bed_test11" />
+                    android:src="@mipmap/bed_test11"/>
             </FrameLayout>
 
             <TextView
@@ -195,11 +196,11 @@
                 android:layout_marginBottom="@dimen/dimen_10_px"
                 android:text="扫码了解"
                 android:textColor="@color/libui_White"
-                android:textSize="@dimen/dimen_for_sp_40_px" />
+                android:textSize="@dimen/dimen_for_sp_40_px"/>
         </LinearLayout>
     </LinearLayout>
 
-    <com.cheerslife.ui.view.IconTextView
+    <!--<com.cheerslife.ui.view.IconTextView
         android:id="@+id/proedu_close"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -207,5 +208,28 @@
         android:padding="@dimen/dimen_10_px"
         android:text="@string/libui_del"
         android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_20_px" />
-</FrameLayout>
+        android:textSize="@dimen/dimen_for_sp_20_px" />-->
+
+    <FrameLayout
+        android:id="@+id/proedu_close"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginBottom="2dp"
+        android:alpha="0.7"
+        android:background="@drawable/bed_bg_hospital_instro_back">
+
+        <com.cheerslife.ui.view.IconTextView
+            android:id="@+id/back"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="30dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginRight="15dp"
+            android:layout_marginBottom="10dp"
+            android:text=""
+            android:textColor="@color/libui_White"
+            android:textSize="45sp"/>
+    </FrameLayout>
+</RelativeLayout>

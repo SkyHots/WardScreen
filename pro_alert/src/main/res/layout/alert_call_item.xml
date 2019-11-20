@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.fxc.roundcornerlayout.RoundCornerLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.fxc.roundcornerlayout.RoundCornerLinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/dimen_80_px"
+    android:layout_height="match_parent"
     android:orientation="horizontal"
     app:roundBottomRight="true"
     app:roundTopRight="true"
@@ -14,9 +15,7 @@
         android:layout_height="match_parent"
         android:background="@color/alert_colorAccent"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="@dimen/dimen_10_px"
-        android:paddingRight="@dimen/dimen_20_px">
+        android:orientation="horizontal">
 
         <com.cheerslife.ui.view.FontIconSizeView
             android:id="@+id/icon"
@@ -24,16 +23,18 @@
             android:layout_height="@dimen/dimen_35_px"
             android:layout_marginEnd="@dimen/dimen_5_px"
             android:textSize="@dimen/dimen_for_sp_30_px"
-            app:iconColor="@color/libui_White" />
+            android:visibility="gone"
+            app:iconColor="@color/libui_White"/>
 
         <TextView
             android:id="@+id/alert_name"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:gravity="center"
             android:includeFontPadding="false"
             android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_for_sp_20_px" />
+            android:textSize="@dimen/dimen_for_sp_80_px"/>
 
         <TextView
             android:id="@+id/alert_type"
@@ -43,21 +44,22 @@
             android:gravity="center"
             android:includeFontPadding="false"
             android:textColor="@color/libui_White"
-            android:textSize="@dimen/dimen_for_sp_20_px" />
+            android:textSize="@dimen/dimen_for_sp_20_px"
+            android:visibility="gone"/>
 
-        <View
+        <!--<View
             android:layout_width="0dp"
             android:layout_height="3px"
-            android:layout_weight="1" />
+            android:layout_weight="1" />-->
 
         <com.cheerslife.ui.view.IconTextView
             android:id="@+id/alert_del"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:padding="@dimen/dimen_8_px"
             android:background="@drawable/alert_del_bg"
+            android:padding="@dimen/dimen_8_px"
             android:text="@string/libui_del"
-            android:textSize="@dimen/dimen_for_sp_16_px" />
+            android:textSize="35dp"/>
     </LinearLayout>
 
 </com.fxc.roundcornerlayout.RoundCornerLinearLayout>
