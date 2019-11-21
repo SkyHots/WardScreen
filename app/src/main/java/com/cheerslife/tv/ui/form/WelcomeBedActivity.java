@@ -399,7 +399,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
                 @Override
                 public void onFailure(Throwable t) {
-                    ToastUtils.showLong("服务返回失败");
+                    ToastUtils.showLong("服务返回失败:" + t.getMessage());
                 }
             });
         } else {
