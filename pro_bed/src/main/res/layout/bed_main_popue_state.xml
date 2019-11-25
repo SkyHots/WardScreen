@@ -1,50 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/libui_text001"
-    android:orientation="vertical"
-    android:paddingTop="@dimen/dimen_15_px"
-    android:paddingBottom="@dimen/dimen_15_px">
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:background="@color/libui_text001"
+              android:orientation="vertical">
 
     <TextView
         android:id="@+id/popue_state_sleep"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
         android:layout_gravity="center_horizontal"
+        android:gravity="center"
         android:text="休息中"
         android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_25_px" />
+        android:textSize="@dimen/dimen_for_sp_25_px"/>
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dimen_1_px"
-        android:layout_marginTop="@dimen/dimen_15_px"
-        android:layout_marginBottom="@dimen/dimen_15_px"
-        android:background="@color/libui_Black_7" />
+        android:layout_height="1px"
+        android:background="@color/libui_Black_7"/>
 
     <TextView
         android:id="@+id/popue_state_opt"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
         android:layout_gravity="center_horizontal"
+        android:gravity="center"
         android:text="手术中"
         android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_25_px" />
+        android:textSize="@dimen/dimen_for_sp_25_px"/>
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dimen_1_px"
-        android:layout_marginTop="@dimen/dimen_15_px"
-        android:layout_marginBottom="@dimen/dimen_15_px"
-        android:background="@color/libui_Black_7" />
+        android:layout_height="1px"
+        android:background="@color/libui_Black_7"/>
 
     <TextView
         android:id="@+id/popue_state_vacate"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
         android:layout_gravity="center_horizontal"
+        android:gravity="center"
         android:text="请假中"
         android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_25_px" />
+        android:textSize="@dimen/dimen_for_sp_25_px"/>
 </LinearLayout>

@@ -55,14 +55,50 @@
                             android:layout_weight="2"
                             android:orientation="vertical">
 
-                            <TextView
-                                android:id="@+id/info_bed_no"
+                            <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="0dp"
-                                android:layout_centerInParent="true"
                                 android:layout_weight="2"
-                                android:textColor="@color/libui_text004"
-                                android:textSize="@dimen/dimen_for_sp_40_px"/>
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/info_bed_no"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="2"
+                                    android:textColor="@color/libui_text004"
+                                    android:textSize="@dimen/dimen_for_sp_40_px"/>
+
+                                <RelativeLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginLeft="5dp"
+                                    android:layout_marginRight="5dp"
+                                    android:layout_weight="1">
+
+                                    <FrameLayout
+                                        android:id="@+id/fl_patient_level"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_centerHorizontal="true"
+                                        android:background="@drawable/bed_bg_nurse_level">
+
+                                        <TextView
+                                            android:id="@+id/tv_patient_level"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:layout_centerHorizontal="true"
+                                            android:gravity="center"
+                                            android:paddingTop="28dp"
+                                            android:paddingBottom="28dp"
+                                            android:textColor="@color/libui_White"
+                                            android:textSize="33sp"
+                                            tools:text="三"/>
+                                    </FrameLayout>
+
+                                </RelativeLayout>
+                            </LinearLayout>
+
 
                             <TextView
                                 android:id="@+id/info_bed_name"
@@ -73,35 +109,6 @@
                                 android:textColor="@color/libui_White"
                                 android:textSize="@dimen/dimen_for_sp_50_px"/>
                         </LinearLayout>
-
-                        <RelativeLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginLeft="20dp"
-                            android:layout_marginRight="20dp"
-                            android:layout_weight="1">
-
-                            <FrameLayout
-                                android:id="@+id/fl_patient_level"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_centerHorizontal="true"
-                                android:background="@drawable/bed_bg_nurse_level">
-
-                                <TextView
-                                    android:id="@+id/tv_patient_level"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_centerHorizontal="true"
-                                    android:gravity="center"
-                                    android:paddingTop="28dp"
-                                    android:paddingBottom="28dp"
-                                    android:textColor="@color/libui_White"
-                                    android:textSize="33sp"
-                                    tools:text="三"/>
-                            </FrameLayout>
-
-                        </RelativeLayout>
 
                     </LinearLayout>
 

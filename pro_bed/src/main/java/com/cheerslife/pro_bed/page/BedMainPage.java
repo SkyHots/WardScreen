@@ -408,7 +408,7 @@ public class BedMainPage extends BaseFragment {
                 LinearLayout layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_popue_state,
                         null, false);
                 int width = getResources().getDimensionPixelSize(R.dimen.dimen_120_px);
-                int height = getResources().getDimensionPixelSize(R.dimen.dimen_200_px);
+                int height = DisplayUtils.dip2px(getActivity(), 165) + 2;
                 if (mPopupWindow == null) {
                     mPopupWindow = new PopupWindow(layout, width, height, false);
                     mPopupWindow.setFocusable(false);
