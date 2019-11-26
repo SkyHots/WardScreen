@@ -391,7 +391,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     public void onEvent(Event.AppInitEvent event) {
         VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
         if (Manage.isAutoLogin()) {
-            Manage.requestAndSave(Plat.OFFICEID, Plat.HISBEDNO, new Callback() {
+            /*Manage.requestAndSave(Plat.OFFICEID, Plat.HISBEDNO, new Callback() {
                 @Override
                 public void onSuccess(Object o) {
                     HttpRestCloudService.ModelHttp.refresh();
@@ -401,7 +401,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 public void onFailure(Throwable t) {
                     ToastUtils.showLong("服务返回失败:" + t.getMessage());
                 }
-            });
+            });*/
+            HttpRestCloudService.ModelHttp.refresh();
         } else {
             initRegister();
         }
