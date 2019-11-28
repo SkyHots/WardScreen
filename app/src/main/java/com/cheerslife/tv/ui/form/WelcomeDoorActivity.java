@@ -271,8 +271,8 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     }
 
     @Override
-    protected void initWelEnter() {
-        findViewById(R.id.finish).setOnClickListener(v -> finish());
+    protected void initFinish() {
+        findViewById(R.id.finish_door).setOnClickListener(v -> finish());
     }
 
     @Override
@@ -295,19 +295,13 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         }
     }
 
-    //if (RootPlat.bitmap)
-    @Subscribe()
-    public void onEvent(Event.HttpRefreshEvent event) {
-//        endViewCover(MainActivity.class);
-    }
-
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
             endViewCover(MainActivity.class);
         } else {
-            findViewById(R.id.finish).setVisibility(View.VISIBLE);
-            initWelEnter();
+            findViewById(R.id.finish_door).setVisibility(View.VISIBLE);
+            initFinish();
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
     }

@@ -14,7 +14,7 @@
         android:textSize="@dimen/dimen_for_sp_65_px"/>
 
     <TextView
-        android:id="@+id/finish"
+        android:id="@+id/finish_door"
         android:layout_width="200dp"
         android:layout_height="100dp"
         android:visibility="gone"/>

@@ -37,7 +37,7 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
 
     protected abstract void initRegister();//初始化注册页
 
-    protected abstract void initWelEnter();//初始化欢迎页
+    protected abstract void initFinish();//初始化欢迎页
 
     String[] permission = new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE};
 

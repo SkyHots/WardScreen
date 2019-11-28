@@ -336,9 +336,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         //登录按钮
         findViewById(R.id.layout_login).setOnClickListener(view -> {
 
-            Manage.requestAndSave(welRunnable.officeID, welRunnable.hisbedNo, new Callback() {
+            Manage.requestAndSave(welRunnable.officeID, welRunnable.hisbedNo, new Callback<P_DoorBed>() {
                 @Override
-                public void onSuccess(Object bed) {
+                public void onSuccess(P_DoorBed bed) {
                     try {
                         //重新连接rabbit
                         BaseApplication.initRabbit();
@@ -346,22 +346,21 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
                                 welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
                                 welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));
-                        P_DoorBed doorBed = (P_DoorBed) bed;
-                        doorBed.init(null);
-                        Plat.getRealm().executeTransaction(realm -> realm.copyToRealmOrUpdate(doorBed,
+                        bed.init(null);
+                        Plat.getRealm().executeTransaction(realm -> realm.copyToRealmOrUpdate(bed,
                                 ImportFlag.CHECK_SAME_VALUES_BEFORE_SET));
                     } catch (IOException ignored) {
                     }
-                    view.postDelayed(() -> {
-                        initWelEnter();
+                    view.post(() -> {
                         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                                 .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirst();
-                        if (doorBed != null && doorBed.getPatientInfo() != null)
+                        if (doorBed != null && doorBed.getPatientInfo() != null) {
+                            HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                             HttpRestCloudService.ModelHttp.refresh();
-                        else {
+                        } else {
                             endViewCover(MainActivity.class);
                         }
-                    }, 1000);
+                    });
                 }
 
                 @Override
@@ -376,8 +375,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     }
 
     @Override
-    protected void initWelEnter() {
-
+    protected void initFinish() {
+        findViewById(R.id.finish_bed).setOnClickListener(v -> finish());
     }
 
     @Override
@@ -391,17 +390,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     public void onEvent(Event.AppInitEvent event) {
         VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
         if (Manage.isAutoLogin()) {
-            /*Manage.requestAndSave(Plat.OFFICEID, Plat.HISBEDNO, new Callback() {
-                @Override
-                public void onSuccess(Object o) {
-                    HttpRestCloudService.ModelHttp.refresh();
-                }
-
-                @Override
-                public void onFailure(Throwable t) {
-                    ToastUtils.showLong("服务返回失败:" + t.getMessage());
-                }
-            });*/
             HttpRestCloudService.ModelHttp.refresh();
         } else {
             initRegister();
@@ -409,15 +397,12 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     }
 
     @Subscribe()
-    public void onEvent(Event.HttpRefreshEvent event) {
-        endViewCover(MainActivity.class);
-    }
-
-    @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
-            Log.e(TAG, "onEvent: isSuccess");
+            endViewCover(MainActivity.class);
         } else {
+            findViewById(R.id.finish_bed).setVisibility(View.VISIBLE);
+            initFinish();
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
     }
