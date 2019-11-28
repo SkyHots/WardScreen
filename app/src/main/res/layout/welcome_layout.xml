@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/libui_SteelBlue"
-    android:orientation="vertical">
+             android:layout_width="match_parent"
+             android:layout_height="match_parent"
+             android:background="@color/libui_SteelBlue"
+             android:orientation="vertical">
 
     <TextView
         android:layout_width="wrap_content"
@@ -11,11 +11,17 @@
         android:layout_gravity="center"
         android:text="澈蓝科技"
         android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_65_px" />
+        android:textSize="@dimen/dimen_for_sp_65_px"/>
+
+    <TextView
+        android:id="@+id/finish"
+        android:layout_width="200dp"
+        android:layout_height="100dp"
+        android:visibility="gone"/>
 
     <ViewStub
         android:id="@+id/welcome_register_viewstub"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout="@layout/welcome_register" />
+        android:layout="@layout/welcome_register"/>
 </FrameLayout>

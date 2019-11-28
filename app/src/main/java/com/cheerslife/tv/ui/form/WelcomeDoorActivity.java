@@ -15,6 +15,7 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
 import android.view.inputmethod.InputMethodManager;
@@ -259,7 +260,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             } catch (IOException ignored) {
             }
             view.postDelayed(() -> {
-                initWelEnter();
+                HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                 HttpRestCloudService.ModelHttp.refresh();
             }, 1300);
 
@@ -271,7 +272,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
     @Override
     protected void initWelEnter() {
-
+        findViewById(R.id.finish).setOnClickListener(v -> finish());
     }
 
     @Override
@@ -287,6 +288,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     public void onEvent(Event.AppInitEvent event) {
         VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
         if (Manage.isAutoLogin()) {
+            HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
             HttpRestCloudService.ModelHttp.refresh();
         } else {
             initRegister();
@@ -296,13 +298,16 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     //if (RootPlat.bitmap)
     @Subscribe()
     public void onEvent(Event.HttpRefreshEvent event) {
-        endViewCover(MainActivity.class);
+//        endViewCover(MainActivity.class);
     }
 
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
+            endViewCover(MainActivity.class);
         } else {
+            findViewById(R.id.finish).setVisibility(View.VISIBLE);
+            initWelEnter();
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
     }

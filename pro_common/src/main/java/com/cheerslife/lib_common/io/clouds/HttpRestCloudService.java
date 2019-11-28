@@ -522,7 +522,7 @@ public class HttpRestCloudService extends AbsService {
     //        realmResults.setBoolean("isNew", false);
     //    }
 
-    static int HTTP_REQUEST_TIMES = Integer.MIN_VALUE;//请求次数
+    public static int HTTP_REQUEST_TIMES = Integer.MIN_VALUE;//请求次数
     static int MIN = 5;
     static int MAX = MIN + 1;
 
@@ -539,16 +539,16 @@ public class HttpRestCloudService extends AbsService {
                     @Override
                     public void onSuccess() {
                         if (LogLevel.LOG2)
-                            VLog.i(Plat.PlatConfig.INIT_TAG, "------》onSuccess 基础网络请求成功 onSuccess");
-                        VLog.i(Plat.PlatConfig.INIT_TAG, "RCRetrofitCallback.startProfile  callback onSuccess");
+                            VLog.e(Plat.PlatConfig.INIT_TAG, "------》onSuccess 基础网络请求成功 onSuccess");
+                        VLog.e(Plat.PlatConfig.INIT_TAG, "RCRetrofitCallback.startProfile  callback onSuccess");
                         EventUtils.postEvent(new Event.AppHttpDataInitErrorEvent(true));
                     }
 
                     @Override
                     public void onFailure(Throwable t) {
                         if (LogLevel.LOG2)
-                            VLog.i(Plat.PlatConfig.INIT_TAG, "------》onFailure 基础网络请求失败 onFailure");
-                        VLog.i(Plat.PlatConfig.INIT_TAG, "RCRetrofitCallback.startProfile  callback onFailure");
+                            VLog.e(Plat.PlatConfig.INIT_TAG, "------》onFailure 基础网络请求失败 onFailure");
+                        VLog.e(Plat.PlatConfig.INIT_TAG, "RCRetrofitCallback.startProfile  callback onFailure");
                         EventUtils.postEvent(new Event.AppHttpDataInitErrorEvent(false));
                     }
                 });

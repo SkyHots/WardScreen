@@ -3,14 +3,12 @@ package com.cheerslife.lib_common.io.clouds.callbacks;
 
 import android.os.Handler;
 import android.os.Looper;
-import android.support.annotation.NonNull;
 import android.util.Log;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.Event;
-import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.plat.Plat;
@@ -18,19 +16,14 @@ import com.cheerslife.plat.exceptions.ExceptionHelper;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.Helper;
 import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import java.net.ConnectException;
 import java.util.Objects;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import io.realm.Realm;
-import io.realm.RealmModel;
-import io.realm.RealmResults;
 import okhttp3.Request;
 import retrofit2.Call;
 import retrofit2.Response;
@@ -45,10 +38,10 @@ public class RCRetrofitCallback<T extends RCRespone> implements
         this.callback = callback;
     }
 
-//    @Override
-//    public void success(T result, RCRespone response) {
-//
-//    }
+    //    @Override
+    //    public void success(T result, RCRespone response) {
+    //
+    //    }
 
     static ExecutorService singleThreadPool = Executors.newSingleThreadExecutor();
 
@@ -78,9 +71,9 @@ public class RCRetrofitCallback<T extends RCRespone> implements
             try {
                 s1 = INIT_NUM.get();
                 s2 = init_num.get();
-            } catch (Exception e) {
+            } catch (Exception ignored) {
             }
-            if ((s1 - s2) > 10) {
+            if ((s1 - s2) > 1) {//代表有接口的数据请求失败了
                 if (voidCallback != null)
                     voidCallback.onFailure(null);
                 voidCallback = null;
@@ -91,15 +84,17 @@ public class RCRetrofitCallback<T extends RCRespone> implements
         return true;
     }
 
-    private static boolean isMonitoring(Request request) {
+    private static boolean isMonitoring(Request request, boolean isSuccessful) {
         if (INIT_NUM.get() == null || !isScheduleHttp(request))
             return false;
         short num = 0;
         try {
             num = init_num.get();
-        } catch (NullPointerException e) {
+        } catch (NullPointerException ignored) {
         }
-        init_num.set(++num);
+        if (isSuccessful) {
+            init_num.set(++num);
+        }
         if (Objects.equals(init_num.get(), INIT_NUM.get())) {
             INIT_NUM.remove();
             init_num.remove();
@@ -115,7 +110,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     private static final ThreadLocal<Short> init_num = new ThreadLocal<Short>();
 
     private static boolean isScheduleHttp(Request req) {
-//        RestfulService.Init_Request_Url
+        //        RestfulService.Init_Request_Url
         String url = req.url().toString();
         if (RestfulService.Init_Request_Url.containsKey(url)) {
             if (!RestfulService.Init_Request_Url.get(url)) {
@@ -132,7 +127,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     @Override
     public void onResponse(Call<T> call, Response<T> response) {
         Request request = call.request();
-        boolean isMonitor = isMonitoring(request);
+        boolean isMonitor = isMonitoring(request, response.isSuccessful());
         if (isMonitor) {
             boolean isSuccess = response.isSuccessful();
             if (!isSuccess) {
@@ -167,7 +162,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                             }, () -> {
                                 afterTransaction(null);
                                 Log.i("20190116147", "succe");
-//                                LogFile.saveLog("保存数据源 成功");
+                                //                                LogFile.saveLog("保存数据源 成功");
                                 if (LogLevel.LOG3)
                                     LogFile.saveLog("保存数据源成功 " + request.toString(), false);
                             }, error -> {
@@ -190,7 +185,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
     public void onFailure(Call<T> call, Throwable t) {
         Log.i("req_error_", "请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString());
         LogFile.saveLog("请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString(), true);
-        boolean isMonitor = isMonitoring(call.request());
+        boolean isMonitor = isMonitoring(call.request(), false);
         if (isMonitor) {
             endTrsaction();
         }
@@ -207,12 +202,12 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                     ExceptionHelper.newRestfulException(t.getMessage()));
         }
 
-//        if (e.getCause() instanceof ConnectException) {
-//            Helper.onFailure(callback, ExceptionHelper.newConnectException());
-//        } else {
-//            Helper.onFailure(callback,
-//                    ExceptionHelper.newRestfulException(e.getMessage()));
-//        }
+        //        if (e.getCause() instanceof ConnectException) {
+        //            Helper.onFailure(callback, ExceptionHelper.newConnectException());
+        //        } else {
+        //            Helper.onFailure(callback,
+        //                    ExceptionHelper.newRestfulException(e.getMessage()));
+        //        }
     }
 
     static Realm mRealm;
