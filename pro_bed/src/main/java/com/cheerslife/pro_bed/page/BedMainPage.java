@@ -418,8 +418,8 @@ public class BedMainPage extends BaseFragment {
                 }
                 if (!mPopupWindow.isShowing()) {
                     mPopupWindow.showAsDropDown(info_bed_state, 0, 0);
+                    BedHelper.setStateListeren(getContext(), layout, mPopupWindow, info_bed_state);
                 }
-                BedHelper.setStateListeren(getContext(), layout, mPopupWindow, info_bed_state);
             });
         } else {
             info_bed_state.setText(getResources().getString(R.string.libui_patient_bed));

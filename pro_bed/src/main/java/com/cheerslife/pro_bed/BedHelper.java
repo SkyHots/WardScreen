@@ -1,7 +1,6 @@
 package com.cheerslife.pro_bed;
 
 import android.content.Context;
-import android.graphics.drawable.Icon;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
@@ -19,8 +18,10 @@ import com.cheerslife.utils.api.ToastUtils;
  * des:
  */
 public class BedHelper {
-    static public void setStateListeren(Context context, LinearLayout layout, PopupWindow popupWindow, IconTextView info_bed_state) {
+    static public void setStateListeren(Context context, LinearLayout layout, PopupWindow popupWindow,
+                                        IconTextView info_bed_state) {
         View.OnClickListener listener = v -> {
+
             P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                     .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                     .findFirst();

@@ -12,8 +12,8 @@ import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.text.Editable;
-import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -100,12 +100,18 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                     selectOfficeView.setTouchable(true);
                     selectOfficeView.setOutsideTouchable(true);
                     selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
-                    selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
+                    //                    selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
+
+                    View view = findViewById(R.id.register_office_input_layout);
+                    int[] location = new int[2];
+                    view.getLocationOnScreen(location);
+                    selectOfficeView.showAtLocation(view, Gravity.NO_GRAVITY, location[0],
+                            location[1] + view.getMeasuredHeight());
                 }
 
                 @Override
                 public void onFailure(Throwable t) {
-                    ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                    ToastUtils.showShort(t.getMessage());
                 }
             });
         }
@@ -192,39 +198,42 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
         //病房号
         findViewById(R.id.register_ward_input_layout).setOnClickListener(view -> {
-            if (!TextUtils.isEmpty(welRunnable.officeID)) {
-                HttpRestCloudService.FindWardNames(welRunnable.officeID, new Callback<List<P_Ward>>() {
-                    @Override
-                    public void onSuccess(List<P_Ward> p_wards) {
-                        if (p_wards == null || p_wards.size() == 0) {
-                            onFailure(new Throwable("该病区无病房"));
-                            return;
+            if ("请选择病区".equals(((TextView) findViewById(R.id.register_office_input)).getText().toString())) {
+                ToastUtils.showShort("请选择病区");
+                return;
+            }
+            HttpRestCloudService.FindWardNames(welRunnable.officeID, new Callback<List<P_Ward>>() {
+                @Override
+                public void onSuccess(List<P_Ward> p_wards) {
+                    if (p_wards == null || p_wards.size() == 0) {
+                        onFailure(new Throwable("该病区无病房"));
+                        return;
+                    }
+                    List<P_Hospital> p_hospitals = Lists.newArrayList();
+                    for (P_Ward ward : p_wards) {
+                        P_Hospital p_hospital = new P_Hospital();
+                        p_hospital.setOfficeID(ward.getWardID());
+                        p_hospital.setOfficeName(ward.getWardName());
+                        p_hospitals.add(p_hospital);
+                    }
+                    SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
+                            p_hospitals, v1 -> {
+                        ViewGroup viewGroup = (ViewGroup) v1.getParent();
+                        int index = viewGroup.indexOfChild(v1);
+                        for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                            if (i != index)
+                                viewGroup.getChildAt(i).setEnabled(true);
                         }
-                        List<P_Hospital> p_hospitals = Lists.newArrayList();
-                        for (P_Ward ward : p_wards) {
-                            P_Hospital p_hospital = new P_Hospital();
-                            p_hospital.setOfficeID(ward.getWardID());
-                            p_hospital.setOfficeName(ward.getWardName());
-                            p_hospitals.add(p_hospital);
-                        }
-                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
-                                p_hospitals, v1 -> {
-                            ViewGroup viewGroup = (ViewGroup) v1.getParent();
-                            int index = viewGroup.indexOfChild(v1);
-                            for (int i = 0; i < viewGroup.getChildCount(); i++) {
-                                if (i != index)
-                                    viewGroup.getChildAt(i).setEnabled(true);
-                            }
-                            v1.setEnabled(false);
+                        v1.setEnabled(false);
 
-                            welRunnable.wardName = ((TextView) v1).getText().toString();
-                            welRunnable.wardID = new String((String) v1.getTag());
-                            ((TextView) findViewById(R.id.register_ward_input)).setText(((TextView) v1).getText().toString());
-                        });
-                        selectOfficeView.setFocusable(false);
-                        selectOfficeView.setTouchable(true);
-                        selectOfficeView.setOutsideTouchable(true);
-                        selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
+                        welRunnable.wardName = ((TextView) v1).getText().toString();
+                        welRunnable.wardID = new String((String) v1.getTag());
+                        ((TextView) findViewById(R.id.register_ward_input)).setText(((TextView) v1).getText().toString());
+                    });
+                    selectOfficeView.setFocusable(false);
+                    selectOfficeView.setTouchable(true);
+                    selectOfficeView.setOutsideTouchable(true);
+                    selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
                         /*WindowManager.LayoutParams lp = getWindow().getAttributes();
                         lp.alpha=.5f;
                         getWindow().setAttributes(lp);
@@ -232,24 +241,22 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                             lp.alpha=1;
                             getWindow().setAttributes(lp);
                         });*/
-                        selectOfficeView.showAsDropDown(findViewById(R.id.register_ward_input_layout));
-                    }
+                    selectOfficeView.showAsDropDown(findViewById(R.id.register_ward_input_layout));
+                }
 
-                    @Override
-                    public void onFailure(Throwable t) {
-                        ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
-                    }
-                });
-            }
-
+                @Override
+                public void onFailure(Throwable t) {
+                    ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                }
+            });
         });
         findViewById(R.id.layout_login).setOnClickListener(view -> {
             try {
                 if (StringUtils.isBlank(welRunnable.officeID)) {
-                    ToastUtils.show("病区不能为空", Toast.LENGTH_SHORT);
+                    ToastUtils.showShort("病区不能为空");
                     return;
                 } else if (StringUtils.isBlank(welRunnable.wardID)) {
-                    ToastUtils.show("病房号不能为空", Toast.LENGTH_SHORT);
+                    ToastUtils.showShort("病房号不能为空");
                     return;
                 }
                 //重新连接rabbit
@@ -337,7 +344,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         if (requestCode == BaseActivity.action_manage_overlay_permission) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 if (!Settings.canDrawOverlays(this)) {
-                    ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
+                    ToastUtils.showShort("申请系统弹框失败，呼叫等功能无法使用");
                 }
             }
         }

@@ -24,7 +24,6 @@ import android.view.ViewStub;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
@@ -116,7 +115,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
                 @Override
                 public void onFailure(Throwable t) {
-                    ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                    ToastUtils.showShort(t.getMessage());
                     VLog.e(TAG, "onFailure: " + t.getMessage());
                 }
             });
@@ -227,9 +226,13 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         });
 
         //病房选择
-        findViewById(R.id.register_ward_input_layout).setOnClickListener(view -> {
+        findViewById(R.id.register_ward_input).setOnClickListener(view -> {
             if (ButtonUtils.isButtonLock(1000))
                 return;
+            if ("请选择病区".equals(((TextView) findViewById(R.id.register_office_input)).getText().toString())) {
+                ToastUtils.showShort("请选择病区");
+                return;
+            }
             if (!TextUtils.isEmpty(welRunnable.officeID)) {
                 HttpRestCloudService.FindWardNames(welRunnable.officeID, new Callback<List<P_Ward>>() {
                     @Override
@@ -264,16 +267,20 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
                     @Override
                     public void onFailure(Throwable t) {
-                        ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                        ToastUtils.showShort(t.getMessage());
                     }
                 });
             }
         });
 
         //病床选择
-        findViewById(R.id.register_bed_input_layout).setOnClickListener(v -> {
+        findViewById(R.id.register_bed_input).setOnClickListener(v -> {
             if (ButtonUtils.isButtonLock(1000))
                 return;
+            if ("请选择病房号".equals(((TextView) findViewById(R.id.register_ward_input)).getText().toString())) {
+                ToastUtils.showShort("请选择病房号");
+                return;
+            }
             if (!TextUtils.isEmpty(welRunnable.officeID) && !TextUtils.isEmpty(welRunnable.wardID)) {
                 Call<RCRespone.DoorWayBedNoListInfoRes> call =
                         HttpRestCloudService.getInstance().FindDoorwayScreenBedNoList(welRunnable.officeID,
@@ -288,7 +295,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             doorBeds = bedNoListInfoRes.DATA;
                         }
                         if (doorBeds == null || doorBeds.size() == 0) {
-                            ToastUtils.show("该病房没有病床", Toast.LENGTH_SHORT);
+                            ToastUtils.showShort("该病房没有病床");
                             return;
                         }
 
@@ -327,7 +334,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
                     @Override
                     public void onFailure(Call<RCRespone.DoorWayBedNoListInfoRes> call, Throwable t) {
-                        ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                        ToastUtils.showShort(t.getMessage());
                     }
                 });
             }
@@ -438,7 +445,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         }
         if (requestCode == BaseActivity.action_manage_overlay_permission) {
             if (!Settings.canDrawOverlays(this)) {
-                ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
+                ToastUtils.showShort("申请系统弹框失败，呼叫等功能无法使用");
             }
         }
     }

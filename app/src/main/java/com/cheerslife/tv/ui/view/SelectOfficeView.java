@@ -43,7 +43,7 @@ public class SelectOfficeView extends PopupWindow {
             textView.setBackground(gradientDrawable);
             textView.setText(hospital.getOfficeName());
             textView.setTag(hospital.getOfficeID());
-            textView.setTextSize(mCtx.getResources().getDimension(R.dimen.dimen_18_px));
+            textView.setTextSize(16);
             textView.setBackground(mCtx.getResources().getDrawable(R.drawable.selector_office_select));
             textView.setPadding(dtp(5), dtp(3), dtp(5), dtp(3));
             wrapLayout.addView(textView);
