@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-             xmlns:app="http://schemas.android.com/apk/res-auto"
-             xmlns:tools="http://schemas.android.com/tools"
-             android:layout_width="match_parent"
-             android:layout_height="match_parent"
-             android:background="@color/libui_White"
-             tools:context=".page.CostListPage">
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/libui_White"
+    tools:context=".page.CostListPage">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -54,10 +55,10 @@
                             android:textSize="22sp"/>
 
                         <com.cheerslife.pro_bed.view.TriangleView
-                            android:layout_below="@id/tvTotalCost"
-                            android:layout_centerHorizontal="true"
                             android:layout_width="16dp"
                             android:layout_height="8dp"
+                            android:layout_below="@id/tvTotalCost"
+                            android:layout_centerHorizontal="true"
                             app:trv_color="#D6D7EC"
                             app:trv_direction="bottom"/>
 
@@ -182,47 +183,76 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tv_pre_pay"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/dimen_16_px"
                 android:layout_marginTop="@dimen/dimen_16_px"
                 android:layout_marginRight="@dimen/dimen_16_px"
-                android:text="预存：5000元"
                 android:textColor="#D6D7EC"
-                android:textSize="@dimen/dimen_for_sp_22_px"/>
+                android:textSize="@dimen/dimen_for_sp_22_px"
+                tools:text="预存：5000元"/>
 
             <TextView
+                android:id="@+id/tv_all_cost"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/dimen_16_px"
                 android:layout_marginTop="@dimen/dimen_16_px"
                 android:layout_marginRight="@dimen/dimen_16_px"
-                android:text="消费：6321.5元"
                 android:textColor="#D6D7EC"
-                android:textSize="@dimen/dimen_for_sp_22_px"/>
+                android:textSize="@dimen/dimen_for_sp_22_px"
+                tools:text="消费：6321.5元"/>
 
             <TextView
+                android:id="@+id/tv_balance_amount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/dimen_16_px"
                 android:layout_marginTop="@dimen/dimen_16_px"
                 android:layout_marginRight="@dimen/dimen_16_px"
-                android:text="余额：-1321.5元"
                 android:textColor="#D6D7EC"
-                android:textSize="@dimen/dimen_for_sp_22_px"/>
+                android:textSize="@dimen/dimen_for_sp_22_px"
+                tools:text="余额：-1321.5元"/>
 
         </LinearLayout>
 
     </LinearLayout>
 
-    <com.cheerslife.ui.view.IconTextView
+    <!--
+        <com.cheerslife.ui.view.IconTextView
+            android:id="@+id/cost_list_close"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bed_main_top_close"
+            android:padding="@dimen/dimen_10_px"
+            android:text="@string/libui_del"
+            android:textColor="@color/libui_White"
+            android:textSize="@dimen/dimen_for_sp_20_px"/>
+    -->
+
+    <FrameLayout
         android:id="@+id/cost_list_close"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bed_main_top_close"
-        android:padding="@dimen/dimen_10_px"
-        android:text="@string/libui_del"
-        android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_20_px"/>
+        android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginBottom="85dp"
+        android:alpha="0.7"
+        android:background="@drawable/bed_bg_hospital_instro_back">
 
-</FrameLayout>
+        <com.cheerslife.ui.view.IconTextView
+            android:id="@+id/back"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="30dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginRight="15dp"
+            android:layout_marginBottom="10dp"
+            android:text=""
+            android:textColor="@color/libui_White"
+            android:textSize="55sp"/>
+    </FrameLayout>
+
+
+</RelativeLayout>

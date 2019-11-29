@@ -9,7 +9,6 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
-import com.cheerslife.plat.pojos.own.P_Wave;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.tv.FeedDog.myseriabledoortest.comn.Device;
 import com.cheerslife.tv.FeedDog.myseriabledoortest.comn.SerialPortManager;
@@ -25,7 +24,6 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-import io.realm.RealmResults;
 import retrofit2.Call;
 import retrofit2.Response;
 
@@ -35,8 +33,11 @@ import retrofit2.Response;
  * des:
  */
 public class Manage extends com.cheerslife.lib_common.Manage {
+
     public static final String TAG = "Manage";
-    static RealmResults<P_Wave> realmResults;
+
+    private static File mFile = new File(Environment.getExternalStorageDirectory()
+            .getPath().concat(File.separator) + "cheers_config.xml");
 
     public static boolean isAutoLogin() {
         try {
@@ -62,9 +63,6 @@ public class Manage extends com.cheerslife.lib_common.Manage {
         }
         return false;
     }
-
-    private static File mFile = new File(Environment.getExternalStorageDirectory()
-            .getPath().concat(File.separator) + "cheers_config.xml");
 
     static public void refreshConfig(String host, String port, String officeid,
                                      String officename, String wardid, String wardname,

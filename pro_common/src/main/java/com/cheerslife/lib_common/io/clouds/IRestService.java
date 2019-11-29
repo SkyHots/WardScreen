@@ -102,6 +102,18 @@ public interface IRestService {
     @POST(api_iotCenter + "/BedheadScreen/AddOrUpdatePatientStatus")
     Call<RCRespone.UpdatePatientStateRespone> AddOrUpdatePatientStatus(@Body RCRequest.PatientStatusData task);
 
+    //获取病人总花费
+    @GET(api_iotCenter + "/BedheadScreen/GetPatientSpendVM")
+    Call<RCRespone.PatientCostRespone> GetPatientSpendVM(@Query("inHosID") String inHosID, @Query("inHosTimes") int inHosTimes);
+
+    //获取病人日花费
+    @GET(api_iotCenter + "/BedheadScreen/GetPatientOneDayDetailList")
+    Call<RCRespone.PatientDayListingRespone> GetPatientOneDayDetailList(@Query("officeID") String officeID,
+                                                                        @Query("inHosID") String inHosID,
+                                                                        @Query("inHosTimes") int inHosTimes,
+                                                                        @Query("date") String date);
+
+
     // TODO: 2019/8/14 获取服务器版本号
     @GET()
     Call<VersionAndApk> GetVersionAndApk(@Url String path);

@@ -33,7 +33,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="呼叫"
+                    android:text="点餐"
                     android:textColor="@color/libui_White"
                     android:textSize="@dimen/dimen_for_sp_45_px" />
             </LinearLayout>

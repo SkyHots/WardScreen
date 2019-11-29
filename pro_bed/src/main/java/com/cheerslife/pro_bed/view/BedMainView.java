@@ -63,7 +63,7 @@ public class BedMainView extends FrameLayout {
             @Override
             public void onClick(View v) {
                 //花费清单
-                //                UIService.getInstance().postPage(BedPageKey.CostListPage);
+                UIService.getInstance().postPage(BedPageKey.CostListPage);
             }
         });
     }

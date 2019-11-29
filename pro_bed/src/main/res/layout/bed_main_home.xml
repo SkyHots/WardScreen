@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -7,6 +9,41 @@
         android:id="@+id/bed_main_viewpager"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:overScrollMode="never" />
+        android:overScrollMode="never"/>
+
+    <!--<android.support.design.widget.FloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|bottom"
+        android:layout_marginRight="35dp"
+        android:layout_marginBottom="35dp"
+        android:background="#FF0086CD"
+        android:alpha="0.6"
+        android:padding="5dp"
+        app:rippleColor="#FF0086CD"
+        android:src="@drawable/bed_ic_go"
+        app:elevation="3dp"
+        app:pressedTranslationZ="12dp"/>-->
+
+    <FrameLayout
+        android:id="@+id/fl_fb"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|bottom"
+        android:layout_marginBottom="85dp"
+        android:background="@drawable/bed_bg_hospital_instro_back"
+        android:alpha="0.7">
+
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="55dp"
+            android:layout_height="55dp"
+            android:layout_marginLeft="30dp"
+            android:src="@drawable/bed_ic_go"
+            android:layout_marginTop="10dp"
+            android:layout_marginRight="15dp"
+            android:layout_marginBottom="10dp"/>
+    </FrameLayout>
 </FrameLayout>
 

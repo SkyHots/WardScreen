@@ -8,7 +8,6 @@ import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
-import java.util.Date;
 
 import io.realm.RealmModel;
 import io.realm.annotations.PrimaryKey;
@@ -35,7 +34,7 @@ public class P_PatientDayListing implements RealmModel, Initialization, IJsonPoj
     private short InHosTimes;//住院次数
     private String OfficeID;//科室编号
     private String ChargeItemName;//费用名称
-    private Date RecordTime;//记录时间
+    private String RecordTime;//记录时间
     private String ChargeItemType;//费用类别
     private String Unit;//计量单位
     private float UnitPrice;//单价
@@ -58,7 +57,7 @@ public class P_PatientDayListing implements RealmModel, Initialization, IJsonPoj
         return ChargeItemName;
     }
 
-    public Date getRecordTime() {
+    public String getRecordTime() {
         return RecordTime;
     }
 

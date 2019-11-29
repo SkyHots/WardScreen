@@ -200,6 +200,23 @@
                         android:textSize="@dimen/dimen_for_sp_25_px"/>
                 </LinearLayout>
             </LinearLayout>-->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="52"
+                android:paddingStart="@dimen/dimen_15_px">
+
+                <TextView
+                    android:id="@+id/info_bed_diagnosis"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:ellipsize="end"
+                    android:lines="1"
+                    android:textColor="@color/libui_White"
+                    android:textSize="@dimen/dimen_for_sp_30_px"/>
+
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -247,23 +264,6 @@
                     android:layout_weight="1"/>
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="52"
-                android:paddingStart="@dimen/dimen_15_px">
-
-                <TextView
-                    android:id="@+id/info_bed_diagnosis"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:ellipsize="end"
-                    android:lines="1"
-                    android:textColor="@color/libui_White"
-                    android:textSize="@dimen/dimen_for_sp_30_px"/>
-
-            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -284,7 +284,7 @@
                 android:gravity="center"
                 android:text="@string/libui_patient_bed"
                 android:textColor="@color/libui_bg201"
-                android:textSize="@dimen/dimen_for_sp_45_px"/>
+                android:textSize="@dimen/dimen_for_sp_65_px"/>
 
             <com.cheerslife.ui.view.IconTextView
                 android:id="@+id/info_bed_speed"
@@ -294,7 +294,7 @@
                 android:gravity="center"
                 android:text="@string/libui_broad"
                 android:textColor="@color/libui_bg201"
-                android:textSize="@dimen/dimen_for_sp_45_px"/>
+                android:textSize="@dimen/dimen_for_sp_55_px"/>
 
             <TextView
                 android:id="@+id/info_bed_date"
@@ -303,7 +303,7 @@
                 android:layout_weight="1.05"
                 android:gravity="center"
                 android:textColor="@color/libui_bg201"
-                android:textSize="@dimen/dimen_for_sp_25_px"/>
+                android:textSize="@dimen/dimen_for_sp_35_px"/>
 
             <TextView
                 android:id="@+id/info_bed_time"
@@ -312,7 +312,7 @@
                 android:layout_weight="1.65"
                 android:gravity="center_vertical|start"
                 android:textColor="@color/libui_bg201"
-                android:textSize="@dimen/dimen_for_sp_45_px"/>
+                android:textSize="@dimen/dimen_for_sp_55_px"/>
         </LinearLayout>
     </LinearLayout>
 

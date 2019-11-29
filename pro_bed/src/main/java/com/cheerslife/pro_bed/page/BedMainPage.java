@@ -151,6 +151,17 @@ public class BedMainPage extends BaseFragment {
         }
 
         ViewPager viewPager = mRootView.findViewById(R.id.bed_main_viewpager);
+        FrameLayout frameLayout = mRootView.findViewById(R.id.fl_fb);
+        ImageView fab = mRootView.findViewById(R.id.imageView);
+        frameLayout.setOnClickListener(v -> {
+            if (viewPager.getCurrentItem() == 0) {
+                viewPager.setCurrentItem(1);
+                fab.setImageResource(R.drawable.bed_ic_leave);
+            } else {
+                viewPager.setCurrentItem(0);
+                fab.setImageResource(R.drawable.bed_ic_go);
+            }
+        });
         layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_layout, null, false);
         layout_append = new BedMainView(getContext());
         LinearLayout temp_layout = (LinearLayout) layout_append.getChildAt(0);
