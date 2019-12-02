@@ -25,6 +25,7 @@ import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.plat.pojos.own.door.P_PatientStat;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientDayListing;
+import com.cheerslife.plat.pojos.own.patient.P_PatientTask;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.RestfulService;
@@ -476,6 +477,62 @@ public class HttpRestCloudService extends AbsService {
 
             @Override
             public void onFailure(Call<RCRespone.PatientDayListingRespone> call, Throwable t) {
+                callback.onFailure(t);
+            }
+        });
+        return call;
+    }
+
+    public static Call<RCRespone.PatientTaskListRespone> GetPatientTaskList(Callback<List<P_PatientTask>> callback) {
+        String InHosID = null;
+        int InHosTimes = 0;
+        File file = new File(Environment.getExternalStorageDirectory()
+                .getPath().concat(File.separator) + "cheers_config.xml");
+        FileInputStream fis = null;
+        try {
+            fis = new FileInputStream(file);
+            XmlPullParser xpp = Xml.newPullParser();
+            xpp.setInput(fis, "UTF-8");
+            int eventType = xpp.getEventType();
+            while (eventType != XmlPullParser.END_DOCUMENT) {
+                if (eventType == XmlPullParser.START_TAG) {
+                    String tag = xpp.getName();
+                    if ("InHosID".equals(tag)) {
+                        InHosID = xpp.nextText();
+                    }
+                    if ("InHosTimes".equals(tag)) {
+                        InHosTimes = Integer.parseInt(xpp.nextText());
+                    }
+                }
+                eventType = xpp.next();
+            }
+        } catch (XmlPullParserException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            if (fis != null) {
+                try {
+                    fis.close();
+                } catch (IOException e) {
+                }
+            }
+        }
+        Call<RCRespone.PatientTaskListRespone> call = iClouder.GetPatientTaskList(Plat.OFFICEID,
+                InHosID,
+                InHosTimes);
+        call.enqueue(new retrofit2.Callback<RCRespone.PatientTaskListRespone>() {
+            @Override
+            public void onResponse(Call<RCRespone.PatientTaskListRespone> call, Response<RCRespone.PatientTaskListRespone> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(response.body().DATA);
+                } else {
+                    onFailure(null, new Throwable(response.body().MESSAGE));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.PatientTaskListRespone> call, Throwable t) {
                 callback.onFailure(t);
             }
         });

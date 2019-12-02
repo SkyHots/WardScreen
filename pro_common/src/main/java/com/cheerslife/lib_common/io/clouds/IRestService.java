@@ -112,6 +112,11 @@ public interface IRestService {
                                                                         @Query("inHosID") String inHosID,
                                                                         @Query("inHosTimes") int inHosTimes,
                                                                         @Query("date") String date);
+    //获取患者任务
+    @GET(api_iotCenter + "/BedheadScreen/GetPatientTaskList")
+    Call<RCRespone.PatientTaskListRespone> GetPatientTaskList(@Query("officeID") String officeID,
+                                                                        @Query("inHosID") String inHosID,
+                                                                        @Query("inHosTimes") int inHosTimes);
 
 
     // TODO: 2019/8/14 获取服务器版本号

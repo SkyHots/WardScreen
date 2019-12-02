@@ -54,6 +54,11 @@
       "id": "DayCostPage",
       "name": "",
       "clazz": "com.cheerslife.pro_bed.page.DayCostPage"
+    },
+    {
+      "id": "PatientTaskPage",
+      "name": "",
+      "clazz": "com.cheerslife.pro_bed.page.PatientTaskPage"
     }
   ]
 }

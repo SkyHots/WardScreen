@@ -66,5 +66,12 @@ public class BedMainView extends FrameLayout {
                 UIService.getInstance().postPage(BedPageKey.CostListPage);
             }
         });
+        findViewById(R.id.main_patient_task).setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //花费清单
+                UIService.getInstance().postPage(BedPageKey.PatientTaskPage);
+            }
+        });
     }
 }

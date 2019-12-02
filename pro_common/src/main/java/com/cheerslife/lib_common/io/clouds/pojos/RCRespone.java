@@ -13,6 +13,7 @@ import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientDayListing;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
+import com.cheerslife.plat.pojos.own.patient.P_PatientTask;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.pojos.IJsonPojo;
@@ -115,6 +116,11 @@ public class RCRespone implements IJsonPojo {
     public static class PatientDayListingRespone extends RCRespone {
         @JsonProperty
         public List<P_PatientDayListing> DATA;
+    }
+
+    public static class PatientTaskListRespone extends RCRespone {
+        @JsonProperty
+        public List<P_PatientTask> DATA;
     }
 
     public static class UpdatePatientStateRespone extends RCRespone {

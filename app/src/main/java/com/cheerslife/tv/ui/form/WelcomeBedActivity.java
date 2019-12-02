@@ -397,6 +397,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     public void onEvent(Event.AppInitEvent event) {
         VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
         if (Manage.isAutoLogin()) {
+            HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
             HttpRestCloudService.ModelHttp.refresh();
         } else {
             initRegister();

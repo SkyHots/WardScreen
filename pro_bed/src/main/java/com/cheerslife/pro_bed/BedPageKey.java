@@ -12,4 +12,5 @@ public class BedPageKey {
     public static String CallPage = "CallPage";
     public static String CostListPage = "CostListPage";
     public static String DayCostPage = "DayCostPage";
+    public static String PatientTaskPage = "PatientTaskPage";
 }
