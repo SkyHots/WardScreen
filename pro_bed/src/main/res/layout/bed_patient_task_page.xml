@@ -76,17 +76,20 @@
                 android:padding="8dp">
 
                 <RelativeLayout
+                    android:id="@+id/rl_audio_play"
                     android:layout_width="match_parent"
                     android:layout_height="40dp"
                     android:background="@drawable/bed_bg_voice">
 
+                    <!--android:text=""-->
                     <com.cheerslife.ui.view.IconTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:id="@+id/itv_icon"
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
                         android:layout_alignParentLeft="true"
                         android:layout_centerVertical="true"
                         android:layout_marginLeft="5dp"
-                        android:text=""
+                        android:background="@drawable/adj_reverse"
                         android:textColor="@color/libui_White"
                         android:textSize="20sp"/>
 

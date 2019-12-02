@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.cheerslife.interfaces.Callback;
@@ -45,11 +46,16 @@ public class PatientTaskPage extends BaseFragment {
 
     List<P_PatientTask> mPatientTasks;
     private ImageView mImageView;
+    private RelativeLayout mRLAudio;
+    private IconTextView mAnimView;
 
     @Override
     protected void initWidget() {
         mPatientTasks = new ArrayList<>();
         mRootView.findViewById(R.id.patient_task_close).setOnClickListener(v -> UIService.getInstance().popBack());
+        mRLAudio = mRootView.findViewById(R.id.rl_audio_play);
+        mAnimView = mRootView.findViewById(R.id.itv_icon);
+        mRLAudio.setOnClickListener(v -> playAudio((String) mRLAudio.getTag(), mAnimView));
         mImageView = mRootView.findViewById(R.id.iv_code_patient_task);
 
         mRecyclerView = mRootView.findViewById(R.id.rv_patient_task);
@@ -76,6 +82,30 @@ public class PatientTaskPage extends BaseFragment {
         });
 
 
+    }
+
+    /*播放录音*/
+    public void playAudio(String mFile, IconTextView view) {
+        //如果第一个动画正在运行， 停止第一个播放其他的
+        /*mAnimView = view;
+        //播放动画
+        mAnimView.setBackgroundResource(R.drawable.bed_play_anim_reverse);
+        AnimationDrawable animation = (AnimationDrawable) mAnimView.getBackground();
+        animation.start();
+
+        String path = Environment.getExternalStorageDirectory().getAbsolutePath() + File.separator + "云朵 - " +
+                "孤独的牧羊人.mp3";
+        //播放音频  完成后改回原来的background
+        MediaPlayerManager.playSound(*//*mFile*//*path,
+                mp -> {
+                    animation.stop();
+                    mAnimView.setBackgroundResource(R.drawable.adj_reverse);
+                },
+                msg -> {
+                    ToastUtils.showShort(msg);
+                    animation.stop();
+                    mAnimView.setBackgroundResource(R.drawable.adj_reverse);
+                });*/
     }
 
     // TODO: 2019/11/29 显示点击项的二维码
@@ -153,6 +183,8 @@ public class PatientTaskPage extends BaseFragment {
         }
 
     }
+
+    // TODO: 2019/12/2 播放语音
 
 
 }
