@@ -274,6 +274,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         });
         findViewById(R.id.layout_exit).setOnClickListener(view -> {
             WelcomeDoorActivity.this.finish();
+            System.exit(0);
         });
     }
 

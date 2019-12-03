@@ -73,10 +73,11 @@ public class RCRetrofitCallback<T extends RCRespone> implements
                 s2 = init_num.get();
             } catch (Exception ignored) {
             }
-            if ((s1 - s2) > 1) {//代表有接口的数据请求失败了
-                if (voidCallback != null)
+            if ((s1 - s2) > 0) {//代表有接口的数据请求失败了
+                if (voidCallback != null){
                     voidCallback.onFailure(null);
-                voidCallback = null;
+                    voidCallback = null;
+                }
             }
             init_num.remove();
             INIT_NUM.remove();
@@ -94,13 +95,19 @@ public class RCRetrofitCallback<T extends RCRespone> implements
         }
         if (isSuccessful) {
             init_num.set(++num);
+        } else {
+            if (voidCallback != null) {
+                voidCallback.onFailure(null);
+                voidCallback = null;
+            }
         }
         if (Objects.equals(init_num.get(), INIT_NUM.get())) {
             INIT_NUM.remove();
             init_num.remove();
-            if (voidCallback != null)
+            if (voidCallback != null){
                 voidCallback.onSuccess();
-            voidCallback = null;
+                voidCallback = null;
+            }
         }
         return true;
     }
