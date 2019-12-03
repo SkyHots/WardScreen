@@ -383,6 +383,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
     @Override
     protected void initFinish() {
+        findViewById(R.id.finish_bed).setVisibility(View.VISIBLE);
         findViewById(R.id.finish_bed).setOnClickListener(v -> finish());
     }
 
@@ -409,8 +410,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         if (event.isSuccess) {
             endViewCover(MainActivity.class);
         } else {
-            findViewById(R.id.finish_bed).setVisibility(View.VISIBLE);
             initFinish();
+            initRegister();
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
     }

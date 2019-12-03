@@ -279,6 +279,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
     @Override
     protected void initFinish() {
+        findViewById(R.id.finish_door).setVisibility(View.VISIBLE);
         findViewById(R.id.finish_door).setOnClickListener(v -> finish());
     }
 
@@ -307,8 +308,8 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         if (event.isSuccess) {
             endViewCover(MainActivity.class);
         } else {
-            findViewById(R.id.finish_door).setVisibility(View.VISIBLE);
             initFinish();
+            initRegister();
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
     }
