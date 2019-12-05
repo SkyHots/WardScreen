@@ -108,7 +108,7 @@ public class HosIntroPage extends BaseFragment {
         mRootView.findViewById(R.id.hospital_introoffice).setTag(intro_bed_office);
 
         mRootView.findViewById(R.id.hospital_eva).setOnClickListener(listener);
-//        mRootView.findViewById(R.id.hospital_eva).setTag(intro_bed_evaluation);
+        //        mRootView.findViewById(R.id.hospital_eva).setTag(intro_bed_evaluation);
 
         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO).equalTo("OFFWARD",
                 Plat.OFFICEID + Plat.WARDID).findFirst();
@@ -122,8 +122,9 @@ public class HosIntroPage extends BaseFragment {
             call.enqueue(new Callback<RCRespone.GetIntroInfoRes>() {
                 @Override
                 public void onResponse(Call<RCRespone.GetIntroInfoRes> call, Response<RCRespone.GetIntroInfoRes> response) {
-                    if (response.body().DATA != null && response.body().DATA.size() > 0) {
-                        P_DoorIntro doorIntro = response.body().DATA.get(0);
+                    RCRespone.GetIntroInfoRes body = response.body();
+                    if (body != null && body.DATA != null && body.DATA.size() > 0) {
+                        P_DoorIntro doorIntro = body.DATA.get(0);
                         String url = doorIntro.getUrl();
                         if (StringUtils.isNotBlank(url)) {
                             StringBuilder str = new StringBuilder(url);
@@ -152,7 +153,7 @@ public class HosIntroPage extends BaseFragment {
                 @Override
                 public void onResponse(Call<RCRespone.GetIntroInfoRes> call, Response<RCRespone.GetIntroInfoRes> response) {
                     RCRespone.GetIntroInfoRes result = response.body();
-                    if (result.DATA != null && result.DATA.size() > 0) {
+                    if (result != null && result.DATA != null && result.DATA.size() > 0) {
                         P_DoorIntro doorIntro = result.DATA.get(0);
                         String url = doorIntro.getUrl();
                         if (StringUtils.isNotBlank(url)) {
@@ -183,7 +184,7 @@ public class HosIntroPage extends BaseFragment {
             @Override
             public void onResponse(Call<RCRespone.GetIntroInfoRes> call, Response<RCRespone.GetIntroInfoRes> response) {
                 RCRespone.GetIntroInfoRes result = response.body();
-                if (result.DATA != null && result.DATA.size() > 0) {
+                if (result != null && result.DATA != null && result.DATA.size() > 0) {
                     P_DoorIntro doorIntro = result.DATA.get(0);
                     String url = doorIntro.getUrl();
                     VLog.e(TAG, "医院简介url: " + url);
@@ -206,7 +207,7 @@ public class HosIntroPage extends BaseFragment {
             @Override
             public void onResponse(Call<RCRespone.GetIntroInfoRes> call, Response<RCRespone.GetIntroInfoRes> response) {
                 RCRespone.GetIntroInfoRes result = response.body();
-                if (result.DATA != null && result.DATA.size() > 0) {
+                if (result != null && result.DATA != null && result.DATA.size() > 0) {
                     P_DoorIntro doorIntro = result.DATA.get(0);
                     String url = doorIntro.getUrl();
                     if (StringUtils.isNotBlank(url)) {

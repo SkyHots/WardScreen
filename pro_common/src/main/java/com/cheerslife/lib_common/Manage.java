@@ -11,13 +11,10 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.api.TimeUtils;
-import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Sets;
 
 import java.util.Calendar;
 import java.util.Set;
-
-import io.realm.Realm;
 
 /**
  * Author:rent
@@ -108,9 +105,10 @@ public class Manage {
 
     public static Set<Class> Task_Class = Sets.newHashSet();
 
+    // TODO: 2019/12/3 异常
     private static void removeTheDeleteData() {
         //rremoveTheDeleteData P_TASK.CLAS pLAT.GETrEALM WHEREH
-        Plat.getRealm().executeTransaction(new Realm.Transaction() {
+        /*Plat.getRealm().executeTransaction(new Realm.Transaction() {
             @Override
             public void execute(Realm realm) {
                 for (Class clazz : Task_Class) {
@@ -119,7 +117,7 @@ public class Manage {
                             .findAll().deleteAllFromRealm();
                 }
             }
-        });
+        });*/
     }
 
 
