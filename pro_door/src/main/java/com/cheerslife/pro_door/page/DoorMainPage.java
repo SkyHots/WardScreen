@@ -359,7 +359,15 @@ public class DoorMainPage extends BaseFragment {
         return CodeCreator.createQRCode(content, 400, 400, null);
     }
 
+    private long sTime = 0;
+
     private void loadWebView(int DisplayType, P_DoorBed doorBed) {
+        long eTime = System.currentTimeMillis();
+        if (eTime - sTime < 1000) {
+            return;
+        } else {
+            sTime = eTime;
+        }
         P_DoorIntro doorIntro = Plat.getRealm().where(P_DoorIntro.class).equalTo("DisplayType", DisplayType).findFirst();
         if (doorIntro != null) {
             if (DisplayType == 1) {//科室简介
