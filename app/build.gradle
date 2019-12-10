@@ -22,7 +22,7 @@ android {
         release {
             keyAlias 'key0'
             keyPassword '123456'
-            storeFile file('./nurse.jks')
+            storeFile file('./cheers.jks')
             storePassword '123456'
             v1SigningEnabled true
             v2SigningEnabled true
@@ -47,7 +47,7 @@ android {
     //修改apk名字
     android.applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "cheerslife.wardscreendoor-Ver${defaultConfig.versionName}.apk"
+            outputFileName = "cheerslife.wardscreenbed-Ver${defaultConfig.versionName}.apk"
         }
     }
 
