@@ -221,15 +221,23 @@ public class DoorMainPage extends BaseFragment {
             LayoutInflater.from(getContext()).inflate(view, main_layout_content);
             LinearLayout layout = (LinearLayout) main_layout_content.getChildAt(main_layout_content.getChildCount() - 1);
             TextView textView = layout.findViewById(R.id.item_bedno);
-            String bedContent = bed.getBedNO() + "床";
+            String bedContent = bed.getBedNO();
             SpannableString string = new SpannableString(bedContent);
-            string.setSpan(new RelativeSizeSpan(5.5f), 0, bedContent.indexOf("床"), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            if (bedContent.contains("加")) {
+                if (bedContent.length() > 2) {
+                    string.setSpan(new RelativeSizeSpan(4.5f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                } else {
+                    string.setSpan(new RelativeSizeSpan(5.0f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                }
+            } else {
+                string.setSpan(new RelativeSizeSpan(5.5f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
             if (bed.getLevelColor() != null)
                 string.setSpan(new ForegroundColorSpan(Color.parseColor(bed.getLevelColor())),
-                        0, bedContent.indexOf("床"), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                        0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             else {
                 string.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text005)),
-                        0, bedContent.indexOf("床"), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                        0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             }
             textView.setText(string);
             TextView item_name = layout.findViewById(R.id.item_name);
