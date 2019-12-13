@@ -329,9 +329,24 @@ public class BedMainPage extends BaseFragment {
         info_bed_no.setText("");
         if (patientBedInfo.patient != null) {
             String bedNo = patientBedInfo.patient.getBedNO();
-            SpannableString spannableString = new SpannableString(bedNo + "床");
-            spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-            spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, bedNo.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            SpannableString spannableString = new SpannableString(bedNo /*+ "床"*/);
+            int length = bedNo.length();
+            if (length > 2) {
+                if (bedNo.contains("加")) {
+                    spannableString.setSpan(new RelativeSizeSpan(2.5f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                } else {
+                    spannableString.setSpan(new RelativeSizeSpan(3.0f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                }
+            } else if (length > 1) {
+                if (bedNo.contains("加")) {
+                    spannableString.setSpan(new RelativeSizeSpan(3.0f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                } else {
+                    spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                }
+            } else {
+                spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+            spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             info_bed_no.setText(spannableString);
 
             if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {

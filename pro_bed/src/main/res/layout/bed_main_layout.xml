@@ -28,7 +28,7 @@
 
                 <ImageView
                     android:id="@+id/ivQRcode"
-                    android:layout_width="120dp"
+                    android:layout_width="150dp"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
                     android:layout_marginLeft="2dp"
@@ -37,7 +37,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_marginLeft="50dp"
+                    android:layout_marginLeft="20dp"
                     android:layout_toRightOf="@id/ivQRcode"
                     android:orientation="vertical">
 
@@ -66,6 +66,7 @@
                                     android:layout_width="0dp"
                                     android:layout_height="match_parent"
                                     android:layout_weight="2"
+                                    android:singleLine="true"
                                     android:textColor="@color/libui_text004"
                                     android:textSize="@dimen/dimen_for_sp_40_px"/>
 
