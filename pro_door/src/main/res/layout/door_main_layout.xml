@@ -91,7 +91,7 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <com.cheerslife.ui.view.IconTextView
+            <!--<com.cheerslife.ui.view.IconTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -99,7 +99,11 @@
                 android:gravity="center"
                 android:text=""
                 android:textColor="@color/libui_text004"
-                android:textSize="30sp"/>
+                android:textSize="30sp"/>-->
+            <ImageView
+                android:src="@mipmap/hospital_info"
+                android:layout_width="50dp"
+                android:layout_height="50dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -126,7 +130,7 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <com.cheerslife.ui.view.IconTextView
+            <!--<com.cheerslife.ui.view.IconTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -134,7 +138,11 @@
                 android:gravity="center"
                 android:text=""
                 android:textColor="@color/libui_text004"
-                android:textSize="30sp"/>
+                android:textSize="30sp"/>-->
+            <ImageView
+                android:src="@mipmap/office_info"
+                android:layout_width="50dp"
+                android:layout_height="50dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -160,7 +168,7 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <com.cheerslife.ui.view.IconTextView
+            <!--<com.cheerslife.ui.view.IconTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -168,7 +176,11 @@
                 android:gravity="center"
                 android:text=""
                 android:textColor="@color/libui_text004"
-                android:textSize="30sp"/>
+                android:textSize="30sp"/>-->
+            <ImageView
+                android:src="@mipmap/hospital_direction"
+                android:layout_width="50dp"
+                android:layout_height="50dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
