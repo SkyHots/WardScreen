@@ -154,7 +154,7 @@ public abstract class BaseApplication extends Application {
             return;
         ArrayList<String> routKey = new ArrayList<>();
         routKey.add("CallControl." + Plat.OFFICEID + ".#");
-        routKey.add("CallEvent." + /*Plat.OFFICEID +*/ "O000000056.#");
+        routKey.add("CallEvent." + Plat.OFFICEID);
         RabbitConfig config = new RabbitConfig.Builder()
                 .host(Plat.DEFAULT_HOST)
                 .rotingKeyArray(routKey)
