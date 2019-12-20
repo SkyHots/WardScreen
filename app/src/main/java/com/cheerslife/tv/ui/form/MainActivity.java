@@ -1,10 +1,14 @@
 package com.cheerslife.tv.ui.form;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -22,7 +26,9 @@ import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.tv.serialdog.SerialManager;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Maps;
 
@@ -31,8 +37,17 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 import retrofit2.Call;
 import retrofit2.Response;
 
@@ -43,6 +58,9 @@ import retrofit2.Response;
  * des:
  */
 public class MainActivity extends BaseActivity {
+
+    private static final String TAG = "MainActivity";
+
     @Override
     protected void onDestroy() {
         VLog.e("MainActivity", "onDestroy: ");
@@ -53,11 +71,13 @@ public class MainActivity extends BaseActivity {
         if (serialManager != null) {
             serialManager.stopSerial();
         }
+        dispose();
     }
 
 
     static final String FORM_KEY = "MainForm";
     private SerialManager serialManager;
+    private Disposable mDisposable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,6 +90,114 @@ public class MainActivity extends BaseActivity {
             eventDataObserver.init(null);
         } /*else
             serialManager = new SerialManager();*/
+
+        if (!Plat.PlatConfig.DOOR) {
+            dispose();
+            mDisposable = Observable.interval(0, 15, TimeUnit.SECONDS)
+                    .subscribeOn(Schedulers.io())
+                    .observeOn(AndroidSchedulers.mainThread())
+                    .subscribe(aLong -> checkPing(),
+                            throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
+        }
+
+        /*BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+        if (bluetoothAdapter == null) {
+            Log.e(TAG, "onCreate: 无蓝牙");
+        } else {
+            Log.e(TAG, "onCreate: 有蓝牙");
+            String address = bluetoothAdapter.getAddress();
+            String name = bluetoothAdapter.getName();
+            Log.e(TAG, "onCreate: " + address + name);
+        }*/
+    }
+
+    private Handler mHandler = new Handler();
+    private boolean mFlagPing;
+    private boolean mIsResume;
+    private int mDisconnectCount;
+
+    @SuppressLint("MissingPermission")
+    private void checkPing() {
+        String ipStr = Plat.DEFAULT_HOST;
+        if (AppUtils.isIPAddress(ipStr)) {
+            pingIpAddress(ipStr);
+            mHandler.postDelayed(() -> {
+                if (mFlagPing) {
+                    if (mIsResume) {
+                        Log.e(TAG, "checkPing: true");
+                    }
+                    mDisconnectCount = 0;
+                } else {
+                    if (mIsResume) {
+                        Log.e(TAG, "checkPing: false");
+                    }
+                    mDisconnectCount++;
+                    if (mDisconnectCount == 3) {
+                        mDisconnectCount = 0;
+                        resetWifi();
+                    }
+                    // TODO: 2019/12/19 wifi问题post信息
+                    postWifiDisconnect();
+                }
+            }, 1000);
+
+        } else {
+            ToastUtils.showShort("服务器ip不合法");
+        }
+    }
+
+    private void postWifiDisconnect() {
+        String deviceID = AppUtils.getMacAddress();
+        String deviceType = "床头屏";
+        String officeID = Plat.OFFICEID;
+        String bedNo = Plat.BEDNO;
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
+    }
+
+    private void resetWifi() {
+        WifiManager wifiManager =
+                (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        if (wifiManager != null) {
+            if (wifiManager.isWifiEnabled()) {
+                wifiManager.setWifiEnabled(false);
+                wifiManager.setWifiEnabled(true);
+            } else {
+                wifiManager.setWifiEnabled(true);
+            }
+        }
+    }
+
+    private void pingIpAddress(String ipAddress) {
+        mFlagPing = false;
+        Executors.newSingleThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Process process = Runtime.getRuntime().exec("/system/bin/ping -c 1 -w 1 " + ipAddress);
+
+                    /*InputStream input = process.getInputStream();
+                    BufferedReader in = new BufferedReader(new InputStreamReader(input));
+                    StringBuilder stringBuffer = new StringBuilder();
+                    String content = "";
+                    while ((content = in.readLine()) != null) {
+                        stringBuffer.append(content);
+                    }
+                    Log.e(TAG, "ping info: " + stringBuffer.toString());*/
+
+                    int status = process.waitFor();
+                    mFlagPing = status == 0;
+                } catch (IOException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    private void dispose() {
+        if (mDisposable != null && !mDisposable.isDisposed()) {
+            mDisposable.dispose();
+            mDisposable = null;
+        }
     }
 
     EventDataObserver eventDataObserver;
@@ -138,7 +266,6 @@ public class MainActivity extends BaseActivity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        // TODO Auto-generated method stub
         if (keyCode == KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
             //            Plat.dispose();
             //            PlatExecutorService.close();
@@ -179,7 +306,14 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        mIsResume = true;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        mIsResume = false;
     }
 
     @Override

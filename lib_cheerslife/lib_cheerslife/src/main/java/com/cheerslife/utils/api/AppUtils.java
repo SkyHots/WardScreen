@@ -15,6 +15,9 @@ import android.util.Log;
 
 import com.cheerslife.utils.ObjectUtils;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.LineNumberReader;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -161,6 +164,51 @@ public class AppUtils {
     public static boolean isDebug(Context cx) {
         boolean isDebug = (0 != (cx.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE));
         return isDebug;
+    }
+
+    /**
+     *
+     * @return  获取MacAddress
+     */
+    public static String getMacAddress() {
+        String macAddress = null;
+        String str = "";
+        try {
+            //linux下查询网卡mac地址的命令
+            Process pp = Runtime.getRuntime().exec("cat /sys/class/net/wlan0/address");
+            InputStreamReader ir = new InputStreamReader(pp.getInputStream());
+            LineNumberReader input = new LineNumberReader(ir);
+
+            for (; null != str;) {
+                str = input.readLine();
+                if (str != null) {
+                    macAddress = str.trim();// 去空格
+                    break;
+                }
+            }
+        } catch (IOException ex) {
+            ex.printStackTrace();
+        }
+        return macAddress;
+    }
+
+    public static boolean isIPAddress(String text) {
+        if (text != null && !text.isEmpty()) {
+            // 定义正则表达式
+            String regex = "^(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|[1-9])\\."
+                    + "(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)\\."
+                    + "(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)\\."
+                    + "(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)$";
+            // 判断ip地址是否与正则表达式匹配
+            if (text.matches(regex)) {
+                // 返回判断信息
+                return true;
+            } else {
+                // 返回判断信息
+                return false;
+            }
+        }
+        return false;
     }
 
 

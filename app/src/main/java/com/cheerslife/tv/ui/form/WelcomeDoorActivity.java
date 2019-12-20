@@ -293,7 +293,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         DisplayUtils.hideBottomNav(getWindow());
     }
 
-
     @Subscribe()
     public void onEvent(Event.AppInitEvent event) {
         VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
