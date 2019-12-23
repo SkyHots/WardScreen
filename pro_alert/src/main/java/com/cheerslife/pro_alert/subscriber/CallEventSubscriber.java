@@ -86,6 +86,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
 
     private void onCallCancel(CallEventEntity entities) {
         if (mCurrentCalling.contains(entities)) {
+            Log.e(TAG, "onCallCancel: ");
             mCurrentCalling.remove(entities);
             iCallEventListener.onCallCancel(entities);
         }
@@ -126,12 +127,14 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
 
     private void onCallRinging(CallEventEntity entities) {
         if (mCurrentCalling.contains(entities)) {
+            Log.e(TAG, "onCallRepeat: ");
             iCallEventListener.onCallRepeat(entities);
             if (entities.getBody() == null) {
                 return;
             }
             updateCallType(entities);
         } else {
+            Log.e(TAG, "onNewCallEnter: ");
             mCurrentCalling.add(entities);
             iCallEventListener.onNewCallEnter(entities);
         }

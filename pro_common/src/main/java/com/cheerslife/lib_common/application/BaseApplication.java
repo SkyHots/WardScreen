@@ -152,9 +152,11 @@ public abstract class BaseApplication extends Application {
         });*/
         if (!Plat.PlatConfig.DOOR)
             return;
+        Log.e("office", "Plat.OFFICEID: " + Plat.OFFICEID);
+        Log.e("office", "Plat.OFFICENAME: " + Plat.OFFICENAME);
         ArrayList<String> routKey = new ArrayList<>();
         routKey.add("CallControl." + Plat.OFFICEID + ".#");
-        routKey.add("CallEvent." + Plat.OFFICEID);
+        routKey.add("CallEvent." + Plat.OFFICEID + ".#");
         RabbitConfig config = new RabbitConfig.Builder()
                 .host(Plat.DEFAULT_HOST)
                 .rotingKeyArray(routKey)

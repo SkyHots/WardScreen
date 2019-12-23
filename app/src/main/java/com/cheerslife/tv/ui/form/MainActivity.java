@@ -211,13 +211,18 @@ public class MainActivity extends BaseActivity {
     protected void onCreateInit() {
         Plat.handler.postDelayed(() -> {
             initAlertWindowManager();
-        }, 1000 * 3);
+        }, 1000);
     }
 
+
     private void initAlertWindowManager() {
-        if (!AlertWindowManager.getInstance().hasInit()) {
+        AlertWindowManager.getInstance().init(RootPlat.app, this, findViewById(R.id.alert_list));
+        /*if (!AlertWindowManager.getInstance().hasInit()) {
             AlertWindowManager.getInstance().init(RootPlat.app, this, findViewById(R.id.alert_list));
-        }
+            Log.e(TAG, "WindowManager not init ");
+        } else {
+            Log.e(TAG, "initAlertWindowManager has init ");
+        }*/
     }
 
     View mView;

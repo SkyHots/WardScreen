@@ -14,6 +14,7 @@ import com.cheerslife.mobhelp.BuildConfig;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.AppUtils;
 
 
 public class TVApp extends BaseApplication {
@@ -23,20 +24,21 @@ public class TVApp extends BaseApplication {
     public void onCreate() {
         super.onCreate();
         VLog.i(Plat.PlatConfig.INIT_TAG, "onCreate");
-        if (false) {
+        if (true) {
             DisplayMetrics metric = new DisplayMetrics();
             ((WindowManager) getApplicationContext().getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getMetrics(metric);
             int width = metric.widthPixels;  // 屏幕宽度（像素）
             int height = metric.heightPixels;  // 屏幕高度（像素）
             float density = metric.density;  // 屏幕密度（0.75 / 1.0 / 1.5）
             int densityDpi = metric.densityDpi;  // 屏幕密度DPI（120 / 160 / 240）
-            Log.i("DisplayMetrics",
-                    "width = " + width + ",height = " + height + ", density = " + density + ",densityDpi = " + densityDpi);
+            Log.e("DisplayMetrics",
+                    "width = " + width + ",height = " + height + ", density = " + density + ",densityDpi = " + densityDpi +
+                            ", getScreenInch= " + AppUtils.getScreenInch(getApplicationContext()));
         }
 
-//        StrictMode();
-//        startUI();
-//        SkinManager.getInstance().init(this);
+        //        StrictMode();
+        //        startUI();
+        //        SkinManager.getInstance().init(this);
     }
 
     @Override
@@ -51,8 +53,8 @@ public class TVApp extends BaseApplication {
         //临时写法 ，后期考虑网络数据分段聚合
         if (LogLevel.LOG2)
             VLog.i("------》开始基础网络请求");
-//        HttpRestCloudService.ModelHttp.refresh();
-//        HttpRestCloudService.ModelHttp::refresh();
+        //        HttpRestCloudService.ModelHttp.refresh();
+        //        HttpRestCloudService.ModelHttp::refresh();
         //初始化各模块分享数据源
         ScheduleShareData.getInstance();
         NurseShareData.getInstance();
