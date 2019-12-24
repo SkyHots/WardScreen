@@ -28,6 +28,10 @@ public class AlertWindowManager {
     private AbsObserver notifyObserver;
     private AbsObserver systemObserver;
 
+    public CallEventSubscriber getSubscriber() {
+        return subscriber;
+    }
+
     private boolean hasInit = false;
 
     private AlertWindowManager() {

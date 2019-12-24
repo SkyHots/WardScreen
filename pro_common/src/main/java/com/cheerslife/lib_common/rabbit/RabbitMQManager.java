@@ -3,6 +3,7 @@ package com.cheerslife.lib_common.rabbit;
 import android.util.Log;
 
 import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
+import com.cheerslife.plat.Plat;
 import com.rabbitmq.client.ConnectionFactory;
 
 import java.io.IOException;
@@ -94,6 +95,8 @@ public class RabbitMQManager {
         mDispatchService = new ThreadPoolExecutor(10, 10, 1, TimeUnit.MINUTES,
                 new LinkedBlockingQueue<>(), new NameThreadFactory("DispatchService"));
         mSenderService = new SenderService(config);
-        mReceiveService = new ReceiveService(config);
+        // TODO: 2019/12/24 门口屏才需接收推送
+        if (Plat.PlatConfig.DOOR)
+            mReceiveService = new ReceiveService(config);
     }
 }
