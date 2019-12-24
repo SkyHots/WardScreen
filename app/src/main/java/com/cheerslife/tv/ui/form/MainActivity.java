@@ -37,9 +37,6 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -91,14 +88,12 @@ public class MainActivity extends BaseActivity {
         } /*else
             serialManager = new SerialManager();*/
 
-        if (!Plat.PlatConfig.DOOR) {
-            dispose();
-            mDisposable = Observable.interval(0, 15, TimeUnit.SECONDS)
-                    .subscribeOn(Schedulers.io())
-                    .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(aLong -> checkPing(),
-                            throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
-        }
+        dispose();
+        mDisposable = Observable.interval(0, 15, TimeUnit.SECONDS)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(aLong -> checkPing(),
+                        throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
 
         /*BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
         if (bluetoothAdapter == null) {
@@ -147,11 +142,11 @@ public class MainActivity extends BaseActivity {
     }
 
     private void postWifiDisconnect() {
-        String deviceID = AppUtils.getMacAddress();
+        /*String deviceID = AppUtils.getMacAddress();
         String deviceType = "床头屏";
         String officeID = Plat.OFFICEID;
         String bedNo = Plat.BEDNO;
-        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());*/
     }
 
     private void resetWifi() {

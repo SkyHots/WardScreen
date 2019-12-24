@@ -46,6 +46,9 @@ public class CallEventHeaderEntity implements IJsonPojo, Serializable {
                 '}';
     }
 
+    public CallEventHeaderEntity() {
+    }
+
     public CallEventHeaderEntity(String sender, int actionType, int messageType) {
         this.sender = sender;
         this.actionType = actionType;
