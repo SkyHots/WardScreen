@@ -42,22 +42,22 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
 
     @Override
     public void dispatch(CallEventEntity entities) {
-        Log.i(TAG, "dispatch: " + entities);
+        Log.e(TAG, "dispatch: " + entities);
         if (entities == null) {
-            Log.w(TAG, "dispatch: the CallEventEntity is null.");
+            Log.e(TAG, "dispatch: the CallEventEntity is null.");
             return;
         }
         if (iCallEventListener == null) {
-            Log.w(TAG, "dispatch: the event listener is null");
+            Log.e(TAG, "dispatch: the event listener is null");
             return;
         }
         CallEventHeaderEntity header = entities.getHeader();
         if (header == null) {
-            Log.w(TAG, "dispatch: the header is null");
+            Log.e(TAG, "dispatch: the header is null");
             return;
         }
         if (!isCallEvent(header)) {
-            Log.w(TAG, "dispatch: this event is not a call event");
+            Log.e(TAG, "dispatch: this event is not a call event");
             return;
         }
         if (isNormal(header)) {

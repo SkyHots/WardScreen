@@ -150,10 +150,10 @@ public abstract class BaseApplication extends Application {
                 RabbitMQManager.getInstance().connectMQ();
             }
         });*/
-        /*if (!Plat.PlatConfig.DOOR)
-            return;*/
-        Log.e("office", "Plat.OFFICEID: " + Plat.OFFICEID);
-        Log.e("office", "Plat.OFFICENAME: " + Plat.OFFICENAME);
+        if (!Plat.PlatConfig.DOOR)
+            return;
+        /*Log.e("office", "Plat.OFFICEID: " + Plat.OFFICEID);
+        Log.e("office", "Plat.OFFICENAME: " + Plat.OFFICENAME);*/
         ArrayList<String> routKey = new ArrayList<>();
         routKey.add("CallControl." + Plat.OFFICEID + ".#");
         routKey.add("CallEvent." + Plat.OFFICEID + ".#");

@@ -131,7 +131,8 @@ public class MainActivity extends BaseActivity {
                         mDisconnectCount = 0;
                         resetWifi();
                     }
-                    // TODO: 2019/12/19 wifi问题post信息
+                    // TODO: 2019/12/19 wifi问题post信
+
 //                    postWifiDisconnect();
                 }
             }, 1000);
