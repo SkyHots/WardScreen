@@ -132,7 +132,7 @@ public class MainActivity extends BaseActivity {
                         resetWifi();
                     }
                     // TODO: 2019/12/19 wifi问题post信息
-                    postWifiDisconnect();
+//                    postWifiDisconnect();
                 }
             }, 1000);
 
