@@ -126,16 +126,4 @@ public class CallEventBodyEntity implements Serializable, IJsonPojo {
     public String getOfficeID() {
         return officeID != null ? officeID : "";
     }
-
-    public CallEventBodyEntity() {
-        this.callHelpType = 1;
-        this.wardID = "1";
-        this.hisBedNo = "3";
-        this.dn = "1";
-        this.bedNo = "3";
-        this.wardName = "1";
-        this.officeID = "1";
-        this.no = 1;
-        this.remoteAddress = "1";
-    }
 }

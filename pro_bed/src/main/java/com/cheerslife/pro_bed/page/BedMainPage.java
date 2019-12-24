@@ -236,16 +236,6 @@ public class BedMainPage extends BaseFragment {
         mTv_patient_level = layout.findViewById(R.id.tv_patient_level);
         info_bed_no = layout.findViewById(R.id.info_bed_no);
         ivQRcode = layout.findViewById(R.id.ivQRcode);
-        /*// : 2019/12/24 publish MQ
-        ivQRcode.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                CallEventEntity callEventEntity = new CallEventEntity(new CallEventHeaderEntity("a", 1, 1),
-                        new CallEventBodyEntity());
-                String route = "CallEvent." + Plat.OFFICEID + ".#";
-                RabbitMQManager.getInstance().publish(callEventEntity,route);
-            }
-        });*/
         ivQRcode.setImageBitmap(generateCode());
         info_bed_name = layout.findViewById(R.id.info_bed_name);
         info_birthday = layout.findViewById(R.id.info_birthday);

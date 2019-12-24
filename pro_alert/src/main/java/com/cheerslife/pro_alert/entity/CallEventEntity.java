@@ -63,9 +63,4 @@ public class CallEventEntity implements IJsonPojo, Serializable {
 
         return Objects.hash(body);
     }
-
-    public CallEventEntity(CallEventHeaderEntity header, CallEventBodyEntity bodyEntity) {
-        this.header = header;
-        this.bodyEntity = bodyEntity;
-    }
 }

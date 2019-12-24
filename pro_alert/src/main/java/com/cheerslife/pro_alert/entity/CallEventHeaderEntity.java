@@ -45,13 +45,4 @@ public class CallEventHeaderEntity implements IJsonPojo, Serializable {
                 ", messageType=" + messageType +
                 '}';
     }
-
-    public CallEventHeaderEntity() {
-    }
-
-    public CallEventHeaderEntity(String sender, int actionType, int messageType) {
-        this.sender = sender;
-        this.actionType = actionType;
-        this.messageType = messageType;
-    }
 }
