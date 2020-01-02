@@ -26,12 +26,12 @@
         app:elevation="3dp"
         app:pressedTranslationZ="12dp"/>-->
 
+    <!--android:layout_marginBottom="85dp"-->
     <FrameLayout
         android:id="@+id/fl_fb"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end|bottom"
-        android:layout_marginBottom="85dp"
         android:background="@drawable/bed_bg_hospital_instro_back"
         android:alpha="0.7">
 

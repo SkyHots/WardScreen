@@ -37,7 +37,7 @@ public class P_PatientStat implements IRealmData, Serializable, Cloneable {
 
     @Override
     public void init(Context cx, Object... params) {
-        UUID = (OfficeID + InHosID + InHosTimes + Status).hashCode();
+        UUID = (OfficeID + InHosID + InHosTimes).hashCode();
         if (!IsDeleted)
             OFFWARD = Plat.OFFICEID + Plat.WARDID;
     }

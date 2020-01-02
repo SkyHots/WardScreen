@@ -18,7 +18,6 @@ import android.support.v7.widget.RecyclerView;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -232,8 +231,8 @@ public class BedMainPage extends BaseFragment {
         });
 
 
-        mFl_patient_level = layout.findViewById(R.id.fl_patient_level);
-        mTv_patient_level = layout.findViewById(R.id.tv_patient_level);
+        /*mFl_patient_level = layout.findViewById(R.id.fl_patient_level);
+        mTv_patient_level = layout.findViewById(R.id.tv_patient_level);*/
         info_bed_no = layout.findViewById(R.id.info_bed_no);
         ivQRcode = layout.findViewById(R.id.ivQRcode);
         ivQRcode.setImageBitmap(generateCode());
@@ -277,8 +276,8 @@ public class BedMainPage extends BaseFragment {
 
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
             info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
-    FrameLayout mFl_patient_level;
-    TextView mTv_patient_level;
+    /*FrameLayout mFl_patient_level;
+    TextView mTv_patient_level;*/
     ImageView ivQRcode;
     IconTextView info_bed_state, info_bed_speed;
 
@@ -294,7 +293,7 @@ public class BedMainPage extends BaseFragment {
 
     private void refreshView() {
         // TODO: 2019/11/19
-        String levelColor = patientBedInfo.patient.getLevelColor();
+        /*String levelColor = patientBedInfo.patient.getLevelColor();
         int nurseLevel = getLevel();
         String level;
         switch (nurseLevel) {
@@ -324,14 +323,14 @@ public class BedMainPage extends BaseFragment {
             mFl_patient_level.setBackground(gradientDrawable);
         } else {
             mFl_patient_level.setVisibility(View.GONE);
-        }
+        }*/
 
         info_bed_no.setText("");
         if (patientBedInfo.patient != null) {
             String bedNo = patientBedInfo.patient.getBedNO();
             SpannableString spannableString = new SpannableString(bedNo /*+ "床"*/);
             int length = bedNo.length();
-            if (length > 2) {
+            /*if (length > 2) {
                 if (bedNo.contains("加")) {
                     spannableString.setSpan(new RelativeSizeSpan(2.5f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
                 } else {
@@ -345,7 +344,7 @@ public class BedMainPage extends BaseFragment {
                 }
             } else {
                 spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-            }
+            }*/
             spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             info_bed_no.setText(spannableString);
 
@@ -414,7 +413,10 @@ public class BedMainPage extends BaseFragment {
         }
 
         if (patientBedInfo.patientStat != null) {
-            switch (patientBedInfo.patientStat.getStatus()) {
+            info_bed_state.setVisibility(View.VISIBLE);
+            info_bed_speed.setVisibility(View.VISIBLE);
+            short status = patientBedInfo.patientStat.getStatus();
+            switch (status) {
                 case 0:
                     info_bed_state.setText(getResources().getString(R.string.libui_patient_bed));
                     break;
@@ -435,17 +437,17 @@ public class BedMainPage extends BaseFragment {
                         null, false);
                 int width = getResources().getDimensionPixelSize(R.dimen.dimen_120_px);
                 int height = DisplayUtils.dip2px(getActivity(), 165) + 2;
-                if (mPopupWindow == null) {
+//                if (mPopupWindow == null) {
                     mPopupWindow = new PopupWindow(layout, width, height, false);
                     mPopupWindow.setFocusable(false);
                     mPopupWindow.setBackgroundDrawable(new BitmapDrawable());
                     mPopupWindow.setOutsideTouchable(true);
                     mPopupWindow.setTouchable(true);
-                }
+//                }
                 if (!mPopupWindow.isShowing()) {
                     mPopupWindow.showAsDropDown(info_bed_state, 0, 0);
-                    BedHelper.setStateListeren(getContext(), layout, mPopupWindow, info_bed_state);
                 }
+                BedHelper.setStateListeren(getContext(), layout, mPopupWindow, info_bed_state);
             });
         } else {
             info_bed_state.setText(getResources().getString(R.string.libui_patient_bed));
