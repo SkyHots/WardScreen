@@ -35,6 +35,7 @@ import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
+import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
@@ -257,6 +258,10 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                     return;
                 } else if (StringUtils.isBlank(welRunnable.wardID)) {
                     ToastUtils.showShort("病房号不能为空");
+                    return;
+                }
+                if (ButtonUtils.isButtonLock(1500)) {
+                    ToastUtils.show("登录中，请稍候...", Toast.LENGTH_LONG);
                     return;
                 }
                 //重新连接rabbit

@@ -117,6 +117,9 @@ public interface IRestService {
     Call<RCRespone.PatientTaskListRespone> GetPatientTaskList(@Query("officeID") String officeID,
                                                                         @Query("inHosID") String inHosID,
                                                                         @Query("inHosTimes") int inHosTimes);
+    //上传wifi断开信息
+    @POST(api_iotCenter + "/DeviceInfo/AddDeviceLogRecord")
+    Call<RCRespone.LogResponse> AddDeviceLogRecord(@Body RCRequest.PostWifiBean bean);
 
 
     // TODO: 2019/8/14 获取服务器版本号

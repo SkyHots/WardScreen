@@ -128,6 +128,11 @@ public class RCRespone implements IJsonPojo {
         public boolean DATA;
     }
 
+    public static class LogResponse extends RCRespone {
+        @JsonProperty
+        public boolean DATA;
+    }
+
     public static class VersionAndApkResponse extends RCRespone {
         @JsonProperty
         public VersionAndApk DATA;

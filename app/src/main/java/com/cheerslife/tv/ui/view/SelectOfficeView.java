@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.cheerslife.mobhelp.R;
@@ -31,6 +32,8 @@ public class SelectOfficeView extends PopupWindow {
     private static View initView(List<P_Hospital> pHospitals, View.OnClickListener listener, Context mCtx) {
         WrapLayout wrapLayout = (WrapLayout) LayoutInflater.from(mCtx).inflate(
                 R.layout.selectview, null);
+        ScrollView scrollView = new ScrollView(mCtx);
+        scrollView.addView(wrapLayout);
 
         wrapLayout.removeAllViews();
         GradientDrawable gradientDrawable = new GradientDrawable();
@@ -49,7 +52,7 @@ public class SelectOfficeView extends PopupWindow {
             wrapLayout.addView(textView);
             textView.setOnClickListener(listener);
         }
-        return wrapLayout;
+        return scrollView;
     }
 
     public SelectOfficeView(Context context, List<P_Hospital> pHospitals, View.OnClickListener listener) {

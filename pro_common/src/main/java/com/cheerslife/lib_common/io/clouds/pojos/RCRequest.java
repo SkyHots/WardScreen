@@ -172,4 +172,90 @@ public class RCRequest {
             Status = status;
         }
     }
+
+    public static class PostWifiBean extends RCRequest {
+
+
+        /**
+         * RECORD_ID : string
+         * OFFICE_ID : string
+         * WARD_ID : string
+         * HIS_BED_NO : string
+         * DEVICE_TYPE : string
+         * DEVICE_ID : string
+         * LOG_TYPE : string  (NET,..)
+         * LOG_LEVEL : string  (INFO,DEBUG,WARN,ERROR)
+         * LOG_MESSAGE : string
+         * RECORD_TIME : 2020-01-08T01:50:33.239Z
+         */
+
+        @JsonProperty
+        public String OFFICE_ID;
+        @JsonProperty
+        public String WARD_ID;
+        @JsonProperty
+        public String HIS_BED_NO;
+        @JsonProperty
+        public String DEVICE_TYPE;
+        @JsonProperty
+        public String DEVICE_ID;
+        @JsonProperty
+        public String LOG_TYPE;
+        @JsonProperty
+        public String LOG_LEVEL;
+        @JsonProperty
+        public String LOG_MESSAGE;
+        @JsonProperty
+        public String RECORD_TIME;
+
+        /**
+         *
+         * @param OFFICE_ID
+         * @param WARD_ID
+         * @param HIS_BED_NO
+         * @param DEVICE_TYPE
+         * @param DEVICE_ID
+         * @param LOG_TYPE
+         * @param LOG_LEVEL
+         * @param LOG_MESSAGE
+         * @param RECORD_TIME
+         */
+        public PostWifiBean( String OFFICE_ID, String WARD_ID, String HIS_BED_NO, String DEVICE_TYPE,
+                             String DEVICE_ID, String LOG_TYPE, String LOG_LEVEL, String LOG_MESSAGE, String RECORD_TIME) {
+            super(Plat.OFFICEID);
+            this.OFFICE_ID = OFFICE_ID;
+            this.WARD_ID = WARD_ID;
+            this.HIS_BED_NO = HIS_BED_NO;
+            this.DEVICE_TYPE = DEVICE_TYPE;
+            this.DEVICE_ID = DEVICE_ID;
+            this.LOG_TYPE = LOG_TYPE;
+            this.LOG_LEVEL = LOG_LEVEL;
+            this.LOG_MESSAGE = LOG_MESSAGE;
+            this.RECORD_TIME = RECORD_TIME;
+        }
+
+        /**
+         *
+         * @param OFFICE_ID
+         * @param WARD_ID
+         * @param DEVICE_TYPE
+         * @param DEVICE_ID
+         * @param LOG_TYPE
+         * @param LOG_LEVEL
+         * @param LOG_MESSAGE
+         * @param RECORD_TIME
+         */
+        public PostWifiBean( String OFFICE_ID, String WARD_ID, String DEVICE_TYPE, String DEVICE_ID,
+                             String LOG_TYPE, String LOG_LEVEL, String LOG_MESSAGE, String RECORD_TIME) {
+            super(Plat.OFFICEID);
+            this.OFFICE_ID = OFFICE_ID;
+            this.WARD_ID = WARD_ID;
+            this.DEVICE_TYPE = DEVICE_TYPE;
+            this.DEVICE_ID = DEVICE_ID;
+            this.LOG_TYPE = LOG_TYPE;
+            this.LOG_LEVEL = LOG_LEVEL;
+            this.LOG_MESSAGE = LOG_MESSAGE;
+            this.RECORD_TIME = RECORD_TIME;
+        }
+    }
 }

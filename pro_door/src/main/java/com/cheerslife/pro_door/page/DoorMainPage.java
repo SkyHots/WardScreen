@@ -103,8 +103,12 @@ public class DoorMainPage extends BaseFragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        clearData();
+    }
+
+    private void clearData() {
         flag = false;
-        VLog.e("DoorMainPage", "onCreate: ");
+        mUpdateQRCodeSubscribe=null;
     }
 
     private boolean flag;
@@ -166,6 +170,7 @@ public class DoorMainPage extends BaseFragment {
         main_time.setText(TimeUtils.getNowFormatTime(SDF_HOUR_MINITES));
         main_time.setOnClickListener(v -> {
             if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
+                clearData();
                 getActivity().finish();
             }
         });

@@ -24,6 +24,7 @@ import android.view.ViewStub;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.Event;
@@ -110,6 +111,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                         ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
                     });
+                    //                    selectOfficeView.setHeight(((int) (DisplayUtils.getScreenHeightPixels
+                    //                    (WelcomeBedActivity.this) * 0.8)));
+                    Log.e(TAG, "selectOfficeView.getHeight(): " + selectOfficeView.getHeight());
                     showPopWindow(R.id.register_office_input_layout, selectOfficeView);
                 }
 
@@ -342,6 +346,20 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
         //登录按钮
         findViewById(R.id.layout_login).setOnClickListener(view -> {
+            if ("请选择病区".equals(((TextView) findViewById(R.id.register_office_input)).getText().toString())) {
+                ToastUtils.showShort("请选择病区");
+                return;
+            } else if ("请选择病房号".equals(((TextView) findViewById(R.id.register_ward_input)).getText().toString())) {
+                ToastUtils.showShort("请选择病房号");
+                return;
+            } else if ("请选择病床号".equals(((TextView) findViewById(R.id.register_bed_input)).getText().toString())) {
+                ToastUtils.showShort("请选择病床号");
+                return;
+            }
+            if (ButtonUtils.isButtonLock(1500)) {
+                ToastUtils.show("登录中，请稍候...", Toast.LENGTH_LONG);
+                return;
+            }
 
             Manage.requestAndSave(welRunnable.officeID, welRunnable.hisbedNo, new Callback<P_DoorBed>() {
                 @Override

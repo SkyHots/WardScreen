@@ -78,6 +78,8 @@ public class BedMainPage extends BaseFragment {
 
     private PopupWindow mPopupWindow;
     private Disposable mUpdateQRCodeSubscribe;
+    private boolean flag;
+    PatientBedInfo patientBedInfo;
 
     @Override
     public void onDestroyView() {
@@ -99,10 +101,25 @@ public class BedMainPage extends BaseFragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        flag = false;
+        // TODO: 2020/1/8 重新创建界面 数据源置空 否则可能有问题
+        clearData();
     }
 
-    private boolean flag;
+    private void clearData() {
+        flag = false;
+        mPopupWindow = null;
+        mUpdateQRCodeSubscribe = null;
+        patientBedInfo = null;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
+            mUpdateQRCodeSubscribe.dispose();
+            mUpdateQRCodeSubscribe = null;
+        }
+    }
 
     public void update() {
         Executors.newSingleThreadExecutor().execute(() -> {
@@ -266,8 +283,6 @@ public class BedMainPage extends BaseFragment {
             refreshView();
         });
     }
-
-    PatientBedInfo patientBedInfo;
 
     @Override
     protected int getLayoutId() {
@@ -437,13 +452,13 @@ public class BedMainPage extends BaseFragment {
                         null, false);
                 int width = getResources().getDimensionPixelSize(R.dimen.dimen_120_px);
                 int height = DisplayUtils.dip2px(getActivity(), 165) + 2;
-//                if (mPopupWindow == null) {
-                    mPopupWindow = new PopupWindow(layout, width, height, false);
-                    mPopupWindow.setFocusable(false);
-                    mPopupWindow.setBackgroundDrawable(new BitmapDrawable());
-                    mPopupWindow.setOutsideTouchable(true);
-                    mPopupWindow.setTouchable(true);
-//                }
+                //                if (mPopupWindow == null) {
+                mPopupWindow = new PopupWindow(layout, width, height, false);
+                mPopupWindow.setFocusable(false);
+                mPopupWindow.setBackgroundDrawable(new BitmapDrawable());
+                mPopupWindow.setOutsideTouchable(true);
+                mPopupWindow.setTouchable(true);
+                //                }
                 if (!mPopupWindow.isShowing()) {
                     mPopupWindow.showAsDropDown(info_bed_state, 0, 0);
                 }
@@ -459,10 +474,9 @@ public class BedMainPage extends BaseFragment {
         info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
         info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
 
-        info_bed_time.setOnClickListener(v ->
-
-        {
+        info_bed_time.setOnClickListener(v -> {
             if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
+                clearData();
                 getActivity().finish();
             }
         });
@@ -556,10 +570,14 @@ public class BedMainPage extends BaseFragment {
 
         @Override
         public int getItemCount() {
-            if (patientBedInfo.patientEventList == null)
+            if (null == patientBedInfo) {
                 return 0;
-            else
-                return patientBedInfo.patientEventList.size();
+            } else {
+                if (patientBedInfo.patientEventList == null)
+                    return 0;
+                else
+                    return patientBedInfo.patientEventList.size();
+            }
         }
     }
 

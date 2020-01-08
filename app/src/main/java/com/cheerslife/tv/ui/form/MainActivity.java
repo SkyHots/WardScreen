@@ -17,6 +17,7 @@ import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
@@ -37,6 +38,9 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -46,6 +50,7 @@ import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
 import retrofit2.Call;
+import retrofit2.Callback;
 import retrofit2.Response;
 
 
@@ -130,12 +135,11 @@ public class MainActivity extends BaseActivity {
                     if (mDisconnectCount == 3) {
                         mDisconnectCount = 0;
                         resetWifi();
+                        // TODO: 2019/12/19 wifi问题post信
+                        postWifiDisconnect();
                     }
-                    // TODO: 2019/12/19 wifi问题post信
-
-//                    postWifiDisconnect();
                 }
-            }, 1000);
+            }, 15000);
 
         } else {
             ToastUtils.showShort("服务器ip不合法");
@@ -143,11 +147,35 @@ public class MainActivity extends BaseActivity {
     }
 
     private void postWifiDisconnect() {
-        /*String deviceID = AppUtils.getMacAddress();
-        String deviceType = "床头屏";
+        String deviceID = AppUtils.getMacAddress();
+        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
         String officeID = Plat.OFFICEID;
+        String wardID = Plat.WARDID;
         String bedNo = Plat.BEDNO;
-        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());*/
+        String logType = "NET";
+        String logLevel = "WARN";
+        String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接";
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
+
+        RCRequest.PostWifiBean bean;
+        if (Plat.PlatConfig.DOOR) {
+            bean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
+        } else {
+            bean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
+                    time);
+        }
+        Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(bean);
+        call.enqueue(new Callback<RCRespone.LogResponse>() {
+            @Override
+            public void onResponse(Call<RCRespone.LogResponse> call, Response<RCRespone.LogResponse> response) {
+                Log.e(TAG, "onResponse: 成功");
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.LogResponse> call, Throwable t) {
+                Log.e(TAG, "onFailure: 失败");
+            }
+        });
     }
 
     private void resetWifi() {
