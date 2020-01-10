@@ -27,6 +27,7 @@ import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
+import com.cheerslife.plat.pojos.own.ServerTimePoji;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
@@ -38,7 +39,6 @@ import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
-import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
@@ -95,7 +95,24 @@ public class DoorMainPage extends BaseFragment {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.MinuteTimeEvent event) {
         main_time = mRootView.findViewById(R.id.main_time);
-        main_time.setText(TimeUtils.getNowFormatTime(SDF_HOUR_MINITES));
+        //改成读取服务器的时间
+        HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
+            @Override
+            public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
+                try {
+                    ServerTimePoji data = response.body().DATA;
+                    long serverTime = data.ServerTime * 1000;
+                    main_time.setText(SDF_HOUR_MINITES.format(new Date(serverTime)));
+                } catch (Exception e) {
+                    Log.e(TAG, "onResponse: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
+                Log.e(TAG, "onFailure: " + t.getMessage());
+            }
+        });
 
         update();
     }
@@ -108,7 +125,7 @@ public class DoorMainPage extends BaseFragment {
 
     private void clearData() {
         flag = false;
-        mUpdateQRCodeSubscribe=null;
+        mUpdateQRCodeSubscribe = null;
     }
 
     private boolean flag;
@@ -167,7 +184,24 @@ public class DoorMainPage extends BaseFragment {
         door_main_office_num = mRootView.findViewById(R.id.door_main_office_num);
         main_wardname = mRootView.findViewById(R.id.main_wardname);
         main_time = mRootView.findViewById(R.id.main_time);
-        main_time.setText(TimeUtils.getNowFormatTime(SDF_HOUR_MINITES));
+        //改成读取服务器的时间
+        HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
+            @Override
+            public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
+                try {
+                    ServerTimePoji data = response.body().DATA;
+                    long serverTime = data.ServerTime * 1000;
+                    main_time.setText(SDF_HOUR_MINITES.format(new Date(serverTime)));
+                } catch (Exception e) {
+                    Log.e(TAG, "onResponse: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
+                Log.e(TAG, "onFailure: " + t.getMessage());
+            }
+        });
         main_time.setOnClickListener(v -> {
             if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
                 clearData();

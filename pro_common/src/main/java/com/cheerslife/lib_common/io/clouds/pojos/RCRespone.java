@@ -5,6 +5,7 @@ import com.cheerslife.plat.pojos.ResultCodeManager;
 import com.cheerslife.plat.pojos.VersionAndApk;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
+import com.cheerslife.plat.pojos.own.ServerTimePoji;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
@@ -36,6 +37,11 @@ public class RCRespone implements IJsonPojo {
 
     public boolean isSuccess() {
         return ResultCodeManager.isSuccessRC(CODE);
+    }
+
+    public static class ServerTime extends RCRespone {
+        @JsonProperty
+        public ServerTimePoji DATA;
     }
 
     public static class ServerTimeRes extends RCRespone {

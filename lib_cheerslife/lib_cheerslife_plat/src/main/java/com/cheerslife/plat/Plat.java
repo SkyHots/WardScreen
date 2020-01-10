@@ -7,6 +7,7 @@ import android.graphics.Typeface;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.util.Xml;
 
 import com.cheerslife.RootPlat;
@@ -186,11 +187,14 @@ public abstract class Plat extends RootPlat {
                     if ("config".equals(tag)) {
                         int ver = Integer.parseInt(xpp.getAttributeValue(null, "ver"));
                         if (ver != VERSION_CODE) {
-                            if (fis != null)
+                            // : 2020/1/10 版本不一致也不删除配置信息
+                            Log.e("ff", "版本不一致 ");
+                            /*if (fis != null) {
                                 fis.close();
+                            }
                             file.delete();
                             pullConfigXml();
-                            return;
+                            return;*/
                         }
                     }
                     if ("default_host".equals(tag)) {

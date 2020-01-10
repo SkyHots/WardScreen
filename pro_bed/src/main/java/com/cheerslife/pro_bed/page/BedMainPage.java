@@ -31,8 +31,11 @@ import android.widget.Toast;
 
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.ServerTimePoji;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
@@ -68,6 +71,9 @@ import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /**
  * Author:rent
@@ -92,8 +98,26 @@ public class BedMainPage extends BaseFragment {
     public void onEvent(Event.MinuteTimeEvent event) {
         info_bed_date = layout.findViewById(R.id.info_bed_date);
         info_bed_time = layout.findViewById(R.id.info_bed_time);
-        info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
-        info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
+        //改成读取服务器的时间
+        HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
+            @Override
+            public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
+                try {
+                    ServerTimePoji data = response.body().DATA;
+                    long serverTime = data.ServerTime * 1000;
+
+                    info_bed_date.setText(TimeUtils.SDF_MMDD.format(new Date(serverTime)));
+                    info_bed_time.setText(TimeUtils.SDF_HOUR_MINITES.format(new Date(serverTime)));
+                } catch (Exception e) {
+                    Log.e(TAG, "onResponse: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
+                Log.e(TAG, "onFailure: " + t.getMessage());
+            }
+        });
 
         update();
     }
@@ -469,11 +493,26 @@ public class BedMainPage extends BaseFragment {
             info_bed_state.setVisibility(View.INVISIBLE);
             info_bed_speed.setVisibility(View.INVISIBLE);
         }
+        //改成读取服务器的时间
+        HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
+            @Override
+            public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
+                try {
+                    ServerTimePoji data = response.body().DATA;
+                    long serverTime = data.ServerTime * 1000;
 
+                    info_bed_date.setText(TimeUtils.SDF_MMDD.format(new Date(serverTime)));
+                    info_bed_time.setText(TimeUtils.SDF_HOUR_MINITES.format(new Date(serverTime)));
+                } catch (Exception e) {
+                    Log.e(TAG, "onResponse: " + e.getMessage());
+                }
+            }
 
-        info_bed_date.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_MMDD));
-        info_bed_time.setText(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES));
-
+            @Override
+            public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
+                Log.e(TAG, "onFailure: " + t.getMessage());
+            }
+        });
         info_bed_time.setOnClickListener(v -> {
             if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
                 clearData();

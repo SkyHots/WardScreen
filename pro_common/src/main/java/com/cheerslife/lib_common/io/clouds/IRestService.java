@@ -23,6 +23,9 @@ public interface IRestService {
     String api_iotCenter = "/api/iotCenter";
     String api_centerManage = "/api/centerManager";
 
+    @GET(api_iotCenter + "/Screen/GetServerTime")
+    Call<RCRespone.ServerTime> GetServerTime();
+
     @PUT(api_visualCenter + "/ScreenBase/GetLargeScreenBaseConfig")
     Call<RCRespone.ServerTimeRes> GetLargeScreenBaseConfig(@Body RequestBody requestBody);
 
@@ -112,11 +115,13 @@ public interface IRestService {
                                                                         @Query("inHosID") String inHosID,
                                                                         @Query("inHosTimes") int inHosTimes,
                                                                         @Query("date") String date);
+
     //获取患者任务
     @GET(api_iotCenter + "/BedheadScreen/GetPatientTaskList")
     Call<RCRespone.PatientTaskListRespone> GetPatientTaskList(@Query("officeID") String officeID,
-                                                                        @Query("inHosID") String inHosID,
-                                                                        @Query("inHosTimes") int inHosTimes);
+                                                              @Query("inHosID") String inHosID,
+                                                              @Query("inHosTimes") int inHosTimes);
+
     //上传wifi断开信息
     @POST(api_iotCenter + "/DeviceInfo/AddDeviceLogRecord")
     Call<RCRespone.LogResponse> AddDeviceLogRecord(@Body RCRequest.PostWifiBean bean);
