@@ -8,10 +8,11 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
 
 import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.Event;
@@ -29,6 +30,7 @@ import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Maps;
@@ -39,9 +41,12 @@ import org.greenrobot.eventbus.ThreadMode;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
@@ -336,8 +341,87 @@ public class MainActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         mIsResume = true;
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        /*getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        new Handler().postDelayed(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), 5000);*/
+        Settings.System.putInt(getContentResolver(),
+                android.provider.Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+        new Timer().schedule(new TimerTask() {
+            @Override
+            public void run() {
+                HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
+                    @Override
+                    public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
+                        try {
+                            long time1 = response.body().DATA.ServerTime * 1000;
+                            String time2 = response.body().DATA.DormancyConfig;
+                            if (time2 != null && time1 != 0) {
+                                Log.e(TAG, "息屏时间段: " + time2);
+                                String current = TimeUtils.SDF_HOUR_MINITES.format(time1);
+                                String begin = time2.substring(0, 5);
+                                String end = time2.substring(6);
+                                Date now = null;
+                                Date beginTime = null;
+                                Date endTime = null;
+                                try {
+                                    now = TimeUtils.SDF_HOUR_MINITES.parse(current);
+                                    beginTime = TimeUtils.SDF_HOUR_MINITES.parse(begin);
+                                    endTime = TimeUtils.SDF_HOUR_MINITES.parse(end);
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                                boolean flag = belongCalendar(now, beginTime, endTime);
+                                if (flag) {
+                                    Settings.System.putInt(getContentResolver(),
+                                            android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 2000);
+                                } else {
+                                    PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                                    @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
+                                            pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, TAG);
+                                    mWakeLock.acquire(1000);
+                                    mWakeLock.release();
+                                    Settings.System.putInt(getContentResolver(),
+                                            android.provider.Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+                                }
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "onResponse: " + e.getMessage());
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
+                        Log.e(TAG, "onResponse: " + t.getMessage());
+                    }
+                });
+            }
+        }, 0, 20 * 1000);
     }
+
+    /**
+     * 判断时间是否在时间段内
+     *
+     * @param nowTime
+     * @param beginTime
+     * @param endTime
+     * @return
+     */
+    public static boolean belongCalendar(Date nowTime, Date beginTime, Date endTime) {
+        Calendar date = Calendar.getInstance();
+        date.setTime(nowTime);
+
+        Calendar begin = Calendar.getInstance();
+        begin.setTime(beginTime);
+
+        Calendar end = Calendar.getInstance();
+        end.setTime(endTime);
+
+        if (date.after(begin) && date.before(end)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
 
     @Override
     protected void onPause() {
@@ -348,6 +432,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onStop() {
         super.onStop();
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        //        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
     }
 }

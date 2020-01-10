@@ -123,7 +123,7 @@ public interface IRestService {
                                                               @Query("inHosTimes") int inHosTimes);
 
     //上传wifi断开信息
-    @POST(api_iotCenter + "/DeviceInfo/AddDeviceLogRecord")
+    @POST(api_iotCenter + "/DeviceLog/AddDeviceLogRecord")
     Call<RCRespone.LogResponse> AddDeviceLogRecord(@Body RCRequest.PostWifiBean bean);
 
 
