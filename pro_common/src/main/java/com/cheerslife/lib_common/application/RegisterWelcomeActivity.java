@@ -94,7 +94,7 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
                                     Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                                     intent.setData(Uri.parse("package:" + this.getPackageName()));
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                                    BaseActivity.this.startActivity(intent);
+                                    //                                    BaseActivity.this.startActivity(intent);
                                 }
                                 Plat.ISPERMISSION = true;
                                 break;
@@ -106,7 +106,8 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
                                 Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
                                 Uri uri = Uri.fromParts("package", getPackageName(), null);
                                 intent.setData(uri);
-                                startActivityForResult(intent, REQUEST_PERMISSION_SETTING);//设置了requestcode 需要在OnActivityResult 中再次判断是否勾选了所需权限
+                                startActivityForResult(intent, REQUEST_PERMISSION_SETTING);//设置了requestcode 需要在OnActivityResult
+                                // 中再次判断是否勾选了所需权限
                                 //   }
                                 break;
                         }
@@ -165,4 +166,10 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        Settings.System.putInt(getContentResolver(), android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
+        super.onDestroy();
+
+    }
 }

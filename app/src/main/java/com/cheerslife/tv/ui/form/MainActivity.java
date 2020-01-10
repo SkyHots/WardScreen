@@ -67,6 +67,7 @@ import retrofit2.Response;
 public class MainActivity extends BaseActivity {
 
     private static final String TAG = "MainActivity";
+    private Timer mTimer;
 
     @Override
     protected void onDestroy() {
@@ -79,6 +80,7 @@ public class MainActivity extends BaseActivity {
             serialManager.stopSerial();
         }
         dispose();
+        mTimer.cancel();
     }
 
 
@@ -345,7 +347,8 @@ public class MainActivity extends BaseActivity {
         new Handler().postDelayed(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), 5000);*/
         Settings.System.putInt(getContentResolver(),
                 android.provider.Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-        new Timer().schedule(new TimerTask() {
+        mTimer = new Timer();
+        mTimer.schedule(new TimerTask() {
             @Override
             public void run() {
                 HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
@@ -372,7 +375,7 @@ public class MainActivity extends BaseActivity {
                                 boolean flag = belongCalendar(now, beginTime, endTime);
                                 if (flag) {
                                     Settings.System.putInt(getContentResolver(),
-                                            android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 2000);
+                                            android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
                                 } else {
                                     PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                                     @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
@@ -433,6 +436,5 @@ public class MainActivity extends BaseActivity {
     protected void onStop() {
         super.onStop();
         //        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-
     }
 }
