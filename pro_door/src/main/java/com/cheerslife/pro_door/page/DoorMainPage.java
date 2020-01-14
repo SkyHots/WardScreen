@@ -147,7 +147,8 @@ public class DoorMainPage extends BaseFragment {
                     String name = ftpFile.getName();
                     if (name.endsWith(".apk") && name.contains("door")) {
                         if (!flag) {
-                            String result = name.substring(name.indexOf("Ver") + 3, name.indexOf(".apk"));
+                            int ver = name.indexOf("Ver");
+                            String result = name.substring(ver + 3, /*name.indexOf(".apk")*/ver + 10);
                             String versionName = AppUtils.getVersionName(getActivity());
                             Log.e("Door", "result: " + result + " versionName: " + versionName);
                             if (!result.equals(versionName)) {
