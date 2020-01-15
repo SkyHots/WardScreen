@@ -36,6 +36,7 @@ import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.ServerTimePoji;
+import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
@@ -272,9 +273,6 @@ public class BedMainPage extends BaseFragment {
             }
         });
 
-
-        /*mFl_patient_level = layout.findViewById(R.id.fl_patient_level);
-        mTv_patient_level = layout.findViewById(R.id.tv_patient_level);*/
         info_bed_no = layout.findViewById(R.id.info_bed_no);
         ivQRcode = layout.findViewById(R.id.ivQRcode);
         ivQRcode.setImageBitmap(generateCode());
@@ -316,8 +314,7 @@ public class BedMainPage extends BaseFragment {
 
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
             info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
-    /*FrameLayout mFl_patient_level;
-    TextView mTv_patient_level;*/
+
     ImageView ivQRcode;
     IconTextView info_bed_state, info_bed_speed;
 
@@ -332,59 +329,14 @@ public class BedMainPage extends BaseFragment {
     }
 
     private void refreshView() {
-        // TODO: 2019/11/19
-        /*String levelColor = patientBedInfo.patient.getLevelColor();
-        int nurseLevel = getLevel();
-        String level;
-        switch (nurseLevel) {
-            case 1:
-                level = "Ⅰ";
-                break;
-            case 2:
-                level = "Ⅱ";
-                break;
-            case 3:
-                level = "Ⅲ";
-                break;
-            case 4:
-                level = "特";
-                break;
-            default:
-                level = "空";
-        }
-        mTv_patient_level.setText(level);
-        if (levelColor != null) {
-            mFl_patient_level.setVisibility(View.VISIBLE);
-
-            GradientDrawable gradientDrawable = new GradientDrawable();
-            float px = DisplayUtils.dip2px(getActivity(), 45);
-            gradientDrawable.setCornerRadii(new float[]{0, 0, 0, 0, px, px, px, px});
-            gradientDrawable.setColor(Color.parseColor(levelColor));
-            mFl_patient_level.setBackground(gradientDrawable);
-        } else {
-            mFl_patient_level.setVisibility(View.GONE);
-        }*/
+        // TODO: 2020/1/15 更新病人事件
+        upDateEventList();
 
         info_bed_no.setText("");
         if (patientBedInfo.patient != null) {
             String bedNo = patientBedInfo.patient.getBedNO();
             SpannableString spannableString = new SpannableString(bedNo /*+ "床"*/);
             int length = bedNo.length();
-            /*if (length > 2) {
-                if (bedNo.contains("加")) {
-                    spannableString.setSpan(new RelativeSizeSpan(2.5f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                } else {
-                    spannableString.setSpan(new RelativeSizeSpan(3.0f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                }
-            } else if (length > 1) {
-                if (bedNo.contains("加")) {
-                    spannableString.setSpan(new RelativeSizeSpan(3.0f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                } else {
-                    spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                }
-            } else {
-                spannableString.setSpan(new RelativeSizeSpan(3.5f), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-            }*/
             spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             info_bed_no.setText(spannableString);
 
@@ -522,6 +474,28 @@ public class BedMainPage extends BaseFragment {
         });
 
         linearLayoutAdapter.notifyDataSetChanged();
+    }
+
+    private void upDateEventList() {
+        try {
+            P_PatientInfo patientInfo = patientBedInfo.patient.getPatientInfo();
+            HttpRestCloudService.getInstance().GetPatientMatters(Plat.OFFICEID, patientInfo.getInHosID(),
+                    patientInfo.getInHosTimes()).enqueue(new Callback<RCRespone.BedMatterListInfoRes>() {
+                @Override
+                public void onResponse(Call<RCRespone.BedMatterListInfoRes> call,
+                                       Response<RCRespone.BedMatterListInfoRes> response) {
+                    patientBedInfo.patientEventList = response.body().DATA;
+                    linearLayoutAdapter.notifyDataSetChanged();
+                }
+
+                @Override
+                public void onFailure(Call<RCRespone.BedMatterListInfoRes> call, Throwable t) {
+                    Log.e(TAG, "onFailure: ");
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "upDateEventList: " + e.getMessage());
+        }
     }
 
     private int getLevel() {

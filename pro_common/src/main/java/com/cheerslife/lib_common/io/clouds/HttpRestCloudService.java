@@ -322,44 +322,52 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    static Call<RCRespone.BedMatterListInfoRes> GetPatientMatters(Callback<List<P_PatientMatter>> callback) {
+    public static Call<RCRespone.BedMatterListInfoRes> GetPatientMatters(Callback<List<P_PatientMatter>> callback) {
         String InHosID = null;
         int InHosTimes = 0;
-        File file = new File(Environment.getExternalStorageDirectory()
-                .getPath().concat(File.separator) + "cheers_config.xml");
-        FileInputStream fis = null;
-        try {
-            fis = new FileInputStream(file);
-            XmlPullParser xpp = Xml.newPullParser();
-            xpp.setInput(fis, "UTF-8");
-            int eventType = xpp.getEventType();
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG) {
-                    String tag = xpp.getName();
-                    if ("InHosID".equals(tag)) {
-                        InHosID = xpp.nextText();
+        P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
+                .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
+                .findFirst();
+        if (doorBed != null) {
+            InHosID = doorBed.getPatientInfo().getInHosID();
+            InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        } else {
+            File file = new File(Environment.getExternalStorageDirectory()
+                    .getPath().concat(File.separator) + "cheers_config.xml");
+            FileInputStream fis = null;
+            try {
+                fis = new FileInputStream(file);
+                XmlPullParser xpp = Xml.newPullParser();
+                xpp.setInput(fis, "UTF-8");
+                int eventType = xpp.getEventType();
+                while (eventType != XmlPullParser.END_DOCUMENT) {
+                    if (eventType == XmlPullParser.START_TAG) {
+                        String tag = xpp.getName();
+                        if ("InHosID".equals(tag)) {
+                            InHosID = xpp.nextText();
+                        }
+                        if ("InHosTimes".equals(tag)) {
+                            InHosTimes = Integer.parseInt(xpp.nextText());
+                        }
                     }
-                    if ("InHosTimes".equals(tag)) {
-                        InHosTimes = Integer.parseInt(xpp.nextText());
-                    }
+                    eventType = xpp.next();
                 }
-                eventType = xpp.next();
-            }
-        } catch (XmlPullParserException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (fis != null) {
-                try {
-                    fis.close();
-                } catch (IOException e) {
+            } catch (XmlPullParserException e) {
+                e.printStackTrace();
+            } catch (IOException e) {
+                e.printStackTrace();
+            } finally {
+                if (fis != null) {
+                    try {
+                        fis.close();
+                    } catch (IOException e) {
+                    }
                 }
             }
         }
+
         Call<RCRespone.BedMatterListInfoRes> call = iClouder.GetPatientMatters(Plat.OFFICEID,
-                InHosID,
-                InHosTimes);
+                InHosID, InHosTimes);
         Log.e("aa", "GetPatientMatters: " + Plat.OFFICEID + "|" + InHosID + "|" + InHosTimes);
         call.enqueue(new RCRetrofitCallback<RCRespone.BedMatterListInfoRes>(callback) {
             @Override
@@ -372,40 +380,11 @@ public class HttpRestCloudService extends AbsService {
     }
 
     public static Call<RCRespone.PatientCostRespone> GetPatientCost(Callback<P_PatientCost> callback) {
-        String InHosID = null;
-        int InHosTimes = 0;
-        File file = new File(Environment.getExternalStorageDirectory()
-                .getPath().concat(File.separator) + "cheers_config.xml");
-        FileInputStream fis = null;
-        try {
-            fis = new FileInputStream(file);
-            XmlPullParser xpp = Xml.newPullParser();
-            xpp.setInput(fis, "UTF-8");
-            int eventType = xpp.getEventType();
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG) {
-                    String tag = xpp.getName();
-                    if ("InHosID".equals(tag)) {
-                        InHosID = xpp.nextText();
-                    }
-                    if ("InHosTimes".equals(tag)) {
-                        InHosTimes = Integer.parseInt(xpp.nextText());
-                    }
-                }
-                eventType = xpp.next();
-            }
-        } catch (XmlPullParserException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (fis != null) {
-                try {
-                    fis.close();
-                } catch (IOException e) {
-                }
-            }
-        }
+        P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
+                .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
+                .findFirst();
+        String InHosID = doorBed.getPatientInfo().getInHosID();
+        short InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
         Call<RCRespone.PatientCostRespone> call = iClouder.GetPatientSpendVM(
                 InHosID,
                 InHosTimes);
@@ -427,47 +406,20 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    public static Call<RCRespone.PatientDayListingRespone> GetPatientDayListing(String date,Callback<List<P_PatientDayListing>> callback) {
-        String InHosID = null;
-        int InHosTimes = 0;
-        File file = new File(Environment.getExternalStorageDirectory()
-                .getPath().concat(File.separator) + "cheers_config.xml");
-        FileInputStream fis = null;
-        try {
-            fis = new FileInputStream(file);
-            XmlPullParser xpp = Xml.newPullParser();
-            xpp.setInput(fis, "UTF-8");
-            int eventType = xpp.getEventType();
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG) {
-                    String tag = xpp.getName();
-                    if ("InHosID".equals(tag)) {
-                        InHosID = xpp.nextText();
-                    }
-                    if ("InHosTimes".equals(tag)) {
-                        InHosTimes = Integer.parseInt(xpp.nextText());
-                    }
-                }
-                eventType = xpp.next();
-            }
-        } catch (XmlPullParserException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (fis != null) {
-                try {
-                    fis.close();
-                } catch (IOException e) {
-                }
-            }
-        }
+    public static Call<RCRespone.PatientDayListingRespone> GetPatientDayListing(String date,
+                                                                                Callback<List<P_PatientDayListing>> callback) {
+        P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
+                .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
+                .findFirst();
+        String InHosID = doorBed.getPatientInfo().getInHosID();
+        short InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
         Call<RCRespone.PatientDayListingRespone> call = iClouder.GetPatientOneDayDetailList(Plat.OFFICEID,
                 InHosID,
                 InHosTimes, date);
         call.enqueue(new retrofit2.Callback<RCRespone.PatientDayListingRespone>() {
             @Override
-            public void onResponse(Call<RCRespone.PatientDayListingRespone> call, Response<RCRespone.PatientDayListingRespone> response) {
+            public void onResponse(Call<RCRespone.PatientDayListingRespone> call,
+                                   Response<RCRespone.PatientDayListingRespone> response) {
                 if (response.isSuccessful()) {
                     callback.onSuccess(response.body().DATA);
                 } else {
@@ -484,46 +436,18 @@ public class HttpRestCloudService extends AbsService {
     }
 
     public static Call<RCRespone.PatientTaskListRespone> GetPatientTaskList(Callback<List<P_PatientTask>> callback) {
-        String InHosID = null;
-        int InHosTimes = 0;
-        File file = new File(Environment.getExternalStorageDirectory()
-                .getPath().concat(File.separator) + "cheers_config.xml");
-        FileInputStream fis = null;
-        try {
-            fis = new FileInputStream(file);
-            XmlPullParser xpp = Xml.newPullParser();
-            xpp.setInput(fis, "UTF-8");
-            int eventType = xpp.getEventType();
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG) {
-                    String tag = xpp.getName();
-                    if ("InHosID".equals(tag)) {
-                        InHosID = xpp.nextText();
-                    }
-                    if ("InHosTimes".equals(tag)) {
-                        InHosTimes = Integer.parseInt(xpp.nextText());
-                    }
-                }
-                eventType = xpp.next();
-            }
-        } catch (XmlPullParserException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (fis != null) {
-                try {
-                    fis.close();
-                } catch (IOException e) {
-                }
-            }
-        }
+        P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
+                .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
+                .findFirst();
+        String InHosID = doorBed.getPatientInfo().getInHosID();
+        short InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
         Call<RCRespone.PatientTaskListRespone> call = iClouder.GetPatientTaskList(Plat.OFFICEID,
                 InHosID,
                 InHosTimes);
         call.enqueue(new retrofit2.Callback<RCRespone.PatientTaskListRespone>() {
             @Override
-            public void onResponse(Call<RCRespone.PatientTaskListRespone> call, Response<RCRespone.PatientTaskListRespone> response) {
+            public void onResponse(Call<RCRespone.PatientTaskListRespone> call,
+                                   Response<RCRespone.PatientTaskListRespone> response) {
                 if (response.isSuccessful()) {
                     callback.onSuccess(response.body().DATA);
                 } else {
@@ -569,45 +493,51 @@ public class HttpRestCloudService extends AbsService {
     }
 
     static Call<RCRespone.PatientStateRespone> GetPatientStatus(Callback<P_PatientMatter> callback) {
-        String InHosId = null;
-        int InHosTime = 0;
-        File file = new File(Environment.getExternalStorageDirectory()
-                .getPath().concat(File.separator) + "cheers_config.xml");
-        FileInputStream fis = null;
-        try {
-            fis = new FileInputStream(file);
-            XmlPullParser xpp = Xml.newPullParser();
-            xpp.setInput(fis, "UTF-8");
-            int eventType = xpp.getEventType();
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG) {
-                    String tag = xpp.getName();
-                    if ("InHosID".equals(tag)) {
-                        InHosId = xpp.nextText();
+        String InHosID = null;
+        int InHosTimes = 0;
+        P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
+                .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
+                .findFirst();
+        if (doorBed != null) {
+            InHosID = doorBed.getPatientInfo().getInHosID();
+            InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        } else {
+            File file = new File(Environment.getExternalStorageDirectory()
+                    .getPath().concat(File.separator) + "cheers_config.xml");
+            FileInputStream fis = null;
+            try {
+                fis = new FileInputStream(file);
+                XmlPullParser xpp = Xml.newPullParser();
+                xpp.setInput(fis, "UTF-8");
+                int eventType = xpp.getEventType();
+                while (eventType != XmlPullParser.END_DOCUMENT) {
+                    if (eventType == XmlPullParser.START_TAG) {
+                        String tag = xpp.getName();
+                        if ("InHosID".equals(tag)) {
+                            InHosID = xpp.nextText();
+                        }
+                        if ("InHosTimes".equals(tag)) {
+                            InHosTimes = Integer.parseInt(xpp.nextText());
+                        }
                     }
-                    if ("InHosTimes".equals(tag)) {
-                        InHosTime = Integer.parseInt(xpp.nextText());
-                    }
+                    eventType = xpp.next();
                 }
-                eventType = xpp.next();
-            }
-        } catch (XmlPullParserException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (fis != null) {
-                try {
-                    fis.close();
-                } catch (IOException e) {
+            } catch (XmlPullParserException | IOException e) {
+                e.printStackTrace();
+            } finally {
+                if (fis != null) {
+                    try {
+                        fis.close();
+                    } catch (IOException ignored) {
+                    }
                 }
             }
         }
         Call<RCRespone.PatientStateRespone> call = iClouder.GetPatientStatus(Plat.OFFICEID,
-                InHosId,
-                InHosTime);
-        String finalInHosId = InHosId;
-        int finalInHosTime = InHosTime;
+                InHosID,
+                InHosTimes);
+        String finalInHosId = InHosID;
+        int finalInHosTime = InHosTimes;
         call.enqueue(new RCRetrofitCallback<RCRespone.PatientStateRespone>(callback) {
             @Override
             protected void afterSuccessInTransaction(RCRespone.PatientStateRespone result, Realm realm) {
