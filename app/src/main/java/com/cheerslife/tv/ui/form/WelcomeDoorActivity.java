@@ -51,6 +51,7 @@ import java.util.List;
 
 public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
+    private SelectOfficeView mSelectOfficeView;
     private Handler mHandler = new Handler();
 
     class WelRunnable implements Runnable {
@@ -83,7 +84,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                     }
                     hospitals.clear();
                     hospitals.addAll(p_hospitals);
-                    SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
+                    mSelectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
                             hospitals, v1 -> {
                         ViewGroup viewGroup = (ViewGroup) v1.getParent();
                         int index = viewGroup.indexOfChild(v1);
@@ -96,17 +97,18 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                         officeID = (String) v1.getTag();
                         ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
                         ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
+                        dismiss();
                     });
-                    selectOfficeView.setFocusable(true);
-                    selectOfficeView.setTouchable(true);
-                    selectOfficeView.setOutsideTouchable(true);
-                    selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
+                    mSelectOfficeView.setFocusable(true);
+                    mSelectOfficeView.setTouchable(true);
+                    mSelectOfficeView.setOutsideTouchable(true);
+                    mSelectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
                     //                    selectOfficeView.showAsDropDown(findViewById(R.id.register_office_input_layout));
 
                     View view = findViewById(R.id.register_office_input_layout);
                     int[] location = new int[2];
                     view.getLocationOnScreen(location);
-                    selectOfficeView.showAtLocation(view, Gravity.NO_GRAVITY, location[0],
+                    mSelectOfficeView.showAtLocation(view, Gravity.NO_GRAVITY, location[0],
                             location[1] + view.getMeasuredHeight());
                 }
 
@@ -217,7 +219,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                         p_hospital.setOfficeName(ward.getWardName());
                         p_hospitals.add(p_hospital);
                     }
-                    SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
+                    mSelectOfficeView = new SelectOfficeView(WelcomeDoorActivity.this,
                             p_hospitals, v1 -> {
                         ViewGroup viewGroup = (ViewGroup) v1.getParent();
                         int index = viewGroup.indexOfChild(v1);
@@ -230,11 +232,12 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                         welRunnable.wardName = ((TextView) v1).getText().toString();
                         welRunnable.wardID = new String((String) v1.getTag());
                         ((TextView) findViewById(R.id.register_ward_input)).setText(((TextView) v1).getText().toString());
+                        dismiss();
                     });
-                    selectOfficeView.setFocusable(false);
-                    selectOfficeView.setTouchable(true);
-                    selectOfficeView.setOutsideTouchable(true);
-                    selectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
+                    mSelectOfficeView.setFocusable(false);
+                    mSelectOfficeView.setTouchable(true);
+                    mSelectOfficeView.setOutsideTouchable(true);
+                    mSelectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
                         /*WindowManager.LayoutParams lp = getWindow().getAttributes();
                         lp.alpha=.5f;
                         getWindow().setAttributes(lp);
@@ -242,7 +245,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                             lp.alpha=1;
                             getWindow().setAttributes(lp);
                         });*/
-                    selectOfficeView.showAsDropDown(findViewById(R.id.register_ward_input_layout));
+                    mSelectOfficeView.showAsDropDown(findViewById(R.id.register_ward_input_layout));
                 }
 
                 @Override
@@ -282,6 +285,24 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             WelcomeDoorActivity.this.finish();
             System.exit(0);
         });
+    }
+
+    private Handler mHandlePop = new Handler();
+
+    private void dismiss() {
+        mHandlePop.removeCallbacksAndMessages(null);
+        mHandlePop.postDelayed(() -> {
+            if (mSelectOfficeView != null)
+                mSelectOfficeView.dismiss();
+        }, 250);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (mSelectOfficeView != null && mSelectOfficeView.isShowing())
+            mSelectOfficeView.dismiss();
+        else
+            super.onBackPressed();
     }
 
     @Override

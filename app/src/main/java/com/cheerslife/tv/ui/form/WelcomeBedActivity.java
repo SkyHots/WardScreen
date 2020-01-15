@@ -60,6 +60,9 @@ import retrofit2.Response;
 
 public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
+
+    private SelectOfficeView mSelectOfficeView;
+
     private static final String TAG = "WelcomeBedActivity";
     private Handler mHandler = new Handler();
 
@@ -96,7 +99,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                     }
                     hospitals.clear();
                     hospitals.addAll(p_hospitals);
-                    SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
+                    mSelectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
                             hospitals, v1 -> {
                         ViewGroup viewGroup = (ViewGroup) v1.getParent();
                         int index = viewGroup.indexOfChild(v1);
@@ -110,11 +113,12 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         ((TextView) findViewById(R.id.register_office_input)).setText(officeNmae);
                         ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                         ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
+                        dismiss();
                     });
                     //                    selectOfficeView.setHeight(((int) (DisplayUtils.getScreenHeightPixels
                     //                    (WelcomeBedActivity.this) * 0.8)));
-                    Log.e(TAG, "selectOfficeView.getHeight(): " + selectOfficeView.getHeight());
-                    showPopWindow(R.id.register_office_input_layout, selectOfficeView);
+                    Log.e(TAG, "selectOfficeView.getHeight(): " + mSelectOfficeView.getHeight());
+                    showPopWindow(R.id.register_office_input_layout, mSelectOfficeView);
                 }
 
                 @Override
@@ -126,6 +130,16 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         }
     }
 
+    private Handler mHandlePop = new Handler();
+
+    private void dismiss() {
+        mHandlePop.removeCallbacksAndMessages(null);
+        mHandlePop.postDelayed(() -> {
+            if (mSelectOfficeView != null)
+                mSelectOfficeView.dismiss();
+        }, 250);
+    }
+
     private void showPopWindow(@IdRes int layoutId, SelectOfficeView selectOfficeView) {
         selectOfficeView.setFocusable(false);
         selectOfficeView.setOutsideTouchable(true);
@@ -135,6 +149,14 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         int[] location = new int[2];
         view.getLocationOnScreen(location);
         selectOfficeView.showAtLocation(view, Gravity.NO_GRAVITY, location[0], location[1] + view.getMeasuredHeight());
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (mSelectOfficeView != null && mSelectOfficeView.isShowing())
+            mSelectOfficeView.dismiss();
+        else
+            super.onBackPressed();
     }
 
     @Override
@@ -252,7 +274,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             p_hospital.setOfficeName(ward.getWardName());
                             p_hospitals.add(p_hospital);
                         }
-                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
+                        mSelectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
                                 p_hospitals, v1 -> {
                             ViewGroup viewGroup = (ViewGroup) v1.getParent();
                             int index = viewGroup.indexOfChild(v1);
@@ -265,8 +287,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             welRunnable.wardID = new String((String) v1.getTag());
                             ((TextView) findViewById(R.id.register_ward_input)).setText(((TextView) v1).getText().toString());
                             ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
+                            dismiss();
                         });
-                        showPopWindow(R.id.register_ward_input_layout, selectOfficeView);
+                        showPopWindow(R.id.register_ward_input_layout, mSelectOfficeView);
                     }
 
                     @Override
@@ -316,7 +339,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             p_hospital.setOfficeName(doorBed.getBedNO());
                             p_hospitals.add(p_hospital);
                         }
-                        SelectOfficeView selectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
+                        mSelectOfficeView = new SelectOfficeView(WelcomeBedActivity.this,
                                 p_hospitals, v1 -> {
                             ViewGroup viewGroup = (ViewGroup) v1.getParent();
                             int index = viewGroup.indexOfChild(v1);
@@ -332,8 +355,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             welRunnable.inhosID = strings[1];
                             welRunnable.inHosTimes = Integer.parseInt(strings[2]);
                             ((TextView) findViewById(R.id.register_bed_input)).setText(((TextView) v1).getText().toString());
+                            dismiss();
                         });
-                        showPopWindow(R.id.register_bed_input_layout, selectOfficeView);
+                        showPopWindow(R.id.register_bed_input_layout, mSelectOfficeView);
                     }
 
                     @Override
