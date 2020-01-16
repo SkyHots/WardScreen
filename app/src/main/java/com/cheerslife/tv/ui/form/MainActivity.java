@@ -146,7 +146,7 @@ public class MainActivity extends BaseActivity {
                         postWifiDisconnect();
                     }
                 }
-            }, 15000);
+            }, 8000);
 
         } else {
             ToastUtils.showShort("服务器ip不合法");

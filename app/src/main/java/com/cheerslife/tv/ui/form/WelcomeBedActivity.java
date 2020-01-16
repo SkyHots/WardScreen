@@ -491,7 +491,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 //                        postWifiDisconnect();
                     }
                 }
-            }, 15000);
+            }, 8000);
 
         } else {
             ToastUtils.showShort("服务器ip不合法");
