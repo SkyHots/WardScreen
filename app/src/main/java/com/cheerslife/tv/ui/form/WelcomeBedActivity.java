@@ -1,9 +1,11 @@
 package com.cheerslife.tv.ui.form;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -32,6 +34,7 @@ import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
@@ -42,6 +45,7 @@ import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
@@ -50,9 +54,18 @@ import com.google.common.collect.Lists;
 import org.greenrobot.eventbus.Subscribe;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
+import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 import io.realm.ImportFlag;
 import retrofit2.Call;
 import retrofit2.Response;
@@ -434,6 +447,125 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.welcome_layout_bed);
         DisplayUtils.hideBottomNav(getWindow());
+
+        dispose();
+        mDisposable = Observable.interval(0, 15, TimeUnit.SECONDS)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(aLong -> checkPing(),
+                        throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
+    }
+
+    private boolean mFlagPing;
+    private Disposable mDisposable;
+    private boolean mIsResume;
+    private int mDisconnectCount;
+
+    private void dispose() {
+        if (mDisposable != null && !mDisposable.isDisposed()) {
+            mDisposable.dispose();
+            mDisposable = null;
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void checkPing() {
+        String ipStr = Plat.DEFAULT_HOST;
+        if (AppUtils.isIPAddress(ipStr)) {
+            pingIpAddress(ipStr);
+            mHandler.postDelayed(() -> {
+                if (mFlagPing) {
+                    if (mIsResume) {
+                        Log.e(TAG, "checkPing: true");
+                    }
+                    mDisconnectCount = 0;
+                } else {
+                    if (mIsResume) {
+                        Log.e(TAG, "checkPing: false");
+                    }
+                    mDisconnectCount++;
+                    if (mDisconnectCount == 3) {
+                        mDisconnectCount = 0;
+                        resetWifi();
+                        // TODO: 2019/12/19 wifi问题post信
+//                        postWifiDisconnect();
+                    }
+                }
+            }, 15000);
+
+        } else {
+            ToastUtils.showShort("服务器ip不合法");
+        }
+    }
+    private void resetWifi() {
+        WifiManager wifiManager =
+                (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        if (wifiManager != null) {
+            if (wifiManager.isWifiEnabled()) {
+                wifiManager.setWifiEnabled(false);
+                wifiManager.setWifiEnabled(true);
+            } else {
+                wifiManager.setWifiEnabled(true);
+            }
+        }
+    }
+
+    private void postWifiDisconnect() {
+        String deviceID = AppUtils.getMacAddress();
+        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
+        String officeID = Plat.OFFICEID;
+        String wardID = Plat.WARDID;
+        String bedNo = Plat.BEDNO;
+        String logType = "NET";
+        String logLevel = "WARN";
+        String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接";
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
+
+        RCRequest.PostWifiBean bean;
+        if (Plat.PlatConfig.DOOR) {
+            bean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
+        } else {
+            bean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
+                    time);
+        }
+        Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(bean);
+        call.enqueue(new retrofit2.Callback<RCRespone.LogResponse>() {
+            @Override
+            public void onResponse(Call<RCRespone.LogResponse> call, Response<RCRespone.LogResponse> response) {
+                Log.e(TAG, "onResponse: 成功");
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.LogResponse> call, Throwable t) {
+                Log.e(TAG, "onFailure: 失败");
+            }
+        });
+    }
+
+    private void pingIpAddress(String ipAddress) {
+        mFlagPing = false;
+        Executors.newSingleThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Process process = Runtime.getRuntime().exec("/system/bin/ping -c 1 -w 1 " + ipAddress);
+
+                    /*InputStream input = process.getInputStream();
+                    BufferedReader in = new BufferedReader(new InputStreamReader(input));
+                    StringBuilder stringBuffer = new StringBuilder();
+                    String content = "";
+                    while ((content = in.readLine()) != null) {
+                        stringBuffer.append(content);
+                    }
+                    Log.e(TAG, "ping info: " + stringBuffer.toString());*/
+
+                    int status = process.waitFor();
+                    mFlagPing = status == 0;
+                } catch (IOException | InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
     }
 
     @Subscribe()
@@ -521,6 +653,24 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             }
         }
         return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
+    protected void onResume() {
+        mIsResume = true;
+        super.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        mIsResume = false;
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        dispose();
+        super.onDestroy();
     }
 
     @Override
