@@ -57,8 +57,12 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
+import io.reactivex.Observable;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
+import io.reactivex.schedulers.Schedulers;
 import retrofit2.Call;
 import retrofit2.Response;
 
@@ -333,6 +337,12 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout);
         DisplayUtils.hideBottomNav(getWindow());
+        dispose();
+        mDisposable = Observable.interval(0, 15, TimeUnit.SECONDS)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(aLong -> checkPing(),
+                        throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
     }
 
     private boolean mFlagPing;
