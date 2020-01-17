@@ -43,6 +43,7 @@ import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
 import com.cheerslife.pro_bed.BedHelper;
 import com.cheerslife.pro_bed.R;
 import com.cheerslife.pro_bed.view.BedMainView;
+import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
@@ -87,12 +88,25 @@ public class BedMainPage extends BaseFragment {
     private Disposable mUpdateQRCodeSubscribe;
     private boolean flag;
     PatientBedInfo patientBedInfo;
+    private ViewPager mViewPager;
+    private ImageView mFab;
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
         patientViewModel.getPatientBedInfo().removeObservers(this);
+    }
+
+    @Subscribe
+    public void onReturn(Event.ReturnEvent event) {
+        if (!UIService.getInstance().isHome()) {
+            UIService.getInstance().returnHome();
+        }
+        if (mViewPager != null) {
+            mViewPager.setCurrentItem(0);
+            mFab.setImageResource(R.drawable.bed_ic_go);
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -192,16 +206,16 @@ public class BedMainPage extends BaseFragment {
             mBinder = ButterKnife.bind(BedMainPage.this, mRootView);
         }
 
-        ViewPager viewPager = mRootView.findViewById(R.id.bed_main_viewpager);
+        mViewPager = mRootView.findViewById(R.id.bed_main_viewpager);
         FrameLayout frameLayout = mRootView.findViewById(R.id.fl_fb);
-        ImageView fab = mRootView.findViewById(R.id.imageView);
+        mFab = mRootView.findViewById(R.id.imageView);
         frameLayout.setOnClickListener(v -> {
-            if (viewPager.getCurrentItem() == 0) {
-                viewPager.setCurrentItem(1);
-                fab.setImageResource(R.drawable.bed_ic_leave);
+            if (mViewPager.getCurrentItem() == 0) {
+                mViewPager.setCurrentItem(1);
+                mFab.setImageResource(R.drawable.bed_ic_leave);
             } else {
-                viewPager.setCurrentItem(0);
-                fab.setImageResource(R.drawable.bed_ic_go);
+                mViewPager.setCurrentItem(0);
+                mFab.setImageResource(R.drawable.bed_ic_go);
             }
         });
         layout = (LinearLayout) LayoutInflater.from(getContext()).inflate(R.layout.bed_main_layout, null, false);
@@ -230,8 +244,8 @@ public class BedMainPage extends BaseFragment {
 
         }
 
-        viewPager.setOffscreenPageLimit(3);
-        viewPager.setAdapter(new PagerAdapter() {
+        mViewPager.setOffscreenPageLimit(3);
+        mViewPager.setAdapter(new PagerAdapter() {
 
             @Override
             public float getPageWidth(int position) {

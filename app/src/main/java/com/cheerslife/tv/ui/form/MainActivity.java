@@ -12,6 +12,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 
 import com.cheerslife.RootPlat;
@@ -68,6 +69,7 @@ public class MainActivity extends BaseActivity {
 
     private static final String TAG = "MainActivity";
     private Timer mTimer;
+    private Handler mHandlerReturnHome;
 
     @Override
     protected void onDestroy() {
@@ -81,6 +83,7 @@ public class MainActivity extends BaseActivity {
         }
         dispose();
         mTimer.cancel();
+        mHandlerReturnHome = null;
     }
 
 
@@ -89,11 +92,21 @@ public class MainActivity extends BaseActivity {
     private Disposable mDisposable;
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        mHandlerReturnHome.removeCallbacksAndMessages(null);
+        mHandlerReturnHome.postDelayed(() -> {
+            EventUtils.postEvent(new Event.ReturnEvent());
+        }, 30000);
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         VLog.e("MainActivity", "onCreate: ");
         VLog.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
+        mHandlerReturnHome = new Handler();
         if (!Plat.PlatConfig.DOOR) {
             eventDataObserver = new EventDataObserver();
             eventDataObserver.init(null);
@@ -106,16 +119,6 @@ public class MainActivity extends BaseActivity {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> checkPing(),
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
-
-        /*BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-        if (bluetoothAdapter == null) {
-            Log.e(TAG, "onCreate: 无蓝牙");
-        } else {
-            Log.e(TAG, "onCreate: 有蓝牙");
-            String address = bluetoothAdapter.getAddress();
-            String name = bluetoothAdapter.getName();
-            Log.e(TAG, "onCreate: " + address + name);
-        }*/
     }
 
     private Handler mHandler = new Handler();

@@ -328,7 +328,7 @@ public class HttpRestCloudService extends AbsService {
         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                 .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                 .findFirst();
-        if (doorBed != null) {
+        if (doorBed != null && doorBed.getPatientInfo() != null) {
             InHosID = doorBed.getPatientInfo().getInHosID();
             InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
         } else {
@@ -383,8 +383,13 @@ public class HttpRestCloudService extends AbsService {
         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                 .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                 .findFirst();
-        String InHosID = doorBed.getPatientInfo().getInHosID();
-        short InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        String InHosID = "";
+        short InHosTimes = 0;
+
+        if (doorBed != null && doorBed.getPatientInfo() != null) {
+            InHosID = doorBed.getPatientInfo().getInHosID();
+            InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        }
         Call<RCRespone.PatientCostRespone> call = iClouder.GetPatientSpendVM(
                 InHosID,
                 InHosTimes);
@@ -411,8 +416,12 @@ public class HttpRestCloudService extends AbsService {
         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                 .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                 .findFirst();
-        String InHosID = doorBed.getPatientInfo().getInHosID();
-        short InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        String InHosID = "";
+        short InHosTimes = 0;
+        if (doorBed != null && doorBed.getPatientInfo() != null) {
+            InHosID = doorBed.getPatientInfo().getInHosID();
+            InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        }
         Call<RCRespone.PatientDayListingRespone> call = iClouder.GetPatientOneDayDetailList(Plat.OFFICEID,
                 InHosID,
                 InHosTimes, date);
@@ -439,8 +448,12 @@ public class HttpRestCloudService extends AbsService {
         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                 .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                 .findFirst();
-        String InHosID = doorBed.getPatientInfo().getInHosID();
-        short InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        String InHosID = "";
+        short InHosTimes = 0;
+        if (doorBed != null && doorBed.getPatientInfo() != null) {
+            InHosID = doorBed.getPatientInfo().getInHosID();
+            InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        }
         Call<RCRespone.PatientTaskListRespone> call = iClouder.GetPatientTaskList(Plat.OFFICEID,
                 InHosID,
                 InHosTimes);
@@ -498,7 +511,7 @@ public class HttpRestCloudService extends AbsService {
         P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
                 .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
                 .findFirst();
-        if (doorBed != null) {
+        if (doorBed != null && doorBed.getPatientInfo() != null) {
             InHosID = doorBed.getPatientInfo().getInHosID();
             InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
         } else {

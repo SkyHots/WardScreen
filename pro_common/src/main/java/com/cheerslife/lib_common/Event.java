@@ -1,16 +1,9 @@
 package com.cheerslife.lib_common;
 
 import com.cheerslife.lib_common.model.nursedoc.C_Group;
-import com.cheerslife.lib_common.model.nurseitem.C_Patient;
 import com.cheerslife.lib_common.model.schedule.C_DaySchedule;
-import com.cheerslife.plat.pojos.own.P_Nurse;
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
-import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
-import com.google.common.collect.Lists;
 
 import java.util.List;
-
-import io.realm.OrderedCollectionChangeSet;
 
 /**
  * Author:rent
@@ -39,6 +32,13 @@ public class Event {
     public static class HttpRefreshEvent {
         public HttpRefreshEvent() {
         }
+    }
+
+    /**
+     * 返回主页
+     */
+    public static class ReturnEvent {
+
     }
 
     /**

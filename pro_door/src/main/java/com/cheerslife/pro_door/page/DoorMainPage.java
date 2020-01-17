@@ -91,6 +91,13 @@ public class DoorMainPage extends BaseFragment {
         patientViewModel.getPatients().removeObservers(this);
     }
 
+    @Subscribe
+    public void onReturn(Event.ReturnEvent event) {
+        if (!UIService.getInstance().isHome()) {
+            UIService.getInstance().returnHome();
+        }
+    }
+
     // : 2019/8/9 请求查看是否有更新
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.MinuteTimeEvent event) {
