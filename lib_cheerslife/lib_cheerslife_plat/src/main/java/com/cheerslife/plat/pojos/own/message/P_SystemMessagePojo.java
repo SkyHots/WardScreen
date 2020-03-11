@@ -1,11 +1,8 @@
 package com.cheerslife.plat.pojos.own.message;
 
-import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.api.TimeUtils;
 
-import io.realm.RealmObject;
-
-public class P_SystemMessagePojo extends RealmObject {
+public class P_SystemMessagePojo   {
     private static final String TAG = "P_SystemMessagePojo";
 
     private String title = "";

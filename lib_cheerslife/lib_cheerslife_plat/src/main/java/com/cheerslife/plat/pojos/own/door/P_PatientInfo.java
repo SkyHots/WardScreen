@@ -1,44 +1,45 @@
 package com.cheerslife.plat.pojos.own.door;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.interfaces.IRealmData;
-import com.cheerslife.pojos.IJsonPojo;
-import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.List;
 
-import io.realm.RealmList;
-import io.realm.RealmModel;
-import io.realm.RealmResults;
-import io.realm.annotations.LinkingObjects;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2019/3/20
  * des:
  */
-@RealmClass
-public class P_PatientInfo implements IRealmData, Serializable, Cloneable {
-    @PrimaryKey
-    private int UUID;
-    private String OFFWARD;
+public class P_PatientInfo implements Serializable {
 
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(Plat.OFFICEID + Plat.WARDID + InHosID + InHosTimes).hashCode();
-        if (!IsDeleted)
-            OFFWARD = Plat.OFFICEID + Plat.WARDID;
-    }
 
-    @JsonProperty
-    private boolean IsDeleted;
+    /**
+     * InHosID : 0001223420
+     * InHosTimes : 1
+     * PatientName : 钟*平
+     * Gender : 男
+     * Birthday : -587980800
+     * Nation : 汉
+     * NurseLevel : 2
+     * Diagnosis : 甲状腺结节
+     * InHosDate : 1578875149
+     * PatientCondition : 0
+     * PatientFileNO : null
+     * OutHosDate : 0
+     * InHosState : 0
+     * Age : 68岁
+     * HisBedNo : null
+     * WardID : null
+     * ContactPhone : 13621916441
+     * BedState : 0
+     * Status : {"Diet":null,"AllergyArray":[],"NursingStatus":[{"StatusName":"压疮评分","StatusValue":"18","NurseType":"压疮",
+     * "StatusType":1,"FontIcon":null,"FontColor":null},{"StatusName":"导管评分","StatusValue":"2","NurseType":"导管","StatusType":1,
+     * "FontIcon":null,"FontColor":null}]}
+     * CostState : {"MedicalInsuranceType":"退休医保","PrepaymentAmount":10000,"TotalConsumeAmount":21653,"BalanceAmount":-11653,
+     * "IsArrears":true}
+     */
+
     @JsonProperty
     private String InHosID;
     @JsonProperty
@@ -48,7 +49,7 @@ public class P_PatientInfo implements IRealmData, Serializable, Cloneable {
     @JsonProperty
     private String Gender;
     @JsonProperty
-    private String Birthday;
+    private int Birthday;
     @JsonProperty
     private String Nation;
     @JsonProperty
@@ -56,110 +57,225 @@ public class P_PatientInfo implements IRealmData, Serializable, Cloneable {
     @JsonProperty
     private String Diagnosis;
     @JsonProperty
-    private String InHosDate;
+    private int InHosDate;
     @JsonProperty
     private int PatientCondition;
     @JsonProperty
-    private String PatientFileNO;
+    private Object PatientFileNO;
     @JsonProperty
-    private String OutHosDate;
+    private int OutHosDate;
     @JsonProperty
-    private String InHosState;
+    private int InHosState;
     @JsonProperty
     private String Age;
     @JsonProperty
-    private String HisBedNo;
+    private Object HisBedNo;
     @JsonProperty
-    private String WardID;
+    private Object WardID;
     @JsonProperty
     private String ContactPhone;
     @JsonProperty
     private int BedState;
+    @JsonProperty
+    private StatusBean Status;
+    @JsonProperty
+    private CostStateBean CostState;
 
-    public String getInHosID() {
-        return InHosID;
+    public String getInHosID() { return InHosID;}
+
+    public void setInHosID(String InHosID) { this.InHosID = InHosID;}
+
+    public int getInHosTimes() { return InHosTimes;}
+
+    public void setInHosTimes(int InHosTimes) { this.InHosTimes = InHosTimes;}
+
+    public String getPatientName() { return PatientName;}
+
+    public void setPatientName(String PatientName) { this.PatientName = PatientName;}
+
+    public String getGender() { return Gender;}
+
+    public void setGender(String Gender) { this.Gender = Gender;}
+
+    public int getBirthday() { return Birthday;}
+
+    public void setBirthday(int Birthday) { this.Birthday = Birthday;}
+
+    public String getNation() { return Nation;}
+
+    public void setNation(String Nation) { this.Nation = Nation;}
+
+    public int getNurseLevel() { return NurseLevel;}
+
+    public void setNurseLevel(int NurseLevel) { this.NurseLevel = NurseLevel;}
+
+    public String getDiagnosis() { return Diagnosis;}
+
+    public void setDiagnosis(String Diagnosis) { this.Diagnosis = Diagnosis;}
+
+    public int getInHosDate() { return InHosDate;}
+
+    public void setInHosDate(int InHosDate) { this.InHosDate = InHosDate;}
+
+    public int getPatientCondition() { return PatientCondition;}
+
+    public void setPatientCondition(int PatientCondition) { this.PatientCondition = PatientCondition;}
+
+    public Object getPatientFileNO() { return PatientFileNO;}
+
+    public void setPatientFileNO(Object PatientFileNO) { this.PatientFileNO = PatientFileNO;}
+
+    public int getOutHosDate() { return OutHosDate;}
+
+    public void setOutHosDate(int OutHosDate) { this.OutHosDate = OutHosDate;}
+
+    public int getInHosState() { return InHosState;}
+
+    public void setInHosState(int InHosState) { this.InHosState = InHosState;}
+
+    public String getAge() { return Age;}
+
+    public void setAge(String Age) { this.Age = Age;}
+
+    public Object getHisBedNo() { return HisBedNo;}
+
+    public void setHisBedNo(Object HisBedNo) { this.HisBedNo = HisBedNo;}
+
+    public Object getWardID() { return WardID;}
+
+    public void setWardID(Object WardID) { this.WardID = WardID;}
+
+    public String getContactPhone() { return ContactPhone;}
+
+    public void setContactPhone(String ContactPhone) { this.ContactPhone = ContactPhone;}
+
+    public int getBedState() { return BedState;}
+
+    public void setBedState(int BedState) { this.BedState = BedState;}
+
+    public StatusBean getStatus() { return Status;}
+
+    public void setStatus(StatusBean Status) { this.Status = Status;}
+
+    public CostStateBean getCostState() { return CostState;}
+
+    public void setCostState(CostStateBean CostState) { this.CostState = CostState;}
+
+    public static class StatusBean {
+        /**
+         * Diet : null
+         * AllergyArray : []
+         * NursingStatus : [{"StatusName":"压疮评分","StatusValue":"18","NurseType":"压疮","StatusType":1,"FontIcon":null,
+         * "FontColor":null},{"StatusName":"导管评分","StatusValue":"2","NurseType":"导管","StatusType":1,"FontIcon":null,
+         * "FontColor":null}]
+         */
+
+        @JsonProperty
+        private Object Diet;
+        @JsonProperty
+        private List<?> AllergyArray;
+        @JsonProperty
+        private List<NursingStatusBean> NursingStatus;
+
+        public Object getDiet() { return Diet;}
+
+        public void setDiet(Object Diet) { this.Diet = Diet;}
+
+        public List<?> getAllergyArray() { return AllergyArray;}
+
+        public void setAllergyArray(List<?> AllergyArray) { this.AllergyArray = AllergyArray;}
+
+        public List<NursingStatusBean> getNursingStatus() { return NursingStatus;}
+
+        public void setNursingStatus(List<NursingStatusBean> NursingStatus) { this.NursingStatus = NursingStatus;}
+
+        public static class NursingStatusBean {
+            /**
+             * StatusName : 压疮评分
+             * StatusValue : 18
+             * NurseType : 压疮
+             * StatusType : 1
+             * FontIcon : null
+             * FontColor : null
+             */
+
+            @JsonProperty
+            private String StatusName;
+            @JsonProperty
+            private String StatusValue;
+            @JsonProperty
+            private String NurseType;
+            @JsonProperty
+            private int StatusType;
+            @JsonProperty
+            private Object FontIcon;
+            @JsonProperty
+            private Object FontColor;
+
+            public String getStatusName() { return StatusName;}
+
+            public void setStatusName(String StatusName) { this.StatusName = StatusName;}
+
+            public String getStatusValue() { return StatusValue;}
+
+            public void setStatusValue(String StatusValue) { this.StatusValue = StatusValue;}
+
+            public String getNurseType() { return NurseType;}
+
+            public void setNurseType(String NurseType) { this.NurseType = NurseType;}
+
+            public int getStatusType() { return StatusType;}
+
+            public void setStatusType(int StatusType) { this.StatusType = StatusType;}
+
+            public Object getFontIcon() { return FontIcon;}
+
+            public void setFontIcon(Object FontIcon) { this.FontIcon = FontIcon;}
+
+            public Object getFontColor() { return FontColor;}
+
+            public void setFontColor(Object FontColor) { this.FontColor = FontColor;}
+        }
     }
 
-    public int getInHosTimes() {
-        return InHosTimes;
-    }
+    public static class CostStateBean {
+        /**
+         * MedicalInsuranceType : 退休医保
+         * PrepaymentAmount : 10000.0
+         * TotalConsumeAmount : 21653.0
+         * BalanceAmount : -11653.0
+         * IsArrears : true
+         */
 
-    public String getPatientName() {
-        return PatientName != null ? PatientName : "";
-    }
+        @JsonProperty
+        private String MedicalInsuranceType;
+        @JsonProperty
+        private double PrepaymentAmount;
+        @JsonProperty
+        private double TotalConsumeAmount;
+        @JsonProperty
+        private double BalanceAmount;
+        @JsonProperty
+        private boolean IsArrears;
 
-    public String getGender() {
-        return Gender;
-    }
+        public String getMedicalInsuranceType() { return MedicalInsuranceType;}
 
-    public String getBirthday() {
-        return Birthday;
-    }
+        public void setMedicalInsuranceType(String MedicalInsuranceType) { this.MedicalInsuranceType = MedicalInsuranceType;}
 
-    public String getNation() {
-        return Nation;
-    }
+        public double getPrepaymentAmount() { return PrepaymentAmount;}
 
-    public int getNurseLevel() {
-        return NurseLevel;
-    }
+        public void setPrepaymentAmount(double PrepaymentAmount) { this.PrepaymentAmount = PrepaymentAmount;}
 
-    public String getDiagnosis() {
-        return Diagnosis;
-    }
+        public double getTotalConsumeAmount() { return TotalConsumeAmount;}
 
-    public String getInHosDate() {
-        return InHosDate;
-    }
+        public void setTotalConsumeAmount(double TotalConsumeAmount) { this.TotalConsumeAmount = TotalConsumeAmount;}
 
-    public int getPatientCondition() {
-        return PatientCondition;
-    }
+        public double getBalanceAmount() { return BalanceAmount;}
 
-    public String getPatientFileNO() {
-        return PatientFileNO;
-    }
+        public void setBalanceAmount(double BalanceAmount) { this.BalanceAmount = BalanceAmount;}
 
-    public String getOutHosDate() {
-        return OutHosDate;
-    }
+        public boolean isIsArrears() { return IsArrears;}
 
-    public Object getInHosState() {
-        return InHosState;
-    }
-
-    public String getAge() {
-        return Age;
-    }
-
-    public String getHisBedNo() {
-        return HisBedNo;
-    }
-
-    public String getWardID() {
-        return WardID;
-    }
-
-    public String getContactPhone() {
-        return ContactPhone;
-    }
-
-    public int getBedState() {
-        return BedState;
-    }
-
-    @Override
-    public int getUUID() {
-        return UUID;
-    }
-
-    @Override
-    public RealmList getRealmList() {
-        return null;
-    }
-
-    @Override
-    public List getSubItems() {
-        return null;
+        public void setIsArrears(boolean IsArrears) { this.IsArrears = IsArrears;}
     }
 }

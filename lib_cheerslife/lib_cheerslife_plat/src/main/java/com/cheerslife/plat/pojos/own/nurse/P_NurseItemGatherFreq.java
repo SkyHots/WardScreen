@@ -1,33 +1,22 @@
 package com.cheerslife.plat.pojos.own.nurse;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
-
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2018/11/26
  * des:护士-执行频率表
  */
-@RealmClass
-public class P_NurseItemGatherFreq implements RealmModel, Initialization, IJsonPojo, Serializable {
 
-    @PrimaryKey
+public class P_NurseItemGatherFreq implements Serializable {
+
+
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(PeriodID).hashCode();
-    }
+
 
     private String PeriodID;//执行频率编号
     private String PeriodName;//执行频率名称

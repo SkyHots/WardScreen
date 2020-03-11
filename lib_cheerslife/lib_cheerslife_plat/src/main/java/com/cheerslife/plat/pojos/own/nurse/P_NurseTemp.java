@@ -1,33 +1,22 @@
 package com.cheerslife.plat.pojos.own.nurse;
 
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
-
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2018/11/26
  * des:护士-体温项目设置表
  */
-@RealmClass
-public class P_NurseTemp implements RealmModel,Initialization, IJsonPojo, Serializable {
-    @PrimaryKey
+
+public class P_NurseTemp implements Serializable {
+
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(ConditionID).hashCode();
-    }
+
 
     private String ConditionID;//体温周期编号
     private String OfficeID;//科室编号

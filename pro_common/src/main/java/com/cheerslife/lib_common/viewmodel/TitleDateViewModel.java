@@ -5,7 +5,6 @@ import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
 import android.content.Intent;
 import android.support.annotation.NonNull;
-import android.util.Log;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.Event;
@@ -17,7 +16,6 @@ import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
 
 
 /**
@@ -80,15 +78,6 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
     }
 
     int i = 0;
-
-    @Subscribe(threadMode = ThreadMode.BACKGROUND)
-    public void onEvent(Event.HttpRefreshEvent event) {
-        if (true)
-            return;
-        if (mRefresh != null)
-            mRefresh.postValue(String.valueOf(++i));
-    }
-
 
     @Override
     public void dispose() {

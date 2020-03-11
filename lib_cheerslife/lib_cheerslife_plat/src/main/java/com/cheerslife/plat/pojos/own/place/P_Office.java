@@ -1,42 +1,26 @@
 package com.cheerslife.plat.pojos.own.place;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
 
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
-import io.realm.annotations.RealmModule;
-
 /**
  * Author:rent
  * date:2018/12/2
  * des:
  */
-@RealmClass
-public class P_Office implements RealmModel, Initialization, IJsonPojo, Serializable {
+public class P_Office implements Serializable {
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @PrimaryKey
+
     private int UUID;
 
     public int getUUID() {
         return UUID;
     }
 
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(OfficeID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
     @JsonProperty
     private String OfficeID;
     @JsonProperty

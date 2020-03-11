@@ -2,12 +2,9 @@ package com.cheerslife.plat.pojos.own.patient;
 
 
 import android.annotation.TargetApi;
-import android.content.Context;
 import android.os.Build;
 
-import com.cheerslife.RootPlat;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -16,32 +13,16 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import io.realm.RealmList;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
-
 /**
  * Author:rent
  * date:2018/11/26
  * des:
  */
-@RealmClass
-public class P_PatientEvent implements IRealmData, Serializable {
-    @PrimaryKey
+
+public class P_PatientEvent implements Serializable {
+
     private int UUID;
     private String OFFWARD;
-
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(RecordId).hashCode();
-        patientUUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
-        initEventIconAndText((List<P_PatientEvent>) params[0]);
-        order = (int) params[1];
-        if (!IsDeleted) {
-            OFFWARD = Plat.OFFICEID + Plat.WARDID;
-        }
-
-    }
 
     @JsonProperty
     private boolean IsDeleted;
@@ -291,18 +272,4 @@ public class P_PatientEvent implements IRealmData, Serializable {
 
     }
 
-    @Override
-    public int getUUID() {
-        return UUID;
-    }
-
-    @Override
-    public RealmList getRealmList() {
-        return null;
-    }
-
-    @Override
-    public List getSubItems() {
-        return null;
-    }
 }

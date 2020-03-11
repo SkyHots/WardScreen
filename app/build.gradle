@@ -6,13 +6,16 @@ android {
         applicationId "com.cheerslife.mobhelp"
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
-        versionCode 1006
-        versionName "1.0.0.6"
+        versionCode 1010
+        versionName "1.0.1.0"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
         /*ndk {
             abiFilters  "arm64-v8a","armeabi", "armeabi-v7a", "mips", "mips64", "x86", "x86_64"
         }*/
+    }
+    packagingOptions {
+        exclude 'META-INF/proguard/androidx-annotations.pro'
     }
 //    dexOptions {
 //        javaMaxHeapSize "4g"

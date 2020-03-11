@@ -2,7 +2,6 @@ package com.cheerslife.lib_common.io.clouds.pojos;
 
 import com.cheerslife.lib_common.io.clouds.pojos.mq.RegistResponse;
 import com.cheerslife.plat.pojos.ResultCodeManager;
-import com.cheerslife.plat.pojos.VersionAndApk;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.ServerTimePoji;
@@ -10,7 +9,6 @@ import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.plat.pojos.own.door.P_PatientStat;
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientDayListing;
 import com.cheerslife.plat.pojos.own.patient.P_PatientEvent;
@@ -89,11 +87,6 @@ public class RCRespone implements IJsonPojo {
         public RegistResponse DATA;
     }
 
-    public static class PatientsInfoRes extends RCRespone {
-        @JsonProperty
-        public List<P_Patient> DATA;
-    }
-
     public static class PatientEventRes extends RCRespone {
         @JsonProperty
         public List<P_PatientEvent> DATA;
@@ -137,10 +130,5 @@ public class RCRespone implements IJsonPojo {
     public static class LogResponse extends RCRespone {
         @JsonProperty
         public boolean DATA;
-    }
-
-    public static class VersionAndApkResponse extends RCRespone {
-        @JsonProperty
-        public VersionAndApk DATA;
     }
 }

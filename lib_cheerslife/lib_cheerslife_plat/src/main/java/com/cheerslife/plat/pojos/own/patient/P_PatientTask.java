@@ -1,16 +1,9 @@
 package com.cheerslife.plat.pojos.own.patient;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
-
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
 
 /**
  * <pre>
@@ -19,7 +12,7 @@ import io.realm.annotations.PrimaryKey;
  *     desc   :
  * </pre>
  */
-public class P_PatientTask implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable{
+public class P_PatientTask implements Serializable, Cloneable{
 
 
     @JsonProperty
@@ -57,18 +50,7 @@ public class P_PatientTask implements RealmModel, Initialization, IJsonPojo, Ser
         return UUID;
     }
 
-    @PrimaryKey
     private int UUID;
-
-    @Override
-    public void init(Context cx, Object... params) {
-        if (params != null) {
-            OfficeID = (String) params[0];
-        }
-        UUID = (BedNo + StartJobDateTime + OfficeID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
 
     public int getJobType() { return JobType;}
 

@@ -1,9 +1,7 @@
 package com.cheerslife.lib_common.utils;
 
 
-import com.cheerslife.RootPlat;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.pojos.own.message.P_SystemMessagePojo;
 import com.cheerslife.plat.service.PlatExecutorService;
 import com.cheerslife.utils.FileUtils;
 import com.cheerslife.utils.StringUtils;
@@ -35,13 +33,6 @@ public class LogFile {
             public void run() {
                 if (StringUtils.isBlank(content) || !Plat.ISPERMISSION)
                     return;
-                if (false && isShowInApp) {
-                    Plat.handler.post(() ->
-                            Plat.getRealm().executeTransactionAsync(realm1 -> {
-                                P_SystemMessagePojo.Insert insert = new P_SystemMessagePojo.Insert();
-                                realm1.insert(insert.title(content).insert());
-                            }));
-                }
 
                 String path = Plat.PlatConfig.LOGFILE_PATH + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + ".txt";
                 String date = TimeUtils.getNowTimeToString(TimeUtils.SDF_DEFAULT);

@@ -1,14 +1,10 @@
 package com.cheerslife.plat.pojos.own.message;
 
-import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.api.TimeUtils;
 
-import io.realm.RealmObject;
-import io.realm.annotations.Required;
 
-public class P_IOTMessagePojo extends RealmObject {
+public class P_IOTMessagePojo  {
     private static final String TAG = "P_IOTMessagePojo";
-    @Required
     private String title = "";
     private String bedNo = "";
     private String icon = "";
@@ -87,9 +83,5 @@ public class P_IOTMessagePojo extends RealmObject {
             return this;
         }
 
-        public void insert() {
-            P_IOTMessagePojo pojo = new P_IOTMessagePojo(this);
-            Plat.getRealm().executeTransactionAsync(realm -> realm.insert(pojo));
-        }
     }
 }

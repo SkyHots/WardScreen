@@ -40,4 +40,5 @@ dependencies {
     androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
     api project(':pro_common')
     api files('libs/commons-net-3.3.jar')
+    api 'com.tencent:mmkv-static:1.0.24'
 }

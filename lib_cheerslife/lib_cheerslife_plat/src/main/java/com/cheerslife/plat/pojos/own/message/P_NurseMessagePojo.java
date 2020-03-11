@@ -3,13 +3,10 @@ package com.cheerslife.plat.pojos.own.message;
 import android.graphics.Color;
 import android.util.Log;
 
-import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.api.TimeUtils;
 
-import io.realm.RealmObject;
-import io.realm.annotations.Required;
 
-public class P_NurseMessagePojo extends RealmObject {
+public class P_NurseMessagePojo  {
     private static final int ENTER_HOSP = 0;
     private static final int OUT_HOSP = 1;
     private static final int DOCTOR_ORDER = 2;
@@ -18,7 +15,6 @@ public class P_NurseMessagePojo extends RealmObject {
     private static final int OTHER = -1;
     private static final String TAG = "P_NurseMessagePojo";
     private int type;
-    @Required
     private String title = "";
     private String content = "";
     private String bedNo = "";
@@ -121,19 +117,6 @@ public class P_NurseMessagePojo extends RealmObject {
             return this;
         }
 
-        public void insert() {
-            P_NurseMessagePojo messagePojo = new P_NurseMessagePojo(this);
-            if (messagePojo.getType() == NurseMessageType.OTHER) {
-                Log.w(TAG, "insert: message type is other, do not insert");
-                return;
-            }
-            Plat.getRealm().executeTransactionAsync(realm -> realm.insert(messagePojo)
-                    , () -> {
-                        Log.e(TAG, "insert: message success " + messagePojo);
-                    }, error -> {
-                        Log.e(TAG, "insert: message fail " + messagePojo);
-                    });
-        }
     }
 
     public enum NurseMessageType {

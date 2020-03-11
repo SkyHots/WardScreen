@@ -10,7 +10,6 @@ import com.cheerslife.plat.pojos.own.message.P_NotifyMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_SystemMessagePojo;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
-import com.cheerslife.pro_alert.observer.AbsObserver;
 import com.cheerslife.pro_alert.observer.IEventListener;
 import com.cheerslife.pro_alert.subscriber.CallEventSubscriber;
 import com.cheerslife.pro_alert.subscriber.ICallEventListener;
@@ -23,10 +22,6 @@ public class AlertWindowManager {
     private ActivityCallback mCallback;
     private WindowViewHolder mViewHolder;
     private CallEventSubscriber subscriber;
-    private AbsObserver nurseObserver;
-    private AbsObserver iotObserver;
-    private AbsObserver notifyObserver;
-    private AbsObserver systemObserver;
 
     private boolean hasInit = false;
 
@@ -52,10 +47,6 @@ public class AlertWindowManager {
         mViewHolder = new WindowViewHolder(activity, alertList);
         initCallEventListener();
 
-//        nurseObserver = new NurseEventObserver(new NurseEventListener());
-//        iotObserver = new IOTEventObserver(new IOTEventListener());
-//        notifyObserver = new NotifyEventObserver(new NotifyEventListener());
-//        systemObserver = new SystemEventObserver(new SystemEventListener());
         SubscriberManager.getInstance().subscribe(subscriber);
         application.registerActivityLifecycleCallbacks(mCallback);
     }
@@ -89,10 +80,6 @@ public class AlertWindowManager {
     public void release(Application application) {
         application.unregisterActivityLifecycleCallbacks(mCallback);
         SubscriberManager.getInstance().unsubscribe(subscriber);
-        nurseObserver.unObserver();
-        iotObserver.unObserver();
-        notifyObserver.unObserver();
-        systemObserver.unObserver();
     }
 
     private class NurseEventListener implements IEventListener<P_NurseMessagePojo> {

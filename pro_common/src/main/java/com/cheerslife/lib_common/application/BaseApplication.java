@@ -53,7 +53,6 @@ public abstract class BaseApplication extends Application {
         super.onTerminate();
         if (LogLevel.LOG1)
             VLog.i("onTerminate ");
-        Plat.dispose();
     }
 
     public void initThrid() {

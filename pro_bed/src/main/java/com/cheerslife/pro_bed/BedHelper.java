@@ -7,7 +7,7 @@ import android.widget.PopupWindow;
 
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
-import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.api.ToastUtils;
@@ -22,9 +22,7 @@ public class BedHelper {
                                         IconTextView info_bed_state) {
         View.OnClickListener listener = v -> {
 
-            P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
-                    .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
-                    .findFirst();
+            P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
             String inHosId = doorBed.getPatientInfo().getInHosID();
             short inHosTime = (short) doorBed.getPatientInfo().getInHosTimes();
             short state = 0;

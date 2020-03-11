@@ -24,7 +24,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-import io.realm.Realm;
 
 
 /**
@@ -92,24 +91,6 @@ public abstract class Plat extends RootPlat {
         IsContextInit = true;
     }
 
-    public static Realm getRealm() {
-        if (mRealm == null) {
-            synchronized (Plat.class) {
-                if (mRealm == null)
-                    mRealm = Realm.getDefaultInstance();
-            }
-        }
-        return mRealm;
-    }
-
-    private static Realm mRealm;
-
-    static public void dispose() {
-        if (mRealm != null) {
-            mRealm.removeAllChangeListeners();
-            mRealm.close();
-        }
-    }
 
     static public void pullConfigXml() throws IOException {
         try {

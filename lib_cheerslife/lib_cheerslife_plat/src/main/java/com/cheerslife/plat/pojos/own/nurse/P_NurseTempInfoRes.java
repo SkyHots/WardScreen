@@ -1,26 +1,18 @@
 package com.cheerslife.plat.pojos.own.nurse;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
-
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2019/1/15
  * des:
  */
-@RealmClass
-public class P_NurseTempInfoRes implements RealmModel, Initialization, IJsonPojo, Serializable {
-    @PrimaryKey
+
+public class P_NurseTempInfoRes implements Serializable {
+
     private int UUID;
     boolean isNew = true;
 
@@ -30,13 +22,6 @@ public class P_NurseTempInfoRes implements RealmModel, Initialization, IJsonPojo
 
     long time = TimeUtils.getNowTime();
 
-
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(InHosID + InHosTimes + OfficeID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
 
     @JsonProperty
     private String InHosID;//住院号

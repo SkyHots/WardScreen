@@ -140,7 +140,7 @@ public class BedMainPage extends BaseFragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // TODO: 2020/1/8 重新创建界面 数据源置空 否则可能有问题
+        // : 2020/1/8 重新创建界面 数据源置空 否则可能有问题
         clearData();
     }
 
@@ -349,10 +349,11 @@ public class BedMainPage extends BaseFragment {
         info_bed_no.setText("");
         if (patientBedInfo.patient != null) {
             String bedNo = patientBedInfo.patient.getBedNO();
-            SpannableString spannableString = new SpannableString(bedNo /*+ "床"*/);
-            int length = bedNo.length();
-            spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-            info_bed_no.setText(spannableString);
+            // SpannableString spannableString = new SpannableString(bedNo /*+ "床"*/);
+            // int length = bedNo.length();
+            // spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            info_bed_no.setTextColor(Color.WHITE);
+            info_bed_no.setText(bedNo);
 
             if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
                 //                mUpdateQRCodeSubscribe.dispose();
@@ -371,13 +372,13 @@ public class BedMainPage extends BaseFragment {
         if (patientBedInfo.isInfoValid()) {
             info_bed_name.setText(patientBedInfo.patient.getPatientInfo().getPatientName());
         }
-        info_birthday.setText("");
-        if (patientBedInfo.isInfoValid()) {
-            try {
-                info_birthday.setText(TimeUtils.SDF_DATE.format(patientBedInfo.patient.getPatientInfo().getBirthday()));
-            } catch (Exception e) {
-            }
-        }
+        //info_birthday.setText("");
+        //if (patientBedInfo.isInfoValid()) {
+        //    try {
+        //        info_birthday.setText(TimeUtils.SDF_DATE.format(patientBedInfo.patient.getPatientInfo().getBirthday()));
+        //    } catch (Exception e) {
+        //    }
+        //}
 
         info_agesex.setText("");
         if (patientBedInfo.isInfoValid()) {
@@ -388,11 +389,11 @@ public class BedMainPage extends BaseFragment {
         if (patientBedInfo.isInfoValid()) {
             info_bed_id.setText(patientBedInfo.patient.getPatientInfo().getInHosID());
         }
-        info_bed_diagnosis.setText("");
-        if (patientBedInfo.isInfoValid()) {
-            String dia = patientBedInfo.patient.getPatientInfo().getDiagnosis();
-            info_bed_diagnosis.setText(StringUtils.isBlank(dia) ? "诊断暂无" : dia);
-        }
+        // info_bed_diagnosis.setText("");
+        //if (patientBedInfo.isInfoValid()) {
+        //    String dia = patientBedInfo.patient.getPatientInfo().getDiagnosis();
+        //   info_bed_diagnosis.setText(StringUtils.isBlank(dia) ? "诊断暂无" : dia);
+        // }
         info_bed_nurse.setText("护:");
         if (patientBedInfo.patient != null && patientBedInfo.patient.getNurse() != null) {
             SpannableString spannableString = new SpannableString("护:" + patientBedInfo.patient.getNurse().getMedicalName());
@@ -471,6 +472,7 @@ public class BedMainPage extends BaseFragment {
                     info_bed_date.setText(TimeUtils.SDF_MMDD.format(new Date(serverTime)));
                     info_bed_time.setText(TimeUtils.SDF_HOUR_MINITES.format(new Date(serverTime)));
                 } catch (Exception e) {
+                    info_bed_time.setText(TimeUtils.SDF_HOUR_MINITES.format(new Date()));
                     Log.e(TAG, "onResponse: " + e.getMessage());
                 }
             }

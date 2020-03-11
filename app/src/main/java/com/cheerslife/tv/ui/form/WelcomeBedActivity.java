@@ -37,6 +37,7 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.mobhelp.R;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
@@ -50,6 +51,7 @@ import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Lists;
+import com.google.gson.Gson;
 
 import org.greenrobot.eventbus.Subscribe;
 
@@ -66,7 +68,6 @@ import io.reactivex.Observable;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.schedulers.Schedulers;
-import io.realm.ImportFlag;
 import retrofit2.Call;
 import retrofit2.Response;
 
@@ -185,7 +186,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void initRegister() {
         ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
-        viewStub.inflate();
+        if (viewStub != null)
+            viewStub.inflate();
         final String[] input = new String[2];
         WelRunnable welRunnable = new WelRunnable();
         ((EditText) findViewById(R.id.register_ip_input)).setText(Plat.DEFAULT_HOST);
@@ -408,14 +410,11 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
                                 welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
                                 welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));
-                        bed.init(null);
-                        Plat.getRealm().executeTransaction(realm -> realm.copyToRealmOrUpdate(bed,
-                                ImportFlag.CHECK_SAME_VALUES_BEFORE_SET));
+                        MMKVUtils.writeP_DoorBed(new Gson().toJson(bed));
                     } catch (IOException ignored) {
                     }
                     view.post(() -> {
-                        P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
-                                .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirst();
+                        P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
                         if (doorBed != null && doorBed.getPatientInfo() != null) {
                             HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                             HttpRestCloudService.ModelHttp.refresh();
@@ -488,7 +487,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         mDisconnectCount = 0;
                         resetWifi();
                         // TODO: 2019/12/19 wifi问题post信
-//                        postWifiDisconnect();
+                        //                        postWifiDisconnect();
                     }
                 }
             }, 8000);
@@ -497,6 +496,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             ToastUtils.showShort("服务器ip不合法");
         }
     }
+
     private void resetWifi() {
         WifiManager wifiManager =
                 (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
@@ -586,6 +586,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         } else {
             initFinish();
             initRegister();
+            VLog.e("获取服务失败，请检查网络");
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
     }

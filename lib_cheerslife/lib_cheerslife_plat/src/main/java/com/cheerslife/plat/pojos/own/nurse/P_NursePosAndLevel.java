@@ -1,36 +1,21 @@
 package com.cheerslife.plat.pojos.own.nurse;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
-
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2019/1/14
  * des:
  */
-@RealmClass
-public class P_NursePosAndLevel implements RealmModel, Initialization, IJsonPojo, Serializable {
-    @PrimaryKey
+
+public class P_NursePosAndLevel implements Serializable {
+
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(DictionaryID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
 
     @JsonProperty
     private String DictionaryID;

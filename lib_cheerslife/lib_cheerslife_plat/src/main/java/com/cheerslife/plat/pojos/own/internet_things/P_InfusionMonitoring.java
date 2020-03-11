@@ -6,9 +6,7 @@ import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import io.realm.RealmObject;
-
-public class P_InfusionMonitoring extends RealmObject implements IJsonPojo {
+public class P_InfusionMonitoring implements IJsonPojo {
     /**
      * LotDeviceTypeName : 多体征采集仪
      * ShowIcon : 

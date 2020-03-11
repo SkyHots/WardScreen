@@ -1,53 +1,25 @@
 package com.cheerslife.plat.pojos.own.arrange;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.google.common.collect.Lists;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import io.realm.RealmList;
-import io.realm.RealmModel;
-import io.realm.RealmObject;
-import io.realm.RealmResults;
-import io.realm.annotations.Ignore;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2018/12/3
  * des:
  */
-@RealmClass
-public class P_UserGroup implements RealmModel, Initialization, IJsonPojo, Serializable {
+public class P_UserGroup implements Serializable {
     public int getUUID() {
         return UUID;
     }
     boolean isNew = true;
     long object = TimeUtils.getNowTime();
-    @PrimaryKey
     private int UUID;
-
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(UserGroupID).hashCode();
-        queryDate = (String) params[0];
-        if (GroupMembersList != null) {
-            for (P_GroupMembers members : GroupMembersList) {
-                members.init(null);
-            }
-        }
-        if (IsDeleted)
-            isNew = false;
-    }
 
     @JsonProperty
     private String UserGroupID;//分组信息编号
@@ -67,19 +39,18 @@ public class P_UserGroup implements RealmModel, Initialization, IJsonPojo, Seria
     private String queryDate;//网络查询的时间
 
     @JsonProperty
-    @Ignore
     private List<P_GroupMembers> GroupMembersList;//
 
     public List<P_GroupMembers> getGroupMembersList() {
         return GroupMembersList;
     }
 
-    public RealmList<P_GroupMembers> getMembers() {
+    public List<P_GroupMembers> getMembers() {
         return GroupMembersList_;
     }
 
     //    @JsonProperty
-    private RealmList<P_GroupMembers> GroupMembersList_;
+    private List<P_GroupMembers> GroupMembersList_;
 
 
     public String getUserGroupID() {

@@ -1,33 +1,20 @@
 package com.cheerslife.plat.pojos.own.other;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.io.Serializable;
 import java.util.Date;
-
-import io.realm.RealmModel;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2019/2/13
  * des:
  */
-@RealmClass
-public class P_Receipt implements RealmModel, Initialization, IJsonPojo, Serializable, Cloneable {
+
+public class P_Receipt implements Cloneable {
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
 
-    @Override
-    public void init(Context cx, Object... params) {
-        if (IsDeleted)
-            isNew = false;
-    }
 
     @JsonProperty
     private boolean IsDeleted;

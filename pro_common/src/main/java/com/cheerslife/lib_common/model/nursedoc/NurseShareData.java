@@ -4,13 +4,7 @@ import android.content.Context;
 
 import com.cheerslife.interfaces.IDispose;
 import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.lib_common.Event;
 import com.cheerslife.utils.third.EventUtils;
-import com.google.common.collect.Lists;
-
-import org.greenrobot.eventbus.Subscribe;
-
-import java.util.List;
 
 /**
  * Author:rent
@@ -37,15 +31,6 @@ public class NurseShareData implements Initialization, IDispose {
         EventUtils.regist(this);
     }
 
-    public List<C_Group> c_group = Lists.newLinkedList();//当天管床护士分组信息
-
-    @Subscribe()
-    public void onEvent(Event.NurseGroupEvent event) {
-        if (event != null) {
-            this.c_group.clear();
-            this.c_group.addAll(event.c_group);
-        }
-    }
 
     @Override
     public void dispose() {

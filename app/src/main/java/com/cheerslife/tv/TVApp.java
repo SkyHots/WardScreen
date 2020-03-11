@@ -8,8 +8,6 @@ import android.view.WindowManager;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.application.BaseApplication;
-import com.cheerslife.lib_common.model.nursedoc.NurseShareData;
-import com.cheerslife.lib_common.model.schedule.ScheduleShareData;
 import com.cheerslife.mobhelp.BuildConfig;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
@@ -55,9 +53,7 @@ public class TVApp extends BaseApplication {
             VLog.i("------》开始基础网络请求");
         //        HttpRestCloudService.ModelHttp.refresh();
         //        HttpRestCloudService.ModelHttp::refresh();
-        //初始化各模块分享数据源
-        ScheduleShareData.getInstance();
-        NurseShareData.getInstance();
+        //NurseShareData.getInstance();
     }
 
     @Override

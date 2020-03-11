@@ -1,34 +1,21 @@
 package com.cheerslife.plat.pojos.own.patient;
 
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
 import java.util.Date;
-
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2018/11/26
  * des:病人-数值型体征记录明细表
  */
-@RealmClass
-public class P_PatientSign implements RealmModel, Initialization, IJsonPojo, Serializable {
-    @PrimaryKey
+public class P_PatientSign implements Serializable {
+
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(InHosID + SignsName + SignsValue + RecordTime + NurseName + RecordTimeDesc + FormSource + OperateDate + Description + SignsValue1).hashCode();
-    }
 
     private String InHosID;//住院号
     private short InHosTimes;//住院次数

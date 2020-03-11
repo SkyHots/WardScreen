@@ -42,7 +42,7 @@ import static android.view.inputmethod.InputMethodManager.HIDE_NOT_ALWAYS;
  * by yzq on 2016/11/2.
  */
 public abstract class BaseActivity extends BaseSkinActivity {
-    //    public BaseApplication myApplication;
+
     protected String mFormKey;
 
     public String getFormKey() {
@@ -64,7 +64,6 @@ public abstract class BaseActivity extends BaseSkinActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EventUtils.regist(this);
-//        myApplication = (BaseApplication) getApplicationContext();
         setContentView(R.layout.libui_abs_activity);
         nTitleDateViewModel = ViewModelProviders.of(this).get(TitleDateViewModel.class);
         if (needBaseButterKnife()) {
@@ -73,7 +72,6 @@ public abstract class BaseActivity extends BaseSkinActivity {
         mFormKey = createFormKey();
         UIService.getInstance().attachActivity(mFormKey, this, null);
         onCreateInit();
-//        myApplication.addActivity(this);
     }
 
     long[] lastTimes = new long[1];
@@ -81,9 +79,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
         if (Plat.IsContextInit)
-            Plat.handler.post(() -> {
-                Manage.doTimeEvent(event, lastTimes);
-            });
+            Plat.handler.post(() -> Manage.refreshData(lastTimes));
     }
 
     @Override
@@ -91,7 +87,6 @@ public abstract class BaseActivity extends BaseSkinActivity {
         super.onDestroy();
         UIService.getInstance().detachActivity(mFormKey);
         EventUtils.unregist(this);
-//        myApplication.removeActivity(this);
     }
 
     @Override

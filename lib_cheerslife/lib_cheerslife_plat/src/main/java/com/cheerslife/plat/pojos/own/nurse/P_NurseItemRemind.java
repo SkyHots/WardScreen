@@ -1,35 +1,23 @@
 package com.cheerslife.plat.pojos.own.nurse;
 
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 
 import java.io.Serializable;
 import java.util.Date;
-
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2018/11/26
  * des:护士-护理项目定期提醒记录
  */
-@RealmClass
-public class P_NurseItemRemind implements RealmModel, Initialization, IJsonPojo, Serializable {
 
-    @PrimaryKey
+public class P_NurseItemRemind implements Serializable {
+
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(ExeID).hashCode();
-    }
+
 
     private String ExeID;//执行编号
     private String OfficeID;//科室编号

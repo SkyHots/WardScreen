@@ -2,7 +2,6 @@ package com.cheerslife.lib_common.io.clouds;
 
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.plat.pojos.VersionAndApk;
 
 import okhttp3.RequestBody;
 import retrofit2.Call;
@@ -11,7 +10,6 @@ import retrofit2.http.GET;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Query;
-import retrofit2.http.Url;
 
 /**
  * Author:rent
@@ -54,12 +52,6 @@ public interface IRestService {
      */
     @GET(api_centerManage + "/ColorConfig/FindColorConfigAll")
     Call<RCRespone.ConfigInfoRes> GetConfigInfo();
-
-    /**
-     * 获取当前科室的病人信息
-     */
-    @GET(api_visualCenter + "/Patient/FindPatientInfoByOffice")
-    Call<RCRespone.PatientsInfoRes> FindAllPatientsInfo(@Query("OfficeID") String officeID);
 
     /**
      * 获取当前科室的所有的病人事件
@@ -126,8 +118,4 @@ public interface IRestService {
     @POST(api_iotCenter + "/DeviceLog/AddDeviceLogRecord")
     Call<RCRespone.LogResponse> AddDeviceLogRecord(@Body RCRequest.PostWifiBean bean);
 
-
-    // TODO: 2019/8/14 获取服务器版本号
-    @GET()
-    Call<VersionAndApk> GetVersionAndApk(@Url String path);
 }

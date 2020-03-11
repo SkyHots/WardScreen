@@ -1,28 +1,18 @@
 package com.cheerslife.plat.pojos.own.door;
 
-import android.content.Context;
-
-import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.interfaces.IRealmData;
 import com.cheerslife.utils.StringUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
-import java.util.List;
-
-import io.realm.RealmList;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2019/7/11
  * des:
  */
-@RealmClass
-public class P_PatientMatter implements IRealmData, Serializable, Cloneable {
+public class P_PatientMatter implements Serializable {
 
-    @PrimaryKey
+
     private int UUID;
     private String OFFWARD;
     private String BedNO;
@@ -40,27 +30,9 @@ public class P_PatientMatter implements IRealmData, Serializable, Cloneable {
     private String IconPath;
     @JsonProperty
     private int ShowOrder;
-    @Override
-    public int getUUID() {
-        return UUID;
-    }
 
-    @Override
-    public RealmList getRealmList() {
-        return null;
-    }
-
-    @Override
-    public List getSubItems() {
-        return null;
-    }
-
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = MatterConfigID.hashCode();
-        BedNO = Plat.BEDNO;
-        if (!IsDeleted)
-            OFFWARD = Plat.OFFICEID + Plat.WARDID;
+    public String getBedNO() {
+        return BedNO;
     }
 
     public String getOFFWARD() {

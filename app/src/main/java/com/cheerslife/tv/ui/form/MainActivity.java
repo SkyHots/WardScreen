@@ -22,6 +22,7 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.mobhelp.R;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.service.PlatExecutorService;
@@ -76,8 +77,6 @@ public class MainActivity extends BaseActivity {
         VLog.e("MainActivity", "onDestroy: ");
         super.onDestroy();
         EventUtils.unregist(this);
-        if (eventDataObserver != null)
-            eventDataObserver.dispose();
         if (serialManager != null) {
             serialManager.stopSerial();
         }
@@ -107,10 +106,7 @@ public class MainActivity extends BaseActivity {
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
         mHandlerReturnHome = new Handler();
-        if (!Plat.PlatConfig.DOOR) {
-            eventDataObserver = new EventDataObserver();
-            eventDataObserver.init(null);
-        } /*else
+        /*else
             serialManager = new SerialManager();*/
 
         dispose();
@@ -145,7 +141,6 @@ public class MainActivity extends BaseActivity {
                     if (mDisconnectCount == 3) {
                         mDisconnectCount = 0;
                         resetWifi();
-                        // TODO: 2019/12/19 wifi问题post信
                         postWifiDisconnect();
                     }
                 }
@@ -234,8 +229,6 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    EventDataObserver eventDataObserver;
-
     @Override
     protected String createFormKey() {
         return FORM_KEY;
@@ -264,18 +257,18 @@ public class MainActivity extends BaseActivity {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
         if (Plat.IsContextInit) {
+            super.onEvent(event);
             if (Plat.PlatConfig.DOOR) {
-                super.onEvent(event);
+               // super.onEvent(event);
                 //                Random random = new Random();
                 //                if (random.nextInt(3) == 0)
                 //                    Manage.setFeedDog();
             } else {
                 if (mView == null)
                     mView = new View(getApplicationContext());
-                P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO)
-                        .equalTo("OFFWARD", Plat.OFFICEID + Plat.WARDID).findFirst();
+                P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
                 if (doorBed != null && doorBed.getPatientInfo() != null) {
-                    super.onEvent(event);
+                   // super.onEvent(event);
                 } else {
                     if (ButtonUtils.isButtonLockInObject(mView, 20 * 1000))
                         return;
@@ -295,12 +288,6 @@ public class MainActivity extends BaseActivity {
                 }
             }
         }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onEvent(Event.MinuteTimeEvent event) {
-        //  Manage.setFeedDog();
-        //        collectDeviceInfo(this);
     }
 
     @Override

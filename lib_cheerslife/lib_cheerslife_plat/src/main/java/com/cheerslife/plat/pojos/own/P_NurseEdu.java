@@ -1,10 +1,6 @@
 package com.cheerslife.plat.pojos.own;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -12,27 +8,17 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.Serializable;
 import java.util.Date;
 
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
-
 /**
  * Author:rent
  * date:2018/11/26
  * des:
  */
-@RealmClass
-public class P_NurseEdu implements RealmModel, Initialization, IJsonPojo, Serializable {
-    @PrimaryKey
+
+public class P_NurseEdu implements Serializable {
+
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(EducationID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
 
     @JsonProperty
     private String EducationID;//教育编号

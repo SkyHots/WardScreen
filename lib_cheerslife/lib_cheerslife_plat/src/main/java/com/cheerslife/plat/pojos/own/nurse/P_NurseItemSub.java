@@ -1,38 +1,24 @@
 package com.cheerslife.plat.pojos.own.nurse;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
-
-import io.realm.RealmModel;
-import io.realm.RealmResults;
-import io.realm.annotations.LinkingObjects;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
+import java.util.List;
 
 /**
  * Author:rent
  * date:2018/12/5
  * des:
  */
-@RealmClass
-public class P_NurseItemSub implements RealmModel, Initialization, IJsonPojo, Serializable {
 
-    @PrimaryKey
+public class P_NurseItemSub implements  Serializable {
+
+
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(OfficeID + ItemID + PeriodID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
+
     @JsonProperty
     private boolean IsDeleted;
     @JsonProperty
@@ -66,10 +52,9 @@ public class P_NurseItemSub implements RealmModel, Initialization, IJsonPojo, Se
     @JsonProperty
     private boolean IsOrderbySign;//按有标记的排序标识
 
-    @LinkingObjects("itemSubs")
-    private final RealmResults<P_NurseItem> owners = null;
+    private final List<P_NurseItem> owners = null;
 
-    public RealmResults<P_NurseItem> getOwners() {
+    public List<P_NurseItem> getOwners() {
         return owners;
     }
 

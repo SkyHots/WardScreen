@@ -1,27 +1,18 @@
 package com.cheerslife.plat.pojos.own.schedule;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
 
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
-
 /**
  * Author:rent
  * date:2018/12/11
  * des:
  */
-@RealmClass
-public class P_ScheduleType implements RealmModel, Initialization, IJsonPojo, Serializable {
-    @PrimaryKey
+public class P_ScheduleType implements  Serializable {
+
     private int UUID;
 
     public int getUUID() {
@@ -29,12 +20,7 @@ public class P_ScheduleType implements RealmModel, Initialization, IJsonPojo, Se
     }
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(ScheTypeID + OfficeID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
+
     @JsonProperty
     private boolean IsDeleted;
 

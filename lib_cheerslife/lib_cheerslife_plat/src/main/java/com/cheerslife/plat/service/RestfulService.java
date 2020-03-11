@@ -37,7 +37,8 @@ import retrofit2.converter.jackson.JacksonConverterFactory;
  * des:
  */
 public class RestfulService extends AbsService {
-    public String TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJMaWZlU2NyZWVuX0FkbWluXzAyNTciLCJqdGkiOiI0MDY3MDVkOC0wNzAyLTQ2OGItOGFkNS03MDhkMzhjY2Q5N2MiLCJpYXQiOjE1MzQ4NDUwNjIsIm5iZiI6MTUzNDg0MTQ2MiwiZXhwIjoxNTM0ODQ1MDYyLCJpc3MiOiJDaGVlcnNMaWZlIiwiYXVkIjoiTGlmZVNjcmVlbiJ9.JeB3BkHI5woDMQcO3mt-Av988sZKkICnHDaXhxPfMH4";
+    public String TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9" +
+            ".eyJzdWIiOiJMaWZlU2NyZWVuX0FkbWluXzAyNTciLCJqdGkiOiI0MDY3MDVkOC0wNzAyLTQ2OGItOGFkNS03MDhkMzhjY2Q5N2MiLCJpYXQiOjE1MzQ4NDUwNjIsIm5iZiI6MTUzNDg0MTQ2MiwiZXhwIjoxNTM0ODQ1MDYyLCJpc3MiOiJDaGVlcnNMaWZlIiwiYXVkIjoiTGlmZVNjcmVlbiJ9.JeB3BkHI5woDMQcO3mt-Av988sZKkICnHDaXhxPfMH4";
 
     static private RestfulService instance = new RestfulService();
 
@@ -65,12 +66,10 @@ public class RestfulService extends AbsService {
                     Request request = original.newBuilder().addHeader("Token", TOKEN)
                             .addHeader("accept", "application/json")
                             .build();
-                    if (Init_Request_Url.containsKey("isALL") && !Init_Request_Url.get("isALL")) {
-                        if (LogLevel.LOG2)
-                            VLog.i("RestfulService request url", request.url().toString() + "++++++++++++++");
+                    if (Init_Request_Url.containsKey("isALL") && Init_Request_Url.get("isAll") != null && !Init_Request_Url.get("isAll")) {
                         Init_Request_Url.put(request.url().toString(), false);
                     }
-                    VLog.e("url",request.url().url().toString());
+                    VLog.e("url", request.url().url().toString());
                     return chain.proceed(request);
                 })
                 .addInterceptor(loggingInterceptor);
@@ -88,6 +87,7 @@ public class RestfulService extends AbsService {
         defaultHost = host;
         getAdapter(host);
     }
+
     public void setHost(String host) {
         getAdapter(host);
     }
@@ -96,7 +96,7 @@ public class RestfulService extends AbsService {
         return createApi(defaultHost, clazz);
     }
 
-    private  <T> T createApi(String host, Class<T> clazz) {
+    private <T> T createApi(String host, Class<T> clazz) {
         Retrofit adapter = getAdapter(host);
         return adapter.create(clazz);
     }
@@ -112,7 +112,7 @@ public class RestfulService extends AbsService {
         } else {
             MyCookieManager ccm = new MyCookieManager(host);
             CookieHandler.setDefault(ccm);
-//            ccm.setCookies(null);
+            //            ccm.setCookies(null);
 
             Retrofit.Builder builder = new Retrofit.Builder();
 
@@ -137,8 +137,8 @@ public class RestfulService extends AbsService {
         try {
             sslContext = SSLContext.getInstance("TLS");
             sslContext.init(null, null, null);
-//            client.sslSocketFactory()
-//            client.setSslSocketFactory(sslContext.getSocketFactory());
+            //            client.sslSocketFactory()
+            //            client.setSslSocketFactory(sslContext.getSocketFactory());
         } catch (Exception e) {
             // The system has no TLS. Just give up.
             e.printStackTrace();

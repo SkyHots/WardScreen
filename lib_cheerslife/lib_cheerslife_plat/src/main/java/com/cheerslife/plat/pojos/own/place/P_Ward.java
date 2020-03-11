@@ -1,39 +1,17 @@
 package com.cheerslife.plat.pojos.own.place;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
-import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
-
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
 
 /**
  * Author:rent
  * date:2018/11/26
  * des:病房信息
  */
-public class P_Ward implements RealmModel, Initialization, IJsonPojo, Serializable {
-    boolean isNew = true;
-    public boolean isNew() {
-        return isNew;
-    }
-    long time = TimeUtils.getNowTime();
-    @PrimaryKey
-    private int UUID;
+public class P_Ward implements Serializable {
 
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(WardID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
     @JsonProperty
     private String WardID;//病房ID
     @JsonProperty
@@ -41,7 +19,7 @@ public class P_Ward implements RealmModel, Initialization, IJsonPojo, Serializab
     @JsonProperty
     private String WardName;//病房名称
     @JsonProperty
-    private short BedAmout;//床位数
+    private short BedNum;//床位数
     @JsonProperty
     private String WardType;//病房类型
     @JsonProperty
@@ -60,7 +38,7 @@ public class P_Ward implements RealmModel, Initialization, IJsonPojo, Serializab
     }
 
     public short getBedAmout() {
-        return BedAmout;
+        return BedNum;
     }
 
     public String getWardType() {

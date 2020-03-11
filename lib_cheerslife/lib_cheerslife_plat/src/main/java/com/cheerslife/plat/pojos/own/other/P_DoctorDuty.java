@@ -1,37 +1,24 @@
 package com.cheerslife.plat.pojos.own.other;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
 
-import io.realm.RealmModel;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
-
 /**
  * Author:rent
  * date:2018/12/8
  * des:
  */
-@RealmClass
-public class P_DoctorDuty implements RealmModel, Initialization, IJsonPojo, Serializable {
+
+public class P_DoctorDuty implements Serializable {
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @PrimaryKey
+
     private int UUID = hashCode();
 
-    @Override
-    public void init(Context cx, Object... params) {
-        if (IsDeleted)
-            isNew = false;
-    }
 
     @JsonProperty
     private boolean IsDeleted;

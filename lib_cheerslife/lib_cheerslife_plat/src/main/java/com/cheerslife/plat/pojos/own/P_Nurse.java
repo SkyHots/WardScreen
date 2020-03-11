@@ -1,44 +1,27 @@
 package com.cheerslife.plat.pojos.own;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
 
-import io.realm.RealmModel;
-import io.realm.annotations.Ignore;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
-
 /**
  * Author:rent
  * date:2018/11/26
  * des:
  */
-@RealmClass
-public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializable {
+
+public class P_Nurse implements Serializable {
 
     public int getUUID() {
         return UUID;
     }
 
-    @PrimaryKey
     private int UUID;
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(UserID + OfficeID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
 
     @JsonProperty
     private String UserID;//人员编号
@@ -203,14 +186,13 @@ public class P_Nurse implements RealmModel, Initialization, IJsonPojo, Serializa
     public boolean isDeleted() {
         return IsDeleted;
     }
-@Ignore
+
     public AuxSub auxSub;
     //附加信息
     public static class AuxSub {
         public AuxSub(boolean isLeader) {
             this.isLeader = isLeader;
         }
-        @Ignore
         public boolean isLeader;//是否护士长
     }
 }

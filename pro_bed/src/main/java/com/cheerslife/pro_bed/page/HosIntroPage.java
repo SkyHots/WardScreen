@@ -9,6 +9,7 @@ import android.widget.Toast;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
@@ -37,39 +38,6 @@ public class HosIntroPage extends BaseFragment {
             for (int index = 0; index < layout.getChildCount(); index++) {
                 View view = layout.getChildAt(index);
                 if (view instanceof TextView) {
-                    /*int id = view.getId();
-                    if (id == R.id.hospital_beddoc) {
-                        intro_bed_maindoc.setVisibility(View.VISIBLE);
-                        intro_bed_mainnurse.setVisibility(View.GONE);
-                        intro_bed_hospital.setVisibility(View.GONE);
-                        intro_bed_office.setVisibility(View.GONE);
-                        intro_bed_evaluation.setVisibility(View.GONE);
-                    } else if (id == R.id.hospital_bednurse) {
-                        intro_bed_maindoc.setVisibility(View.GONE);
-                        intro_bed_mainnurse.setVisibility(View.VISIBLE);
-                        intro_bed_hospital.setVisibility(View.GONE);
-                        intro_bed_office.setVisibility(View.GONE);
-                        intro_bed_evaluation.setVisibility(View.GONE);
-                    } else if (id == R.id.hospital_hosintro) {
-                        intro_bed_maindoc.setVisibility(View.GONE);
-                        intro_bed_mainnurse.setVisibility(View.GONE);
-                        intro_bed_hospital.setVisibility(View.VISIBLE);
-                        intro_bed_office.setVisibility(View.GONE);
-                        intro_bed_evaluation.setVisibility(View.GONE);
-                    } else if (id == R.id.hospital_introoffice) {
-                        intro_bed_maindoc.setVisibility(View.GONE);
-                        intro_bed_mainnurse.setVisibility(View.GONE);
-                        intro_bed_hospital.setVisibility(View.GONE);
-                        intro_bed_office.setVisibility(View.VISIBLE);
-                        intro_bed_evaluation.setVisibility(View.GONE);
-                    } else if (id == R.id.hospital_eva) {
-                        intro_bed_maindoc.setVisibility(View.GONE);
-                        intro_bed_mainnurse.setVisibility(View.GONE);
-                        intro_bed_hospital.setVisibility(View.GONE);
-                        intro_bed_office.setVisibility(View.GONE);
-                        intro_bed_evaluation.setVisibility(View.VISIBLE);
-                    }*/
-
                     if (v == view) {
                         ((TextView) view).setTextColor(Color.parseColor("#0086CD"));
                         if (view.getTag() != null)
@@ -110,8 +78,7 @@ public class HosIntroPage extends BaseFragment {
         mRootView.findViewById(R.id.hospital_eva).setOnClickListener(listener);
         //        mRootView.findViewById(R.id.hospital_eva).setTag(intro_bed_evaluation);
 
-        P_DoorBed doorBed = Plat.getRealm().where(P_DoorBed.class).equalTo("BedNO", Plat.BEDNO).equalTo("OFFWARD",
-                Plat.OFFICEID + Plat.WARDID).findFirst();
+        P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
         if (doorBed != null && doorBed.getDoctor() != null) {
             VLog.e("getDoctor", doorBed.getDoctor().toString());
             VLog.e("getDoctor", doorBed.getDoctor().getMedicalInfoID());

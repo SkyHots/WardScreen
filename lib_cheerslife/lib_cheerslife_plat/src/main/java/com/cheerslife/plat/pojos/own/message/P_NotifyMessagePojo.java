@@ -3,12 +3,10 @@ package com.cheerslife.plat.pojos.own.message;
 import android.graphics.Color;
 import android.util.Log;
 
-import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.api.TimeUtils;
 
-import io.realm.RealmObject;
 
-public class P_NotifyMessagePojo extends RealmObject {
+public class P_NotifyMessagePojo  {
     private static final String TAG = "P_NotifyMessagePojo";
 
     private String title = "";
@@ -104,9 +102,5 @@ public class P_NotifyMessagePojo extends RealmObject {
             return this;
         }
 
-        public void insert() {
-            P_NotifyMessagePojo pojo = new P_NotifyMessagePojo(this);
-            Plat.getRealm().executeTransactionAsync(realm -> realm.insert(pojo));
-        }
     }
 }

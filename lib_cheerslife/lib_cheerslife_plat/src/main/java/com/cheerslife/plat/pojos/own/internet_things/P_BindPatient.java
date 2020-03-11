@@ -3,10 +3,8 @@ package com.cheerslife.plat.pojos.own.internet_things;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import io.realm.RealmObject;
-import io.realm.annotations.PrimaryKey;
 
-public class P_BindPatient extends RealmObject {
+public class P_BindPatient  {
 
     public static final int FILTER_ALL = 0;
     public static final int FILTER_TEMPERATURE = 1;
@@ -16,7 +14,6 @@ public class P_BindPatient extends RealmObject {
     boolean isNew = true;
     long object = TimeUtils.getNowTime();
     @JsonProperty
-    @PrimaryKey
     private String BedNo = "";
     @JsonProperty
     private String HisBedNo = "";

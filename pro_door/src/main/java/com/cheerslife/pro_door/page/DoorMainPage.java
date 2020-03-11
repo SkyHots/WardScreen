@@ -1,7 +1,6 @@
 package com.cheerslife.pro_door.page;
 
 
-import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -25,12 +24,12 @@ import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.utils.DownloadUtils;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.ServerTimePoji;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
-import com.cheerslife.pro_basemodel.viewmodel.patient.PatientViewModel;
 import com.cheerslife.pro_door.DoorPageKey;
 import com.cheerslife.pro_door.R;
 import com.cheerslife.ui.service.UIService;
@@ -87,8 +86,6 @@ public class DoorMainPage extends BaseFragment {
             mUpdateQRCodeSubscribe = null;
         }
         VLog.e("DoorMainPage", "onDestroyView: ");
-        PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
-        patientViewModel.getPatients().removeObservers(this);
     }
 
     @Subscribe
@@ -109,7 +106,8 @@ public class DoorMainPage extends BaseFragment {
                 try {
                     ServerTimePoji data = response.body().DATA;
                     long serverTime = data.ServerTime * 1000;
-                    main_time.setText(SDF_HOUR_MINITES.format(new Date(serverTime)));
+                    String format = SDF_HOUR_MINITES.format(new Date(serverTime));
+                    main_time.setText(format);
                 } catch (Exception e) {
                     Log.e(TAG, "onResponse: " + e.getMessage());
                 }
@@ -201,6 +199,7 @@ public class DoorMainPage extends BaseFragment {
                     long serverTime = data.ServerTime * 1000;
                     main_time.setText(SDF_HOUR_MINITES.format(new Date(serverTime)));
                 } catch (Exception e) {
+                    main_time.setText(SDF_HOUR_MINITES.format(new Date()));
                     Log.e(TAG, "onResponse: " + e.getMessage());
                 }
             }
@@ -224,13 +223,23 @@ public class DoorMainPage extends BaseFragment {
         spannableString.setSpan(new RelativeSizeSpan(4f), 0, wardName.indexOf(" "), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         door_main_office_num.setText(spannableString);
         main_layout_content = mRootView.findViewById(R.id.main_layout_content);
-        PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
-        patientViewModel.getPatients().observe(this, p_doorBeds -> {
-            main_layout_content.removeAllViews();
-            if (p_doorBeds == null || p_doorBeds.size() <= 0)
-                return;
-            updateView(p_doorBeds);
-        });
+
+        // : 2020/2/20 直接从mmkv获取缓存的床位列表
+        List<P_DoorBed> p_doorBeds = MMKVUtils.readP_DoorBed2();
+        main_layout_content.removeAllViews();
+        if (p_doorBeds == null || p_doorBeds.size() <= 0)
+            return;
+        updateView(p_doorBeds);
+
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(Event.DoorInfoAndDoorEvent event) {
+        List<P_DoorBed> p_doorBeds = MMKVUtils.readP_DoorBed2();
+        main_layout_content.removeAllViews();
+        if (p_doorBeds == null || p_doorBeds.size() <= 0)
+            return;
+        updateView(p_doorBeds);
     }
 
     @Override
@@ -239,8 +248,7 @@ public class DoorMainPage extends BaseFragment {
     }
 
     private void updateView(List<P_DoorBed> beds) {
-        List<P_DoorBed> mBeds = Plat.getRealm().copyFromRealm(beds);
-        updateContentView(mBeds);
+        updateContentView(beds);
         updateBotomView();
     }
 
@@ -368,7 +376,6 @@ public class DoorMainPage extends BaseFragment {
                 public void onResponse(Call<RCRespone.GetOfficeNavigationRes> call,
                                        Response<RCRespone.GetOfficeNavigationRes> response) {
                     RCRespone.GetOfficeNavigationRes body = response.body();
-                    // TODO: 2019/11/19 加载导航的图片
                     if (body != null) {
                         String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900 + "/api/resourceCenter";
                         String path = body.DATA;
@@ -423,7 +430,8 @@ public class DoorMainPage extends BaseFragment {
         } else {
             sTime = eTime;
         }
-        P_DoorIntro doorIntro = Plat.getRealm().where(P_DoorIntro.class).equalTo("DisplayType", DisplayType).findFirst();
+        // TODO: 2020/2/20 获取缓存的简介信息
+        P_DoorIntro doorIntro = MMKVUtils.readP_DoorIntroList(String.valueOf(DisplayType)).get(0);
         if (doorIntro != null) {
             if (DisplayType == 1) {//科室简介
                 String url = doorIntro.getUrl();

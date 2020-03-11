@@ -11,10 +11,8 @@ import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.utils.api.TimeUtils;
-import com.google.common.collect.Sets;
 
 import java.util.Calendar;
-import java.util.Set;
 
 /**
  * Author:rent
@@ -81,7 +79,8 @@ public class Manage {
 
     static short Old_Minute = -1;
 
-    public static void doTimeEvent(Event.DateTimeEvent event, long[] lastTimes) {
+    //定时轮询刷新数据
+    public static void refreshData(long[] lastTimes) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(TimeUtils.getNowTime());
         int hour = calendar.get(Calendar.HOUR_OF_DAY);
@@ -95,33 +94,10 @@ public class Manage {
             if (hour == 0 && minute == 0) {
                 RestfulService.Init_Request_Url.clear();
             }
-//           EventUtils.postEvent(new Event.MinuteTimeEvent(event.time));
             Old_Minute = (short) minute;
-//            updateRemindData();
-            removeTheDeleteData();
+            // TODO: 2020/2/22 打开定时轮询数据
             HttpRestCloudService.ModelHttp.refresh();
         }
     }
-
-    public static Set<Class> Task_Class = Sets.newHashSet();
-
-    // TODO: 2019/12/3 异常
-    private static void removeTheDeleteData() {
-        //rremoveTheDeleteData P_TASK.CLAS pLAT.GETrEALM WHEREH
-        /*Plat.getRealm().executeTransaction(new Realm.Transaction() {
-            @Override
-            public void execute(Realm realm) {
-                for (Class clazz : Task_Class) {
-                    realm.where(clazz)
-                            .notEqualTo("OFFWARD", Plat.OFFICEID + Plat.WARDID)
-                            .findAll().deleteAllFromRealm();
-                }
-            }
-        });*/
-    }
-
-
-
-
 
 }

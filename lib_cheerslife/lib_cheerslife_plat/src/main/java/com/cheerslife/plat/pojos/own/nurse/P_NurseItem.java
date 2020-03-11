@@ -1,46 +1,23 @@
 package com.cheerslife.plat.pojos.own.nurse;
 
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.List;
 
-import io.realm.RealmList;
-import io.realm.RealmModel;
-import io.realm.annotations.Ignore;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
-import io.realm.annotations.Required;
-
 /**
  * Author:rent
  * date:2018/11/26
  * des:护士-护理项目
  */
-@RealmClass
-public class P_NurseItem implements RealmModel, Initialization, IJsonPojo, Serializable, Comparable {
+public class P_NurseItem implements Serializable, Comparable {
     boolean isNew = true;
     long time = TimeUtils.getNowTime();
-    @PrimaryKey
+
     private int UUID;
 
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(OfficeID + ItemID).hashCode();
-        if (PeriodItems != null) {
-            for (P_NurseItemSub sub : PeriodItems) {
-                sub.init(null);
-            }
-        }
-        if (IsDeleted)
-            isNew = false;
-    }
     @JsonProperty
     private boolean IsDeleted;
     @JsonProperty
@@ -74,16 +51,15 @@ public class P_NurseItem implements RealmModel, Initialization, IJsonPojo, Seria
 
 
     @JsonProperty
-    @Ignore
     private List<P_NurseItemSub> PeriodItems;//护理子项目
 
     public List<P_NurseItemSub> getItemSubs() {
         return PeriodItems;
     }
 
-    private RealmList<P_NurseItemSub> itemSubs;//
+    private List<P_NurseItemSub> itemSubs;//
 
-    public RealmList<P_NurseItemSub> getPeriodItems() {
+    public List<P_NurseItemSub> getPeriodItems() {
         return itemSubs;
     }
 

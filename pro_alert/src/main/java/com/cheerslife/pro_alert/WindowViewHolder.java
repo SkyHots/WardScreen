@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Bundle;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
@@ -20,7 +19,6 @@ import com.cheerslife.plat.pojos.own.message.P_IOTMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_NotifyMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_NurseMessagePojo;
 import com.cheerslife.plat.pojos.own.message.P_SystemMessagePojo;
-import com.cheerslife.plat.pojos.own.patient.P_Patient;
 import com.cheerslife.pro_alert.adapter.CallEventAdapter;
 import com.cheerslife.pro_alert.adapter.IOTEventAdapter;
 import com.cheerslife.pro_alert.adapter.NotifyEventAdapter;
@@ -35,7 +33,6 @@ import com.cheerslife.pro_alert.eventobserver.INurseEvent;
 import com.cheerslife.pro_alert.eventobserver.ISystemEvent;
 import com.cheerslife.pro_alert.subscriber.ICallEventListener;
 import com.cheerslife.pro_alert.view.ClickThroughRecyclerView;
-import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -131,14 +128,14 @@ class WindowViewHolder implements ICallEventListener, INurseEvent, IIOTEvent, IN
         Plat.handler.post(new Runnable() {
             @Override
             public void run() {
-                P_Patient patient= Plat.getRealm().where(P_Patient.class).equalTo("BedNO",pojo.getBody().getBedNo())
+               /** P_Patient patient= Plat.getRealm().where(P_Patient.class).equalTo("BedNO",pojo.getBody().getBedNo())
                         .equalTo("OfficeID", Plat.OFFICEID).equalTo("InHosState",0)
-                        /*.equalTo("isNew",true)*/.findFirst();
+                        .findFirst();
                 if(patient!=null){
                     Bundle bundle = new Bundle();
                     bundle.putInt("patientID", patient.getUUID());
                     UIService.getInstance().postPage("PatientDetail", bundle);
-                }
+                }*/
             }
         });
 

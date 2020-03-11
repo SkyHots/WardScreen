@@ -153,7 +153,8 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     @Override
     protected void initRegister() {
         ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
-        viewStub.inflate();
+        if (viewStub != null)
+            viewStub.inflate();
         final String[] input = new String[2];
         final WelRunnable welRunnable = new WelRunnable();
         ((EditText) findViewById(R.id.register_ip_input)).setText(Plat.DEFAULT_HOST);
@@ -377,7 +378,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                         mDisconnectCount = 0;
                         resetWifi();
                         // TODO: 2019/12/19 wifi问题post信
-//                        postWifiDisconnect();
+                        //                        postWifiDisconnect();
                     }
                 }
             }, 8000);
@@ -386,6 +387,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             ToastUtils.showShort("服务器ip不合法");
         }
     }
+
     private void resetWifi() {
         WifiManager wifiManager =
                 (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);

@@ -1,40 +1,21 @@
 package com.cheerslife.plat.pojos.own.arrange;
 
-import android.content.Context;
-
-import com.cheerslife.interfaces.Initialization;
-import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.api.TimeUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
 import java.util.Date;
-
-import io.realm.RealmModel;
-import io.realm.RealmObject;
-import io.realm.RealmResults;
-import io.realm.annotations.LinkingObjects;
-import io.realm.annotations.PrimaryKey;
-import io.realm.annotations.RealmClass;
+import java.util.List;
 
 /**
  * Author:rent
  * date:2018/12/3
  * des:
  */
-@RealmClass
-public class P_GroupMembers implements RealmModel, Initialization, IJsonPojo, Serializable {
-    @PrimaryKey
+public class P_GroupMembers implements Serializable {
     private int UUID;
     boolean isNew = true;
     long object = TimeUtils.getNowTime();
-
-    @Override
-    public void init(Context cx, Object... params) {
-        UUID = String.valueOf(GroupMembeID + UserID).hashCode();
-        if (IsDeleted)
-            isNew = false;
-    }
 
     @JsonProperty
     private String GroupMembeID;//分组人员编号
@@ -54,8 +35,7 @@ public class P_GroupMembers implements RealmModel, Initialization, IJsonPojo, Se
     @JsonProperty
     private boolean IsGroupLeader;//是否为组长
 
-    @LinkingObjects("GroupMembersList_")
-    private final RealmResults<P_UserGroup> owners = null;
+    private final List<P_UserGroup> owners = null;
 
 
     public String getGroupMembeID() {
