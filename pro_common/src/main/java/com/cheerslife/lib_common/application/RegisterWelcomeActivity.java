@@ -1,7 +1,6 @@
 package com.cheerslife.lib_common.application;
 
 import android.Manifest;
-import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -56,6 +55,11 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
             getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(listener);
             getWindow().getDecorView().postDelayed(() -> {
                 if (Plat.ISPERMISSION) {
+                    try {
+                        Plat.pullConfigXml();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                     BaseApplication app = (BaseApplication) Plat.app;
                     Plat.init(app);//
                     HttpRestCloudService.initRestfulApi();

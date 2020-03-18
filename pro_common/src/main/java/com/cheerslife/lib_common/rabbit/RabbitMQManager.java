@@ -26,7 +26,7 @@ public class RabbitMQManager {
                     new LinkedBlockingQueue<>(), new NameThreadFactory("ConnectService"));
 
 
-    private RabbitMQManager() {
+    public RabbitMQManager() {
     }
 
     public static RabbitMQManager getInstance() {

@@ -6,6 +6,7 @@ import android.util.Log;
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
 import com.cheerslife.lib_common.utils.LogFile;
+import com.cheerslife.utils.api.ToastUtils;
 import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.Connection;
@@ -81,10 +82,12 @@ public class ReceiveService implements IMQService {
             mChannel.basicConsume(queueName, false, consumer);
             if (LogLevel.LOG2)
                 Log.e(TAG, "connect mq success");
+            ToastUtils.showLong("connect mq success");
         } catch (Exception e) {
             e.printStackTrace();
             if (LogLevel.LOG2)
                 Log.e(TAG, "connect mq fail");
+            ToastUtils.showLong("connect mq fail");
         }
     }
 
@@ -135,9 +138,11 @@ public class ReceiveService implements IMQService {
             mChannel.abort();
             mChannel.close();
         }
-        connection.removeShutdownListener(mShutdownListener);
-        connection.abort();
-        connection.close();
+        if (connection != null) {
+            connection.removeShutdownListener(mShutdownListener);
+            connection.abort();
+            connection.close();
+        }
     }
 
     private static class ReceiveConsumer extends DefaultConsumer {

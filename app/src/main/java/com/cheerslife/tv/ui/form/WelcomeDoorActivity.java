@@ -290,6 +290,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                 }
                 //重新连接rabbit
                 Plat.OFFICEID = welRunnable.officeID;
+                Plat.WARDID = welRunnable.wardID;
                 BaseApplication.initRabbit();
 
                 Manage.refreshConfig(input[0], input[1], welRunnable.officeID,

@@ -3,6 +3,7 @@ package com.cheerslife.pro_alert.subscriber;
 import android.util.Log;
 
 import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.utils.JsonUtils;
@@ -40,6 +41,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
         }
     }
 
+    // TODO: 2020/3/11 这里接收不到推送过来的rabbit mq      呼叫机通过tcp协议给服务type（呼叫的类型1,2,3,4） 和DN CLDEMO_bed_01
     @Override
     public void dispatch(CallEventEntity entities) {
         Log.e(TAG, "dispatch: " + entities);
@@ -126,12 +128,12 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
     }
 
     private void onCallRinging(CallEventEntity entities) {
+        if (entities.getBody() == null || !entities.getBody().getWardID().equals(Plat.WARDID)) {
+            return;
+        }
         if (mCurrentCalling.contains(entities)) {
             Log.e(TAG, "onCallRepeat: ");
             iCallEventListener.onCallRepeat(entities);
-            if (entities.getBody() == null) {
-                return;
-            }
             updateCallType(entities);
         } else {
             Log.e(TAG, "onNewCallEnter: ");
