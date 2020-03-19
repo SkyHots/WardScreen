@@ -95,11 +95,12 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
         @Override
         public void run() {
-            HttpRestCloudService.FindOfficeNames(new Callback<List<P_Hospital>>() {
+            HttpRestCloudService.getInstance().FindOfficeNames().enqueue(new retrofit2.Callback<RCRespone.OfficeNamesInfoRes>() {
                 @Override
-                public void onSuccess(List<P_Hospital> p_hospitals) {
+                public void onResponse(Call<RCRespone.OfficeNamesInfoRes> call, Response<RCRespone.OfficeNamesInfoRes> response) {
+                    List<P_Hospital> p_hospitals = response.body().DATA;
                     if (p_hospitals == null || p_hospitals.size() == 0) {
-                        onFailure(new Throwable("未找到病区"));
+                        onFailure(null, new Throwable("未找到病区"));
                         return;
                     }
                     hospitals.clear();
@@ -133,7 +134,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                 }
 
                 @Override
-                public void onFailure(Throwable t) {
+                public void onFailure(Call<RCRespone.OfficeNamesInfoRes> call, Throwable t) {
                     ToastUtils.showShort(t.getMessage());
                 }
             });

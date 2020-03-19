@@ -1,7 +1,6 @@
 package com.cheerslife.lib_common.io.clouds;
 
 
-import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.util.Log;
@@ -27,7 +26,6 @@ import com.cheerslife.plat.pojos.own.door.P_PatientStat;
 import com.cheerslife.plat.pojos.own.patient.P_PatientCost;
 import com.cheerslife.plat.pojos.own.patient.P_PatientDayListing;
 import com.cheerslife.plat.pojos.own.patient.P_PatientTask;
-import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.services.AbsService;
@@ -43,11 +41,9 @@ import org.xmlpull.v1.XmlPullParserException;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
@@ -74,7 +70,7 @@ public class HttpRestCloudService extends AbsService {
     static private IRestService iClouder;
 
     static public IRestService getInstance() {
-        return iClouder;
+        return iClouder == null ? Plat.restfulService.createApi(IRestService.class) : iClouder;
     }
 
     static public IRestService initRestfulApi() {
@@ -104,74 +100,25 @@ public class HttpRestCloudService extends AbsService {
 
     static public IRestService changeRestfulApi() {
         iClouder = Plat.restfulService.createApi(IRestService.class);
-        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), "");
-        Call<RCRespone.ServerTimeRes> call = iClouder.GetLargeScreenBaseConfig(body);
-        call.enqueue(new RCRetrofitCallback<RCRespone.ServerTimeRes>(null) {
-            @Override
-            protected boolean afterSuccess(RCRespone.ServerTimeRes result) {
-                try {
-                    if (result.DATA != null) {
-                        long serverTime = (int) result.DATA.get("ServerTime");
-                        long time = serverTime * 1000;
-                        Manage.doSetLocalTime(Plat.app, time);
-                    }
-                } catch (Exception e) {
-                    Log.i("HttpRestCloudService", e.getMessage());
-                }
-                return super.afterSuccess(result);
-            }
-        });
         return iClouder;
     }
 
-    /**
-     * 手动调用
-     */
-    synchronized static public Call<RCRespone.OfficeNamesInfoRes> FindOfficeNames(Callback<List<P_Hospital>> callback) {//?
-        Call<RCRespone.OfficeNamesInfoRes> call = iClouder.FindOfficeNames();
-        call.enqueue(new RCRetrofitCallback<RCRespone.OfficeNamesInfoRes>(callback) {
-            @Override
-            protected boolean afterSuccess(RCRespone.OfficeNamesInfoRes result) {
-                List<P_Hospital> hospital = result.DATA;
-                if (hospital == null)
-                    callback.onFailure(null);
-                else {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        hospital.stream().forEach(ac -> {
-                            ac.init(null);
-                        });
-                        callback.onSuccess(hospital.stream().filter(P_Hospital::isNew).collect(Collectors.toList()));
-                    } else {
-                        for (P_Hospital hospital1 : hospital) {
-                            hospital1.init(null);
-                        }
-                        for (Iterator<P_Hospital> ite = hospital.iterator(); ite.hasNext(); ) {
-                            P_Hospital hospital1 = ite.next();
-                            if (!hospital1.isNew())
-                                ite.remove();
-                        }
-                        callback.onSuccess(hospital);
-                    }
-                }
-                return true;
-            }
-        });
-        return call;
-    }
-
-
     synchronized static public Call<RCRespone.WardNamesInfoRes> FindWardNames(String officeID, Callback<List<P_Ward>> callback) {//?
         Call<RCRespone.WardNamesInfoRes> call = iClouder.FindWardNames(officeID);
-        call.enqueue(new RCRetrofitCallback<RCRespone.WardNamesInfoRes>(callback) {
+        call.enqueue(new retrofit2.Callback<RCRespone.WardNamesInfoRes>() {
             @Override
-            protected boolean afterSuccess(RCRespone.WardNamesInfoRes result) {
-                List<P_Ward> wards = result.DATA;
+            public void onResponse(Call<RCRespone.WardNamesInfoRes> call, Response<RCRespone.WardNamesInfoRes> response) {
+                List<P_Ward> wards = response.body().DATA;
                 if (wards == null)
                     callback.onFailure(null);
                 else {
                     callback.onSuccess(wards);
                 }
-                return true;
+            }
+
+            @Override
+            public void onFailure(Call<RCRespone.WardNamesInfoRes> call, Throwable t) {
+                callback.onFailure(t);
             }
         });
         return call;
@@ -540,7 +487,7 @@ public class HttpRestCloudService extends AbsService {
 
                     @Override
                     public void onFailure(Throwable t) {
-                        if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE+1) {
+                        if (HTTP_REQUEST_TIMES == Integer.MIN_VALUE + 1) {
                             if (!flagPost) {
                                 flagPost = true;
                                 EventUtils.postEvent(new Event.AppHttpDataInitErrorEvent(false));
