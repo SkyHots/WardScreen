@@ -432,9 +432,11 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 }
             });
         });
-
         //退出
-        findViewById(R.id.layout_exit).setOnClickListener(view -> WelcomeBedActivity.this.finish());
+        findViewById(R.id.layout_exit).setOnClickListener(view -> {
+            WelcomeBedActivity.this.finish();
+            System.exit(0);
+        });
     }
 
     @Override
