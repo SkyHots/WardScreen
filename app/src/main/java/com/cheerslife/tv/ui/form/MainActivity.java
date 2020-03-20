@@ -101,6 +101,8 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        Log.e(TAG, "isWifiEnabled: " + wifiManager.isWifiEnabled());
         VLog.e("MainActivity", "onCreate: ");
         VLog.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
         DisplayUtils.hideBottomNav(getWindow());
@@ -110,7 +112,7 @@ public class MainActivity extends BaseActivity {
             serialManager = new SerialManager();*/
 
         dispose();
-        mDisposable = Observable.interval(0, 15, TimeUnit.SECONDS)
+        mDisposable = Observable.interval(0, 20, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> checkPing(),
@@ -124,19 +126,18 @@ public class MainActivity extends BaseActivity {
 
     @SuppressLint("MissingPermission")
     private void checkPing() {
+        if (!mIsResume)
+            return;
+
         String ipStr = Plat.DEFAULT_HOST;
         if (AppUtils.isIPAddress(ipStr)) {
             pingIpAddress(ipStr);
             mHandler.postDelayed(() -> {
                 if (mFlagPing) {
-                    if (mIsResume) {
-                        Log.e(TAG, "checkPing: true");
-                    }
+                    Log.e(TAG, "checkPing: true");
                     mDisconnectCount = 0;
                 } else {
-                    if (mIsResume) {
-                        Log.e(TAG, "checkPing: false");
-                    }
+                    Log.e(TAG, "checkPing: false");
                     mDisconnectCount++;
                     if (mDisconnectCount == 3) {
                         mDisconnectCount = 0;
@@ -144,7 +145,7 @@ public class MainActivity extends BaseActivity {
                         postWifiDisconnect();
                     }
                 }
-            }, 8000);
+            }, 5000);
 
         } else {
             ToastUtils.showShort("服务器ip不合法");
@@ -188,10 +189,12 @@ public class MainActivity extends BaseActivity {
                 (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
             if (wifiManager.isWifiEnabled()) {
-                wifiManager.setWifiEnabled(false);
-                wifiManager.setWifiEnabled(true);
+                boolean reconnect = wifiManager.reconnect();
+                ToastUtils.showLong(reconnect ? "重连成功" : "重连失败");
             } else {
                 wifiManager.setWifiEnabled(true);
+                boolean reconnect = wifiManager.reconnect();
+                ToastUtils.showLong(reconnect ? "开启wifi之后重连成功" : "开启wifi之后重连失败");
             }
         }
     }
@@ -259,7 +262,7 @@ public class MainActivity extends BaseActivity {
         if (Plat.IsContextInit) {
             super.onEvent(event);
             if (Plat.PlatConfig.DOOR) {
-               // super.onEvent(event);
+                // super.onEvent(event);
                 //                Random random = new Random();
                 //                if (random.nextInt(3) == 0)
                 //                    Manage.setFeedDog();
@@ -268,7 +271,7 @@ public class MainActivity extends BaseActivity {
                     mView = new View(getApplicationContext());
                 P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
                 if (doorBed != null && doorBed.getPatientInfo() != null) {
-                   // super.onEvent(event);
+                    // super.onEvent(event);
                 } else {
                     if (ButtonUtils.isButtonLockInObject(mView, 20 * 1000))
                         return;

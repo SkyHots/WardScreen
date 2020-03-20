@@ -20,7 +20,6 @@ import org.xmlpull.v1.XmlSerializer;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
@@ -54,17 +53,13 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                 }
                 eventType = xpp.next();
             }
-        } catch (FileNotFoundException e) {
-            return false;
-        } catch (XmlPullParserException e) {
-            return false;
-        } catch (IOException e) {
+        } catch (XmlPullParserException | IOException e) {
             return false;
         }
         return false;
     }
 
-    static public void refreshConfig(String host, String port, String officeid,
+    public static void refreshConfig(String host, String port, String officeid,
                                      String officename, String wardid, String wardname,
                                      String bed, String hisBedNo, String InHosID, String InHosTimes) throws IOException {
         int ver = 0;
@@ -104,7 +99,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
         } finally {
             if (fis != null)
                 fis.close();
-//            ServerOpt.set(Plat.DEFAULT_HOST, Plat.DEFAULT_PORT);
+            //            ServerOpt.set(Plat.DEFAULT_HOST, Plat.DEFAULT_PORT);
         }
         mFile.delete();
         if (!mFile.exists()) {

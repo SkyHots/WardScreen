@@ -17,9 +17,6 @@ android {
     packagingOptions {
         exclude 'META-INF/proguard/androidx-annotations.pro'
     }
-//    dexOptions {
-//        javaMaxHeapSize "4g"
-//    }
 
     signingConfigs {
         release {
@@ -50,7 +47,7 @@ android {
     //修改apk名字
     android.applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "cheerslife.wardscreendoor-Ver${defaultConfig.versionName}.apk"
+            outputFileName = "cheerslife.wardscreenbed-Ver${defaultConfig.versionName}.apk"
         }
     }
 
@@ -69,7 +66,6 @@ android {
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    //    annotationProcessor 'org.greenrobot:eventbus-annotation-processor:3.1.1'
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
     annotationProcessor 'com.jakewharton:butterknife-compiler:8.8.1'

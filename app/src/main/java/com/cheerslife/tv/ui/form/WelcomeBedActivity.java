@@ -34,7 +34,6 @@ import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
-import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.MMKVUtils;
@@ -56,11 +55,8 @@ import com.google.gson.Gson;
 import org.greenrobot.eventbus.Subscribe;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
@@ -449,10 +445,12 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.welcome_layout_bed);
+        WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        wifiManager.setWifiEnabled(true);
         DisplayUtils.hideBottomNav(getWindow());
 
         dispose();
-        mDisposable = Observable.interval(0, 15, TimeUnit.SECONDS)
+        mDisposable = Observable.interval(0, 20, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> checkPing(),
@@ -473,28 +471,25 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
     @SuppressLint("MissingPermission")
     private void checkPing() {
+        if (!mIsResume)
+            return;
+
         String ipStr = Plat.DEFAULT_HOST;
         if (AppUtils.isIPAddress(ipStr)) {
             pingIpAddress(ipStr);
             mHandler.postDelayed(() -> {
                 if (mFlagPing) {
-                    if (mIsResume) {
-                        Log.e(TAG, "checkPing: true");
-                    }
+                    Log.e(TAG, "checkPing: true");
                     mDisconnectCount = 0;
                 } else {
-                    if (mIsResume) {
-                        Log.e(TAG, "checkPing: false");
-                    }
+                    Log.e(TAG, "checkPing: false");
                     mDisconnectCount++;
                     if (mDisconnectCount == 3) {
                         mDisconnectCount = 0;
                         resetWifi();
-                        // TODO: 2019/12/19 wifi问题post信
-                        //                        postWifiDisconnect();
                     }
                 }
-            }, 8000);
+            }, 5000);
 
         } else {
             ToastUtils.showShort("服务器ip不合法");
@@ -506,15 +501,17 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         if (wifiManager != null) {
             if (wifiManager.isWifiEnabled()) {
-                wifiManager.setWifiEnabled(false);
-                wifiManager.setWifiEnabled(true);
+                boolean reconnect = wifiManager.reconnect();
+                ToastUtils.showLong(reconnect ? "重连成功" : "重连失败");
             } else {
                 wifiManager.setWifiEnabled(true);
+                boolean reconnect = wifiManager.reconnect();
+                ToastUtils.showLong(reconnect ? "开启wifi之后重连成功" : "开启wifi之后重连失败");
             }
         }
     }
 
-    private void postWifiDisconnect() {
+    /*private void postWifiDisconnect() {
         String deviceID = AppUtils.getMacAddress();
         String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
         String officeID = Plat.OFFICEID;
@@ -544,7 +541,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 Log.e(TAG, "onFailure: 失败");
             }
         });
-    }
+    }*/
 
     private void pingIpAddress(String ipAddress) {
         mFlagPing = false;

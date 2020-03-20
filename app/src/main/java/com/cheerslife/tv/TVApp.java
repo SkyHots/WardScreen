@@ -1,14 +1,12 @@
 package com.cheerslife.tv;
 
 import android.content.Context;
-import android.os.StrictMode;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.WindowManager;
 
 import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.application.BaseApplication;
-import com.cheerslife.mobhelp.BuildConfig;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.utils.VLog;
@@ -16,6 +14,7 @@ import com.cheerslife.utils.api.AppUtils;
 
 
 public class TVApp extends BaseApplication {
+
     private static final String TAG = "TVApplication";
 
     @Override
@@ -33,10 +32,6 @@ public class TVApp extends BaseApplication {
                     "width = " + width + ",height = " + height + ", density = " + density + ",densityDpi = " + densityDpi +
                             ", getScreenInch= " + AppUtils.getScreenInch(getApplicationContext()));
         }
-
-        //        StrictMode();
-        //        startUI();
-        //        SkinManager.getInstance().init(this);
     }
 
     @Override
@@ -48,41 +43,13 @@ public class TVApp extends BaseApplication {
     @Override
     public void initModule() {
         VLog.i(Plat.PlatConfig.INIT_TAG, "initModule");
-        //临时写法 ，后期考虑网络数据分段聚合
         if (LogLevel.LOG2)
             VLog.i("------》开始基础网络请求");
-        //        HttpRestCloudService.ModelHttp.refresh();
-        //        HttpRestCloudService.ModelHttp::refresh();
-        //NurseShareData.getInstance();
     }
 
     @Override
     public int getRAWUI() {
         return R.raw.ui;
     }
-
-
-    private boolean DEV_MODE = true;
-
-    private void StrictMode() {
-        if (BuildConfig.DEBUG) {
-            StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()
-                    .detectCustomSlowCalls() //API等级11，使用StrictMode.noteSlowCode
-                    .detectDiskReads()
-                    .detectDiskWrites()
-                    .detectNetwork()   // or .detectAll() for all detectable problems
-                    .penaltyDialog() //弹出违规提示对话框
-                    .penaltyLog() //在Logcat 中打印违规异常信息
-                    .penaltyFlashScreen() //API等级11
-                    .build());
-            StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder()
-                    .detectLeakedSqlLiteObjects()
-                    .detectLeakedClosableObjects() //API等级11
-                    .penaltyLog()
-                    .penaltyDeath()
-                    .build());
-        }
-    }
-
 
 }
