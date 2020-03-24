@@ -3,6 +3,7 @@ package com.cheerslife.pro_alert.entity;
 import com.cheerslife.pojos.IJsonPojo;
 import com.cheerslife.utils.JsonUtils;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.gson.Gson;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -27,10 +28,12 @@ public class CallEventEntity implements IJsonPojo, Serializable {
         if (bodyEntity != null)
             return bodyEntity;
         try {
-            bodyEntity = JsonUtils.json2Pojo(body, CallEventBodyEntity.class);
+            bodyEntity = new Gson().fromJson(body, CallEventBodyEntity.class);
+            //下面的fastjackson有问题
+//            bodyEntity = JsonUtils.json2Pojo(body, CallEventBodyEntity.class);
         } catch (Exception e) {
             return null;
-        }
+         }
         return bodyEntity;
     }
 
