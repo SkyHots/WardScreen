@@ -6,7 +6,7 @@ import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
-import com.cheerslife.utils.JsonUtils;
+import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +25,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
     @Override
     public boolean isAvailable(String message) {
         try {
-            JsonUtils.json2Pojo(message, CallEventEntity.class);
+            new Gson().fromJson(message, CallEventEntity.class);
         } catch (Exception e) {
             return false;
         }
@@ -35,7 +35,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
     @Override
     public CallEventEntity format(String message) {
         try {
-            return JsonUtils.json2Pojo(message, CallEventEntity.class);
+            return new Gson().fromJson(message, CallEventEntity.class);
         } catch (Exception e) {
             return null;
         }

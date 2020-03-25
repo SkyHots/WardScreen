@@ -11,6 +11,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.cheerslife.lib_common.adapter.ManagerAdapter;
+import com.cheerslife.lib_common.rabbit.RabbitMQManager;
+import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_alert.CallHelpTypeCons;
 import com.cheerslife.pro_alert.R;
 import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
@@ -68,7 +70,10 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getBedNo()));
         holder.alert_del.setOnClickListener(view -> {
             ((ManagerAdapter) manageAdapter).remove(entity);
-
+            CallEventHeaderEntity header = entity.getHeader();
+            header.setMessageType(2);
+            entity.setHeader(header);
+            RabbitMQManager.getInstance().publish(entity, "CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#");
         });
 
     }

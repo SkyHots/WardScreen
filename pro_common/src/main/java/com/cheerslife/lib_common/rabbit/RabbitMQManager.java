@@ -27,20 +27,6 @@ public class RabbitMQManager {
 
 
     private RabbitMQManager() {
-//        Observable.interval(10, TimeUnit.SECONDS)
-//                .subscribeOn(Schedulers.io())
-//                .observeOn(AndroidSchedulers.mainThread())
-//                .subscribe(new Consumer<Long>() {
-//                    @Override
-//                    public void accept(Long aLong) throws Exception {
-//                        publish("呵呵", "CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#");
-//                    }
-//                }, new Consumer<Throwable>() {
-//                    @Override
-//                    public void accept(Throwable throwable) throws Exception {
-//
-//                    }
-//                });
     }
 
     public static RabbitMQManager getInstance() {
