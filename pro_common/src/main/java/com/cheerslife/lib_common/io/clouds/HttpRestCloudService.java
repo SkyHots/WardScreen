@@ -360,8 +360,10 @@ public class HttpRestCloudService extends AbsService {
         call.enqueue(new retrofit2.Callback<RCRespone.GetOfficeConfigRes>() {
             @Override
             public void onResponse(Call<RCRespone.GetOfficeConfigRes> call, Response<RCRespone.GetOfficeConfigRes> response) {
-                MMKVUtils.writeP_FindOfficeConfigList(new Gson().toJson(response.body().DATA));
-                requestSuccess(call);
+                if (response.body() != null) {
+                    MMKVUtils.writeP_FindOfficeConfigList(new Gson().toJson(response.body().DATA));
+                    requestSuccess(call);
+                }
             }
 
             @Override

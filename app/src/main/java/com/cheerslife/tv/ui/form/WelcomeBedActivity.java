@@ -103,6 +103,10 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             HttpRestCloudService.getInstance().FindOfficeNames().enqueue(new retrofit2.Callback<RCRespone.OfficeNamesInfoRes>() {
                 @Override
                 public void onResponse(Call<RCRespone.OfficeNamesInfoRes> call, Response<RCRespone.OfficeNamesInfoRes> response) {
+                    if (response.body() == null) {
+                        onFailure(null, new Throwable("未找到病区"));
+                        return;
+                    }
                     List<P_Hospital> p_hospitals = response.body().DATA;
                     if (p_hospitals == null || p_hospitals.size() == 0) {
                         onFailure(null, new Throwable("未找到病区"));
