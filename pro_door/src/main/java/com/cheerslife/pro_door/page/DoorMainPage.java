@@ -1,15 +1,19 @@
 package com.cheerslife.pro_door.page;
 
 
+import android.annotation.SuppressLint;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.util.Log;
+import android.view.GestureDetector;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -32,6 +36,9 @@ import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.pro_door.DoorPageKey;
 import com.cheerslife.pro_door.R;
+import com.cheerslife.pro_door.view.GestureImpl;
+import com.cheerslife.pro_door.view.MyLinearLayout;
+import com.cheerslife.pro_door.view.MyScrollView;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
@@ -39,6 +46,7 @@ import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
+import com.cheerslife.utils.third.EventUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.apache.commons.net.ftp.FTP;
@@ -74,9 +82,9 @@ import static com.cheerslife.utils.api.TimeUtils.SDF_HOUR_MINITES;
 public class DoorMainPage extends BaseFragment {
 
     private static final String TAG = "DoorMainPage";
-
     private Disposable mUpdateQRCodeSubscribe;
     private ImageView mZingCode;
+    private long mServerTime = System.currentTimeMillis();
 
     @Override
     public void onDestroyView() {
@@ -85,7 +93,6 @@ public class DoorMainPage extends BaseFragment {
             mUpdateQRCodeSubscribe.dispose();
             mUpdateQRCodeSubscribe = null;
         }
-        VLog.e("DoorMainPage", "onDestroyView: ");
     }
 
     @Subscribe
@@ -99,17 +106,20 @@ public class DoorMainPage extends BaseFragment {
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.MinuteTimeEvent event) {
         main_time = mRootView.findViewById(R.id.main_time);
-        //改成读取服务器的时间
+        updateTime();
+        updateApp();
+    }
+
+    private void updateTime() {
         HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
             @Override
-            public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
+            public void onResponse(@NonNull Call<RCRespone.ServerTime> call, @NonNull Response<RCRespone.ServerTime> response) {
                 try {
                     ServerTimePoji data = response.body().DATA;
-                    long serverTime = data.ServerTime * 1000;
-                    String format = SDF_HOUR_MINITES.format(new Date(serverTime));
-                    main_time.setText(format);
+                    mServerTime = data.ServerTime * 1000;
+                    main_time.setText(SDF_HOUR_MINITES.format(new Date(mServerTime)));
                 } catch (Exception e) {
-                    Log.e(TAG, "onResponse: " + e.getMessage());
+                    main_time.setText(SDF_HOUR_MINITES.format(new Date()));
                 }
             }
 
@@ -118,25 +128,23 @@ public class DoorMainPage extends BaseFragment {
                 Log.e(TAG, "onFailure: " + t.getMessage());
             }
         });
-
-        update();
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mDetector = new GestureDetector(mActivity, new GestureImpl());
         clearData();
     }
+
+    private boolean flag;
 
     private void clearData() {
         flag = false;
         mUpdateQRCodeSubscribe = null;
     }
 
-    private boolean flag;
-
-    // : 2019/10/10
-    public void update() {
+    public void updateApp() {
         Executors.newSingleThreadExecutor().execute(() -> {
             try {
                 FTPClient ftpClient = new FTPClient();
@@ -154,12 +162,12 @@ public class DoorMainPage extends BaseFragment {
                         if (!flag) {
                             int ver = name.indexOf("Ver");
                             String result = name.substring(ver + 3, /*name.indexOf(".apk")*/ver + 10);
-                            String versionName = AppUtils.getVersionName(getActivity());
+                            String versionName = AppUtils.getVersionName(mActivity);
                             Log.e("Door", "result: " + result + " versionName: " + versionName);
                             if (!result.equals(versionName)) {
                                 Log.e("Tag", "update: 开始更新软件");
                                 flag = true;
-                                DownloadUtils downloadUtils = new DownloadUtils(getActivity());
+                                DownloadUtils downloadUtils = new DownloadUtils(mActivity);
                                 String url = "http://" + Plat.DEFAULT_HOST + ":8090/app/" + name;
                                 downloadUtils.downloadAPK(url, name);
                             }
@@ -173,72 +181,72 @@ public class DoorMainPage extends BaseFragment {
         });
     }
 
-    TextView door_main_office_num;
-    TextView main_wardname, main_time;
-    LinearLayout main_layout_content;
-    LinearLayout main_layout_bom;
-    FrameLayout main_layout_noti;
+    private TextView main_time;
+    private LinearLayout main_layout_content;
+    private MyScrollView mNestedScrollView;
+    private LinearLayout main_layout_content_five;
+    private LinearLayout main_layout_bom;
+    private FrameLayout main_layout_noti;
 
+    private GestureDetector mDetector;
+
+    @SuppressLint("ClickableViewAccessibility")
     @Override
     protected void initWidget() {
         VLog.e(TAG, "initWidget" + mUpdateQRCodeSubscribe);
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(DoorMainPage.this, mRootView);
         }
+
+        MyLinearLayout rootView = mRootView.findViewById(R.id.ll_door);
+        rootView.setOnTouchListener((v, event) -> mDetector.onTouchEvent(event));
+
         mZingCode = mRootView.findViewById(R.id.iv_zing_code);
         mZingCode.setImageBitmap(generateCode());
-        door_main_office_num = mRootView.findViewById(R.id.door_main_office_num);
-        main_wardname = mRootView.findViewById(R.id.main_wardname);
+        TextView officeNo = mRootView.findViewById(R.id.door_main_office_num);
+        TextView main_wardname = mRootView.findViewById(R.id.main_wardname);
         main_time = mRootView.findViewById(R.id.main_time);
-        //改成读取服务器的时间
-        HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
-            @Override
-            public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
-                try {
-                    ServerTimePoji data = response.body().DATA;
-                    long serverTime = data.ServerTime * 1000;
-                    main_time.setText(SDF_HOUR_MINITES.format(new Date(serverTime)));
-                } catch (Exception e) {
-                    main_time.setText(SDF_HOUR_MINITES.format(new Date()));
-                    Log.e(TAG, "onResponse: " + e.getMessage());
-                }
-            }
-
-            @Override
-            public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
-                Log.e(TAG, "onFailure: " + t.getMessage());
-            }
-        });
+        updateTime();
         main_time.setOnClickListener(v -> {
             if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
                 clearData();
-                getActivity().finish();
+                mActivity.finish();
             }
         });
         main_layout_bom = mRootView.findViewById(R.id.main_layout_bom);
         main_layout_noti = mRootView.findViewById(R.id.main_layout_noti);
         main_wardname.setText(Plat.OFFICENAME);
-        String wardName = Plat.WARDNAME + " ";
+        String wardName = Plat.WARDNAME == null ? "" : Plat.WARDNAME;
         SpannableString spannableString = new SpannableString(wardName);
-        spannableString.setSpan(new RelativeSizeSpan(4f), 0, wardName.indexOf(" "), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-        door_main_office_num.setText(spannableString);
+        //        spannableString.setSpan(new RelativeSizeSpan(4f), 0, wardName.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+        officeNo.setText(spannableString);
         main_layout_content = mRootView.findViewById(R.id.main_layout_content);
+        main_layout_content_five = mRootView.findViewById(R.id.main_layout_content_five);
+        mNestedScrollView = mRootView.findViewById(R.id.nestedScrollView);
 
         // : 2020/2/20 直接从mmkv获取缓存的床位列表
+        List<P_DoorBed> p_doorBeds = getP_doorBeds();
+        updateView(p_doorBeds);
+    }
+
+    @NonNull
+    private List<P_DoorBed> getP_doorBeds() {
         List<P_DoorBed> p_doorBeds = MMKVUtils.readP_DoorBed2();
         main_layout_content.removeAllViews();
-        if (p_doorBeds == null || p_doorBeds.size() <= 0)
-            return;
-        updateView(p_doorBeds);
-
+        main_layout_content_five.removeAllViews();
+        if (p_doorBeds.size() < 5) {
+            mNestedScrollView.setVisibility(View.GONE);
+            main_layout_content.setVisibility(View.VISIBLE);
+        } else {
+            mNestedScrollView.setVisibility(View.VISIBLE);
+            main_layout_content.setVisibility(View.GONE);
+        }
+        return p_doorBeds;
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DoorInfoAndDoorEvent event) {
-        List<P_DoorBed> p_doorBeds = MMKVUtils.readP_DoorBed2();
-        main_layout_content.removeAllViews();
-        if (p_doorBeds == null || p_doorBeds.size() <= 0)
-            return;
+        List<P_DoorBed> p_doorBeds = getP_doorBeds();
         updateView(p_doorBeds);
     }
 
@@ -253,12 +261,14 @@ public class DoorMainPage extends BaseFragment {
     }
 
     private void updateContentView(List<P_DoorBed> beds) {
-        if (beds.size() > 3) {
+        if (beds.size() >= 5) {
+            addChildView(beds, R.layout.door_item_three);
+        } else if (beds.size() > 3) {
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) main_layout_bom.getLayoutParams();
             params.weight = (float) 0.18;
             main_layout_bom.setLayoutParams(params);
             LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) main_layout_noti.getLayoutParams();
-            params1.height = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_140_px));
+            params1.height = DisplayUtils.dip2px(mActivity, getResources().getDimension(R.dimen.dimen_140_px));
             main_layout_noti.setLayoutParams(params1);
             addItemView2(beds, R.layout.door_item_threeormore);
         } else if (beds.size() == 3) {
@@ -267,6 +277,62 @@ public class DoorMainPage extends BaseFragment {
             addItemView2(beds, R.layout.door_item_two);
         } else if (beds.size() == 1) {
             addItemView2(beds, R.layout.door_item_one);
+        }
+    }
+
+    private void addChildView(List<P_DoorBed> beds, int door_item_three) {
+        for (int i = 0; i < beds.size(); i++) {
+            P_DoorBed bed = beds.get(i);
+            View childView = LayoutInflater.from(mActivity).inflate(door_item_three, null);
+            TextView textView = childView.findViewById(R.id.item_bedno);
+            String bedNO = bed.getBedNO();
+            SpannableString string = new SpannableString(bedNO);
+            if (bedNO.contains("加")) {
+                if (bedNO.length() > 2) {
+                    string.setSpan(new RelativeSizeSpan(4.2f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                } else {
+                    string.setSpan(new RelativeSizeSpan(4.7f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                }
+            } else {
+                string.setSpan(new RelativeSizeSpan(5.2f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+            if (bed.getLevelColor() != null)
+                string.setSpan(new ForegroundColorSpan(Color.parseColor(bed.getLevelColor())),
+                        0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            else {
+                string.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.libui_text005)),
+                        0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            }
+            textView.setText(string);
+            TextView item_name = childView.findViewById(R.id.item_name);
+            if (bed.getPatientInfo() != null)
+                item_name.setText(P_FindOfficeConfig.FindNameConfigString(P_FindOfficeConfig.OFFICECONFIG.NAMEDISPLAYED,
+                        bed.getPatientInfo().getPatientName()));
+            String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900 + "/api/resourceCenter";
+            if (bed.getNurse() != null) {
+                String url = baseUrl + bed.getNurse().getWorkPhotoUrl();
+                Log.e(TAG, "nurseWorkPhotoUrl: " + url);
+                ImageView nurseIcon = childView.findViewById(R.id.item_nurse_img);
+                Glide.with(mActivity).load(url)
+                        .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default)
+                                .error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
+                        .into(nurseIcon);
+                ((TextView) childView.findViewById(R.id.item_nurse_name)).setText(bed.getNurse().getMedicalName());
+                nurseIcon.setOnClickListener(v -> loadWebView(3, bed));
+            }
+
+            if (bed.getDoctor() != null) {
+                String url = baseUrl + bed.getDoctor().getWorkPhotoUrl();
+                Log.e(TAG, "doctorWorkPhotoUrl: " + url);
+                ImageView doctorIcon = childView.findViewById(R.id.item_doctor_img);
+                Glide.with(mActivity).load(url)
+                        .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_man_default)
+                                .error(com.cheerslife.lib_common.R.mipmap.lib_com_man_default))
+                        .into(doctorIcon);
+                doctorIcon.setOnClickListener(v -> loadWebView(2, bed));
+                ((TextView) childView.findViewById(R.id.item_doc_name)).setText(bed.getDoctor().getMedicalName());
+            }
+            main_layout_content_five.addView(childView);
         }
     }
 
@@ -362,40 +428,143 @@ public class DoorMainPage extends BaseFragment {
         }
     }
 
+    private float x1 = 0;
+    private float x2 = 0;
+    private float y1 = 0;
+    private float y2 = 0;
+
     private void updateBotomView() {
         //医院介绍
-        mRootView.findViewById(R.id.main_layout_hospital).setOnClickListener(view -> loadWebView(0, null));
-        //科室介绍
-        mRootView.findViewById(R.id.main_layout_office).setOnClickListener(view -> loadWebView(1, null));
-        //导航
-        mRootView.findViewById(R.id.main_layout_nav).setOnClickListener(view -> {
-            //            loadWebView(4);
-            Call<RCRespone.GetOfficeNavigationRes> call = HttpRestCloudService.GetOfficeNavigation(Plat.OFFICEID);
-            call.enqueue(new Callback<RCRespone.GetOfficeNavigationRes>() {
-                @Override
-                public void onResponse(Call<RCRespone.GetOfficeNavigationRes> call,
-                                       Response<RCRespone.GetOfficeNavigationRes> response) {
-                    RCRespone.GetOfficeNavigationRes body = response.body();
-                    if (body != null) {
-                        String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900 + "/api/resourceCenter";
-                        String path = body.DATA;
-                        String url = baseUrl + path;
-                        Bundle bundle = new Bundle();
-                        bundle.putString("URL", url);
-                        VLog.e("webUrl", url);
-                        UIService.getInstance().postPage(DoorPageKey.FullScreen, bundle);
+        mRootView.findViewById(R.id.main_layout_hospital).setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    x1 = event.getX();
+                    y1 = event.getY();
+                }
+                if (event.getAction() == MotionEvent.ACTION_UP) {
+                    x2 = event.getX();
+                    y2 = event.getY();
+                    if (y1 - y2 > 100) {//向上滑
+                        EventUtils.postEvent(new Event.GreenLampEvent(true));
+                        UIService.getInstance().postPage(DoorPageKey.DoorComing);
+                    } else if (y2 - y1 > 100) {
+                        //向下滑
+                    } else if (x1 - x2 > 100) {
+                        //向左滑
+                    } else if (x2 - x1 > 100) {
+                        //向右滑
                     } else {
-                        onFailure(null, new Throwable(response.message()));
+                        loadWebView(0, null);
                     }
                 }
-
-                @Override
-                public void onFailure(Call<RCRespone.GetOfficeNavigationRes> call, Throwable t) {
-                    ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
-                }
-            });
+                return true;
+            }
         });
-        //        mRootView.findViewById(R.id.main_layout_notice).setOnClickListener(view -> loadWebView(4));
+        //科室介绍
+        mRootView.findViewById(R.id.main_layout_office).setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    x1 = event.getX();
+                    y1 = event.getY();
+                }
+                if (event.getAction() == MotionEvent.ACTION_UP) {
+                    x2 = event.getX();
+                    y2 = event.getY();
+                    if (y1 - y2 > 100) {//向上滑
+                        EventUtils.postEvent(new Event.GreenLampEvent(true));
+                        UIService.getInstance().postPage(DoorPageKey.DoorComing);
+                    } else if (y2 - y1 > 100) {
+                        //向下滑
+                    } else if (x1 - x2 > 100) {
+                        //向左滑
+                    } else if (x2 - x1 > 100) {
+                        //向右滑
+                    } else {
+                        loadWebView(1, null);
+                    }
+                }
+                return true;
+            }
+        });
+        //导航
+        mRootView.findViewById(R.id.main_layout_nav).setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    x1 = event.getX();
+                    y1 = event.getY();
+                }
+                if (event.getAction() == MotionEvent.ACTION_UP) {
+                    x2 = event.getX();
+                    y2 = event.getY();
+                    if (y1 - y2 > 100) {//向上滑
+                        EventUtils.postEvent(new Event.GreenLampEvent(true));
+                        UIService.getInstance().postPage(DoorPageKey.DoorComing);
+                    } else if (y2 - y1 > 100) {
+                        //向下滑
+                    } else if (x1 - x2 > 100) {
+                        //向左滑
+                    } else if (x2 - x1 > 100) {
+                        //向右滑
+                    } else {
+                        Call<RCRespone.GetOfficeNavigationRes> call = HttpRestCloudService.GetOfficeNavigation(Plat.OFFICEID);
+                        call.enqueue(new Callback<RCRespone.GetOfficeNavigationRes>() {
+                            @Override
+                            public void onResponse(Call<RCRespone.GetOfficeNavigationRes> call,
+                                                   Response<RCRespone.GetOfficeNavigationRes> response) {
+                                RCRespone.GetOfficeNavigationRes body = response.body();
+                                if (body != null) {
+                                    String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900 + "/api/resourceCenter";
+                                    String path = body.DATA;
+                                    String url = baseUrl + path;
+                                    Bundle bundle = new Bundle();
+                                    bundle.putString("URL", url);
+                                    VLog.e("webUrl", url);
+                                    UIService.getInstance().postPage(DoorPageKey.FullScreen, bundle);
+                                } else {
+                                    onFailure(null, new Throwable(response.message()));
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(Call<RCRespone.GetOfficeNavigationRes> call, Throwable t) {
+                                ToastUtils.show(t.getMessage(), Toast.LENGTH_SHORT);
+                            }
+                        });
+                    }
+                }
+                return true;
+            }
+        });
+        //患者自评小程序
+        mRootView.findViewById(R.id.main_layout_notice).setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    x1 = event.getX();
+                    y1 = event.getY();
+                }
+                if (event.getAction() == MotionEvent.ACTION_UP) {
+                    x2 = event.getX();
+                    y2 = event.getY();
+                    if (y1 - y2 > 100) {//向上滑
+                        EventUtils.postEvent(new Event.GreenLampEvent(true));
+                        UIService.getInstance().postPage(DoorPageKey.DoorComing);
+                    } else if (y2 - y1 > 100) {
+                        //向下滑
+                    } else if (x1 - x2 > 100) {
+                        //向左滑
+                    } else if (x2 - x1 > 100) {
+                        //向右滑
+                    } else {
+                        UIService.getInstance().postPage(DoorPageKey.DoorQRCode);
+                    }
+                }
+                return true;
+            }
+        });
 
         if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
             //            mUpdateQRCodeSubscribe.dispose();
@@ -413,11 +582,11 @@ public class DoorMainPage extends BaseFragment {
 
     private Bitmap generateCode() {
         SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
-        String dynamicTimeString = format.format(new Date());
+        String dynamicTimeString = format.format(new Date(mServerTime));
         //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
         VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
-        String content = Plat.WARDID + "|" + dynamicTimeString;
+        String content = Plat.WARDNAME + "|" + dynamicTimeString;
         return CodeCreator.createQRCode(content, 400, 400, null);
     }
 
@@ -430,7 +599,7 @@ public class DoorMainPage extends BaseFragment {
         } else {
             sTime = eTime;
         }
-        // TODO: 2020/2/20 获取缓存的简介信息
+        // 获取缓存的简介信息
         P_DoorIntro doorIntro = MMKVUtils.readP_DoorIntroList(String.valueOf(DisplayType)).get(0);
         if (doorIntro != null) {
             if (DisplayType == 1) {//科室简介
@@ -489,7 +658,6 @@ public class DoorMainPage extends BaseFragment {
                 bundle.putString("URL", doorIntro.getUrl());
                 VLog.e("webUrl", doorIntro.getUrl());
                 UIService.getInstance().postPage(DoorPageKey.DoorIntro, bundle);
-                /*http://172.16.0.130:900/api/resourceCenter/portrait/Pic_1713598b-406c-4d55-b9d1-f2a36396a601.png*/
             }
 
         }

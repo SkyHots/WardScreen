@@ -17,6 +17,15 @@
             android:text="CheersLife"
             android:textColor="@color/libui_White"
             android:textSize="@dimen/dimen_for_sp_40_px" />
+
+        <TextView
+            android:id="@+id/versionName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:gravity="center_horizontal"
+            android:textColor="@color/libui_White" />
+
     </FrameLayout>
 
     <LinearLayout

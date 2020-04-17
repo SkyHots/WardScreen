@@ -42,6 +42,24 @@ public class LogFile {
         });
     }
 
+    public synchronized static void saveWifiLog(String content) {
+        if (singleThreadExecutor == null)
+            singleThreadExecutor = PlatExecutorService.newSingleThreadExecutor();
+        singleThreadExecutor.execute(new Runnable() {
+            @Override
+            public void run() {
+                if (StringUtils.isBlank(content) || !Plat.ISPERMISSION)
+                    return;
+
+                String path = Plat.PlatConfig.LOGFILE_PATH + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + "Wifi" +
+                        ".txt";
+                String date = TimeUtils.getNowTimeToString(TimeUtils.SDF_DEFAULT);
+                String TAG = "\r\n" + date + "----->" + content + "\r\n";
+                FileUtils.writeFile(path, TAG, true);
+            }
+        });
+    }
+
     public static void asynSaveLog(String content, boolean isShowInApp) {
         saveLog(content, isShowInApp);
     }

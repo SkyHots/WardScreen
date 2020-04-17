@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">pro_door</string>
+    <string name="door_patient_comment">患者自评</string>
+    <string name="door_duty_nurse">责任护士</string>
+    <string name="door_duty_doctor">责任医生</string>
+    <string name="door_please_keep_quiet">请保持安静</string>
+    <string name="door_hos_introduce">医院简介</string>
+    <string name="door_office_introduce">科室简介</string>
+    <string name="door_keep_quiet">保持安静</string>
+    <string name="door_hos_navigation">院内导航</string>
 </resources>

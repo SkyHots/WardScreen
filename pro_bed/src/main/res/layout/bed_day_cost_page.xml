@@ -231,20 +231,6 @@
 
     </LinearLayout>
 
-    <!--<com.cheerslife.ui.view.IconTextView
-        android:id="@+id/day_cost_close"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_marginLeft="@dimen/dimen_16_px"
-        android:layout_marginBottom="@dimen/dimen_16_px"
-        android:alpha="0.8"
-        android:background="@drawable/bed_main_top_close"
-        android:padding="@dimen/dimen_16_px"
-        android:text="@string/libui_del"
-        android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_20_px"/>-->
-
     <FrameLayout
         android:id="@+id/day_cost_close"
         android:layout_width="wrap_content"

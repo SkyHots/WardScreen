@@ -7,11 +7,9 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.cheerslife.lib_common.adapter.ManagerAdapter;
 import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_alert.CallHelpTypeCons;
@@ -69,7 +67,8 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         holder.itemContainer.setBackgroundColor(Color.parseColor("#0086CD"));
         holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getBedNo()));
         holder.alert_del.setOnClickListener(view -> {
-            ((ManagerAdapter) manageAdapter).remove(entity);
+//            ((ManagerAdapter) manageAdapter).remove(entity);
+            //大屏取消显示
             CallEventHeaderEntity header = entity.getHeader();
             header.setActionType(2);
             header.setMessageType(4);
@@ -79,6 +78,13 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
             String routingKey = "CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
             Log.e(TAG, "routingKey: " + routingKey);
             RabbitMQManager.getInstance().publish(entity, routingKey);
+
+            //自己取消显示
+            /*header.setActionType(1);
+            header.setMessageType(4);
+            entity.setHeader(header);
+            Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
+            RabbitMQManager.getInstance().publish(entity, routingKey);*/
         });
 
     }
@@ -105,7 +111,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         private TextView itemAlert;
         private TextView itemType;
         private FontIconView iconView;
-        private Button alert_del;
+        private View alert_del;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);

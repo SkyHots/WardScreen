@@ -5,9 +5,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.net.wifi.WifiManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -15,8 +14,8 @@ import android.os.IBinder;
 import android.os.PowerManager;
 import android.os.RemoteException;
 import android.provider.Settings;
+import android.support.annotation.NonNull;
 import android.util.Log;
-import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -26,37 +25,26 @@ import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.mobhelp.R;
-import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
-import com.cheerslife.plat.pojos.own.door.P_DoorBed;
-import com.cheerslife.plat.service.PlatExecutorService;
 import com.cheerslife.pro_alert.AlertWindowManager;
-import com.cheerslife.tv.serialdog.SerialManager;
-import com.cheerslife.utils.ButtonUtils;
-import com.cheerslife.utils.VLog;
+import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
-import com.google.common.collect.Maps;
 import com.xicoo.doormanager.DoorDeviceManager;
 import com.xicoo.doormanager.model.ClientCallBack;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import java.io.IOException;
-import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
-import java.util.Map;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
@@ -76,62 +64,62 @@ import retrofit2.Response;
 public class MainActivity extends BaseActivity {
 
     private static final String TAG = "MainActivity";
-    private Timer mTimer;
+    View mView;
     private Handler mHandlerReturnHome;
     private ServiceConnection mConn;
 
+    private RCRequest.PostWifiBean mNetBean;
+    private long mCurrentTime;
+
+    private static final String FORM_KEY = "MainForm";
+    private Disposable mDisposable;
+
+    private boolean mIsResume;
+    private int mDisconnectCount;
+
     @Override
     protected void onDestroy() {
-        VLog.e("MainActivity", "onDestroy: ");
         try {
             unbindService(mConn);
         } catch (Exception e) {
             e.printStackTrace();
         }
-        super.onDestroy();
         EventUtils.unregist(this);
-        if (serialManager != null) {
-            serialManager.stopSerial();
-        }
         dispose();
-        mTimer.cancel();
-        mHandlerReturnHome = null;
+        mHandlerReturnHome.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
-
-
-    static final String FORM_KEY = "MainForm";
-    private SerialManager serialManager;
-    private Disposable mDisposable;
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         mHandlerReturnHome.removeCallbacksAndMessages(null);
         mHandlerReturnHome.postDelayed(() -> {
-            EventUtils.postEvent(new Event.ReturnEvent());
+            boolean doorComing = UIService.getInstance().isCurrentPage("DoorComing");
+            if (!doorComing) {
+                EventUtils.postEvent(new Event.ReturnEvent());
+            }
         }, 30000);
         return super.dispatchTouchEvent(ev);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        Log.e(TAG, "isWifiEnabled: " + wifiManager.isWifiEnabled());
-        VLog.e("MainActivity", "onCreate: ");
-        VLog.i(Plat.PlatConfig.INIT_TAG, "MainActivity onCreate");
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
         mHandlerReturnHome = new Handler();
-        /*else
-            serialManager = new SerialManager();*/
 
         dispose();
-        mDisposable = Observable.interval(0, 20, TimeUnit.SECONDS)
-                .subscribeOn(Schedulers.io())
+        mDisposable = Observable.interval(0, 60, TimeUnit.SECONDS)
+                .subscribeOn(Schedulers.newThread())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(aLong -> checkPing(),
+                .subscribe(aLong -> checkNet(),
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
+        initDoorDeviceManager();
+    }
 
+    public static DoorDeviceManager mDoorDeviceManager;
 
+    private void initDoorDeviceManager() {
         Intent intent = new Intent();
         intent.setPackage("com.xicoo.doormanager");
         intent.setAction("com.xicoo.doorDevManager.DeviceManagerService");
@@ -139,127 +127,124 @@ public class MainActivity extends BaseActivity {
 
             @Override
             public void onServiceConnected(ComponentName name, IBinder service) {
-                Log.e(TAG, "onServiceConnected: ");
                 mDoorDeviceManager = DoorDeviceManager.Stub.asInterface(service);
             }
 
             @Override
             public void onServiceDisconnected(ComponentName name) {
-                Log.e(TAG, "onServiceDisconnected: ");
                 mDoorDeviceManager = null;
             }
         };
 
-        boolean bindService = bindService(intent, mConn, Context.BIND_AUTO_CREATE);
-        Log.e(TAG, "bindService: " + bindService);
+        bindService(intent, mConn, Context.BIND_AUTO_CREATE);
     }
 
-    public static DoorDeviceManager mDoorDeviceManager;
-
-    private Handler mHandler = new Handler();
-    private boolean mFlagPing;
-    private boolean mIsResume;
-    private int mDisconnectCount;
-
-    @SuppressLint("MissingPermission")
-    private void checkPing() {
-        if (!mIsResume)
-            return;
-
-        String ipStr = Plat.DEFAULT_HOST;
-        if (AppUtils.isIPAddress(ipStr)) {
-            pingIpAddress(ipStr);
-            mHandler.postDelayed(() -> {
-                if (mFlagPing) {
-                    Log.e(TAG, "checkPing: true");
+    private void checkNet() {
+        if (mIsResume) {
+            HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
+                @Override
+                public void onResponse(@NonNull Call<RCRespone.ServerTime> call,
+                                       @NonNull Response<RCRespone.ServerTime> response) {
+                    Log.e(TAG, "checkNet: true");
+                    postDisconnectInfo();
                     mDisconnectCount = 0;
-                } else {
-                    Log.e(TAG, "checkPing: false");
+                    //更新息屏时间
+                    try {
+                        RCRespone.ServerTime body = response.body();
+                        mCurrentTime = body.DATA.ServerTime * 1000;
+                        String time2 = body.DATA.DormancyConfig;
+                        if (time2 != null && mCurrentTime != 0) {
+                            Log.e(TAG, "息屏时间段: " + time2);
+                            String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
+                            String begin = time2.substring(0, 5);
+                            String end = time2.substring(6);
+                            Date now = null;
+                            Date beginTime = null;
+                            Date endTime = null;
+                            try {
+                                now = TimeUtils.SDF_HOUR_MINITES.parse(current);
+                                beginTime = TimeUtils.SDF_HOUR_MINITES.parse(begin);
+                                endTime = TimeUtils.SDF_HOUR_MINITES.parse(end);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                            boolean flag = belongCalendar(now, beginTime, endTime);
+                            if (flag) {
+                                Settings.System.putInt(getContentResolver(),
+                                        Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
+                            } else {
+                                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                                @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
+                                        pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, TAG);
+                                mWakeLock.acquire(1000);
+                                mWakeLock.release();
+                                Settings.System.putInt(getContentResolver(),
+                                        Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "onResponse: " + e.getMessage());
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
+                    Log.e(TAG, "checkNet: false");
                     mDisconnectCount++;
                     if (mDisconnectCount == 3) {
                         mDisconnectCount = 0;
-                        resetWifi();
-                        postWifiDisconnect();
+                        WifiHelper.resetWifi();
+                        saveDisconnectInfo();
                     }
                 }
-            }, 5000);
-
-        } else {
-            ToastUtils.showShort("服务器ip不合法");
+            });
         }
     }
 
-    private void postWifiDisconnect() {
+    private void saveDisconnectInfo() {
         String deviceID = AppUtils.getMacAddress();
         String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
         String officeID = Plat.OFFICEID;
         String wardID = Plat.WARDID;
         String bedNo = Plat.BEDNO;
+
+        //当前断网设备的数据
         String logType = "NET";
         String logLevel = "WARN";
-        String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接";
-        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
 
-        RCRequest.PostWifiBean bean;
+        ConnectivityManager connManager = (ConnectivityManager) Plat.app.getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo wifiInfo = connManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+        NetworkInfo.DetailedState detailedState = wifiInfo.getDetailedState();
+        String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接" + wifiInfo.toString();
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date(mCurrentTime != 0 ? mCurrentTime
+                : System.currentTimeMillis()));
         if (Plat.PlatConfig.DOOR) {
-            bean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
+            mNetBean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
         } else {
-            bean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
+            mNetBean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
                     time);
         }
-        Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(bean);
-        call.enqueue(new Callback<RCRespone.LogResponse>() {
-            @Override
-            public void onResponse(Call<RCRespone.LogResponse> call, Response<RCRespone.LogResponse> response) {
-                Log.e(TAG, "onResponse: 成功");
-            }
-
-            @Override
-            public void onFailure(Call<RCRespone.LogResponse> call, Throwable t) {
-                Log.e(TAG, "onFailure: 失败");
-            }
-        });
+        LogFile.saveWifiLog("Wifi State: " + detailedState + "\n NetworkInfo: " + mNetBean.toString());
     }
 
-    private void resetWifi() {
-        WifiManager wifiManager =
-                (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        if (wifiManager != null) {
-            if (wifiManager.isWifiEnabled()) {
-                boolean reconnect = wifiManager.reconnect();
-                ToastUtils.showLong(reconnect ? "重连成功" : "重连失败");
-            } else {
-                wifiManager.setWifiEnabled(true);
-                boolean reconnect = wifiManager.reconnect();
-                ToastUtils.showLong(reconnect ? "开启wifi之后重连成功" : "开启wifi之后重连失败");
-            }
-        }
-    }
-
-    private void pingIpAddress(String ipAddress) {
-        mFlagPing = false;
-        Executors.newSingleThreadExecutor().execute(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    Process process = Runtime.getRuntime().exec("/system/bin/ping -c 1 -w 1 " + ipAddress);
-
-                    /*InputStream input = process.getInputStream();
-                    BufferedReader in = new BufferedReader(new InputStreamReader(input));
-                    StringBuilder stringBuffer = new StringBuilder();
-                    String content = "";
-                    while ((content = in.readLine()) != null) {
-                        stringBuffer.append(content);
-                    }
-                    Log.e(TAG, "ping info: " + stringBuffer.toString());*/
-
-                    int status = process.waitFor();
-                    mFlagPing = status == 0;
-                } catch (IOException | InterruptedException e) {
-                    e.printStackTrace();
+    private void postDisconnectInfo() {
+        if (mNetBean != null) {
+            //上次断网的信息还未发送  这里只需要发送上次生成的信息即可
+            Log.e(TAG, "send disconnect info! ");
+            Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(mNetBean);
+            call.enqueue(new Callback<RCRespone.LogResponse>() {
+                @Override
+                public void onResponse(@NonNull Call<RCRespone.LogResponse> call,
+                                       @NonNull Response<RCRespone.LogResponse> response) {
+                    mNetBean = null;
                 }
-            }
-        });
+
+                @Override
+                public void onFailure(@NonNull Call<RCRespone.LogResponse> call, @NonNull Throwable t) {
+
+                }
+            });
+        }
     }
 
     private void dispose() {
@@ -276,196 +261,54 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onCreateInit() {
-        Plat.handler.postDelayed(() -> {
-            initAlertWindowManager();
-        }, 1000);
+        Plat.handler.postDelayed(this::initAlertWindowManager, 1000);
     }
-
 
     private void initAlertWindowManager() {
         AlertWindowManager.getInstance().init(RootPlat.app, this, findViewById(R.id.alert_list));
-        /*if (!AlertWindowManager.getInstance().hasInit()) {
-            AlertWindowManager.getInstance().init(RootPlat.app, this, findViewById(R.id.alert_list));
-            Log.e(TAG, "WindowManager not init ");
-        } else {
-            Log.e(TAG, "initAlertWindowManager has init ");
-        }*/
     }
-
-    View mView;
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
         if (Plat.IsContextInit) {
             super.onEvent(event);
-            if (Plat.PlatConfig.DOOR) {
-                // super.onEvent(event);
-                //                Random random = new Random();
-                //                if (random.nextInt(3) == 0)
-                //                    Manage.setFeedDog();
-            } else {
+            if (!Plat.PlatConfig.DOOR) {
                 if (mView == null)
                     mView = new View(getApplicationContext());
-                P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
-                if (doorBed != null && doorBed.getPatientInfo() != null) {
-                    // super.onEvent(event);
-                } else {
-                    if (ButtonUtils.isButtonLockInObject(mView, 20 * 1000))
-                        return;
-                    PlatExecutorService.newSingleThreadExecutor().execute(() -> {
-                        Call<RCRespone.DoorWayBedNoInfoRes> call = HttpRestCloudService.getInstance().GetBedInfo(Plat.OFFICEID,
-                                Plat.HISBEDNO);
-                        try {
-                            Response<RCRespone.DoorWayBedNoInfoRes> response = call.execute();
-                            if (response.isSuccessful() && response.body() != null
-                                    && response.body().CODE == 200 && response.body().DATA != null && response.body().DATA.getPatientInfo() != null) {
-                                MainActivity.super.onEvent(event);
-                            }
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                    });
-                }
+                MainActivity.super.onEvent(event);
             }
         }
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK && event.getRepeatCount() == 0) {
-            //            Plat.dispose();
-            //            PlatExecutorService.close();
-            //            android.os.Process.killProcess(android.os.Process.myPid());
-        }
-        return false;
-    }
-
-    Map<String, String> infos = Maps.newHashMap();
-
-    private void collectDeviceInfo(Context ctx) {
-        try {
-            PackageManager pm = ctx.getPackageManager();
-            PackageInfo pi = pm.getPackageInfo(ctx.getPackageName(),
-                    PackageManager.GET_ACTIVITIES);
-            if (pi != null) {
-                String versionName = pi.versionName == null ? "null"
-                        : pi.versionName;
-                String versionCode = pi.versionCode + "";
-                infos.put("versionName", versionName);
-                infos.put("versionCode", versionCode);
-            }
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-        }
-        Field[] fields = Build.class.getDeclaredFields();
-        for (Field field : fields) {
-            try {
-                field.setAccessible(true);
-                infos.put(field.getName(), field.get(null).toString());
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        VLog.i("123", "1321313");
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         mIsResume = true;
-        /*getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        new Handler().postDelayed(() -> getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON), 5000);*/
-        Settings.System.putInt(getContentResolver(),
-                android.provider.Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-        mTimer = new Timer();
-        mTimer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
-                    @Override
-                    public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
-                        try {
-                            long time1 = response.body().DATA.ServerTime * 1000;
-                            String time2 = response.body().DATA.DormancyConfig;
-                            if (time2 != null && time1 != 0) {
-                                Log.e(TAG, "息屏时间段: " + time2);
-                                String current = TimeUtils.SDF_HOUR_MINITES.format(time1);
-                                String begin = time2.substring(0, 5);
-                                String end = time2.substring(6);
-                                Date now = null;
-                                Date beginTime = null;
-                                Date endTime = null;
-                                try {
-                                    now = TimeUtils.SDF_HOUR_MINITES.parse(current);
-                                    beginTime = TimeUtils.SDF_HOUR_MINITES.parse(begin);
-                                    endTime = TimeUtils.SDF_HOUR_MINITES.parse(end);
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                }
-                                boolean flag = belongCalendar(now, beginTime, endTime);
-                                if (flag) {
-                                    Settings.System.putInt(getContentResolver(),
-                                            android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
-                                } else {
-                                    PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                                    @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
-                                            pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, TAG);
-                                    mWakeLock.acquire(1000);
-                                    mWakeLock.release();
-                                    Settings.System.putInt(getContentResolver(),
-                                            android.provider.Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-                                }
-                            }
-                        } catch (Exception e) {
-                            Log.e(TAG, "onResponse: " + e.getMessage());
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
-                        Log.e(TAG, "onResponse: " + t.getMessage());
-                    }
-                });
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (Settings.System.canWrite(this)) {
+                Settings.System.putInt(getContentResolver(),
+                        Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
             }
-        }, 0, 20 * 1000);
-    }
-
-    /**
-     * 判断时间是否在时间段内
-     *
-     * @param nowTime
-     * @param beginTime
-     * @param endTime
-     * @return
-     */
-    public static boolean belongCalendar(Date nowTime, Date beginTime, Date endTime) {
-        Calendar date = Calendar.getInstance();
-        date.setTime(nowTime);
-
-        Calendar begin = Calendar.getInstance();
-        begin.setTime(beginTime);
-
-        Calendar end = Calendar.getInstance();
-        end.setTime(endTime);
-
-        if (date.after(begin) && date.before(end)) {
-            return true;
         } else {
-            return false;
+            Settings.System.putInt(getContentResolver(),
+                    Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
         }
     }
 
+    public static boolean belongCalendar(Date nowTime, Date beginTime, Date endTime) {
+        Calendar date = Calendar.getInstance();
+        date.setTime(nowTime);
+        Calendar begin = Calendar.getInstance();
+        begin.setTime(beginTime);
+        Calendar end = Calendar.getInstance();
+        end.setTime(endTime);
+        return date.after(begin) && date.before(end);
+    }
 
     @Override
     protected void onPause() {
         super.onPause();
         mIsResume = false;
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        //        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     @Subscribe
@@ -477,7 +320,6 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    // : 2020/4/3 关灯
     private void closeLamp() {
         if (Plat.PlatConfig.DOOR_MANAGER_HANDLER != 100) {
             try {
@@ -491,7 +333,6 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    // : 2020/4/3 开灯
     private void openLamp() {
         try {
             if (mDoorDeviceManager == null) {
@@ -501,7 +342,7 @@ public class MainActivity extends BaseActivity {
             if (Plat.PlatConfig.DOOR_MANAGER_HANDLER == 100) {
                 Plat.PlatConfig.DOOR_MANAGER_HANDLER = mDoorDeviceManager.deviceConnect(new ClientCallBack.Stub() {
                     @Override
-                    public void onVoltage(int vol) throws RemoteException {
+                    public void onVoltage(int vol) {
                         Log.e(TAG, "onVoltage: ");
                     }
                 });

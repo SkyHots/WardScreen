@@ -148,7 +148,7 @@ public class DoorIntroPage extends Doorheadpage {
                     }
                 });
             }
-        }, 0, 15000);
+        }, 0, 60000);
 
 
         /*IconTextView textView = new IconTextView(getContext());

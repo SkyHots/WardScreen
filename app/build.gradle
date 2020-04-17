@@ -6,8 +6,8 @@ android {
         applicationId "com.cheerslife.mobhelp"
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
-        versionCode 1014
-        versionName "1.0.1.4"
+        versionCode 1022
+        versionName "1.0.2.2"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
         /*ndk {
@@ -27,12 +27,6 @@ android {
             v1SigningEnabled true
             v2SigningEnabled true
         }
-        releasesys {
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
-            storeFile file('./platform.keystore')
-            storePassword 'android'
-        }
     }
 
     buildTypes {
@@ -51,7 +45,6 @@ android {
         }
     }
 
-
     compileOptions {
         targetCompatibility 1.8
         sourceCompatibility 1.8
@@ -60,9 +53,6 @@ android {
         abortOnError false
     }
 }
-
-
-
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')

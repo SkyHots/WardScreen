@@ -3,7 +3,7 @@
   "forms": [
     {
       "id": "MainForm",
-      "homePage": "BedMain",
+      "homePage": "DoorMain",
       "canFinish": false,
       "loader": "com.cheerslife.ui.loader.AbsTitleBarLoader"
     }
@@ -19,6 +19,16 @@
       "id": "DoorIntro",
       "name": "门口屏介绍",
       "clazz": "com.cheerslife.pro_door.page.DoorIntroPage"
+    },
+    {
+      "id": "DoorQRCode",
+      "name": "小程序二维码",
+      "clazz": "com.cheerslife.pro_door.page.DoorQRCodePage"
+    },
+    {
+      "id": "DoorComing",
+      "name": "门口屏查房界面",
+      "clazz": "com.cheerslife.pro_door.page.DoorComingPage"
     },
     {
       "id": "FullScreen",

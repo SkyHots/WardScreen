@@ -2,9 +2,9 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="25px" />
-    <solid android:color="#47B347" />
+    <solid android:color="@color/libui_Red" />
     <stroke
         android:width="2px"
-        android:color="#47B347"
+        android:color="@color/libui_Red"
         android:dashWidth="2px" />
 </shape>

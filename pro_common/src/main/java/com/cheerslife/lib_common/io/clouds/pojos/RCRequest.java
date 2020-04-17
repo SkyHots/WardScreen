@@ -257,5 +257,20 @@ public class RCRequest {
             this.LOG_MESSAGE = LOG_MESSAGE;
             this.RECORD_TIME = RECORD_TIME;
         }
+
+        @Override
+        public String toString() {
+            return "PostWifiBean{" +
+                    "OFFICE_ID='" + OFFICE_ID + '\'' +
+                    ", WARD_ID='" + WARD_ID + '\'' +
+                    ", HIS_BED_NO='" + HIS_BED_NO + '\'' +
+                    ", DEVICE_TYPE='" + DEVICE_TYPE + '\'' +
+                    ", DEVICE_ID='" + DEVICE_ID + '\'' +
+                    ", LOG_TYPE='" + LOG_TYPE + '\'' +
+                    ", LOG_LEVEL='" + LOG_LEVEL + '\'' +
+                    ", LOG_MESSAGE='" + LOG_MESSAGE + '\'' +
+                    ", RECORD_TIME='" + RECORD_TIME + '\'' +
+                    '}';
+        }
     }
 }

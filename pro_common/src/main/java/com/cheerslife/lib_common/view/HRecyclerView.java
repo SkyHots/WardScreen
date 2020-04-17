@@ -233,7 +233,7 @@ public class HRecyclerView extends RelativeLayout {
     }
 
 
-    public abstract class CommonAdapter<T> extends RecyclerView.Adapter<CommonViewHolder> {
+    public abstract static class CommonAdapter<T> extends RecyclerView.Adapter<CommonViewHolder> {
 
         private LayoutInflater mLayoutInflater;
         private List<T> mDataList;

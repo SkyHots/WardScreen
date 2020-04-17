@@ -147,16 +147,6 @@
         </RelativeLayout>
     </LinearLayout>
 
-    <!--<com.cheerslife.ui.view.IconTextView
-        android:id="@+id/proedu_close"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bed_main_top_close"
-        android:padding="@dimen/dimen_10_px"
-        android:text="@string/libui_del"
-        android:textColor="@color/libui_White"
-        android:textSize="@dimen/dimen_for_sp_20_px" />-->
-
     <FrameLayout
         android:id="@+id/proedu_close"
         android:layout_width="wrap_content"

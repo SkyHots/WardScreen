@@ -3,6 +3,7 @@ package com.cheerslife.tv.ui.form;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
@@ -45,7 +46,6 @@ import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
@@ -57,7 +57,6 @@ import org.greenrobot.eventbus.Subscribe;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
@@ -130,8 +129,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
                         dismiss();
                     });
-                    //                    selectOfficeView.setHeight(((int) (DisplayUtils.getScreenHeightPixels
-                    //                    (WelcomeBedActivity.this) * 0.8)));
                     Log.e(TAG, "selectOfficeView.getHeight(): " + mSelectOfficeView.getHeight());
                     showPopWindow(R.id.register_office_input_layout, mSelectOfficeView);
                 }
@@ -185,6 +182,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         return R.layout.welcome_layout;
     }
 
+    @SuppressLint("SetTextI18n")
     @Override
     protected void initRegister() {
         ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
@@ -244,11 +242,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_bed_input)).setText("请选择床号");
                 input[1] = s.toString();
                 mHandler.removeCallbacks(welRunnable);
-                //                if (Utils.isIPMatching(input[0]) && StringUtils.isNotBlank(input[1])) {
-                //                    mHandler.removeCallbacks(welRunnable);
-                //                    welRunnable.setInput(input);
-                //                    welRunnable.setDecView(findViewById(R.id.register_office_input_layout));
-                //                }
             }
 
             @Override
@@ -437,6 +430,13 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             WelcomeBedActivity.this.finish();
             System.exit(0);
         });
+        try {
+            PackageManager pm = getPackageManager();
+            PackageInfo pi = pm.getPackageInfo(getPackageName(), PackageManager.GET_ACTIVITIES);
+            ((TextView) findViewById(R.id.versionName)).setText(getString(R.string.app_version_name) + pi.versionName);
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -452,16 +452,16 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         wifiManager.setWifiEnabled(true);
         DisplayUtils.hideBottomNav(getWindow());
-
         dispose();
-        mDisposable = Observable.interval(0, 20, TimeUnit.SECONDS)
+
+        Plat.init(getApplication());
+        mDisposable = Observable.interval(0, 60, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(aLong -> checkPing(),
+                .subscribe(aLong -> checkNet(),
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
     }
 
-    private boolean mFlagPing;
     private Disposable mDisposable;
     private boolean mIsResume;
     private int mDisconnectCount;
@@ -473,104 +473,25 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         }
     }
 
-    @SuppressLint("MissingPermission")
-    private void checkPing() {
-        if (!mIsResume)
-            return;
-
-        String ipStr = Plat.DEFAULT_HOST;
-        if (AppUtils.isIPAddress(ipStr)) {
-            pingIpAddress(ipStr);
-            mHandler.postDelayed(() -> {
-                if (mFlagPing) {
-                    Log.e(TAG, "checkPing: true");
+    private void checkNet() {
+        if (mIsResume)
+            HttpRestCloudService.getInstance().GetServerTime().enqueue(new retrofit2.Callback<RCRespone.ServerTime>() {
+                @Override
+                public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
+                    Log.e(TAG, "checkNet: true");
                     mDisconnectCount = 0;
-                } else {
-                    Log.e(TAG, "checkPing: false");
+                }
+
+                @Override
+                public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
+                    Log.e(TAG, "checkNet: false");
                     mDisconnectCount++;
                     if (mDisconnectCount == 3) {
                         mDisconnectCount = 0;
-                        resetWifi();
+                        WifiHelper.resetWifi();
                     }
                 }
-            }, 5000);
-
-        } else {
-            ToastUtils.showShort("服务器ip不合法");
-        }
-    }
-
-    private void resetWifi() {
-        WifiManager wifiManager =
-                (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        if (wifiManager != null) {
-            if (wifiManager.isWifiEnabled()) {
-                boolean reconnect = wifiManager.reconnect();
-                ToastUtils.showLong(reconnect ? "重连成功" : "重连失败");
-            } else {
-                wifiManager.setWifiEnabled(true);
-                boolean reconnect = wifiManager.reconnect();
-                ToastUtils.showLong(reconnect ? "开启wifi之后重连成功" : "开启wifi之后重连失败");
-            }
-        }
-    }
-
-    /*private void postWifiDisconnect() {
-        String deviceID = AppUtils.getMacAddress();
-        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
-        String officeID = Plat.OFFICEID;
-        String wardID = Plat.WARDID;
-        String bedNo = Plat.BEDNO;
-        String logType = "NET";
-        String logLevel = "WARN";
-        String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接";
-        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
-
-        RCRequest.PostWifiBean bean;
-        if (Plat.PlatConfig.DOOR) {
-            bean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
-        } else {
-            bean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
-                    time);
-        }
-        Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(bean);
-        call.enqueue(new retrofit2.Callback<RCRespone.LogResponse>() {
-            @Override
-            public void onResponse(Call<RCRespone.LogResponse> call, Response<RCRespone.LogResponse> response) {
-                Log.e(TAG, "onResponse: 成功");
-            }
-
-            @Override
-            public void onFailure(Call<RCRespone.LogResponse> call, Throwable t) {
-                Log.e(TAG, "onFailure: 失败");
-            }
-        });
-    }*/
-
-    private void pingIpAddress(String ipAddress) {
-        mFlagPing = false;
-        Executors.newSingleThreadExecutor().execute(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    Process process = Runtime.getRuntime().exec("/system/bin/ping -c 1 -w 1 " + ipAddress);
-
-                    /*InputStream input = process.getInputStream();
-                    BufferedReader in = new BufferedReader(new InputStreamReader(input));
-                    StringBuilder stringBuffer = new StringBuilder();
-                    String content = "";
-                    while ((content = in.readLine()) != null) {
-                        stringBuffer.append(content);
-                    }
-                    Log.e(TAG, "ping info: " + stringBuffer.toString());*/
-
-                    int status = process.waitFor();
-                    mFlagPing = status == 0;
-                } catch (IOException | InterruptedException e) {
-                    e.printStackTrace();
-                }
-            }
-        });
+            });
     }
 
     @Subscribe()
@@ -591,7 +512,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         } else {
             initFinish();
             initRegister();
-            VLog.e("获取服务失败，请检查网络");
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
     }

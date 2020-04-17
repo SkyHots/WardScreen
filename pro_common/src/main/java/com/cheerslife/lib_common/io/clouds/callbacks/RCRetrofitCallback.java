@@ -94,7 +94,7 @@ public class RCRetrofitCallback<T extends RCRespone> implements
 
     @Override
     public void onFailure(Call<T> call, Throwable t) {
-        Log.i("req_error_", "请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString());
+        Log.e("req_error_", "请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString());
         LogFile.saveLog("请求 onFailure " + (t != null ? t.getMessage() : "") + "   request: " + call.request().toString(), true);
         RestfulService.printError(t);
         if (isScheduleHttp()) {

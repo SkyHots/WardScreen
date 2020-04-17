@@ -2,54 +2,50 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:layout_weight="0.6"
+    android:layout_height="155dp"
     android:background="@color/libui_White"
     android:orientation="horizontal"
     android:paddingStart="@dimen/dimen_10_px"
     android:paddingTop="@dimen/dimen_3_px"
     android:paddingBottom="@dimen/dimen_3_px">
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="match_parent"
         android:layout_weight="1.2"
-        android:background="@color/libui_text05">
+        android:layout_height="155dp"
+        android:orientation="horizontal"
+        android:background="@color/libui_text05"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/dimen_15_px"
+        android:paddingBottom="@dimen/dimen_5_px">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/item_bedno"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:paddingStart="@dimen/dimen_15_px"
-            android:paddingBottom="@dimen/dimen_5_px">
+            android:layout_marginTop="@dimen/dimen_6_px"
+            android:layout_weight="1"
+            android:gravity="bottom|start"
+            android:textColor="@color/libui_text004"
+            android:textSize="@dimen/dimen_for_sp_30_px" />
 
-            <TextView
-                android:id="@+id/item_bedno"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/dimen_6_px"
-                android:layout_weight="1"
-                android:gravity="bottom|start"
-                android:textColor="@color/libui_text004"
-                android:textSize="@dimen/dimen_for_sp_30_px" />
-
-            <TextView
-                android:id="@+id/item_name"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/dimen_15_px"
-                android:layout_marginTop="@dimen/dimen_28_px"
-                android:layout_weight="0.6"
-                android:gravity="bottom|start"
-                android:textColor="@color/libui_text005"
-                android:textSize="@dimen/dimen_for_sp_50_px" />
-        </LinearLayout>
-    </FrameLayout>
+        <TextView
+            android:id="@+id/item_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_15_px"
+            android:layout_marginTop="@dimen/dimen_28_px"
+            android:layout_weight="0.6"
+            android:gravity="bottom|start"
+            android:textColor="@color/libui_text005"
+            android:textSize="@dimen/dimen_for_sp_55_px" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="155dp"
         android:layout_weight="1"
+        android:baselineAligned="false"
         android:paddingStart="@dimen/dimen_20_px"
         android:paddingEnd="@dimen/dimen_20_px">
 
@@ -58,8 +54,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingEnd="@dimen/dimen_18_px">
+            android:orientation="vertical">
 
             <com.cheerslife.pro_door.view.DoorRoundImgView
                 android:id="@+id/item_nurse_img"
@@ -75,13 +70,15 @@
                 android:layout_height="wrap_content">
 
                 <TextView
+                    android:paddingBottom="3dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="责任护士"
+                    android:text="@string/door_duty_nurse"
                     android:textColor="@color/libui_text003"
                     android:textSize="@dimen/dimen_18_px" />
 
                 <TextView
+                    android:paddingBottom="3dp"
                     android:id="@+id/item_nurse_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -115,13 +112,15 @@
                 android:layout_height="wrap_content">
 
                 <TextView
+                    android:paddingBottom="3dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="责任医生"
+                    android:text="@string/door_duty_doctor"
                     android:textColor="@color/libui_text003"
                     android:textSize="@dimen/dimen_18_px" />
 
                 <TextView
+                    android:paddingBottom="3dp"
                     android:id="@+id/item_doc_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

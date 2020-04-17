@@ -1,5 +1,6 @@
 package com.cheerslife.pro_alert.subscriber;
 
+import android.os.Handler;
 import android.util.Log;
 
 import com.cheerslife.lib_common.Event;
@@ -17,6 +18,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
     private static final String TAG = "CallEventSubscriber";
 
     private List<CallEventEntity> mCurrentCalling = new ArrayList<>();
+    private Handler mHandler = new Handler();
 
     public void setCallEventListener(ICallEventListener callEventListener) {
         this.iCallEventListener = callEventListener;
@@ -146,6 +148,13 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
             mCurrentCalling.add(entities);
             iCallEventListener.onNewCallEnter(entities);
         }
+        // TODO: 2020/6/1 自动取消呼叫显示 解决呼叫之后网络断开收不到mq消息导致呼叫一直显示的问题
+
+        mHandler.removeCallbacksAndMessages(null);
+        mHandler.postDelayed(() -> {
+            onCallCancel(entities);
+            EventUtils.postEvent(new Event.GreenLampEvent(false));
+        }, 20000);
     }
 
     private void updateCallType(CallEventEntity entities) {

@@ -10,6 +10,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.tencent.mmkv.MMKV;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -73,7 +74,7 @@ public class MMKVUtils {
         String json = mmkv.decodeString("P_DoorBed2");
         List<P_DoorBed> list = new Gson().fromJson(json, new TypeToken<List<P_DoorBed>>() {
         }.getType());
-        return list;
+        return list == null ? new ArrayList<>() : list;
     }
 
     public static void writeP_PatientMatter(String json) {

@@ -13,7 +13,6 @@ public class BootReceiver extends BroadcastReceiver {
 
     }
 
-    // : 2019/12/20 修改是启动门口屏幕还是床头屏幕
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.e("qq", "onReceive: ACTION_BOOT_COMPLETED");

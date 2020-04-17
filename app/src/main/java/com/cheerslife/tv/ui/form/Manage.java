@@ -1,7 +1,6 @@
 package com.cheerslife.tv.ui.form;
 
 import android.os.Environment;
-import android.util.Log;
 import android.util.Xml;
 
 import com.cheerslife.interfaces.Callback;
@@ -10,8 +9,6 @@ import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
-import com.cheerslife.tv.FeedDog.myseriabledoortest.comn.Device;
-import com.cheerslife.tv.FeedDog.myseriabledoortest.comn.SerialPortManager;
 import com.cheerslife.utils.StringUtils;
 
 import org.xmlpull.v1.XmlPullParser;
@@ -97,9 +94,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
         } catch (XmlPullParserException e) {
             e.printStackTrace();
         } finally {
-            if (fis != null)
-                fis.close();
-            //            ServerOpt.set(Plat.DEFAULT_HOST, Plat.DEFAULT_PORT);
+            fis.close();
         }
         mFile.delete();
         if (!mFile.exists()) {
@@ -150,7 +145,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                 xs.endTag(null, "InHosTimes");
                 xs.endTag(null, "config");
                 xs.endDocument();
-            } catch (IOException e) {
+            } catch (IOException ignored) {
             } finally {
                 if (fos != null)
                     fos.close();
@@ -213,8 +208,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
         } catch (XmlPullParserException e) {
             e.printStackTrace();
         } finally {
-            if (fis != null)
-                fis.close();
+            fis.close();
             ServerOpt.set(Plat.DEFAULT_HOST, Plat.DEFAULT_PORT);
         }
     }
@@ -239,20 +233,5 @@ public class Manage extends com.cheerslife.lib_common.Manage {
             }
         });
     }
-
-    private static String TAG_FEED = "feeddog";
-
-    public static void setFeedDog() {
-        Log.i(TAG_FEED, "准备喂狗");
-        Device Device = new Device("/dev/ttyS4", "9600");
-        if (SerialPortManager.instance().open(Device) != null) {
-            Log.i(TAG_FEED, "打开 喂狗 成功");
-            SerialPortManager.instance().sendCommand("7E10040000000000");
-            Log.i(TAG_FEED, "喂狗 完成");
-        } else {
-            Log.i(TAG_FEED, "开启 喂狗 失败");
-        }
-    }
-
 
 }

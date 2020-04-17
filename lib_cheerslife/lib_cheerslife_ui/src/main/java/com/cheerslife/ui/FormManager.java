@@ -142,7 +142,7 @@ public class FormManager {
             Field field = clz.getDeclaredField("IsSecondPage");
             field.setAccessible(true);
             field.set(clz, !"HomePage".equals(pageKey));
-        } catch (ClassNotFoundException e) {
+        } catch (ClassNotFoundException ignored) {
         } catch (NoSuchFieldException | IllegalAccessException e) {
             e.printStackTrace();
         } finally {

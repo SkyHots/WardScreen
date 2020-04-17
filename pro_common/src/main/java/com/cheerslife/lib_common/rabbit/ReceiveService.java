@@ -148,11 +148,6 @@ public class ReceiveService implements IMQService {
     private static class ReceiveConsumer extends DefaultConsumer {
         private WeakReference<ReceiveService> mReference;
 
-        /**
-         * Constructs a new instance and records its association to the passed-in channel.
-         *
-         * @param channel the channel to which this consumer is attached
-         */
         ReceiveConsumer(Channel channel, ReceiveService service) {
             super(channel);
             mReference = new WeakReference<>(service);

@@ -17,7 +17,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
-
 import com.cheerslife.APPTAG;
 import com.cheerslife.LogLevel;
 import com.cheerslife.events.ConnectionModeChangedEvent;
@@ -26,7 +25,6 @@ import com.cheerslife.services.ConnectivtyService;
 import com.cheerslife.ui.pojos.IPage;
 import com.cheerslife.utils.api.MemoryUtils;
 import com.cheerslife.utils.third.EventUtils;
-
 
 import org.greenrobot.eventbus.Subscribe;
 
@@ -267,16 +265,6 @@ public abstract class BaseFragment extends Fragment implements IPage, View.OnTou
     protected void onConnectedByMobil() {
     }
 
-    /*  public void clearShow(Object key) {
-          FragmentUtil util = FragmentUtilManager.getUtil(key);
-          util.clearFragmentStack();
-          util.showFragment(this);
-      }
-
-      public void pushShow(Object key) {
-          FragmentUtil util = FragmentUtilManager.getUtil(key);
-          util.showFragmentByStack(this);
-      }*/
     @Override
     public void onPageInActivated() {
 

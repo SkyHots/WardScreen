@@ -90,6 +90,7 @@ public class BedMainPage extends BaseFragment {
     PatientBedInfo patientBedInfo;
     private ViewPager mViewPager;
     private ImageView mFab;
+    private long mServerTime = System.currentTimeMillis();
 
     @Override
     public void onDestroyView() {
@@ -113,27 +114,6 @@ public class BedMainPage extends BaseFragment {
     public void onEvent(Event.MinuteTimeEvent event) {
         info_bed_date = layout.findViewById(R.id.info_bed_date);
         info_bed_time = layout.findViewById(R.id.info_bed_time);
-        //改成读取服务器的时间
-        HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
-            @Override
-            public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
-                try {
-                    ServerTimePoji data = response.body().DATA;
-                    long serverTime = data.ServerTime * 1000;
-
-                    info_bed_date.setText(TimeUtils.SDF_MMDD.format(new Date(serverTime)));
-                    info_bed_time.setText(TimeUtils.SDF_HOUR_MINITES.format(new Date(serverTime)));
-                } catch (Exception e) {
-                    Log.e(TAG, "onResponse: " + e.getMessage());
-                }
-            }
-
-            @Override
-            public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
-                Log.e(TAG, "onFailure: " + t.getMessage());
-            }
-        });
-
         update();
     }
 
@@ -334,7 +314,7 @@ public class BedMainPage extends BaseFragment {
 
     private Bitmap generateCode() {
         SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
-        String dynamicTimeString = format.format(new Date());
+        String dynamicTimeString = format.format(new Date(mServerTime));
         //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
         VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
@@ -467,10 +447,10 @@ public class BedMainPage extends BaseFragment {
             public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
                 try {
                     ServerTimePoji data = response.body().DATA;
-                    long serverTime = data.ServerTime * 1000;
+                    mServerTime = data.ServerTime * 1000;
 
-                    info_bed_date.setText(TimeUtils.SDF_MMDD.format(new Date(serverTime)));
-                    info_bed_time.setText(TimeUtils.SDF_HOUR_MINITES.format(new Date(serverTime)));
+                    info_bed_date.setText(TimeUtils.SDF_MMDD.format(new Date(mServerTime)));
+                    info_bed_time.setText(TimeUtils.SDF_HOUR_MINITES.format(new Date(mServerTime)));
                 } catch (Exception e) {
                     info_bed_time.setText(TimeUtils.SDF_HOUR_MINITES.format(new Date()));
                     Log.e(TAG, "onResponse: " + e.getMessage());
@@ -503,7 +483,7 @@ public class BedMainPage extends BaseFragment {
                     try {
                         patientBedInfo.patientEventList = response.body().DATA;
                         linearLayoutAdapter.notifyDataSetChanged();
-                    }catch (Exception e){
+                    } catch (Exception e) {
                         e.printStackTrace();
                     }
                 }

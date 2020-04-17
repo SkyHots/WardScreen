@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+       xmlns:tools="http://schemas.android.com/tools"
+       android:shape="rectangle"
+       tools:ignore="ResourceName">
+
+    <solid android:color="@color/libui_White"/>
+    <corners
+        android:bottomLeftRadius="@dimen/dimen_45_px"
+        android:bottomRightRadius="@dimen/dimen_45_px"
+        android:topLeftRadius="@dimen/dimen_45_px"
+        android:topRightRadius="@dimen/dimen_45_px"/>
+
+</shape>

@@ -25,7 +25,7 @@ import am.widget.wraplayout.WrapLayout;
  * des:
  */
 public class SelectOfficeView extends PopupWindow {
-    static int dtp(float dpValue) {
+    private static int dtp(float dpValue) {
         return DisplayUtils.dip2px(Plat.app, dpValue);
     }
 

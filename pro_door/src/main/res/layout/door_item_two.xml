@@ -74,7 +74,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="责任护士"
+                    android:text="@string/door_duty_nurse"
                     android:textColor="@color/libui_text003"
                     android:textSize="@dimen/dimen_23_px" />
 
@@ -116,7 +116,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="责任医生"
+                    android:text="@string/door_duty_doctor"
                     android:textColor="@color/libui_text003"
                     android:textSize="@dimen/dimen_23_px" />
 
