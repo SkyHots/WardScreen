@@ -7,6 +7,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -19,8 +20,8 @@ import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.ui.view.FontIconView;
-import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.google.gson.Gson;
 
 import static com.cheerslife.pro_alert.CallHelpTypeCons.NONE;
 
@@ -59,51 +60,27 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         if (callHelpType == NONE) {
             holder.iconView.setVisibility(View.GONE);
             holder.itemType.setVisibility(View.GONE);
-            setBackground(holder, body.getBedNo());
         } else {
             holder.iconView.setVisibility(View.VISIBLE);
             holder.itemType.setVisibility(View.VISIBLE);
             setIcon(holder, callHelpType);
             setCallType(holder, callHelpType);
-            setBackground(holder, callHelpType);
         }
+        holder.itemContainer.setBackgroundColor(Color.parseColor("#0086CD"));
         holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getBedNo()));
         holder.alert_del.setOnClickListener(view -> {
             ((ManagerAdapter) manageAdapter).remove(entity);
             CallEventHeaderEntity header = entity.getHeader();
-            header.setMessageType(2);
+            header.setActionType(2);
+            header.setMessageType(4);
             entity.setHeader(header);
-            RabbitMQManager.getInstance().publish(entity, "CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#");
+
+            Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
+            String routingKey = "CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
+            Log.e(TAG, "routingKey: " + routingKey);
+            RabbitMQManager.getInstance().publish(entity, routingKey);
         });
 
-    }
-
-    private void setBackground(ViewHolder holder, String bedNo) {
-        /*int color;
-        int defaultColor = Color.BLUE;
-        if (TextUtils.isEmpty(bedNo)) {
-            color = defaultColor;
-            holder.itemContainer.setBackgroundColor(color);
-            return;
-        }
-        P_Patient patient = Plat.getRealm().where(P_Patient.class).equalTo("BedNO", bedNo).findFirst();
-        if (patient == null) {
-            color = defaultColor;
-            holder.itemContainer.setBackgroundColor(color);
-            return;
-        }
-        try {
-            color = Color.parseColor(patient.getLevelColor());
-        } catch (Exception e) {
-            color = defaultColor;
-        }
-        holder.itemContainer.setBackgroundColor(color);*/
-        holder.itemContainer.setBackgroundColor(Color.parseColor("#0086CD"));
-    }
-
-    private void setBackground(ViewHolder holder, CallHelpTypeCons callHelpType) {
-        //        holder.itemContainer.setBackgroundColor(callHelpType.color());
-        holder.itemContainer.setBackgroundColor(Color.parseColor("#0086CD"));
     }
 
     private void setCallType(ViewHolder holder, CallHelpTypeCons callHelpType) {
@@ -128,7 +105,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         private TextView itemAlert;
         private TextView itemType;
         private FontIconView iconView;
-        private IconTextView alert_del;
+        private Button alert_del;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);

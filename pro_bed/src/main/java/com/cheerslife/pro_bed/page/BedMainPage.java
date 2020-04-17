@@ -500,8 +500,12 @@ public class BedMainPage extends BaseFragment {
                 @Override
                 public void onResponse(Call<RCRespone.BedMatterListInfoRes> call,
                                        Response<RCRespone.BedMatterListInfoRes> response) {
-                    patientBedInfo.patientEventList = response.body().DATA;
-                    linearLayoutAdapter.notifyDataSetChanged();
+                    try {
+                        patientBedInfo.patientEventList = response.body().DATA;
+                        linearLayoutAdapter.notifyDataSetChanged();
+                    }catch (Exception e){
+                        e.printStackTrace();
+                    }
                 }
 
                 @Override

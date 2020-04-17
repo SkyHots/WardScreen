@@ -2,10 +2,12 @@ package com.cheerslife.pro_alert.subscriber;
 
 import android.util.Log;
 
+import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
+import com.cheerslife.utils.third.EventUtils;
 import com.google.gson.Gson;
 
 import java.util.ArrayList;
@@ -106,9 +108,11 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
                 || header.getMessageType() == 4;
     }
 
+
+    // TODO: 2020/4/8 messageType 1呼叫  2通话中 3通化完成 4取消通话
     private boolean isCallCancel(CallEventHeaderEntity header) {
         int messageType = header.getMessageType();
-        return messageType == 2 || messageType == 3 || messageType == 4;
+        return /*messageType == 2 ||*/ messageType == 3 || messageType == 4;
     }
 
     private boolean isCallRinging(CallEventHeaderEntity header) {
@@ -124,6 +128,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
             onCallRinging(entities);
         } else if (isCallCancel(header)) {
             onCallCancel(entities);
+            EventUtils.postEvent(new Event.GreenLampEvent(false));
         }
     }
 
@@ -131,6 +136,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
         if (entities.getBody() == null || !entities.getBody().getWardID().equals(Plat.WARDID)) {
             return;
         }
+        EventUtils.postEvent(new Event.GreenLampEvent(true));
         if (mCurrentCalling.contains(entities)) {
             Log.e(TAG, "onCallRepeat: ");
             iCallEventListener.onCallRepeat(entities);

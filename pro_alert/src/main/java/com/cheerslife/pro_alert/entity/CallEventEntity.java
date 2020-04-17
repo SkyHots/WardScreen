@@ -45,6 +45,10 @@ public class CallEventEntity implements IJsonPojo, Serializable {
         }
     }
 
+    public void setBodyNull() {
+        this.bodyEntity = null;
+    }
+
     @Override
     public String toString() {
         return "WrapperEntity{" +

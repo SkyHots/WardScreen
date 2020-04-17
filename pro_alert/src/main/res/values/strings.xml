@@ -1,5 +1,5 @@
 <resources>
     <string name="alert_sos_call_content">%s房紧急呼叫</string>
-    <string name="alert_call_content">%s床呼叫</string>
+    <string name="alert_call_content">%s床\n呼叫</string>
     <string name="alert_sos_alert_text">SOS %s房紧急呼叫</string>
 </resources>

@@ -94,7 +94,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             HttpRestCloudService.getInstance().FindOfficeNames().enqueue(new retrofit2.Callback<RCRespone.OfficeNamesInfoRes>() {
                 @Override
                 public void onResponse(Call<RCRespone.OfficeNamesInfoRes> call, Response<RCRespone.OfficeNamesInfoRes> response) {
-                    if (response.body()==null){
+                    if (response.body() == null) {
                         onFailure(null, new Throwable("未找到病区"));
                         return;
                     }
@@ -404,38 +404,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         }
     }
 
-    /*private void postWifiDisconnect() {
-        String deviceID = AppUtils.getMacAddress();
-        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
-        String officeID = Plat.OFFICEID;
-        String wardID = Plat.WARDID;
-        String bedNo = Plat.BEDNO;
-        String logType = "NET";
-        String logLevel = "WARN";
-        String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接";
-        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
-
-        RCRequest.PostWifiBean bean;
-        if (Plat.PlatConfig.DOOR) {
-            bean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
-        } else {
-            bean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
-                    time);
-        }
-        Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(bean);
-        call.enqueue(new retrofit2.Callback<RCRespone.LogResponse>() {
-            @Override
-            public void onResponse(Call<RCRespone.LogResponse> call, Response<RCRespone.LogResponse> response) {
-                Log.e(TAG, "onResponse: 成功");
-            }
-
-            @Override
-            public void onFailure(Call<RCRespone.LogResponse> call, Throwable t) {
-                Log.e(TAG, "onFailure: 失败");
-            }
-        });
-    }*/
-
     private void pingIpAddress(String ipAddress) {
         mFlagPing = false;
         Executors.newSingleThreadExecutor().execute(new Runnable() {
@@ -520,7 +488,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             }
         }
     }
-
 
     @Override
     protected void onDestroy() {

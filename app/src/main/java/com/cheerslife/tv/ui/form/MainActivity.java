@@ -1,14 +1,19 @@
 package com.cheerslife.tv.ui.form;
 
 import android.annotation.SuppressLint;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.RemoteException;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -36,6 +41,8 @@ import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.common.collect.Maps;
+import com.xicoo.doormanager.DoorDeviceManager;
+import com.xicoo.doormanager.model.ClientCallBack;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
@@ -71,10 +78,16 @@ public class MainActivity extends BaseActivity {
     private static final String TAG = "MainActivity";
     private Timer mTimer;
     private Handler mHandlerReturnHome;
+    private ServiceConnection mConn;
 
     @Override
     protected void onDestroy() {
         VLog.e("MainActivity", "onDestroy: ");
+        try {
+            unbindService(mConn);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         super.onDestroy();
         EventUtils.unregist(this);
         if (serialManager != null) {
@@ -117,7 +130,31 @@ public class MainActivity extends BaseActivity {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> checkPing(),
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
+
+
+        Intent intent = new Intent();
+        intent.setPackage("com.xicoo.doormanager");
+        intent.setAction("com.xicoo.doorDevManager.DeviceManagerService");
+        mConn = new ServiceConnection() {
+
+            @Override
+            public void onServiceConnected(ComponentName name, IBinder service) {
+                Log.e(TAG, "onServiceConnected: ");
+                mDoorDeviceManager = DoorDeviceManager.Stub.asInterface(service);
+            }
+
+            @Override
+            public void onServiceDisconnected(ComponentName name) {
+                Log.e(TAG, "onServiceDisconnected: ");
+                mDoorDeviceManager = null;
+            }
+        };
+
+        boolean bindService = bindService(intent, mConn, Context.BIND_AUTO_CREATE);
+        Log.e(TAG, "bindService: " + bindService);
     }
+
+    public static DoorDeviceManager mDoorDeviceManager;
 
     private Handler mHandler = new Handler();
     private boolean mFlagPing;
@@ -429,5 +466,51 @@ public class MainActivity extends BaseActivity {
     protected void onStop() {
         super.onStop();
         //        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    @Subscribe
+    public void onEvent(Event.GreenLampEvent event) {
+        if (event.isOpen) {
+            openLamp();
+        } else {
+            closeLamp();
+        }
+    }
+
+    // : 2020/4/3 关灯
+    private void closeLamp() {
+        if (Plat.PlatConfig.DOOR_MANAGER_HANDLER != 100) {
+            try {
+                if (mDoorDeviceManager != null) {
+                    int ledControlClose = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_MANAGER_HANDLER, 998);
+                    Log.e(TAG, "green lamp Close: " + (ledControlClose == 0));
+                }
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    // : 2020/4/3 开灯
+    private void openLamp() {
+        try {
+            if (mDoorDeviceManager == null) {
+                ToastUtils.showShort("绑定AIDL服务失败！检测设备是否安装相关服务！");
+                return;
+            }
+            if (Plat.PlatConfig.DOOR_MANAGER_HANDLER == 100) {
+                Plat.PlatConfig.DOOR_MANAGER_HANDLER = mDoorDeviceManager.deviceConnect(new ClientCallBack.Stub() {
+                    @Override
+                    public void onVoltage(int vol) throws RemoteException {
+                        Log.e(TAG, "onVoltage: ");
+                    }
+                });
+                Log.e(TAG, "连接句柄: " + Plat.PlatConfig.DOOR_MANAGER_HANDLER);
+            }
+            int ledControlOpen = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_MANAGER_HANDLER, 999);
+            Log.e(TAG, "green lamp Open: " + (ledControlOpen == 0));
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
     }
 }

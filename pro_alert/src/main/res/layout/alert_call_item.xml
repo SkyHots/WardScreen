@@ -16,7 +16,7 @@
         android:layout_height="match_parent"
         android:background="@color/alert_colorAccent"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <com.cheerslife.ui.view.FontIconSizeView
             android:id="@+id/icon"
@@ -30,13 +30,12 @@
         <TextView
             tools:text="3床呼叫"
             android:id="@+id/alert_name"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:gravity="center"
             android:includeFontPadding="false"
             android:textColor="@color/libui_White"
-            android:textSize="100sp"/>
+            android:textSize="260px"/>
 
         <TextView
             android:id="@+id/alert_type"
@@ -54,14 +53,26 @@
             android:layout_height="3px"
             android:layout_weight="1" />-->
 
-        <com.cheerslife.ui.view.IconTextView
+        <Button
             android:id="@+id/alert_del"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center"
             android:background="@drawable/alert_del_bg"
             android:padding="@dimen/dimen_8_px"
-            android:text="@string/libui_del"
-            android:textSize="35dp"/>
+            android:text="处置"
+            android:textColor="@color/libui_White"
+            android:textSize="135px"/>
+
+<!--        <com.cheerslife.ui.view.IconTextView-->
+<!--            android:id="@+id/alert_del"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_gravity="center"-->
+<!--            android:background="@drawable/alert_del_bg"-->
+<!--            android:padding="@dimen/dimen_8_px"-->
+<!--            android:text="@string/libui_del"-->
+<!--            android:textSize="100px"/>-->
     </LinearLayout>
 
 </com.fxc.roundcornerlayout.RoundCornerLinearLayout>

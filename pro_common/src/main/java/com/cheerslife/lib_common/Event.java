@@ -47,6 +47,15 @@ public class Event {
         public String time;
     }
 
+
+    //打开灯
+    public static class GreenLampEvent {
+        public boolean isOpen;
+        public GreenLampEvent(boolean isOpen) {
+            this.isOpen = isOpen;
+        }
+    }
+
     /**
      * 分钟定时
      */
