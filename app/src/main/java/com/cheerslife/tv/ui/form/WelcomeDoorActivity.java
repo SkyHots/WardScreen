@@ -335,7 +335,10 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     @Override
     protected void initFinish() {
         findViewById(R.id.finish_door).setVisibility(View.VISIBLE);
-        findViewById(R.id.finish_door).setOnClickListener(v -> finish());
+        findViewById(R.id.finish_door).setOnClickListener(v -> {
+            finish();
+            System.exit(0);
+        });
     }
 
     @Override
@@ -343,6 +346,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         super.onCreate(savedInstanceState);
         DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout);
+        initFinish();
         WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         wifiManager.setWifiEnabled(true);
         DisplayUtils.hideBottomNav(getWindow());
@@ -404,7 +408,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         if (event.isSuccess) {
             endViewCover(MainActivity.class);
         } else {
-            initFinish();
             initRegister();
             ToastUtils.showShort("获取服务失败，请检查网络");
         }
