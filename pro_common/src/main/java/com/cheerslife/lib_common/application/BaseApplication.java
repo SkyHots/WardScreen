@@ -99,8 +99,8 @@ public abstract class BaseApplication extends Application {
     }
 
     public static void initRabbit() {
-        if (!Plat.PlatConfig.DOOR)
-            return;
+        /*if (!Plat.PlatConfig.DOOR)
+            return;*/
         ArrayList<String> routKey = new ArrayList<>();
         routKey.add("CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#");
         routKey.add("CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#");

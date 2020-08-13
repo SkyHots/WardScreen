@@ -1,3 +1,4 @@
 <resources>
     <string name="libcom_app_name">lib_common</string>
+    <string name="libcom_no_ward">未找到病房</string>
 </resources>

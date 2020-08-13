@@ -29,6 +29,12 @@ public class Event {
         }
     }
 
+    //床头屏挂电话
+    public static class HungUpEvent {
+        public HungUpEvent( ) {
+        }
+    }
+
     /**
      * 返回主页
      */

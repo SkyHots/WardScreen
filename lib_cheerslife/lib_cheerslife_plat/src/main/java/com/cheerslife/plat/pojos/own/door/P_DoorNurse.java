@@ -27,7 +27,16 @@ public class P_DoorNurse implements Serializable {
     private String Position;
     @JsonProperty
     private String CardUrl;
+    @JsonProperty
+    private boolean IsPartyMember;
 
+    public boolean isPartyMember() {
+        return IsPartyMember;
+    }
+
+    public void setPartyMember(boolean partyMember) {
+        IsPartyMember = partyMember;
+    }
 
     public String getMedicalInfoID() {
         return MedicalInfoID;
