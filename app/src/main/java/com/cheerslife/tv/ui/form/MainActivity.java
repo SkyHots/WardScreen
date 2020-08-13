@@ -25,16 +25,23 @@ import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.pro_alert.AlertWindowManager;
+import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
+import com.cheerslife.pro_alert.entity.CallEventEntity;
+import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
+import com.google.gson.Gson;
+import com.xicoo.bedmanager.BedDeviceManager;
+import com.xicoo.bedmanager.model.CallStateChange;
 import com.xicoo.doormanager.DoorDeviceManager;
 import com.xicoo.doormanager.model.ClientCallBack;
 
@@ -77,9 +84,20 @@ public class MainActivity extends BaseActivity {
     private boolean mIsResume;
     private int mDisconnectCount;
 
+    public static int mBedDeviceConnect;
+
     @Override
     protected void onDestroy() {
         try {
+            if (Plat.PlatConfig.DOOR) {
+                if (mDoorDeviceManager != null) {
+                    mDoorDeviceManager.deviceDisConnect(Plat.PlatConfig.DOOR_MANAGER_HANDLER);
+                }
+            } else {
+                if (mBedDeviceManager != null) {
+                    mBedDeviceManager.deviceDisConnect(mBedDeviceConnect);
+                }
+            }
             unbindService(mConn);
         } catch (Exception e) {
             e.printStackTrace();
@@ -114,10 +132,126 @@ public class MainActivity extends BaseActivity {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> checkNet(),
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
-        initDoorDeviceManager();
+
+        if (Plat.PlatConfig.DOOR) {
+            initDoorDeviceManager();
+        } else {
+            // : 2020/7/9 床头屏直接推送呼叫
+            initBedDeviceManager();
+        }
+    }
+
+    @Subscribe
+    public void onEvent(Event.HungUpEvent event) {
+        try {
+            mBedDeviceManager.callStop(mBedDeviceConnect);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void initBedDeviceManager() {
+        Intent intent = new Intent();
+        intent.setPackage("com.xicoo.bedDevManager");
+        intent.setAction("com.xicoo.bedDevManager.DeviceManagerService");
+        mConn = new ServiceConnection() {
+
+            @Override
+            public void onServiceConnected(ComponentName name, IBinder service) {
+                mBedDeviceManager = BedDeviceManager.Stub.asInterface(service);
+            }
+
+            @Override
+            public void onServiceDisconnected(ComponentName name) {
+                mBedDeviceManager = null;
+            }
+        };
+
+        bindService(intent, mConn, Context.BIND_AUTO_CREATE);
+
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (mBedDeviceManager != null) {
+                        mBedDeviceConnect = mBedDeviceManager.deviceConnect(new CallStateChange.Stub() {
+                            @Override
+                            public void onKey() {
+                                Log.e(TAG, "onKey: ");
+                            }
+
+                            @Override
+                            public void onCallSpeaking() {
+                                Log.e(TAG, "onCallSpeaking: ");
+                            }
+
+                            @Override
+                            public void onCallFinished() {
+                                // : 2020/7/8 直接推送挂断消息
+                                Log.e(TAG, "onCallFinished: ");
+
+                                CallEventEntity entity = new CallEventEntity();
+                                CallEventHeaderEntity header1 = new CallEventHeaderEntity();
+                                header1.setActionType(1);
+                                header1.setMessageType(4);
+                                header1.setSender("Server");
+                                entity.setHeader(header1);
+                                CallEventBodyEntity body = new CallEventBodyEntity();
+                                body.setBedNo(Plat.BEDNO);
+                                body.setWardID(Plat.WARDID);
+                                body.setWardName(Plat.WARDNAME);
+                                body.setHisBedNo(Plat.HISBEDNO);
+                                body.setOfficeID(Plat.OFFICEID);
+                                entity.setBody(body);
+
+                                Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
+                                String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
+                                Log.e(TAG, "routingKey: " + routingKey);
+                                RabbitMQManager.getInstance().publish(entity, routingKey);
+
+                                try {
+                                    mBedDeviceManager.callStop(mBedDeviceConnect);
+                                } catch (RemoteException e) {
+                                    e.printStackTrace();
+                                }
+                            }
+
+                            @Override
+                            public void onCallRinging() {
+                                // : 2020/7/8 直接推送呼叫消息
+                                Log.e(TAG, "onCallRinging: ");
+
+                                CallEventEntity entity = new CallEventEntity();
+                                CallEventHeaderEntity header1 = new CallEventHeaderEntity();
+                                header1.setActionType(1);
+                                header1.setMessageType(1);
+                                header1.setSender("Server");
+                                entity.setHeader(header1);
+                                CallEventBodyEntity body = new CallEventBodyEntity();
+                                body.setBedNo(Plat.BEDNO);
+                                body.setWardID(Plat.WARDID);
+                                body.setWardName(Plat.WARDNAME);
+                                body.setHisBedNo(Plat.HISBEDNO);
+                                body.setOfficeID(Plat.OFFICEID);
+                                entity.setBody(body);
+
+                                Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
+                                String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
+                                Log.e(TAG, "routingKey: " + routingKey);
+                                RabbitMQManager.getInstance().publish(entity, routingKey);
+                            }
+                        });
+                    }
+                } catch (RemoteException e) {
+                    e.printStackTrace();
+                }
+            }
+        }, 5000);
+
     }
 
     public static DoorDeviceManager mDoorDeviceManager;
+    public static BedDeviceManager mBedDeviceManager;
 
     private void initDoorDeviceManager() {
         Intent intent = new Intent();
