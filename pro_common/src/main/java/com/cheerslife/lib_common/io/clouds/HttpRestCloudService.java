@@ -11,7 +11,6 @@ import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.Manage;
-import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
@@ -110,15 +109,10 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void onResponse(Call<RCRespone.WardNamesInfoRes> call, Response<RCRespone.WardNamesInfoRes> response) {
                 RCRespone.WardNamesInfoRes body = response.body();
-                if (body == null) {
-                    ToastUtils.showShort(R.string.libcom_no_ward);
-                    return;
-                }
-                List<P_Ward> wards = body.DATA;
-                if (wards == null)
+                if (body == null || body.DATA == null || body.DATA.size() == 0)
                     callback.onFailure(null);
                 else {
-                    callback.onSuccess(wards);
+                    callback.onSuccess(body.DATA);
                 }
             }
 

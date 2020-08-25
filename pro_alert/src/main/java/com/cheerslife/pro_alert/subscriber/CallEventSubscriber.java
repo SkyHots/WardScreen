@@ -45,7 +45,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
         }
     }
 
-    // : 2020/3/11 这里接收不到推送过来的rabbit mq      呼叫机通过tcp协议给服务type（呼叫的类型1,2,3,4） 和DN CLDEMO_bed_01
+    // TODO: 2020/3/11 这里接收不到推送过来的rabbit mq      呼叫机通过tcp协议给服务type（呼叫的类型1,2,3,4） 和DN CLDEMO_bed_01
     @Override
     public void dispatch(CallEventEntity entities) {
         Log.e(TAG, "dispatch: " + entities);
@@ -91,7 +91,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
     }
 
     private void onCallCancel(CallEventEntity entities) {
-        if (!Plat.PlatConfig.DOOR) {
+        if (!Plat.PlatConfig.DOOR){
             EventUtils.postEvent(new Event.HungUpEvent());
         }
         if (mCurrentCalling.contains(entities)) {
@@ -114,7 +114,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
     }
 
 
-    // : 2020/4/8 messageType 1呼叫  2通话中 3通话完成 4取消通话
+    // TODO: 2020/4/8 messageType 1呼叫  2通话中 3通化完成 4取消通话
     private boolean isCallCancel(CallEventHeaderEntity header) {
         int messageType = header.getMessageType();
         return /*messageType == 2 ||*/ messageType == 3 || messageType == 4;
@@ -151,7 +151,7 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
             mCurrentCalling.add(entities);
             iCallEventListener.onNewCallEnter(entities);
         }
-        // : 2020/6/1 自动取消呼叫显示 解决呼叫之后网络断开收不到mq消息导致呼叫一直显示的问题
+        // TODO: 2020/6/1 自动取消呼叫显示 解决呼叫之后网络断开收不到mq消息导致呼叫一直显示的问题
         mHandler.removeCallbacksAndMessages(null);
         mHandler.postDelayed(() -> {
             onCallCancel(entities);

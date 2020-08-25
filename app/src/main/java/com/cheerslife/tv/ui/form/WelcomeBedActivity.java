@@ -130,6 +130,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         dismiss();
                     });
                     Log.e(TAG, "selectOfficeView.getHeight(): " + mSelectOfficeView.getHeight());
+                    mSelectOfficeView.setAnimationStyle(R.style.my_popWindow_anim_style);
                     showPopWindow(R.id.register_office_input_layout, mSelectOfficeView);
                 }
 
@@ -299,6 +300,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
                             dismiss();
                         });
+                        mSelectOfficeView.setAnimationStyle(R.style.my_popWindow_anim_style);
                         showPopWindow(R.id.register_ward_input_layout, mSelectOfficeView);
                     }
 
@@ -367,6 +369,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             ((TextView) findViewById(R.id.register_bed_input)).setText(((TextView) v1).getText().toString());
                             dismiss();
                         });
+                        mSelectOfficeView.setAnimationStyle(R.style.my_popWindow_anim_style);
                         showPopWindow(R.id.register_bed_input_layout, mSelectOfficeView);
                     }
 
@@ -442,17 +445,13 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void initFinish() {
         findViewById(R.id.finish_bed).setVisibility(View.VISIBLE);
-        findViewById(R.id.finish_bed).setOnClickListener(v ->{
-            finish();
-            System.exit(0);
-        });
+        findViewById(R.id.finish_bed).setOnClickListener(v -> finish());
     }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.welcome_layout_bed);
-        initFinish();
         WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         wifiManager.setWifiEnabled(true);
         DisplayUtils.hideBottomNav(getWindow());
@@ -514,6 +513,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         if (event.isSuccess) {
             endViewCover(MainActivity.class);
         } else {
+            initFinish();
             initRegister();
             ToastUtils.showShort("获取服务失败，请检查网络");
         }

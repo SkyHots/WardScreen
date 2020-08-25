@@ -18,7 +18,6 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -115,17 +114,23 @@ public class DoorMainPage extends BaseFragment {
         HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
             @Override
             public void onResponse(@NonNull Call<RCRespone.ServerTime> call, @NonNull Response<RCRespone.ServerTime> response) {
+                // TODO: 2020/8/14 七院这里返回的时间是空  会异常退出
                 try {
-                    ServerTimePoji data = response.body().DATA;
-                    mServerTime = data.ServerTime * 1000;
-                    main_time.setText(SDF_HOUR_MINITES.format(new Date(mServerTime)));
+                    RCRespone.ServerTime body = response.body();
+                    if (body == null) {
+                        main_time.setText(SDF_HOUR_MINITES.format(new Date()));
+                    } else {
+                        ServerTimePoji data = body.DATA;
+                        mServerTime = data.ServerTime * 1000;
+                        main_time.setText(SDF_HOUR_MINITES.format(new Date(mServerTime)));
+                    }
                 } catch (Exception e) {
-                    main_time.setText(SDF_HOUR_MINITES.format(new Date()));
+                    e.printStackTrace();
                 }
             }
 
             @Override
-            public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
+            public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
                 Log.e(TAG, "onFailure: " + t.getMessage());
             }
         });
@@ -311,8 +316,6 @@ public class DoorMainPage extends BaseFragment {
                         bed.getPatientInfo().getPatientName()));
             String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900 + "/api/resourceCenter";
             if (bed.getNurse() != null) {
-                childView.findViewById(R.id.icon_dang_hui).setVisibility(bed.getNurse().isPartyMember() ? View.VISIBLE :
-                        View.GONE);
                 String url = baseUrl + bed.getNurse().getWorkPhotoUrl();
                 Log.e(TAG, "nurseWorkPhotoUrl: " + url);
                 ImageView nurseIcon = childView.findViewById(R.id.item_nurse_img);
@@ -322,13 +325,9 @@ public class DoorMainPage extends BaseFragment {
                         .into(nurseIcon);
                 ((TextView) childView.findViewById(R.id.item_nurse_name)).setText(bed.getNurse().getMedicalName());
                 nurseIcon.setOnClickListener(v -> loadWebView(3, bed));
-            } else {
-                childView.findViewById(R.id.icon_dang_hui).setVisibility(View.GONE);
             }
 
             if (bed.getDoctor() != null) {
-                childView.findViewById(R.id.icon_dang_hui2).setVisibility(bed.getDoctor().isPartyMember() ? View.VISIBLE :
-                        View.GONE);
                 String url = baseUrl + bed.getDoctor().getWorkPhotoUrl();
                 Log.e(TAG, "doctorWorkPhotoUrl: " + url);
                 ImageView doctorIcon = childView.findViewById(R.id.item_doctor_img);
@@ -338,8 +337,6 @@ public class DoorMainPage extends BaseFragment {
                         .into(doctorIcon);
                 doctorIcon.setOnClickListener(v -> loadWebView(2, bed));
                 ((TextView) childView.findViewById(R.id.item_doc_name)).setText(bed.getDoctor().getMedicalName());
-            } else {
-                childView.findViewById(R.id.icon_dang_hui2).setVisibility(View.GONE);
             }
             main_layout_content_five.addView(childView);
         }
@@ -385,8 +382,8 @@ public class DoorMainPage extends BaseFragment {
                 params3.leftMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_0_px));
                 layout.findViewById(R.id.door_main_three_doctor).setLayoutParams(params3);
 
-                RelativeLayout.LayoutParams params =
-                        (RelativeLayout.LayoutParams) layout.findViewById(R.id.item_nurse_img).getLayoutParams();
+                LinearLayout.LayoutParams params =
+                        (LinearLayout.LayoutParams) layout.findViewById(R.id.item_nurse_img).getLayoutParams();
                 params.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_5_px));
                 layout.findViewById(R.id.item_nurse_img).setLayoutParams(params);
                 LinearLayout.LayoutParams params1 =
@@ -394,8 +391,8 @@ public class DoorMainPage extends BaseFragment {
                 params1.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_20_px));
                 layout.findViewById(R.id.item_nurse_txt).setLayoutParams(params1);
 
-                RelativeLayout.LayoutParams params4 =
-                        (RelativeLayout.LayoutParams) layout.findViewById(R.id.item_doctor_img).getLayoutParams();
+                LinearLayout.LayoutParams params4 =
+                        (LinearLayout.LayoutParams) layout.findViewById(R.id.item_doctor_img).getLayoutParams();
                 params4.bottomMargin = DisplayUtils.dip2px(getContext(), getResources().getDimension(R.dimen.dimen_5_px));
                 layout.findViewById(R.id.item_doctor_img).setLayoutParams(params4);
                 LinearLayout.LayoutParams params5 =
@@ -405,8 +402,6 @@ public class DoorMainPage extends BaseFragment {
             }
             String baseUrl = "http://" + Plat.DEFAULT_HOST + ":" + 900 + "/api/resourceCenter";
             if (bed.getNurse() != null) {
-                layout.findViewById(R.id.icon_dang_hui).setVisibility(bed.getNurse().isPartyMember() ? View.VISIBLE :
-                        View.GONE);
                 String url = baseUrl + bed.getNurse().getWorkPhotoUrl();
                 Log.e(TAG, "nurseWorkPhotoUrl: " + url);
                 ImageView nurseIcon = (ImageView) layout.findViewById(R.id.item_nurse_img);
@@ -418,13 +413,9 @@ public class DoorMainPage extends BaseFragment {
                 nurseIcon.setOnClickListener(v -> {
                     loadWebView(3, bed);
                 });
-            } else {
-                layout.findViewById(R.id.icon_dang_hui).setVisibility(View.GONE);
             }
 
             if (bed.getDoctor() != null) {
-                layout.findViewById(R.id.icon_dang_hui2).setVisibility(bed.getDoctor().isPartyMember() ? View.VISIBLE :
-                        View.GONE);
                 String url = baseUrl + bed.getDoctor().getWorkPhotoUrl();
                 Log.e(TAG, "doctorWorkPhotoUrl: " + url);
                 ImageView doctorIcon = (ImageView) layout.findViewById(R.id.item_doctor_img);
@@ -439,8 +430,6 @@ public class DoorMainPage extends BaseFragment {
                     }
                 });
                 ((TextView) layout.findViewById(R.id.item_doc_name)).setText(bed.getDoctor().getMedicalName());
-            } else {
-                layout.findViewById(R.id.icon_dang_hui2).setVisibility(View.GONE);
             }
         }
     }
@@ -555,33 +544,6 @@ public class DoorMainPage extends BaseFragment {
                 return true;
             }
         });
-        //患者自评小程序
-        mRootView.findViewById(R.id.main_layout_notice).setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    x1 = event.getX();
-                    y1 = event.getY();
-                }
-                if (event.getAction() == MotionEvent.ACTION_UP) {
-                    x2 = event.getX();
-                    y2 = event.getY();
-                    if (y1 - y2 > 100) {//向上滑
-                        EventUtils.postEvent(new Event.GreenLampEvent(true));
-                        UIService.getInstance().postPage(DoorPageKey.DoorComing);
-                    } else if (y2 - y1 > 100) {
-                        //向下滑
-                    } else if (x1 - x2 > 100) {
-                        //向左滑
-                    } else if (x2 - x1 > 100) {
-                        //向右滑
-                    } else {
-                        UIService.getInstance().postPage(DoorPageKey.DoorQRCode);
-                    }
-                }
-                return true;
-            }
-        });
 
         if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
             //            mUpdateQRCodeSubscribe.dispose();
@@ -589,20 +551,14 @@ public class DoorMainPage extends BaseFragment {
             mUpdateQRCodeSubscribe = Observable.interval(0, 300, TimeUnit.SECONDS)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(aLong -> {
-                        mZingCode.setImageBitmap(generateCode());
-                    }, throwable -> {
-                        ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
-                    });
+                    .subscribe(aLong -> mZingCode.setImageBitmap(generateCode()),
+                            throwable -> ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT));
         }
     }
 
     private Bitmap generateCode() {
         SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
         String dynamicTimeString = format.format(new Date(mServerTime));
-        //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
-        VLog.e("更新了二维码: " + dynamicTimeString);
-        //设置二维码内容
         String content = Plat.WARDNAME + "|" + dynamicTimeString;
         return CodeCreator.createQRCode(content, 400, 400, null);
     }

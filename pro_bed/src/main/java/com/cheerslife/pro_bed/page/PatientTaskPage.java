@@ -172,7 +172,7 @@ public class PatientTaskPage extends BaseFragment {
 
         @Override
         public int getItemCount() {
-            return /*mPatientTasks.size()*/20;
+            return mPatientTasks.size();
         }
 
         class ViewHolder extends RecyclerView.ViewHolder {

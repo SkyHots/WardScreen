@@ -17,7 +17,6 @@ import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.util.Log;
 import android.view.MotionEvent;
-import android.view.View;
 
 import com.cheerslife.RootPlat;
 import com.cheerslife.lib_common.Event;
@@ -71,7 +70,6 @@ import retrofit2.Response;
 public class MainActivity extends BaseActivity {
 
     private static final String TAG = "MainActivity";
-    View mView;
     private Handler mHandlerReturnHome;
     private ServiceConnection mConn;
 
@@ -81,9 +79,7 @@ public class MainActivity extends BaseActivity {
     private static final String FORM_KEY = "MainForm";
     private Disposable mDisposable;
 
-    private boolean mIsResume;
     private int mDisconnectCount;
-
     public static int mBedDeviceConnect;
 
     @Override
@@ -125,7 +121,6 @@ public class MainActivity extends BaseActivity {
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
         mHandlerReturnHome = new Handler();
-
         dispose();
         mDisposable = Observable.interval(0, 60, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.newThread())
@@ -136,19 +131,13 @@ public class MainActivity extends BaseActivity {
         if (Plat.PlatConfig.DOOR) {
             initDoorDeviceManager();
         } else {
-            // : 2020/7/9 床头屏直接推送呼叫
-            initBedDeviceManager();
+            // TODO: 2020/7/9 床头屏直接推送呼叫
+            //            initBedDeviceManager();
         }
     }
 
-    @Subscribe
-    public void onEvent(Event.HungUpEvent event) {
-        try {
-            mBedDeviceManager.callStop(mBedDeviceConnect);
-        } catch (RemoteException e) {
-            e.printStackTrace();
-        }
-    }
+    public static DoorDeviceManager mDoorDeviceManager;
+    public static BedDeviceManager mBedDeviceManager;
 
     private void initBedDeviceManager() {
         Intent intent = new Intent();
@@ -187,7 +176,7 @@ public class MainActivity extends BaseActivity {
 
                             @Override
                             public void onCallFinished() {
-                                // : 2020/7/8 直接推送挂断消息
+                                // TODO: 2020/7/8 直接推送挂断消息
                                 Log.e(TAG, "onCallFinished: ");
 
                                 CallEventEntity entity = new CallEventEntity();
@@ -218,7 +207,7 @@ public class MainActivity extends BaseActivity {
 
                             @Override
                             public void onCallRinging() {
-                                // : 2020/7/8 直接推送呼叫消息
+                                // TODO: 2020/7/8 直接推送呼叫消息
                                 Log.e(TAG, "onCallRinging: ");
 
                                 CallEventEntity entity = new CallEventEntity();
@@ -250,9 +239,6 @@ public class MainActivity extends BaseActivity {
 
     }
 
-    public static DoorDeviceManager mDoorDeviceManager;
-    public static BedDeviceManager mBedDeviceManager;
-
     private void initDoorDeviceManager() {
         Intent intent = new Intent();
         intent.setPackage("com.xicoo.doormanager");
@@ -274,65 +260,64 @@ public class MainActivity extends BaseActivity {
     }
 
     private void checkNet() {
-        if (mIsResume) {
-            HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
-                @Override
-                public void onResponse(@NonNull Call<RCRespone.ServerTime> call,
-                                       @NonNull Response<RCRespone.ServerTime> response) {
-                    Log.e(TAG, "checkNet: true");
-                    postDisconnectInfo();
-                    mDisconnectCount = 0;
-                    //更新息屏时间
-                    try {
-                        RCRespone.ServerTime body = response.body();
-                        mCurrentTime = body.DATA.ServerTime * 1000;
-                        String time2 = body.DATA.DormancyConfig;
-                        if (time2 != null && mCurrentTime != 0) {
-                            Log.e(TAG, "息屏时间段: " + time2);
-                            String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
-                            String begin = time2.substring(0, 5);
-                            String end = time2.substring(6);
-                            Date now = null;
-                            Date beginTime = null;
-                            Date endTime = null;
-                            try {
-                                now = TimeUtils.SDF_HOUR_MINITES.parse(current);
-                                beginTime = TimeUtils.SDF_HOUR_MINITES.parse(begin);
-                                endTime = TimeUtils.SDF_HOUR_MINITES.parse(end);
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            }
-                            boolean flag = belongCalendar(now, beginTime, endTime);
-                            if (flag) {
-                                Settings.System.putInt(getContentResolver(),
-                                        Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
-                            } else {
-                                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                                @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
-                                        pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, TAG);
-                                mWakeLock.acquire(1000);
-                                mWakeLock.release();
-                                Settings.System.putInt(getContentResolver(),
-                                        Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-                            }
+        HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
+            @Override
+            public void onResponse(@NonNull Call<RCRespone.ServerTime> call,
+                                   @NonNull Response<RCRespone.ServerTime> response) {
+                Log.e(TAG, "checkNet: true");
+                postDisconnectInfo();
+                mDisconnectCount = 0;
+                //更新息屏时间
+                try {
+                    RCRespone.ServerTime body = response.body();
+                    mCurrentTime = body.DATA.ServerTime * 1000;
+                    String time2 = body.DATA.DormancyConfig;
+                    if (time2 != null && mCurrentTime != 0) {
+                        Log.e(TAG, "息屏时间段: " + time2);
+                        String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
+                        String begin = time2.substring(0, 5);
+                        String end = time2.substring(6);
+                        Date now = null;
+                        Date beginTime = null;
+                        Date endTime = null;
+                        try {
+                            now = TimeUtils.SDF_HOUR_MINITES.parse(current);
+                            beginTime = TimeUtils.SDF_HOUR_MINITES.parse(begin);
+                            endTime = TimeUtils.SDF_HOUR_MINITES.parse(end);
+                        } catch (Exception e) {
+                            e.printStackTrace();
                         }
-                    } catch (Exception e) {
-                        Log.e(TAG, "onResponse: " + e.getMessage());
+                        boolean flag = belongCalendar(now, beginTime, endTime);
+                        if (flag) {
+                            Settings.System.putInt(getContentResolver(),
+                                    Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
+                        } else {
+                            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                            @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
+                                    pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                                            TAG);
+                            mWakeLock.acquire(1000);
+                            mWakeLock.release();
+                            Settings.System.putInt(getContentResolver(),
+                                    Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+                        }
                     }
+                } catch (Exception e) {
+                    Log.e(TAG, "onResponse: " + e.getMessage());
                 }
+            }
 
-                @Override
-                public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
-                    Log.e(TAG, "checkNet: false");
-                    mDisconnectCount++;
-                    if (mDisconnectCount == 3) {
-                        mDisconnectCount = 0;
-                        WifiHelper.resetWifi();
-                        saveDisconnectInfo();
-                    }
+            @Override
+            public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
+                Log.e(TAG, "checkNet: false");
+                mDisconnectCount++;
+                if (mDisconnectCount == 3) {
+                    mDisconnectCount = 0;
+                    WifiHelper.resetWifi();
+                    saveDisconnectInfo();
                 }
-            });
-        }
+            }
+        });
     }
 
     private void saveDisconnectInfo() {
@@ -407,8 +392,6 @@ public class MainActivity extends BaseActivity {
         if (Plat.IsContextInit) {
             super.onEvent(event);
             if (!Plat.PlatConfig.DOOR) {
-                if (mView == null)
-                    mView = new View(getApplicationContext());
                 MainActivity.super.onEvent(event);
             }
         }
@@ -417,7 +400,6 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        mIsResume = true;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (Settings.System.canWrite(this)) {
                 Settings.System.putInt(getContentResolver(),
@@ -442,7 +424,6 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        mIsResume = false;
     }
 
     @Subscribe
@@ -451,6 +432,15 @@ public class MainActivity extends BaseActivity {
             openLamp();
         } else {
             closeLamp();
+        }
+    }
+
+    @Subscribe
+    public void onEvent(Event.HungUpEvent event) {
+        try {
+            mBedDeviceManager.callStop(mBedDeviceConnect);
+        } catch (RemoteException e) {
+            e.printStackTrace();
         }
     }
 

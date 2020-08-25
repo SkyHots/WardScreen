@@ -127,6 +127,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                     View view = findViewById(R.id.register_office_input_layout);
                     int[] location = new int[2];
                     view.getLocationOnScreen(location);
+                    mSelectOfficeView.setAnimationStyle(R.style.my_popWindow_anim_style);
                     mSelectOfficeView.showAtLocation(view, Gravity.NO_GRAVITY, location[0],
                             location[1] + view.getMeasuredHeight());
                 }
@@ -259,6 +260,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                     mSelectOfficeView.setTouchable(true);
                     mSelectOfficeView.setOutsideTouchable(true);
                     mSelectOfficeView.setBackgroundDrawable(getResources().getDrawable(R.drawable.shape_select_popue_win));
+                    mSelectOfficeView.setAnimationStyle(R.style.my_popWindow_anim_style);
                     mSelectOfficeView.showAsDropDown(findViewById(R.id.register_ward_input_layout));
                 }
 
@@ -335,10 +337,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     @Override
     protected void initFinish() {
         findViewById(R.id.finish_door).setVisibility(View.VISIBLE);
-        findViewById(R.id.finish_door).setOnClickListener(v -> {
-            finish();
-            System.exit(0);
-        });
+        findViewById(R.id.finish_door).setOnClickListener(v -> finish());
     }
 
     @Override
@@ -346,7 +345,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         super.onCreate(savedInstanceState);
         DisplayUtils.hideBottomNav(getWindow());
         setContentView(R.layout.welcome_layout);
-        initFinish();
         WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         wifiManager.setWifiEnabled(true);
         DisplayUtils.hideBottomNav(getWindow());
@@ -408,6 +406,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         if (event.isSuccess) {
             endViewCover(MainActivity.class);
         } else {
+            initFinish();
             initRegister();
             ToastUtils.showShort("获取服务失败，请检查网络");
         }

@@ -1,5 +1,6 @@
 package com.cheerslife.plat.pojos.own.door;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
@@ -10,6 +11,7 @@ import java.io.Serializable;
  * date:2019/3/20
  * des:
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class P_DoorDoctor implements Serializable {
 
     private int UUID;
@@ -28,8 +30,6 @@ public class P_DoorDoctor implements Serializable {
     private String Position;
     @JsonProperty
     private String CardUrl;
-    @JsonProperty
-    private boolean IsPartyMember;
 
     public String getMedicalInfoID() {
         return MedicalInfoID;
@@ -71,11 +71,4 @@ public class P_DoorDoctor implements Serializable {
         CardUrl = cardUrl;
     }
 
-    public boolean isPartyMember() {
-        return IsPartyMember;
-    }
-
-    public void setPartyMember(boolean partyMember) {
-        IsPartyMember = partyMember;
-    }
 }

@@ -29,12 +29,6 @@ public class Event {
         }
     }
 
-    //床头屏挂电话
-    public static class HungUpEvent {
-        public HungUpEvent( ) {
-        }
-    }
-
     /**
      * 返回主页
      */
@@ -53,6 +47,12 @@ public class Event {
         public String time;
     }
 
+
+    //床头屏挂电话
+    public static class HungUpEvent {
+        public HungUpEvent( ) {
+        }
+    }
 
     //打开灯
     public static class GreenLampEvent {

@@ -81,7 +81,6 @@ public interface IRestService {
     @GET(api_iotCenter + "/Screen/GetScreenInfoByCode")
     Call<RCRespone.GetScreenMQ> getIsRegist2(@Query("screenCode") String paramString);
 
-    // TODO: 2019/10/25 显示护士医生的工作照缺少baseUrl
     @GET(api_iotCenter + "/BedheadScreen/GetBedInfo")
     Call<RCRespone.DoorWayBedNoInfoRes> GetBedInfo(@Query("officeID") String officeID,
                                                    @Query("hisBedNo") String hisBedNo);

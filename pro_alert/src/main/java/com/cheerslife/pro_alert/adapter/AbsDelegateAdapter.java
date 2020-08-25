@@ -11,10 +11,11 @@ public abstract class AbsDelegateAdapter<T, VH extends RecyclerView.ViewHolder> 
     protected OnItemClickListener<T, VH> listener;
     protected List<T> data;
     protected RecyclerView.Adapter<RecyclerView.ViewHolder> manageAdapter;
+
     @Override
     public void setData(List<T> data, RecyclerView.Adapter<RecyclerView.ViewHolder> adapter) {
         this.data = data;
-        this.manageAdapter=adapter;
+        this.manageAdapter = adapter;
     }
 
     protected int getItemCount() {
@@ -30,7 +31,12 @@ public abstract class AbsDelegateAdapter<T, VH extends RecyclerView.ViewHolder> 
                 return;
             }
             if (listener != null) {
-                listener.onItemClick(holder, data.get(holder.getAdapterPosition()));
+                try {
+                    T messagePojo = data.get(holder.getAdapterPosition());
+                    listener.onItemClick(holder, messagePojo);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
             }
         });
     }

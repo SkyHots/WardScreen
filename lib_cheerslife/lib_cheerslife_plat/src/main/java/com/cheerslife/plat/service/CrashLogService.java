@@ -10,7 +10,6 @@ import android.os.Environment;
 import com.cheerslife.services.AbsService;
 import com.cheerslife.utils.FileUtils;
 import com.cheerslife.utils.api.AppUtils;
-import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.google.common.collect.Maps;
 
@@ -167,7 +166,7 @@ public class CrashLogService extends AbsService {
         public void uncaughtException(Thread thread, Throwable ex) {
 
             // 收集错误信息 发送错误报告
-            handleException(ex);
+           handleException(ex);
 
             // 如果用户没有处理则让系统默认的异常处理器来处理
             mDefaultHandler.uncaughtException(thread, ex);
