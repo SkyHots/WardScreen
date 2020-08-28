@@ -9,8 +9,19 @@ import android.net.wifi.WifiManager;
 import android.os.Handler;
 import android.support.annotation.NonNull;
 
+import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.utils.api.AppUtils;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Response;
 
 /**
  * <pre>
@@ -93,6 +104,42 @@ public class WifiHelper {
         config.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.CCMP);
         config.status = WifiConfiguration.Status.ENABLED;
         return config;
+    }
+
+    public static void postAppVersion() {
+        String macAddress = AppUtils.getMacAddress();
+        String deviceID = macAddress == null ? "mac is null" : macAddress;
+        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
+        String officeID = Plat.OFFICEID;
+        String wardID = Plat.WARDID;
+        String bedNo = Plat.BEDNO;
+
+        //当前断网设备的数据
+        String logType = "VERSION";
+        String logLevel = "INFO";
+
+        String logMsg = "Version: " + AppUtils.getVersionName(Plat.app);
+        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
+        RCRequest.PostWifiBean mNetBean;
+        if (Plat.PlatConfig.DOOR) {
+            mNetBean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
+        } else {
+            mNetBean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
+                    time);
+        }
+        Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(mNetBean);
+        call.enqueue(new retrofit2.Callback<RCRespone.LogResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<RCRespone.LogResponse> call,
+                                   @NonNull Response<RCRespone.LogResponse> response) {
+
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<RCRespone.LogResponse> call, @NonNull Throwable t) {
+
+            }
+        });
     }
 
 }

@@ -376,13 +376,11 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             HttpRestCloudService.getInstance().GetServerTime().enqueue(new retrofit2.Callback<RCRespone.ServerTime>() {
                 @Override
                 public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
-                    Log.e(TAG, "checkNet: true");
                     mDisconnectCount = 0;
                 }
 
                 @Override
                 public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
-                    Log.e(TAG, "checkNet: false");
                     mDisconnectCount++;
                     if (mDisconnectCount == 3) {
                         mDisconnectCount = 0;
@@ -406,6 +404,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
+            WifiHelper.postAppVersion();
             endViewCover(MainActivity.class);
         } else {
             initRegister();

@@ -250,6 +250,7 @@ public class AppUtils {
             }
         } catch (IOException ex) {
             ex.printStackTrace();
+            macAddress = "mac is null";
         }
         return macAddress;
     }

@@ -284,10 +284,15 @@ public class HttpRestCloudService extends AbsService {
         call.enqueue(new retrofit2.Callback<RCRespone.PatientCostRespone>() {
             @Override
             public void onResponse(Call<RCRespone.PatientCostRespone> call, Response<RCRespone.PatientCostRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientCostRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
@@ -315,10 +320,15 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void onResponse(Call<RCRespone.PatientDayListingRespone> call,
                                    Response<RCRespone.PatientDayListingRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientDayListingRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
@@ -345,10 +355,15 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void onResponse(Call<RCRespone.PatientTaskListRespone> call,
                                    Response<RCRespone.PatientTaskListRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientTaskListRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
