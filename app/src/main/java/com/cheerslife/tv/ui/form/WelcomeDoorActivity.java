@@ -404,6 +404,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
+            WifiHelper.postAppVersion();
             endViewCover(MainActivity.class);
         } else {
             initFinish();

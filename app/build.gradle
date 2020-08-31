@@ -41,7 +41,7 @@ android {
     //修改apk名字
     android.applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "cheerslife.wardscreenbed-Ver${defaultConfig.versionName}.apk"
+            outputFileName = "cheerslife.wardscreendoor-Ver${defaultConfig.versionName}.apk"
         }
     }
 

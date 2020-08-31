@@ -416,8 +416,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         if (doorBed != null && doorBed.getPatientInfo() != null) {
                             HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                             HttpRestCloudService.ModelHttp.refresh();
-                        } else {
-                            endViewCover(MainActivity.class);
                         }
                     });
                 }
@@ -511,6 +509,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
+            WifiHelper.postAppVersion();
             endViewCover(MainActivity.class);
         } else {
             initFinish();

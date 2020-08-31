@@ -11,6 +11,7 @@ import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.Manage;
+import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
@@ -110,7 +111,7 @@ public class HttpRestCloudService extends AbsService {
             public void onResponse(Call<RCRespone.WardNamesInfoRes> call, Response<RCRespone.WardNamesInfoRes> response) {
                 RCRespone.WardNamesInfoRes body = response.body();
                 if (body == null || body.DATA == null || body.DATA.size() == 0)
-                    callback.onFailure(null);
+                    callback.onFailure(new Throwable(Plat.app.getString(R.string.libcom_no_ward)));
                 else {
                     callback.onSuccess(body.DATA);
                 }
@@ -132,7 +133,7 @@ public class HttpRestCloudService extends AbsService {
             @Override
             protected boolean afterSuccess(RCRespone.UpdatePatientStateRespone result) {
                 if (result == null || !result.DATA) {
-                    callback.onFailure(null);
+                    callback.onFailure(new Throwable("null"));
                     return true;
                 }
                 return super.afterSuccess(result);
@@ -278,10 +279,15 @@ public class HttpRestCloudService extends AbsService {
         call.enqueue(new retrofit2.Callback<RCRespone.PatientCostRespone>() {
             @Override
             public void onResponse(Call<RCRespone.PatientCostRespone> call, Response<RCRespone.PatientCostRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientCostRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
@@ -309,10 +315,15 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void onResponse(Call<RCRespone.PatientDayListingRespone> call,
                                    Response<RCRespone.PatientDayListingRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientDayListingRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
@@ -339,10 +350,15 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void onResponse(Call<RCRespone.PatientTaskListRespone> call,
                                    Response<RCRespone.PatientTaskListRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientTaskListRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
@@ -395,7 +411,7 @@ public class HttpRestCloudService extends AbsService {
     }
 
     static Call<RCRespone.PatientStateRespone> GetPatientStatus(Callback<P_PatientMatter> callback) {
-        String InHosID = null;
+        String InHosID = "";
         int InHosTimes = 0;
         P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
         if (doorBed != null && doorBed.getPatientInfo() != null) {
