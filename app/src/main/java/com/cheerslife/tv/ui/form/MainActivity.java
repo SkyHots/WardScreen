@@ -418,6 +418,14 @@ public class MainActivity extends BaseActivity {
         begin.setTime(beginTime);
         Calendar end = Calendar.getInstance();
         end.setTime(endTime);
+        //配置时段类似于  beginTime：07：00   endTime：00：30  时结束时段天数加一天
+        if (endTime.getHours() < beginTime.getHours()) {
+            end.add(Calendar.DATE, 1);
+        } else if (endTime.getHours() == beginTime.getHours()) {
+            if (endTime.getMinutes() < beginTime.getMinutes()) {
+                end.add(Calendar.DATE, 1);
+            }
+        }
         return date.after(begin) && date.before(end);
     }
 

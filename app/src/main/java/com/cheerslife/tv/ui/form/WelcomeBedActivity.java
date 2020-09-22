@@ -42,9 +42,11 @@ import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
+import com.cheerslife.plat.service.CrashLogService;
 import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
+import com.cheerslife.utils.FileUtils;
 import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
@@ -54,9 +56,13 @@ import com.google.gson.Gson;
 
 import org.greenrobot.eventbus.Subscribe;
 
+import java.io.File;
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
@@ -71,6 +77,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
 
     private SelectOfficeView mSelectOfficeView;
+    private String mFromPage = "\t 进入方式:从启动界面进来的";
 
     private static final String TAG = "WelcomeBedActivity";
     private Handler mHandler = new Handler();
@@ -446,6 +453,15 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         findViewById(R.id.finish_bed).setOnClickListener(v -> finish());
     }
 
+    private Handler mReLoginHandler = new Handler();
+    private boolean mCanLogin = true;
+
+    private void dispatchLoginActivity() {
+        mCanLogin = false;
+        mReLoginHandler.removeCallbacksAndMessages(null);
+        mReLoginHandler.postDelayed(() -> mCanLogin = true, 60000);
+    }
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -456,10 +472,21 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         dispose();
 
         Plat.init(getApplication());
-        mDisposable = Observable.interval(0, 60, TimeUnit.SECONDS)
+        mDisposable = Observable.interval(60, 60, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(aLong -> checkNet(),
+                .subscribe(aLong -> {
+                            checkNet();
+                            if (mCanLogin && mIsResume) {
+                                // : 2020/9/22 尝试去重新登录
+                                String time = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(new Date());
+                                FileUtils.writeFile(CrashLogService.PATH + File.separator + "relogin-" + time + ".txt",
+                                        time + mFromPage);
+                                BaseApplication.initRabbit();
+                                HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
+                                HttpRestCloudService.ModelHttp.refresh();
+                            }
+                        },
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
     }
 
@@ -564,6 +591,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        mCanLogin = false;
+        mFromPage = "\t 进入方式:从主界面点击时间返回的";
         if (resultCode == RESULT_CANCELED && requestCode == REQUEST_MAINACTIVITY) {
             ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
             if (viewStub != null && viewStub.getParent() != null) {
@@ -580,6 +609,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 imm.hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(), InputMethodManager.HIDE_NOT_ALWAYS);
             }
         }
+        dispatchLoginActivity();
         return super.dispatchTouchEvent(ev);
     }
 

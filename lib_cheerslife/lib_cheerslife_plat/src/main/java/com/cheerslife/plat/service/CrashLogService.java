@@ -35,7 +35,7 @@ public class CrashLogService extends AbsService {
         void onCrashed(String log);
     }
 
-    final static String PATH = Environment.getExternalStorageDirectory()
+    public static final String PATH = Environment.getExternalStorageDirectory()
             .getPath().concat(File.separator).concat("_crash")
             .concat(File.separator);
 
@@ -166,7 +166,7 @@ public class CrashLogService extends AbsService {
         public void uncaughtException(Thread thread, Throwable ex) {
 
             // 收集错误信息 发送错误报告
-           handleException(ex);
+            handleException(ex);
 
             // 如果用户没有处理则让系统默认的异常处理器来处理
             mDefaultHandler.uncaughtException(thread, ex);
