@@ -68,7 +68,7 @@ public abstract class Plat extends RootPlat {
                 .getPath().concat(File.separator).concat("_LOGV")
                 .concat(File.separator);
         public final static boolean DOOR = false;
-        public static int DOOR_MANAGER_HANDLER = 100;
+        public static int DOOR_HANDLER = 100;
     }
 
     static public void init(Application app) {

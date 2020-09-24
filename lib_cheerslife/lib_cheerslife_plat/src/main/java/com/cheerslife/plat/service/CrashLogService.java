@@ -10,7 +10,6 @@ import android.os.Environment;
 import com.cheerslife.services.AbsService;
 import com.cheerslife.utils.FileUtils;
 import com.cheerslife.utils.api.AppUtils;
-import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.google.common.collect.Maps;
 
@@ -36,7 +35,7 @@ public class CrashLogService extends AbsService {
         void onCrashed(String log);
     }
 
-    final static String PATH = Environment.getExternalStorageDirectory()
+    public static final  String PATH = Environment.getExternalStorageDirectory()
             .getPath().concat(File.separator).concat("_crash")
             .concat(File.separator);
 

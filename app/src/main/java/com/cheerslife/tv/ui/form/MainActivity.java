@@ -29,6 +29,7 @@ import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
@@ -89,13 +90,9 @@ public class MainActivity extends BaseActivity {
     protected void onDestroy() {
         try {
             if (Plat.PlatConfig.DOOR) {
-                if (mDoorDeviceManager != null) {
-                    mDoorDeviceManager.deviceDisConnect(Plat.PlatConfig.DOOR_MANAGER_HANDLER);
-                }
+                int door = mDoorDeviceManager != null ? mDoorDeviceManager.deviceDisConnect(Plat.PlatConfig.DOOR_HANDLER) : 0;
             } else {
-                if (mBedDeviceManager != null) {
-                    mBedDeviceManager.deviceDisConnect(mBedDeviceConnect);
-                }
+                int bed = mBedDeviceManager != null ? mBedDeviceManager.deviceDisConnect(mBedDeviceConnect) : 0;
             }
             unbindService(mConn);
         } catch (Exception e) {
@@ -148,6 +145,9 @@ public class MainActivity extends BaseActivity {
         }
     }
 
+    private long mTime = 0;
+    private long mFinishTime = 0;
+
     private void initBedDeviceManager() {
         Intent intent = new Intent();
         intent.setPackage("com.xicoo.bedDevManager");
@@ -167,27 +167,27 @@ public class MainActivity extends BaseActivity {
 
         bindService(intent, mConn, Context.BIND_AUTO_CREATE);
 
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    if (mBedDeviceManager != null) {
-                        mBedDeviceConnect = mBedDeviceManager.deviceConnect(new CallStateChange.Stub() {
-                            @Override
-                            public void onKey() {
-                                Log.e(TAG, "onKey: ");
-                            }
+        new Handler().postDelayed(() -> {
+            try {
+                if (mBedDeviceManager != null) {
+                    int time = P_FindOfficeConfig.FindCallTimeConfig();
+                    mBedDeviceConnect = mBedDeviceManager.deviceConnect(new CallStateChange.Stub() {
+                        @Override
+                        public void onKey() {
+                            Log.e(TAG, "onKey: ");
+                        }
 
-                            @Override
-                            public void onCallSpeaking() {
-                                Log.e(TAG, "onCallSpeaking: ");
-                            }
+                        @Override
+                        public void onCallSpeaking() {
+                            Log.e(TAG, "onCallSpeaking: ");
+                        }
 
-                            @Override
-                            public void onCallFinished() {
-                                // : 2020/7/8 直接推送挂断消息
-                                Log.e(TAG, "onCallFinished: ");
-
+                        @Override
+                        public void onCallFinished() {
+                            long currentTime = System.currentTimeMillis();
+                            long deltaTime = currentTime - mFinishTime;
+                            if (deltaTime > time * 1000) {
+                                mFinishTime = currentTime;
                                 CallEventEntity entity = new CallEventEntity();
                                 CallEventHeaderEntity header1 = new CallEventHeaderEntity();
                                 header1.setActionType(1);
@@ -212,13 +212,18 @@ public class MainActivity extends BaseActivity {
                                 } catch (RemoteException e) {
                                     e.printStackTrace();
                                 }
+                            } else {
+                                Log.e(TAG, "无效挂断");
                             }
+                        }
 
-                            @Override
-                            public void onCallRinging() {
-                                // : 2020/7/8 直接推送呼叫消息
-                                Log.e(TAG, "onCallRinging: ");
-
+                        @Override
+                        public void onCallRinging() {
+                            long currentTime = System.currentTimeMillis();
+                            long deltaTime = currentTime - mTime;
+                            if (deltaTime > time * 1000) {
+                                mTime = currentTime;
+                                mFinishTime = 0;
                                 CallEventEntity entity = new CallEventEntity();
                                 CallEventHeaderEntity header1 = new CallEventHeaderEntity();
                                 header1.setActionType(1);
@@ -235,17 +240,17 @@ public class MainActivity extends BaseActivity {
 
                                 Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
                                 String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
-                                Log.e(TAG, "routingKey: " + routingKey);
                                 RabbitMQManager.getInstance().publish(entity, routingKey);
+                            } else {
+                                Log.e(TAG, getString(R.string.clickInvaliable));
                             }
-                        });
-                    }
-                } catch (RemoteException e) {
-                    e.printStackTrace();
+                        }
+                    });
                 }
+            } catch (RemoteException e) {
+                e.printStackTrace();
             }
         }, 2000);
-
     }
 
     public static DoorDeviceManager mDoorDeviceManager;
@@ -434,6 +439,14 @@ public class MainActivity extends BaseActivity {
         begin.setTime(beginTime);
         Calendar end = Calendar.getInstance();
         end.setTime(endTime);
+        //配置时段类似于  beginTime：07：00   endTime：00：30  时结束时段天数加一天
+        if (endTime.getHours() < beginTime.getHours()) {
+            end.add(Calendar.DATE, 1);
+        } else if (endTime.getHours() == beginTime.getHours()) {
+            if (endTime.getMinutes() < beginTime.getMinutes()) {
+                end.add(Calendar.DATE, 1);
+            }
+        }
         return date.after(begin) && date.before(end);
     }
 
@@ -449,10 +462,10 @@ public class MainActivity extends BaseActivity {
     }
 
     private void closeLamp() {
-        if (Plat.PlatConfig.DOOR_MANAGER_HANDLER != 100) {
+        if (Plat.PlatConfig.DOOR_HANDLER != 100) {
             try {
                 if (mDoorDeviceManager != null) {
-                    int ledControlClose = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_MANAGER_HANDLER, 998);
+                    int ledControlClose = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_HANDLER, 998);
                     Log.e(TAG, "green lamp Close: " + (ledControlClose == 0));
                 }
             } catch (RemoteException e) {
@@ -467,16 +480,16 @@ public class MainActivity extends BaseActivity {
                 ToastUtils.showShort("绑定AIDL服务失败！检测设备是否安装相关服务！");
                 return;
             }
-            if (Plat.PlatConfig.DOOR_MANAGER_HANDLER == 100) {
-                Plat.PlatConfig.DOOR_MANAGER_HANDLER = mDoorDeviceManager.deviceConnect(new ClientCallBack.Stub() {
+            if (Plat.PlatConfig.DOOR_HANDLER == 100) {
+                Plat.PlatConfig.DOOR_HANDLER = mDoorDeviceManager.deviceConnect(new ClientCallBack.Stub() {
                     @Override
                     public void onVoltage(int vol) {
                         Log.e(TAG, "onVoltage: ");
                     }
                 });
-                Log.e(TAG, "连接句柄: " + Plat.PlatConfig.DOOR_MANAGER_HANDLER);
+                Log.e(TAG, "连接句柄: " + Plat.PlatConfig.DOOR_HANDLER);
             }
-            int ledControlOpen = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_MANAGER_HANDLER, 999);
+            int ledControlOpen = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_HANDLER, 999);
             Log.e(TAG, "green lamp Open: " + (ledControlOpen == 0));
         } catch (RemoteException e) {
             e.printStackTrace();

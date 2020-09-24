@@ -4,4 +4,5 @@
     <string name="app_boot_text">欢迎技术工程师操作LifeScreen,系统注册引导激活模式!</string>
     <string name="app_boot_web">请用微信扫一扫，完善注册信息</string>
     <string name="app_version_name">VersionName：</string>
+    <string name="clickInvaliable">\"呼叫按钮点击太频繁 \"</string>
 </resources>

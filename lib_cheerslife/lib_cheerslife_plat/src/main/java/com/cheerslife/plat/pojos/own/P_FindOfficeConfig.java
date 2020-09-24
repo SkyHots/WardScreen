@@ -118,58 +118,80 @@ public class P_FindOfficeConfig implements Serializable {
         public static String NAMEDISPLAYED = "大屏病患中心姓名过滤";
     }
 
-    /**public static String FindOfficeConfigString(String configname, String diagnose) {
-        try {
-            if (StringUtils.isBlank(diagnose))
-                return "";
-            P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName",
-                    configname).findFirst();
-            if (officeConfig != null && officeConfig.OfficeConfigValue != null) {
-                if (officeConfig.OfficeConfigValue.contains("EMPTY")) {
-                    return "";
-                }
-                if (officeConfig.OfficeConfigType != null) {
-                    if ("部分替换".equals(officeConfig.OfficeConfigType)) {
-                        String[] ss = officeConfig.getOfficeConfigValue().split("\\|");
-                        for (String str : ss) {
-                            Pattern p = Pattern.compile(str);
-                            Matcher m = p.matcher(diagnose);
-                            StringBuilder stringBuilder = new StringBuilder();
-                            for (int i = str.length(); i > 0; i--) {
-                                stringBuilder.append("*");
-                            }
-                            diagnose = m.replaceAll(stringBuilder.toString());
-                        }
-                        return diagnose;
-                    } else if ("全部替换".equals(officeConfig.OfficeConfigType)) {
-                        StringBuilder stringBuilder = new StringBuilder();
-                        for (int i = diagnose.length(); i > 0; i--) {
-                            stringBuilder.append("*");
-                        }
-                        return stringBuilder.toString();
-                    }
-                }
-            } else if (officeConfig != null && "全部替换".equals(officeConfig.OfficeConfigType)) {
-                StringBuilder stringBuilder = new StringBuilder();
-                for (int i = diagnose.length(); i > 0; i--) {
-                    stringBuilder.append("*");
-                }
-                return stringBuilder.toString();
-            }
-            return diagnose;
-        } catch (Exception e) {
-            return diagnose;
-        }
+    /**
+     * public static String FindOfficeConfigString(String configname, String diagnose) {
+     * try {
+     * if (StringUtils.isBlank(diagnose))
+     * return "";
+     * P_FindOfficeConfig officeConfig = Plat.getRealm().where(P_FindOfficeConfig.class).equalTo("OfficeConfigName",
+     * configname).findFirst();
+     * if (officeConfig != null && officeConfig.OfficeConfigValue != null) {
+     * if (officeConfig.OfficeConfigValue.contains("EMPTY")) {
+     * return "";
+     * }
+     * if (officeConfig.OfficeConfigType != null) {
+     * if ("部分替换".equals(officeConfig.OfficeConfigType)) {
+     * String[] ss = officeConfig.getOfficeConfigValue().split("\\|");
+     * for (String str : ss) {
+     * Pattern p = Pattern.compile(str);
+     * Matcher m = p.matcher(diagnose);
+     * StringBuilder stringBuilder = new StringBuilder();
+     * for (int i = str.length(); i > 0; i--) {
+     * stringBuilder.append("*");
+     * }
+     * diagnose = m.replaceAll(stringBuilder.toString());
+     * }
+     * return diagnose;
+     * } else if ("全部替换".equals(officeConfig.OfficeConfigType)) {
+     * StringBuilder stringBuilder = new StringBuilder();
+     * for (int i = diagnose.length(); i > 0; i--) {
+     * stringBuilder.append("*");
+     * }
+     * return stringBuilder.toString();
+     * }
+     * }
+     * } else if (officeConfig != null && "全部替换".equals(officeConfig.OfficeConfigType)) {
+     * StringBuilder stringBuilder = new StringBuilder();
+     * for (int i = diagnose.length(); i > 0; i--) {
+     * stringBuilder.append("*");
+     * }
+     * return stringBuilder.toString();
+     * }
+     * return diagnose;
+     * } catch (Exception e) {
+     * return diagnose;
+     * }
+     * <p>
+     * }
+     */
 
-    }*/
+    public static int FindCallTimeConfig() {
+        try {
+            P_FindOfficeConfig officeConfig = null;
+            List<P_FindOfficeConfig> list = MMKVUtils.readP_FindOfficeConfigList();
+            for (P_FindOfficeConfig config : list) {
+                if ("呼叫响应时间".equals(config.CONFIG_NAME)) {
+                    officeConfig = config;
+                    break;
+                }
+            }
+            if (officeConfig != null) {
+                return Integer.parseInt(officeConfig.OfficeConfigValue);
+            } else {
+                return 10;
+            }
+        } catch (Exception ignored) {
+            return 10;
+        }
+    }
 
     public static String FindNameConfigString(String configname, String name) {
         try {
             P_FindOfficeConfig officeConfig = new P_FindOfficeConfig();
             List<P_FindOfficeConfig> list = MMKVUtils.readP_FindOfficeConfigList();
-            for (P_FindOfficeConfig config:list) {
-                if (config.CONFIG_NAME.equals(configname)){
-                    officeConfig=config;
+            for (P_FindOfficeConfig config : list) {
+                if (config.CONFIG_NAME.equals(configname)) {
+                    officeConfig = config;
                 }
             }
             if ("1个*".equals(officeConfig.OfficeConfigValue)) {
