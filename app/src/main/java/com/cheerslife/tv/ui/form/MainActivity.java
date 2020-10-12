@@ -28,6 +28,7 @@ import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
@@ -131,13 +132,16 @@ public class MainActivity extends BaseActivity {
         if (Plat.PlatConfig.DOOR) {
             initDoorDeviceManager();
         } else {
-            // TODO: 2020/7/9 床头屏直接推送呼叫
-            //            initBedDeviceManager();
+            //2020/7/9 床头屏直接推送呼叫
+            initBedDeviceManager();
         }
     }
 
     public static DoorDeviceManager mDoorDeviceManager;
     public static BedDeviceManager mBedDeviceManager;
+
+    private long mTime = 0;
+    private long mFinishTime = 0;
 
     private void initBedDeviceManager() {
         Intent intent = new Intent();
@@ -163,6 +167,7 @@ public class MainActivity extends BaseActivity {
             public void run() {
                 try {
                     if (mBedDeviceManager != null) {
+                        int time = P_FindOfficeConfig.FindCallTimeConfig();
                         mBedDeviceConnect = mBedDeviceManager.deviceConnect(new CallStateChange.Stub() {
                             @Override
                             public void onKey() {
@@ -176,58 +181,67 @@ public class MainActivity extends BaseActivity {
 
                             @Override
                             public void onCallFinished() {
-                                // TODO: 2020/7/8 直接推送挂断消息
-                                Log.e(TAG, "onCallFinished: ");
+                                long currentTime = System.currentTimeMillis();
+                                long deltaTime = currentTime - mFinishTime;
+                                if (deltaTime > time * 1000) {
+                                    mFinishTime = currentTime;
+                                    CallEventEntity entity = new CallEventEntity();
+                                    CallEventHeaderEntity header1 = new CallEventHeaderEntity();
+                                    header1.setActionType(1);
+                                    header1.setMessageType(4);
+                                    header1.setSender("Server");
+                                    entity.setHeader(header1);
+                                    CallEventBodyEntity body = new CallEventBodyEntity();
+                                    body.setBedNo(Plat.BEDNO);
+                                    body.setWardID(Plat.WARDID);
+                                    body.setWardName(Plat.WARDNAME);
+                                    body.setHisBedNo(Plat.HISBEDNO);
+                                    body.setOfficeID(Plat.OFFICEID);
+                                    entity.setBody(body);
 
-                                CallEventEntity entity = new CallEventEntity();
-                                CallEventHeaderEntity header1 = new CallEventHeaderEntity();
-                                header1.setActionType(1);
-                                header1.setMessageType(4);
-                                header1.setSender("Server");
-                                entity.setHeader(header1);
-                                CallEventBodyEntity body = new CallEventBodyEntity();
-                                body.setBedNo(Plat.BEDNO);
-                                body.setWardID(Plat.WARDID);
-                                body.setWardName(Plat.WARDNAME);
-                                body.setHisBedNo(Plat.HISBEDNO);
-                                body.setOfficeID(Plat.OFFICEID);
-                                entity.setBody(body);
+                                    Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
+                                    String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
+                                    Log.e(TAG, "routingKey: " + routingKey);
+                                    RabbitMQManager.getInstance().publish(entity, routingKey);
 
-                                Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
-                                String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
-                                Log.e(TAG, "routingKey: " + routingKey);
-                                RabbitMQManager.getInstance().publish(entity, routingKey);
-
-                                try {
-                                    mBedDeviceManager.callStop(mBedDeviceConnect);
-                                } catch (RemoteException e) {
-                                    e.printStackTrace();
+                                    try {
+                                        mBedDeviceManager.callStop(mBedDeviceConnect);
+                                    } catch (RemoteException e) {
+                                        e.printStackTrace();
+                                    }
+                                } else {
+                                    Log.e(TAG, "无效挂断");
                                 }
                             }
 
                             @Override
                             public void onCallRinging() {
-                                // TODO: 2020/7/8 直接推送呼叫消息
-                                Log.e(TAG, "onCallRinging: ");
+                                long currentTime = System.currentTimeMillis();
+                                long deltaTime = currentTime - mTime;
+                                if (deltaTime > time * 1000) {
+                                    mTime = currentTime;
+                                    mFinishTime = 0;
+                                    CallEventEntity entity = new CallEventEntity();
+                                    CallEventHeaderEntity header1 = new CallEventHeaderEntity();
+                                    header1.setActionType(1);
+                                    header1.setMessageType(1);
+                                    header1.setSender("Server");
+                                    entity.setHeader(header1);
+                                    CallEventBodyEntity body = new CallEventBodyEntity();
+                                    body.setBedNo(Plat.BEDNO);
+                                    body.setWardID(Plat.WARDID);
+                                    body.setWardName(Plat.WARDNAME);
+                                    body.setHisBedNo(Plat.HISBEDNO);
+                                    body.setOfficeID(Plat.OFFICEID);
+                                    entity.setBody(body);
 
-                                CallEventEntity entity = new CallEventEntity();
-                                CallEventHeaderEntity header1 = new CallEventHeaderEntity();
-                                header1.setActionType(1);
-                                header1.setMessageType(1);
-                                header1.setSender("Server");
-                                entity.setHeader(header1);
-                                CallEventBodyEntity body = new CallEventBodyEntity();
-                                body.setBedNo(Plat.BEDNO);
-                                body.setWardID(Plat.WARDID);
-                                body.setWardName(Plat.WARDNAME);
-                                body.setHisBedNo(Plat.HISBEDNO);
-                                body.setOfficeID(Plat.OFFICEID);
-                                entity.setBody(body);
+                                    Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
+                                    String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
+                                    RabbitMQManager.getInstance().publish(entity, routingKey);
+                                } else {
+                                    Log.e(TAG, "呼叫按钮点击太频繁");
+                                }
 
-                                Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
-                                String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
-                                Log.e(TAG, "routingKey: " + routingKey);
-                                RabbitMQManager.getInstance().publish(entity, routingKey);
                             }
                         });
                     }

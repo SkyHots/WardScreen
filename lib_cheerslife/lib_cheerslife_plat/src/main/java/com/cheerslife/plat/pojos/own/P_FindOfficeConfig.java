@@ -163,6 +163,26 @@ public class P_FindOfficeConfig implements Serializable {
 
     }*/
 
+    public static int FindCallTimeConfig() {
+        try {
+            P_FindOfficeConfig officeConfig = null;
+            List<P_FindOfficeConfig> list = MMKVUtils.readP_FindOfficeConfigList();
+            for (P_FindOfficeConfig config : list) {
+                if ("呼叫响应时间".equals(config.CONFIG_NAME)) {
+                    officeConfig = config;
+                    break;
+                }
+            }
+            if (officeConfig != null) {
+                return Integer.parseInt(officeConfig.OfficeConfigValue);
+            } else {
+                return 10;
+            }
+        } catch (Exception ignored) {
+            return 10;
+        }
+    }
+
     public static String FindNameConfigString(String configname, String name) {
         try {
             P_FindOfficeConfig officeConfig = new P_FindOfficeConfig();
