@@ -323,7 +323,6 @@ public class BedMainPage extends BaseFragment {
     }
 
     private void refreshView() {
-        // TODO: 2020/1/15 更新病人事件
         upDateEventList();
 
         info_bed_no.setText("");

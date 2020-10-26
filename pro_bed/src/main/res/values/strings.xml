@@ -3,4 +3,7 @@
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="bed_family_order">家属点餐</string>
+    <string name="family_order_describe">1、如需订餐请您先打电话通知食堂，食堂电话： 58670561-6169分机或食堂经理电话:13601985256 \n2、扫描二维码支付，在支付时请您备注科室、床号、 患者姓名、送餐时间 \n3、订餐时间：隔天订餐，即前1天的中午12点-15点 之间预定第二天伙食 \n4、收费标准： 早餐:5元(肉包1、鸡蛋1、酱瓜1、米粥1) 午餐:15元(大荤1、小荤1、蔬菜1、米饭2两) 晚餐；15元(大荤1、小荤1、蔬菜1、米饭2两)</string>
+    <string name="bed_scan_code_order">扫码点餐</string>
 </resources>

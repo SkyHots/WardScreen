@@ -52,13 +52,13 @@ public class BedMainView extends FrameLayout {
                 UIService.getInstance().postPage(BedPageKey.HosIntroPage);
             }
         });
-        /*findViewById(R.id.main_call).setOnClickListener(new OnClickListener() {
+        findViewById(R.id.family_order).setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                //呼叫
-                //                UIService.getInstance().postPage(BedPageKey.CallPage);
+                // TODO: 2020/10/26 家属点餐
+                UIService.getInstance().postPage(BedPageKey.CallPage);
             }
-        });*/
+        });
         findViewById(R.id.main_cost_list).setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {

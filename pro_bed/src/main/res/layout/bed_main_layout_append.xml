@@ -11,7 +11,7 @@
         android:layout_weight="1">
 
         <FrameLayout
-            android:id="@+id/main_call"
+            android:id="@+id/family_order"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -22,18 +22,17 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center">
 
-                <com.cheerslife.ui.view.IconTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center_vertical"
                     android:layout_marginEnd="@dimen/dimen_10_px"
-                    android:text="@string/libui_doc"
-                    android:textColor="@color/libui_White"
-                    android:textSize="@dimen/dimen_for_sp_45_px" />
+                    android:background="@drawable/icon_family_order" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="点餐"
+                    android:text="@string/bed_family_order"
                     android:textColor="@color/libui_White"
                     android:textSize="@dimen/dimen_for_sp_45_px" />
             </LinearLayout>
@@ -294,13 +293,12 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center">
 
-                <com.cheerslife.ui.view.IconTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="center_vertical"
                     android:layout_marginEnd="@dimen/dimen_10_px"
-                    android:text="@string/libui_doc"
-                    android:textColor="@color/libui_White"
-                    android:textSize="@dimen/dimen_for_sp_45_px" />
+                    android:background="@drawable/icon_list_order" />
 
                 <TextView
                     android:layout_width="wrap_content"
