@@ -19,6 +19,7 @@ import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.ui.view.FontIconView;
 import com.cheerslife.utils.api.DisplayUtils;
+import com.cheerslife.utils.third.EventUtils;
 import com.google.gson.Gson;
 
 import static com.cheerslife.pro_alert.CallHelpTypeCons.NONE;
@@ -67,6 +68,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
         holder.itemContainer.setBackgroundColor(Color.parseColor("#0086CD"));
         holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getBedNo()));
         holder.alert_del.setOnClickListener(view -> {
+            EventUtils.postEvent(entity);
 //            ((ManagerAdapter) manageAdapter).remove(entity);
             //大屏取消显示
             CallEventHeaderEntity header = entity.getHeader();

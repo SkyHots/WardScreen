@@ -167,7 +167,6 @@ public class MainActivity extends BaseActivity {
             public void run() {
                 try {
                     if (mBedDeviceManager != null) {
-                        int time = P_FindOfficeConfig.FindCallTimeConfig();
                         mBedDeviceConnect = mBedDeviceManager.deviceConnect(new CallStateChange.Stub() {
                             @Override
                             public void onKey() {
@@ -181,6 +180,7 @@ public class MainActivity extends BaseActivity {
 
                             @Override
                             public void onCallFinished() {
+                                int time = P_FindOfficeConfig.FindCallTimeConfig();
                                 long currentTime = System.currentTimeMillis();
                                 long deltaTime = currentTime - mFinishTime;
                                 if (deltaTime > time * 1000) {
@@ -216,6 +216,7 @@ public class MainActivity extends BaseActivity {
 
                             @Override
                             public void onCallRinging() {
+                                int time = P_FindOfficeConfig.FindCallTimeConfig();
                                 long currentTime = System.currentTimeMillis();
                                 long deltaTime = currentTime - mTime;
                                 if (deltaTime > time * 1000) {

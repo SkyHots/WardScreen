@@ -1,6 +1,5 @@
 package com.cheerslife.pro_alert.subscriber;
 
-import android.os.Handler;
 import android.util.Log;
 
 import com.cheerslife.lib_common.Event;
@@ -11,14 +10,21 @@ import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.gson.Gson;
 
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity> {
+
+    public CallEventSubscriber() {
+        EventUtils.regist(this);
+    }
+
     private static final String TAG = "CallEventSubscriber";
 
     private List<CallEventEntity> mCurrentCalling = new ArrayList<>();
-    private Handler mHandler = new Handler();
 
     public void setCallEventListener(ICallEventListener callEventListener) {
         this.iCallEventListener = callEventListener;
@@ -90,10 +96,13 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
         }
     }
 
-    private void onCallCancel(CallEventEntity entities) {
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onCallCancel(CallEventEntity entities) {
         if (!Plat.PlatConfig.DOOR){
             EventUtils.postEvent(new Event.HungUpEvent());
         }
+        EventUtils.postEvent(new Event.GreenLampEvent(false));
         if (mCurrentCalling.contains(entities)) {
             Log.e(TAG, "onCallCancel: ");
             mCurrentCalling.remove(entities);
@@ -151,12 +160,6 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
             mCurrentCalling.add(entities);
             iCallEventListener.onNewCallEnter(entities);
         }
-        // TODO: 2020/6/1 自动取消呼叫显示 解决呼叫之后网络断开收不到mq消息导致呼叫一直显示的问题
-        mHandler.removeCallbacksAndMessages(null);
-        mHandler.postDelayed(() -> {
-            onCallCancel(entities);
-            EventUtils.postEvent(new Event.GreenLampEvent(false));
-        }, 20000);
     }
 
     private void updateCallType(CallEventEntity entities) {
