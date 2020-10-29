@@ -507,7 +507,10 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             HttpRestCloudService.getInstance().GetServerTime().enqueue(new retrofit2.Callback<RCRespone.ServerTime>() {
                 @Override
                 public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
-                    mDisconnectCount = 0;
+                    if (response.isSuccessful())
+                        mDisconnectCount = 0;
+                    else
+                        onFailure(null, null);
                 }
 
                 @Override

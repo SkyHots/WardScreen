@@ -185,6 +185,26 @@ public class P_FindOfficeConfig implements Serializable {
         }
     }
 
+    public static int FindWifiReconnectConfig() {
+        try {
+            P_FindOfficeConfig officeConfig = null;
+            List<P_FindOfficeConfig> list = MMKVUtils.readP_FindOfficeConfigList();
+            for (P_FindOfficeConfig config : list) {
+                if ("Wifi重连周期".equals(config.CONFIG_NAME)) {
+                    officeConfig = config;
+                    break;
+                }
+            }
+            if (officeConfig != null) {
+                return Integer.parseInt(officeConfig.OfficeConfigValue);
+            } else {
+                return 5;
+            }
+        } catch (Exception ignored) {
+            return 5;
+        }
+    }
+
     public static String FindNameConfigString(String configname, String name) {
         try {
             P_FindOfficeConfig officeConfig = new P_FindOfficeConfig();

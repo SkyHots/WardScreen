@@ -19,6 +19,7 @@ import com.cheerslife.utils.api.AppUtils;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Random;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -43,8 +44,6 @@ public class WifiHelper {
                 ConnectivityManager connManager = (ConnectivityManager) Plat.app.getSystemService(Context.CONNECTIVITY_SERVICE);
                 NetworkInfo wifiInfo = connManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
                 NetworkInfo.DetailedState detailedState = wifiInfo.getDetailedState();
-                // : 2020/6/2 指定wifi名称连接
-                //                    connect(wifiManager, "9H-HIS", "23271699");
                 WifiInfo info = wifiManager.getConnectionInfo();
                 LogFile.saveWifiLog("Wifi State: " + detailedState + "\n WifiInfo: " + info.toString());
                 wifiManager.setWifiEnabled(false);
@@ -52,12 +51,12 @@ public class WifiHelper {
                 new Handler().postDelayed(() -> {
                     LogFile.saveWifiLog("Set Wifi Enabled");
                     wifiManager.setWifiEnabled(true);
-                }, 5000);
+                }, 5000 + new Random().nextInt(60) * 1000);
             } else {
                 new Handler().postDelayed(() -> {
                     LogFile.saveWifiLog("Set Wifi Enabled");
                     wifiManager.setWifiEnabled(true);
-                }, 5000);
+                }, 5000 + new Random().nextInt(60) * 1000);
             }
         }
     }

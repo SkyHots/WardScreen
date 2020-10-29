@@ -281,6 +281,10 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onResponse(@NonNull Call<RCRespone.ServerTime> call,
                                    @NonNull Response<RCRespone.ServerTime> response) {
+                if (!response.isSuccessful()) {
+                    onFailure(null, null);
+                    return;
+                }
                 Log.e(TAG, "checkNet: true");
                 postDisconnectInfo();
                 mDisconnectCount = 0;
@@ -328,7 +332,7 @@ public class MainActivity extends BaseActivity {
             public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
                 Log.e(TAG, "checkNet: false");
                 mDisconnectCount++;
-                if (mDisconnectCount == 3) {
+                if (mDisconnectCount == P_FindOfficeConfig.FindWifiReconnectConfig()) {
                     mDisconnectCount = 0;
                     WifiHelper.resetWifi();
                     saveDisconnectInfo();
@@ -339,7 +343,7 @@ public class MainActivity extends BaseActivity {
 
     private void saveDisconnectInfo() {
         String deviceID = AppUtils.getMacAddress();
-        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
+        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏" + AppUtils.getVersionName(this);
         String officeID = Plat.OFFICEID;
         String wardID = Plat.WARDID;
         String bedNo = Plat.BEDNO;
@@ -352,13 +356,15 @@ public class MainActivity extends BaseActivity {
         NetworkInfo wifiInfo = connManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
         NetworkInfo.DetailedState detailedState = wifiInfo.getDetailedState();
         String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接" + wifiInfo.toString();
-        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date(mCurrentTime != 0 ? mCurrentTime
+        String disconnectTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date(mCurrentTime != 0 ?
+                mCurrentTime
                 : System.currentTimeMillis()));
         if (Plat.PlatConfig.DOOR) {
-            mNetBean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
+            mNetBean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg,
+                    disconnectTime);
         } else {
             mNetBean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
-                    time);
+                    disconnectTime);
         }
         LogFile.saveWifiLog("Wifi State: " + detailedState + "\n NetworkInfo: " + mNetBean.toString());
     }
