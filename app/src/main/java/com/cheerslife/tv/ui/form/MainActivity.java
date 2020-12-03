@@ -50,7 +50,6 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -298,17 +297,7 @@ public class MainActivity extends BaseActivity {
                         String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
                         String begin = time2.substring(0, 5);
                         String end = time2.substring(6);
-                        Date now = null;
-                        Date beginTime = null;
-                        Date endTime = null;
-                        try {
-                            now = TimeUtils.SDF_HOUR_MINITES.parse(current);
-                            beginTime = TimeUtils.SDF_HOUR_MINITES.parse(begin);
-                            endTime = TimeUtils.SDF_HOUR_MINITES.parse(end);
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                        boolean flag = belongCalendar(now, beginTime, endTime);
+                        boolean flag = belongCalendar(current, begin, end);
                         if (flag) {
                             Settings.System.putInt(getContentResolver(),
                                     Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
@@ -438,22 +427,15 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    public static boolean belongCalendar(Date nowTime, Date beginTime, Date endTime) {
-        Calendar date = Calendar.getInstance();
-        date.setTime(nowTime);
-        Calendar begin = Calendar.getInstance();
-        begin.setTime(beginTime);
-        Calendar end = Calendar.getInstance();
-        end.setTime(endTime);
-        //配置时段类似于  beginTime：07：00   endTime：00：30  时结束时段天数加一天
-        if (endTime.getHours() < beginTime.getHours()) {
-            end.add(Calendar.DATE, 1);
-        } else if (endTime.getHours() == beginTime.getHours()) {
-            if (endTime.getMinutes() < beginTime.getMinutes()) {
-                end.add(Calendar.DATE, 1);
-            }
+    public static boolean belongCalendar(String nowTime, String beginTime, String endTime) {
+        int set = Integer.parseInt(nowTime.replaceAll(":", ""));
+        int begin = Integer.parseInt(beginTime.replaceAll(":", ""));
+        int end = Integer.parseInt(endTime.replaceAll(":", ""));
+        if (begin > end) {
+            return set < end || set > begin;
+        } else {
+            return set > begin && set < end;
         }
-        return date.after(begin) && date.before(end);
     }
 
     @Subscribe
