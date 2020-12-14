@@ -54,6 +54,12 @@ public interface IRestService {
     Call<RCRespone.ConfigInfoRes> GetConfigInfo();
 
     /**
+     * 获取系统配置信息
+     */
+    @GET(api_centerManage + "/Config/GetPageList")
+    Call<RCRespone.GetSysConfigRes> GetSysConfigInfo(@Query("PageSize") int pageSize, @Query("PageIndex") int pageIndex);
+
+    /**
      * 获取当前科室的所有的病人事件
      */
     @GET(api_visualCenter + "/Patient/FindPatientEventRecordByOffice")

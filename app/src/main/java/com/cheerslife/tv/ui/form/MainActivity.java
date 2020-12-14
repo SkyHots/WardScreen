@@ -28,8 +28,10 @@ import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.mobhelp.R;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
+import com.cheerslife.plat.pojos.own.SystemConfig;
 import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
@@ -51,6 +53,7 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
@@ -291,7 +294,17 @@ public class MainActivity extends BaseActivity {
                 try {
                     RCRespone.ServerTime body = response.body();
                     mCurrentTime = body.DATA.ServerTime * 1000;
-                    String time2 = body.DATA.DormancyConfig;
+                    List<SystemConfig> list = MMKVUtils.readSystemConfigList();
+                    String time2 = "";
+                    for (SystemConfig config : list) {
+                        if (Plat.PlatConfig.DOOR && "门口屏休眠时间".equals(config.ConfigName)) {
+                            time2 = config.ConfigValue;
+                            break;
+                        } else if (!Plat.PlatConfig.DOOR && "床头屏休眠时间".equals(config.ConfigName)) {
+                            time2 = config.ConfigValue;
+                            break;
+                        }
+                    }
                     if (time2 != null && mCurrentTime != 0) {
                         Log.e(TAG, "息屏时间段: " + time2);
                         String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);

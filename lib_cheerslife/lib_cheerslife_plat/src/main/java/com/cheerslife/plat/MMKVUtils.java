@@ -2,6 +2,7 @@ package com.cheerslife.plat;
 
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
+import com.cheerslife.plat.pojos.own.SystemConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
@@ -24,6 +25,19 @@ public class MMKVUtils {
 
     public static void test() {
 
+    }
+
+    public static void writeSystemConfigList(String json) {
+        MMKV mmkv = MMKV.defaultMMKV();
+        boolean b = mmkv.encode("SystemConfig", json);
+    }
+
+    public static List<SystemConfig> readSystemConfigList() {
+        MMKV mmkv = MMKV.defaultMMKV();
+        String json = mmkv.decodeString("SystemConfig");
+        List<SystemConfig> list = new Gson().fromJson(json, new TypeToken<List<SystemConfig>>() {
+        }.getType());
+        return list;
     }
 
     public static void writeP_ColorConfigList(String json) {

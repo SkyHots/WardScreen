@@ -28,7 +28,6 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
@@ -44,24 +43,18 @@ import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
-import org.apache.commons.net.ftp.FTP;
-import org.apache.commons.net.ftp.FTPClient;
-import org.apache.commons.net.ftp.FTPFile;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import butterknife.ButterKnife;
@@ -108,7 +101,6 @@ public class DoorMainPage extends BaseFragment {
     public void onEvent(Event.MinuteTimeEvent event) {
         main_time = mRootView.findViewById(R.id.main_time);
         updateTime();
-        updateApp();
     }
 
     private void updateTime() {
@@ -138,48 +130,8 @@ public class DoorMainPage extends BaseFragment {
         clearData();
     }
 
-    private boolean flag;
-
     private void clearData() {
-        flag = false;
         mUpdateQRCodeSubscribe = null;
-    }
-
-    public void updateApp() {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                FTPClient ftpClient = new FTPClient();
-                ftpClient.connect(InetAddress.getByName(Plat.DEFAULT_HOST));
-                boolean login = ftpClient.login("123", "123456");
-                Log.e(TAG, "status: " + ftpClient.getStatus());
-                ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
-                ftpClient.enterLocalPassiveMode();
-                Log.e(TAG, "login: " + login);
-
-                FTPFile[] ftpFiles = ftpClient.listFiles();
-                for (FTPFile ftpFile : ftpFiles) {
-                    String name = ftpFile.getName();
-                    if (name.endsWith(".apk") && name.contains("door")) {
-                        if (!flag) {
-                            int ver = name.indexOf("Ver");
-                            String result = name.substring(ver + 3, /*name.indexOf(".apk")*/ver + 10);
-                            String versionName = AppUtils.getVersionName(mActivity);
-                            Log.e("Door", "result: " + result + " versionName: " + versionName);
-                            if (!result.equals(versionName)) {
-                                Log.e("Tag", "update: 开始更新软件");
-                                flag = true;
-                                DownloadUtils downloadUtils = new DownloadUtils(mActivity);
-                                String url = "http://" + Plat.DEFAULT_HOST + ":8090/app/" + name;
-                                downloadUtils.downloadAPK(url, name);
-                            }
-                        }
-                        return;
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
     }
 
     private TextView main_time;
@@ -590,11 +542,29 @@ public class DoorMainPage extends BaseFragment {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(aLong -> {
-                        mZingCode.setImageBitmap(generateCode());
+                        if (isResume) {
+                            mZingCode.setImageBitmap(generateCode());
+                        }
                     }, throwable -> {
                         ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
                     });
         }
+    }
+
+    private boolean isResume;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        isResume = true;
+        Log.e(TAG, "onResume: ");
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        isResume = false;
+        Log.e(TAG, "onPause: ");
     }
 
     private Bitmap generateCode() {

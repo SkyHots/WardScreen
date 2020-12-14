@@ -5,6 +5,7 @@ import com.cheerslife.plat.pojos.ResultCodeManager;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.ServerTimePoji;
+import com.cheerslife.plat.pojos.own.SystemConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
@@ -70,6 +71,11 @@ public class RCRespone implements IJsonPojo {
     public static class GetOfficeConfigRes extends RCRespone {
         @JsonProperty
         public List<P_FindOfficeConfig> DATA;
+    }
+
+    public static class GetSysConfigRes extends RCRespone {
+        @JsonProperty
+        public List<SystemConfig> DATA;
     }
 
     public static class GetIntroInfoRes extends RCRespone {
