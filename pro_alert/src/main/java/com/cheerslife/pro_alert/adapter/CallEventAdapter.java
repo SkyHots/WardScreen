@@ -72,12 +72,12 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
                 //            ((ManagerAdapter) manageAdapter).remove(entity);
                 //大屏取消显示
                 CallEventHeaderEntity header = entity.getHeader();
-                header.setActionType(2);
+                header.setActionType(1);
                 header.setMessageType(4);
                 entity.setHeader(header);
 
                 Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
-                String routingKey = "CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
+                String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
                 Log.e(TAG, "routingKey: " + routingKey);
                 RabbitMQManager.getInstance().publish(entity, routingKey);
             });

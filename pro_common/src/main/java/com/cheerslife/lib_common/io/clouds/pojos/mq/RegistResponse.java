@@ -31,15 +31,6 @@ public class RegistResponse
     @JsonProperty
     public String WardName;
 
-//    public RegistResponse() {
-//        DormancyConfig = "23:30-06:40";
-//        MqCallControlRoutingKey = "CallControl.O000000004.W000000001.005";
-//
-//
-//        MqHeartBeatRoutingKey="HeartBeat.O000000004.W000000001.005";
-//    }
-
-
     @Override
     public String toString() {
         return "RegistResponse{" +
