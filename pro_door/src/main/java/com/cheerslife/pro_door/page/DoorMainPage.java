@@ -79,6 +79,7 @@ public class DoorMainPage extends BaseFragment {
     private Disposable mUpdateQRCodeSubscribe;
     private ImageView mZingCode;
     private long mServerTime = System.currentTimeMillis();
+    private SimpleDateFormat mFormat;
 
     @Override
     public void onDestroyView() {
@@ -171,7 +172,6 @@ public class DoorMainPage extends BaseFragment {
         main_wardname.setText(Plat.OFFICENAME);
         String wardName = Plat.WARDNAME == null ? "" : Plat.WARDNAME;
         SpannableString spannableString = new SpannableString(wardName);
-        //        spannableString.setSpan(new RelativeSizeSpan(4f), 0, wardName.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         officeNo.setText(spannableString);
         main_layout_content = mRootView.findViewById(R.id.main_layout_content);
         main_layout_content_five = mRootView.findViewById(R.id.main_layout_content_five);
@@ -542,6 +542,7 @@ public class DoorMainPage extends BaseFragment {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(aLong -> {
+                        Runtime.getRuntime().gc();
                         if (isResume) {
                             mZingCode.setImageBitmap(generateCode());
                         }
@@ -551,12 +552,14 @@ public class DoorMainPage extends BaseFragment {
         }
     }
 
-    private boolean isResume;
+    private boolean isResume = true;
 
     @Override
     public void onResume() {
         super.onResume();
         isResume = true;
+        Plat.IsResume = true;
+        HttpRestCloudService.ModelHttp.refresh();
         Log.e(TAG, "onResume: ");
     }
 
@@ -564,17 +567,24 @@ public class DoorMainPage extends BaseFragment {
     public void onPause() {
         super.onPause();
         isResume = false;
+        Plat.IsResume = false;
         Log.e(TAG, "onPause: ");
     }
 
+    private Bitmap mQRCodeBitmap;
+
     private Bitmap generateCode() {
-        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
-        String dynamicTimeString = format.format(new Date(mServerTime));
+        if (mFormat == null)
+            mFormat = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
+        String dynamicTimeString = mFormat.format(new Date(mServerTime));
         //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
         VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
         String content = Plat.WARDNAME + "|" + dynamicTimeString;
-        return CodeCreator.createQRCode(content, 400, 400, null);
+        if (mQRCodeBitmap != null)
+            mQRCodeBitmap.recycle();
+        mQRCodeBitmap = CodeCreator.createQRCode(content, 400, 400, null);
+        return mQRCodeBitmap;
     }
 
     private long sTime = 0;
