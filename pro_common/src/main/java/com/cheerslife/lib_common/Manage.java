@@ -1,12 +1,5 @@
 package com.cheerslife.lib_common;
 
-import android.app.AlarmManager;
-import android.content.Context;
-import android.provider.Settings;
-import android.text.format.DateFormat;
-import android.util.Log;
-
-import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.service.RestfulService;
@@ -20,64 +13,9 @@ import java.util.Calendar;
  * des:
  */
 public class Manage {
-
-    private static final String SYNC_TIME_TAG = "SYNC_TIME_TAG";
-
-    /**
-     * 同步本地服务时间
-     */
-    public static void doSetLocalTime(Context mContext, long time) {
-        boolean is24Hour = DateFormat.is24HourFormat(mContext);
-        if (LogLevel.LOG1)
-            Log.i(SYNC_TIME_TAG, "is24Hour " + is24Hour);
-        if (!is24Hour) {
-            android.provider.Settings.System.putString(mContext.getContentResolver(),
-                    android.provider.Settings.System.TIME_12_24, "24");
-            if (LogLevel.LOG1)
-                Log.i(SYNC_TIME_TAG, "设置 24 hour ");
-        }
-        try {
-            boolean isAUTO_TIME_ZONE = android.provider.Settings.Global.getInt(mContext.getContentResolver(),
-                    android.provider.Settings.Global.AUTO_TIME_ZONE) > 0;
-            if (LogLevel.LOG1)
-                Log.i(SYNC_TIME_TAG, "isAUTO_TIME_ZONE " + isAUTO_TIME_ZONE);
-            if (isAUTO_TIME_ZONE) {
-                android.provider.Settings.Global.putInt(mContext.getContentResolver(),
-                        android.provider.Settings.Global.AUTO_TIME_ZONE, 0);
-                if (LogLevel.LOG1)
-                    Log.i(SYNC_TIME_TAG, "设置 TimeZone");
-            }
-        } catch (Settings.SettingNotFoundException e) {
-        }
-
-        try {
-            boolean AUTO_TIME = android.provider.Settings.Global.getInt(mContext.getContentResolver(),
-                    android.provider.Settings.Global.AUTO_TIME) > 0;
-            if (LogLevel.LOG1)
-                Log.i(SYNC_TIME_TAG, "AUTO_TIME " + AUTO_TIME);
-            if (AUTO_TIME) {
-                android.provider.Settings.Global.putInt(mContext.getContentResolver(),
-                        android.provider.Settings.Global.AUTO_TIME, 0);
-                if (LogLevel.LOG1)
-                    Log.i(SYNC_TIME_TAG, "设置 AUTO_TIME ");
-            }
-        } catch (Settings.SettingNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        if (time / 1000 < Integer.MAX_VALUE) {
-            if (LogLevel.LOG1)
-                Log.i(SYNC_TIME_TAG, "time is " + time);
-            ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTimeZone("GMT+08:00");
-            ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTime(time);
-//            SystemClock.setCurrentTimeMillis(time);
-            if (LogLevel.LOG1)
-                Log.i(SYNC_TIME_TAG, "time is sync ");
-            Plat.SYNC_TIME = true;
-        }
-    }
-
     static short Old_Minute = -1;
+
+    private static int times = 0;
 
     //定时轮询刷新数据
     public static void refreshData(long[] lastTimes) {
@@ -95,8 +33,15 @@ public class Manage {
                 RestfulService.Init_Request_Url.clear();
             }
             Old_Minute = (short) minute;
-            // TODO: 2020/2/22 打开定时轮询数据
-            HttpRestCloudService.ModelHttp.refresh();
+            times++;
+            if (Plat.IsResume) {
+                HttpRestCloudService.ModelHttp.refresh();
+            } else {
+                if (times > 4) {
+                    times = 0;
+                    HttpRestCloudService.ModelHttp.refresh();
+                }
+            }
         }
     }
 

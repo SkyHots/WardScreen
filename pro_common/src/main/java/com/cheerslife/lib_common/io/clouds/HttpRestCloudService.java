@@ -10,7 +10,6 @@ import com.cheerslife.LogLevel;
 import com.cheerslife.interfaces.Callback;
 import com.cheerslife.interfaces.VoidCallback;
 import com.cheerslife.lib_common.Event;
-import com.cheerslife.lib_common.Manage;
 import com.cheerslife.lib_common.R;
 import com.cheerslife.lib_common.io.clouds.callbacks.RCRetrofitCallback;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
@@ -49,8 +48,6 @@ import java.util.concurrent.TimeUnit;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.functions.Consumer;
-import okhttp3.MediaType;
-import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Response;
 
@@ -74,37 +71,17 @@ public class HttpRestCloudService extends AbsService {
         return iClouder == null ? Plat.restfulService.createApi(IRestService.class) : iClouder;
     }
 
-    static public IRestService initRestfulApi() {
+    public static void initRestfulApi() {
         if (iClouder != null)
-            return iClouder;
+            return;
         iClouder = Plat.restfulService.createApi(IRestService.class);
-        RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), "");
-        Call<RCRespone.ServerTimeRes> call = iClouder.GetLargeScreenBaseConfig(body);
-        call.enqueue(new RCRetrofitCallback<RCRespone.ServerTimeRes>(null) {
-            @Override
-            protected boolean afterSuccess(RCRespone.ServerTimeRes result) {
-                try {
-                    if (result.DATA != null) {
-                        long serverTime = (int) result.DATA.get("ServerTime");
-                        long time = serverTime * 1000;
-                        Manage.doSetLocalTime(Plat.app, time);
-                    }
-                } catch (Exception e) {
-                    Log.i("HttpRestCloudService", e.getMessage());
-                }
-                return super.afterSuccess(result);
-            }
-        });
-
-        return iClouder;
     }
 
-    static public IRestService changeRestfulApi() {
+    public static void changeRestfulApi() {
         iClouder = Plat.restfulService.createApi(IRestService.class);
-        return iClouder;
     }
 
-    synchronized static public Call<RCRespone.WardNamesInfoRes> FindWardNames(String officeID, Callback<List<P_Ward>> callback) {//?
+    synchronized public static Call<RCRespone.WardNamesInfoRes> FindWardNames(String officeID, Callback<List<P_Ward>> callback) {//?
         Call<RCRespone.WardNamesInfoRes> call = iClouder.FindWardNames(officeID);
         call.enqueue(new retrofit2.Callback<RCRespone.WardNamesInfoRes>() {
             @Override
@@ -125,7 +102,7 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    synchronized static public Call<RCRespone.UpdatePatientStateRespone> AddOrUpdatePatientStatus(String inHosId, short inHosTimes
+    synchronized public static Call<RCRespone.UpdatePatientStateRespone> AddOrUpdatePatientStatus(String inHosId, short inHosTimes
             , short status, Callback callback) {
         RCRequest.PatientStatusData data = new RCRequest.PatientStatusData(inHosId, inHosTimes, status);
         Call<RCRespone.UpdatePatientStateRespone> call = iClouder.AddOrUpdatePatientStatus(data);
