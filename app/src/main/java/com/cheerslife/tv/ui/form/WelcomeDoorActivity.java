@@ -298,6 +298,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
             } catch (IOException ignored) {
             }
             view.postDelayed(() -> {
+                // TODO: 2021/1/12 从服务器获取配置信息 判断是否更新本地缓存之后登录
                 HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                 HttpRestCloudService.ModelHttp.refresh();
             }, 1300);

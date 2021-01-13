@@ -185,6 +185,26 @@ public class P_FindOfficeConfig implements Serializable {
         }
     }
 
+    public static String getBedQRCodeConfig() {
+        try {
+            P_FindOfficeConfig officeConfig = null;
+            List<P_FindOfficeConfig> list = MMKVUtils.readP_FindOfficeConfigList();
+            for (P_FindOfficeConfig config : list) {
+                if ("床头屏是否显示巡视二维码".equals(config.CONFIG_NAME.trim())) {
+                    officeConfig = config;
+                    break;
+                }
+            }
+            if (officeConfig != null) {
+                return officeConfig.OfficeConfigValue;
+            } else {
+                return "";
+            }
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
     public static int FindWifiReconnectConfig() {
         try {
             P_FindOfficeConfig officeConfig = null;

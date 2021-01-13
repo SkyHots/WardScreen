@@ -34,6 +34,7 @@ import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.ServerTimePoji;
 import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
@@ -223,7 +224,13 @@ public class BedMainPage extends BaseFragment {
 
         info_bed_no = layout.findViewById(R.id.info_bed_no);
         ivQRcode = layout.findViewById(R.id.ivQRcode);
-        ivQRcode.setImageBitmap(generateCode());
+        String config = P_FindOfficeConfig.getBedQRCodeConfig();
+        if (config.equals("否")) {
+            ivQRcode.setVisibility(View.GONE);
+        } else {
+            ivQRcode.setVisibility(View.VISIBLE);
+            ivQRcode.setImageBitmap(generateCode());
+        }
         info_bed_name = layout.findViewById(R.id.info_bed_name);
         info_birthday = layout.findViewById(R.id.info_birthday);
         info_agesex = layout.findViewById(R.id.info_agesex);
@@ -317,7 +324,13 @@ public class BedMainPage extends BaseFragment {
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(aLong -> {
                             if (isResume) {
-                                ivQRcode.setImageBitmap(generateCode());
+                                String config = P_FindOfficeConfig.getBedQRCodeConfig();
+                                if (config.equals("否")) {
+                                    ivQRcode.setVisibility(View.GONE);
+                                } else {
+                                    ivQRcode.setVisibility(View.VISIBLE);
+                                    ivQRcode.setImageBitmap(generateCode());
+                                }
                             }
                         }, throwable -> {
                             ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);

@@ -123,13 +123,20 @@ public class MainActivity extends BaseActivity {
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
         mHandlerReturnHome = new Handler();
-
         dispose();
         mDisposable = Observable.interval(0, 60, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.newThread())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> checkNet(),
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
+
+        // TODO: 2021/1/11 定时检查启动服务
+
+        //        Disposable subscribe = Observable.interval(60, 60, TimeUnit.SECONDS)
+        //                .subscribeOn(Schedulers.newThread())
+        //                .observeOn(AndroidSchedulers.mainThread())
+        //                .subscribe(aLong -> ControlManager.startUpdateService(MainActivity.this),
+        //                                        throwable -> Log.e(TAG, "轮训启动升级服务失败, " + throwable.getMessage()));
 
         if (Plat.PlatConfig.DOOR) {
             initDoorDeviceManager();
@@ -438,6 +445,7 @@ public class MainActivity extends BaseActivity {
             Settings.System.putInt(getContentResolver(),
                     Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
         }
+        DisplayUtils.hideBottomNav(getWindow());
     }
 
     public static boolean belongCalendar(String nowTime, String beginTime, String endTime) {
