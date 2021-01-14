@@ -3,9 +3,7 @@ package com.cheerslife.tv.ui.form;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,9 +13,7 @@ import android.support.annotation.IdRes;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.annotation.RequiresApi;
-import android.text.Editable;
 import android.text.TextUtils;
-import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -44,10 +40,12 @@ import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.CrashLogService;
 import com.cheerslife.plat.service.RestfulService;
+import com.cheerslife.tv.ui.view.MyTextWatcher;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.FileUtils;
 import com.cheerslife.utils.VLog;
+import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
@@ -59,7 +57,6 @@ import org.greenrobot.eventbus.Subscribe;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -74,7 +71,6 @@ import retrofit2.Response;
 
 
 public class WelcomeBedActivity extends RegisterWelcomeActivity {
-
 
     private SelectOfficeView mSelectOfficeView;
     private String mFromPage = "\t 进入方式:从启动界面进来的";
@@ -202,14 +198,11 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         input[0] = Plat.DEFAULT_HOST;
         input[1] = String.valueOf(Plat.DEFAULT_PORT);
         welRunnable.setInput(input);
+        String versionName = AppUtils.getVersionName(this);
+        ((TextView) findViewById(R.id.versionName)).setText(getString(R.string.app_version_name) + versionName);
 
         //服务器ip修改
-        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-            }
-
+        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new MyTextWatcher(){
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 welRunnable.getHospitalView().clear();
@@ -223,20 +216,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 input[0] = s.toString();
                 mHandler.removeCallbacksAndMessages(null);
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-
-            }
         });
-
         //服务器端口修改
-        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-            }
-
+        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new MyTextWatcher(){
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 welRunnable.getHospitalView().clear();
@@ -250,13 +232,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 input[1] = s.toString();
                 mHandler.removeCallbacks(welRunnable);
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-
-            }
         });
-
         //病区选择
         findViewById(R.id.register_office_input).setOnClickListener(view -> {
             if (ButtonUtils.isButtonLock(1000))
@@ -301,7 +277,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             }
                             v1.setEnabled(false);
                             welRunnable.wardName = ((TextView) v1).getText().toString();
-                            welRunnable.wardID = new String((String) v1.getTag());
+                            welRunnable.wardID = (String) v1.getTag();
                             ((TextView) findViewById(R.id.register_ward_input)).setText(((TextView) v1).getText().toString());
                             ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
                             dismiss();
@@ -367,7 +343,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             v1.setEnabled(false);
                             welRunnable.bedNo = ((TextView) v1).getText().toString();
                             String[] strings = ((String) v1.getTag()).split("_");
-                            Log.i("20190723", Arrays.toString(strings));
                             welRunnable.hisbedNo = strings[0];
                             welRunnable.inhosID = strings[1];
                             welRunnable.inHosTimes = Integer.parseInt(strings[2]);
@@ -389,60 +364,46 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         findViewById(R.id.layout_login).setOnClickListener(view -> {
             if ("请选择病区".equals(((TextView) findViewById(R.id.register_office_input)).getText().toString())) {
                 ToastUtils.showShort("请选择病区");
-                return;
             } else if ("请选择病房号".equals(((TextView) findViewById(R.id.register_ward_input)).getText().toString())) {
                 ToastUtils.showShort("请选择病房号");
-                return;
             } else if ("请选择病床号".equals(((TextView) findViewById(R.id.register_bed_input)).getText().toString())) {
                 ToastUtils.showShort("请选择病床号");
-                return;
-            }
-            if (ButtonUtils.isButtonLock(1500)) {
-                ToastUtils.show("登录中，请稍候...", Toast.LENGTH_LONG);
-                return;
-            }
+            } else {
+                if (ButtonUtils.isButtonLock(1500)) {
+                    ToastUtils.show("登录中，请稍候...", Toast.LENGTH_LONG);
+                } else {
+                    Manage.requestAndSave(welRunnable.officeID, welRunnable.hisbedNo, new Callback<P_DoorBed>() {
+                        @Override
+                        public void onSuccess(P_DoorBed bed) {
+                            try {
+                                BaseApplication.initRabbit();
+                                Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
+                                        welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
+                                        welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));
+                                MMKVUtils.writeP_DoorBed(new Gson().toJson(bed));
+                            } catch (IOException ignored) {
+                            }
+                            P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
+                            if (doorBed != null) {
+                                // TODO: 2021/1/12 从服务器获取配置信息判断是否更新本地缓存之后登录
+                                HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
+                                HttpRestCloudService.ModelHttp.refresh();
+                            }
+                        }
 
-            Manage.requestAndSave(welRunnable.officeID, welRunnable.hisbedNo, new Callback<P_DoorBed>() {
-                @Override
-                public void onSuccess(P_DoorBed bed) {
-                    try {
-                        //重新连接rabbit
-                        BaseApplication.initRabbit();
-
-                        Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
-                                welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
-                                welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));
-                        MMKVUtils.writeP_DoorBed(new Gson().toJson(bed));
-                    } catch (IOException ignored) {
-                    }
-                    view.post(() -> {
-                        P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
-                        if (doorBed != null && doorBed.getPatientInfo() != null) {
-                            // TODO: 2021/1/12 从服务器获取配置信息判断是否更新本地缓存之后登录
-                            HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
-                            HttpRestCloudService.ModelHttp.refresh();
+                        @Override
+                        public void onFailure(Throwable t) {
+                            ToastUtils.showLong("服务返回失败");
                         }
                     });
                 }
-
-                @Override
-                public void onFailure(Throwable t) {
-                    ToastUtils.showLong("服务返回失败");
-                }
-            });
+            }
         });
         //退出
         findViewById(R.id.layout_exit).setOnClickListener(view -> {
             WelcomeBedActivity.this.finish();
             System.exit(0);
         });
-        try {
-            PackageManager pm = getPackageManager();
-            PackageInfo pi = pm.getPackageInfo(getPackageName(), PackageManager.GET_ACTIVITIES);
-            ((TextView) findViewById(R.id.versionName)).setText(getString(R.string.app_version_name) + pi.versionName);
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-        }
     }
 
     @Override
@@ -547,24 +508,18 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         }
     }
 
-    // 用户权限 申请 的回调方法
+    // 用户权限申请的回调方法
     @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == BaseActivity.permissionsRequestCode) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (grantResults.length > 0) {//安全写法，如果小于0，肯定会出错了
+                if (grantResults.length > 0) {
                     for (int i = 0; i < grantResults.length; i++) {
                         int grantResult = grantResults[i];
                         switch (grantResult) {
                             case PackageManager.PERMISSION_GRANTED://同意授权0
-                                if (!Settings.System.canWrite(WelcomeBedActivity.this)) {
-                                    Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                                    intent.setData(Uri.parse("package:" + WelcomeBedActivity.this.getPackageName()));
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                    //                                    BaseActivity.this.startActivity(intent);
-                                }
                                 Plat.ISPERMISSION = true;
                                 break;
                             case PackageManager.PERMISSION_DENIED://拒绝授权-1
