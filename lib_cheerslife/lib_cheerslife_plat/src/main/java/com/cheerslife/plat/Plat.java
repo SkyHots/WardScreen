@@ -47,6 +47,7 @@ public abstract class Plat extends RootPlat {
     public static int RES_DEFAULT_PORT = 802;
     public static String RES_DEFAULT_PATH = "";
     public static boolean IsSecondPage = false;//是否二级页面
+    public static boolean IsResume = false;//是否亮屏
     public static boolean IsContextInit = false;
     public static long INIT_TIME;//APP首次启动时间
     public static boolean SYNC_TIME = false;//同步时间OK？
@@ -62,13 +63,13 @@ public abstract class Plat extends RootPlat {
         public final static String INIT_TAG = "INIT_TAG";//启动tag标志
         public final static int HTTP_TIMEOUT = 10 * 1000;//http超时 40s
         public final static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟
-        public final static short POLLING = 2 * 1000;//2秒心跳
+        public final static short POLLING = 10 * 1000;//10秒心跳
         public final static short AFTERTOUCHTIME = 10 * 1000;//是否已经超过10秒没触摸
         public final static String LOGFILE_PATH = Environment.getExternalStorageDirectory()
                 .getPath().concat(File.separator).concat("_LOGV")
                 .concat(File.separator);
         public final static boolean DOOR = false;
-        public static int DOOR_MANAGER_HANDLER = 100;
+        public static int DOOR_HANDLER = 100;
     }
 
     static public void init(Application app) {

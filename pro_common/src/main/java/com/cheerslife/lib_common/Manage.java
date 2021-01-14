@@ -70,7 +70,7 @@ public class Manage {
                 Log.i(SYNC_TIME_TAG, "time is " + time);
             ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTimeZone("GMT+08:00");
             ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTime(time);
-//            SystemClock.setCurrentTimeMillis(time);
+            //            SystemClock.setCurrentTimeMillis(time);
             if (LogLevel.LOG1)
                 Log.i(SYNC_TIME_TAG, "time is sync ");
             Plat.SYNC_TIME = true;
@@ -78,6 +78,8 @@ public class Manage {
     }
 
     static short Old_Minute = -1;
+
+    private static int times = 0;
 
     //定时轮询刷新数据
     public static void refreshData(long[] lastTimes) {
@@ -95,8 +97,15 @@ public class Manage {
                 RestfulService.Init_Request_Url.clear();
             }
             Old_Minute = (short) minute;
-            // TODO: 2020/2/22 打开定时轮询数据
-            HttpRestCloudService.ModelHttp.refresh();
+            times++;
+            if (Plat.IsResume) {
+                HttpRestCloudService.ModelHttp.refresh();
+            } else {
+                if (times > 4) {
+                    times = 0;
+                    HttpRestCloudService.ModelHttp.refresh();
+                }
+            }
         }
     }
 

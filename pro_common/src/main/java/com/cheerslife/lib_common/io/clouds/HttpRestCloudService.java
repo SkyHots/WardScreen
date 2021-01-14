@@ -20,6 +20,7 @@ import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_ColorConfig;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
+import com.cheerslife.plat.pojos.own.SystemConfig;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_DoorIntro;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
@@ -176,6 +177,20 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+    // TODO: 2020/12/14  获取系统配置信息
+    static Call<RCRespone.GetSysConfigRes> GetSysConfigInfo(Callback<List<SystemConfig>> callback) {
+        Call<RCRespone.GetSysConfigRes> call = iClouder.GetSysConfigInfo(Integer.MAX_VALUE, 1);
+        call.enqueue(new RCRetrofitCallback<RCRespone.GetSysConfigRes>(callback) {
+            @Override
+            public void afterSuccessInTransaction(RCRespone.GetSysConfigRes itemRes) {
+                List<SystemConfig> list = itemRes.DATA;
+                MMKVUtils.writeSystemConfigList(new Gson().toJson(list));
+                requestSuccess(call);
+            }
+        });
+        return call;
+    }
+
     private static void requestSuccess(Call call) {
         String url = call.request().url().toString();
         RestfulService.Init_Request_Url.put(url, true);
@@ -284,10 +299,15 @@ public class HttpRestCloudService extends AbsService {
         call.enqueue(new retrofit2.Callback<RCRespone.PatientCostRespone>() {
             @Override
             public void onResponse(Call<RCRespone.PatientCostRespone> call, Response<RCRespone.PatientCostRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientCostRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
@@ -315,10 +335,15 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void onResponse(Call<RCRespone.PatientDayListingRespone> call,
                                    Response<RCRespone.PatientDayListingRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientDayListingRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
@@ -345,10 +370,15 @@ public class HttpRestCloudService extends AbsService {
             @Override
             public void onResponse(Call<RCRespone.PatientTaskListRespone> call,
                                    Response<RCRespone.PatientTaskListRespone> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(response.body().DATA);
+                RCRespone.PatientTaskListRespone body = response.body();
+                if (body != null) {
+                    if (response.isSuccessful()) {
+                        callback.onSuccess(body.DATA);
+                    } else {
+                        onFailure(null, new Throwable(body.MESSAGE));
+                    }
                 } else {
-                    onFailure(null, new Throwable(response.body().MESSAGE));
+                    onFailure(null, new Throwable("data is null"));
                 }
             }
 
@@ -461,7 +491,7 @@ public class HttpRestCloudService extends AbsService {
     }
 
     public static int HTTP_REQUEST_TIMES = Integer.MIN_VALUE;//请求次数
-    static int MIN = 5;
+    static int MIN = 6;
     static int MAX = MIN + 1;
 
     private static boolean flagPost = false;
@@ -481,7 +511,7 @@ public class HttpRestCloudService extends AbsService {
 
             IS_REFRESH = true;
             if (Plat.PlatConfig.DOOR) {
-                MIN = 8;
+                MIN = 9;
                 MAX = MIN + 1;
             }
 
@@ -515,6 +545,7 @@ public class HttpRestCloudService extends AbsService {
                 RestfulService.Init_Request_Url.clear();
                 RestfulService.Init_Request_Url.put("isALL", false);
 
+                HttpRestCloudService.GetSysConfigInfo(null);
                 HttpRestCloudService.GetConfigInfo(null);
                 HttpRestCloudService.FindOffice_ConfigByOfficeID(null);
                 if (Plat.PlatConfig.DOOR) {

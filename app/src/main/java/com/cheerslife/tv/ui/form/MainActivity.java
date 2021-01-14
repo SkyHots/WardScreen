@@ -28,7 +28,10 @@ import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.lib_common.utils.LogFile;
 import com.cheerslife.mobhelp.R;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
+import com.cheerslife.plat.pojos.own.SystemConfig;
 import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
@@ -49,8 +52,8 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
@@ -81,7 +84,6 @@ public class MainActivity extends BaseActivity {
     private static final String FORM_KEY = "MainForm";
     private Disposable mDisposable;
 
-    private boolean mIsResume;
     private int mDisconnectCount;
 
     public static int mBedDeviceConnect;
@@ -90,13 +92,9 @@ public class MainActivity extends BaseActivity {
     protected void onDestroy() {
         try {
             if (Plat.PlatConfig.DOOR) {
-                if (mDoorDeviceManager != null) {
-                    mDoorDeviceManager.deviceDisConnect(Plat.PlatConfig.DOOR_MANAGER_HANDLER);
-                }
+                int door = mDoorDeviceManager != null ? mDoorDeviceManager.deviceDisConnect(Plat.PlatConfig.DOOR_HANDLER) : 0;
             } else {
-                if (mBedDeviceManager != null) {
-                    mBedDeviceManager.deviceDisConnect(mBedDeviceConnect);
-                }
+                int bed = mBedDeviceManager != null ? mBedDeviceManager.deviceDisConnect(mBedDeviceConnect) : 0;
             }
             unbindService(mConn);
         } catch (Exception e) {
@@ -125,7 +123,6 @@ public class MainActivity extends BaseActivity {
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
         mHandlerReturnHome = new Handler();
-
         dispose();
         mDisposable = Observable.interval(0, 60, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.newThread())
@@ -133,10 +130,17 @@ public class MainActivity extends BaseActivity {
                 .subscribe(aLong -> checkNet(),
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
 
+        // TODO: 2021/1/11 定时检查启动服务
+
+        //        Disposable subscribe = Observable.interval(60, 60, TimeUnit.SECONDS)
+        //                .subscribeOn(Schedulers.newThread())
+        //                .observeOn(AndroidSchedulers.mainThread())
+        //                .subscribe(aLong -> ControlManager.startUpdateService(MainActivity.this),
+        //                                        throwable -> Log.e(TAG, "轮训启动升级服务失败, " + throwable.getMessage()));
+
         if (Plat.PlatConfig.DOOR) {
             initDoorDeviceManager();
         } else {
-            // : 2020/7/9 床头屏直接推送呼叫
             initBedDeviceManager();
         }
     }
@@ -149,6 +153,9 @@ public class MainActivity extends BaseActivity {
             e.printStackTrace();
         }
     }
+
+    private long mTime = 0;
+    private long mFinishTime = 0;
 
     private void initBedDeviceManager() {
         Intent intent = new Intent();
@@ -169,27 +176,27 @@ public class MainActivity extends BaseActivity {
 
         bindService(intent, mConn, Context.BIND_AUTO_CREATE);
 
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    if (mBedDeviceManager != null) {
-                        mBedDeviceConnect = mBedDeviceManager.deviceConnect(new CallStateChange.Stub() {
-                            @Override
-                            public void onKey() {
-                                Log.e(TAG, "onKey: ");
-                            }
+        new Handler().postDelayed(() -> {
+            try {
+                if (mBedDeviceManager != null) {
+                    int time = P_FindOfficeConfig.FindCallTimeConfig();
+                    mBedDeviceConnect = mBedDeviceManager.deviceConnect(new CallStateChange.Stub() {
+                        @Override
+                        public void onKey() {
+                            Log.e(TAG, "onKey: ");
+                        }
 
-                            @Override
-                            public void onCallSpeaking() {
-                                Log.e(TAG, "onCallSpeaking: ");
-                            }
+                        @Override
+                        public void onCallSpeaking() {
+                            Log.e(TAG, "onCallSpeaking: ");
+                        }
 
-                            @Override
-                            public void onCallFinished() {
-                                // : 2020/7/8 直接推送挂断消息
-                                Log.e(TAG, "onCallFinished: ");
-
+                        @Override
+                        public void onCallFinished() {
+                            long currentTime = System.currentTimeMillis();
+                            long deltaTime = currentTime - mFinishTime;
+                            if (deltaTime > time * 1000) {
+                                mFinishTime = currentTime;
                                 CallEventEntity entity = new CallEventEntity();
                                 CallEventHeaderEntity header1 = new CallEventHeaderEntity();
                                 header1.setActionType(1);
@@ -214,13 +221,18 @@ public class MainActivity extends BaseActivity {
                                 } catch (RemoteException e) {
                                     e.printStackTrace();
                                 }
+                            } else {
+                                Log.e(TAG, "无效挂断");
                             }
+                        }
 
-                            @Override
-                            public void onCallRinging() {
-                                // : 2020/7/8 直接推送呼叫消息
-                                Log.e(TAG, "onCallRinging: ");
-
+                        @Override
+                        public void onCallRinging() {
+                            long currentTime = System.currentTimeMillis();
+                            long deltaTime = currentTime - mTime;
+                            if (deltaTime > time * 1000) {
+                                mTime = currentTime;
+                                mFinishTime = 0;
                                 CallEventEntity entity = new CallEventEntity();
                                 CallEventHeaderEntity header1 = new CallEventHeaderEntity();
                                 header1.setActionType(1);
@@ -237,17 +249,17 @@ public class MainActivity extends BaseActivity {
 
                                 Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
                                 String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
-                                Log.e(TAG, "routingKey: " + routingKey);
                                 RabbitMQManager.getInstance().publish(entity, routingKey);
+                            } else {
+                                Log.e(TAG, getString(R.string.clickInvaliable));
                             }
-                        });
-                    }
-                } catch (RemoteException e) {
-                    e.printStackTrace();
+                        }
+                    });
                 }
+            } catch (RemoteException e) {
+                e.printStackTrace();
             }
-        }, 5000);
-
+        }, 2000);
     }
 
     public static DoorDeviceManager mDoorDeviceManager;
@@ -274,70 +286,73 @@ public class MainActivity extends BaseActivity {
     }
 
     private void checkNet() {
-        if (mIsResume) {
-            HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
-                @Override
-                public void onResponse(@NonNull Call<RCRespone.ServerTime> call,
-                                       @NonNull Response<RCRespone.ServerTime> response) {
-                    Log.e(TAG, "checkNet: true");
-                    postDisconnectInfo();
-                    mDisconnectCount = 0;
-                    //更新息屏时间
-                    try {
-                        RCRespone.ServerTime body = response.body();
-                        mCurrentTime = body.DATA.ServerTime * 1000;
-                        String time2 = body.DATA.DormancyConfig;
-                        if (time2 != null && mCurrentTime != 0) {
-                            Log.e(TAG, "息屏时间段: " + time2);
-                            String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
-                            String begin = time2.substring(0, 5);
-                            String end = time2.substring(6);
-                            Date now = null;
-                            Date beginTime = null;
-                            Date endTime = null;
-                            try {
-                                now = TimeUtils.SDF_HOUR_MINITES.parse(current);
-                                beginTime = TimeUtils.SDF_HOUR_MINITES.parse(begin);
-                                endTime = TimeUtils.SDF_HOUR_MINITES.parse(end);
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            }
-                            boolean flag = belongCalendar(now, beginTime, endTime);
-                            if (flag) {
-                                Settings.System.putInt(getContentResolver(),
-                                        Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
-                            } else {
-                                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                                @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
-                                        pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, TAG);
-                                mWakeLock.acquire(1000);
-                                mWakeLock.release();
-                                Settings.System.putInt(getContentResolver(),
-                                        Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-                            }
+        HttpRestCloudService.getInstance().GetServerTime().enqueue(new Callback<RCRespone.ServerTime>() {
+            @Override
+            public void onResponse(@NonNull Call<RCRespone.ServerTime> call,
+                                   @NonNull Response<RCRespone.ServerTime> response) {
+                if (!response.isSuccessful()) {
+                    onFailure(null, null);
+                    return;
+                }
+                Log.e(TAG, "checkNet: true");
+                postDisconnectInfo();
+                mDisconnectCount = 0;
+                //更新息屏时间
+                try {
+                    RCRespone.ServerTime body = response.body();
+                    mCurrentTime = body.DATA.ServerTime * 1000;
+                    List<SystemConfig> list = MMKVUtils.readSystemConfigList();
+                    String time2 = "";
+                    for (SystemConfig config : list) {
+                        if (Plat.PlatConfig.DOOR && "门口屏休眠时间".equals(config.ConfigName)) {
+                            time2 = config.ConfigValue;
+                            break;
+                        } else if (!Plat.PlatConfig.DOOR && "床头屏休眠时间".equals(config.ConfigName)) {
+                            time2 = config.ConfigValue;
+                            break;
                         }
-                    } catch (Exception e) {
-                        Log.e(TAG, "onResponse: " + e.getMessage());
                     }
+                    if (time2 != null && mCurrentTime != 0) {
+                        Log.e(TAG, "息屏时间段: " + time2);
+                        String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
+                        String begin = time2.substring(0, 5);
+                        String end = time2.substring(6);
+                        boolean flag = belongCalendar(current, begin, end);
+                        if (flag) {
+                            Settings.System.putInt(getContentResolver(),
+                                    Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
+                        } else {
+                            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                            @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
+                                    pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                                            TAG);
+                            mWakeLock.acquire(1000);
+                            mWakeLock.release();
+                            Settings.System.putInt(getContentResolver(),
+                                    Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "onResponse: " + e.getMessage());
                 }
+            }
 
-                @Override
-                public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
-                    Log.e(TAG, "checkNet: false");
-                    mDisconnectCount++;
-                    if (mDisconnectCount == 3) {
-                        mDisconnectCount = 0;
-                        WifiHelper.resetWifi();
-                        saveDisconnectInfo();
-                    }
+            @Override
+            public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
+                Log.e(TAG, "checkNet: false");
+                mDisconnectCount++;
+                if (mDisconnectCount == P_FindOfficeConfig.FindWifiReconnectConfig()) {
+                    mDisconnectCount = 0;
+                    WifiHelper.resetWifi();
+                    saveDisconnectInfo();
                 }
-            });
-        }
+            }
+        });
     }
 
     private void saveDisconnectInfo() {
         String deviceID = AppUtils.getMacAddress();
-        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
+        String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏" + AppUtils.getVersionName(this);
         String officeID = Plat.OFFICEID;
         String wardID = Plat.WARDID;
         String bedNo = Plat.BEDNO;
@@ -350,13 +365,15 @@ public class MainActivity extends BaseActivity {
         NetworkInfo wifiInfo = connManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
         NetworkInfo.DetailedState detailedState = wifiInfo.getDetailedState();
         String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接" + wifiInfo.toString();
-        String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date(mCurrentTime != 0 ? mCurrentTime
+        String disconnectTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date(mCurrentTime != 0 ?
+                mCurrentTime
                 : System.currentTimeMillis()));
         if (Plat.PlatConfig.DOOR) {
-            mNetBean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg, time);
+            mNetBean = new RCRequest.PostWifiBean(officeID, wardID, deviceType, deviceID, logType, logLevel, logMsg,
+                    disconnectTime);
         } else {
             mNetBean = new RCRequest.PostWifiBean(officeID, wardID, bedNo, deviceType, deviceID, logType, logLevel, logMsg,
-                    time);
+                    disconnectTime);
         }
         LogFile.saveWifiLog("Wifi State: " + detailedState + "\n NetworkInfo: " + mNetBean.toString());
     }
@@ -364,6 +381,8 @@ public class MainActivity extends BaseActivity {
     private void postDisconnectInfo() {
         if (mNetBean != null) {
             //上次断网的信息还未发送  这里只需要发送上次生成的信息即可
+            mNetBean.LOG_MESSAGE += "网络恢复时间：" + TimeUtils.SDF_DATE_3.format(mCurrentTime != 0 ? mCurrentTime
+                    : System.currentTimeMillis());
             Log.e(TAG, "send disconnect info! ");
             Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(mNetBean);
             call.enqueue(new Callback<RCRespone.LogResponse>() {
@@ -417,7 +436,6 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        mIsResume = true;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (Settings.System.canWrite(this)) {
                 Settings.System.putInt(getContentResolver(),
@@ -427,38 +445,36 @@ public class MainActivity extends BaseActivity {
             Settings.System.putInt(getContentResolver(),
                     Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
         }
+        DisplayUtils.hideBottomNav(getWindow());
     }
 
-    public static boolean belongCalendar(Date nowTime, Date beginTime, Date endTime) {
-        Calendar date = Calendar.getInstance();
-        date.setTime(nowTime);
-        Calendar begin = Calendar.getInstance();
-        begin.setTime(beginTime);
-        Calendar end = Calendar.getInstance();
-        end.setTime(endTime);
-        return date.after(begin) && date.before(end);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        mIsResume = false;
+    public static boolean belongCalendar(String nowTime, String beginTime, String endTime) {
+        int set = Integer.parseInt(nowTime.replaceAll(":", ""));
+        int begin = Integer.parseInt(beginTime.replaceAll(":", ""));
+        int end = Integer.parseInt(endTime.replaceAll(":", ""));
+        if (begin > end) {
+            return set < end || set > begin;
+        } else {
+            return set > begin && set < end;
+        }
     }
 
     @Subscribe
     public void onEvent(Event.GreenLampEvent event) {
-        if (event.isOpen) {
-            openLamp();
-        } else {
-            closeLamp();
+        if (Plat.PlatConfig.DOOR) {
+            if (event.isOpen) {
+                openLamp();
+            } else {
+                closeLamp();
+            }
         }
     }
 
     private void closeLamp() {
-        if (Plat.PlatConfig.DOOR_MANAGER_HANDLER != 100) {
+        if (Plat.PlatConfig.DOOR_HANDLER != 100) {
             try {
                 if (mDoorDeviceManager != null) {
-                    int ledControlClose = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_MANAGER_HANDLER, 998);
+                    int ledControlClose = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_HANDLER, 998);
                     Log.e(TAG, "green lamp Close: " + (ledControlClose == 0));
                 }
             } catch (RemoteException e) {
@@ -473,16 +489,16 @@ public class MainActivity extends BaseActivity {
                 ToastUtils.showShort("绑定AIDL服务失败！检测设备是否安装相关服务！");
                 return;
             }
-            if (Plat.PlatConfig.DOOR_MANAGER_HANDLER == 100) {
-                Plat.PlatConfig.DOOR_MANAGER_HANDLER = mDoorDeviceManager.deviceConnect(new ClientCallBack.Stub() {
+            if (Plat.PlatConfig.DOOR_HANDLER == 100) {
+                Plat.PlatConfig.DOOR_HANDLER = mDoorDeviceManager.deviceConnect(new ClientCallBack.Stub() {
                     @Override
                     public void onVoltage(int vol) {
                         Log.e(TAG, "onVoltage: ");
                     }
                 });
-                Log.e(TAG, "连接句柄: " + Plat.PlatConfig.DOOR_MANAGER_HANDLER);
+                Log.e(TAG, "连接句柄: " + Plat.PlatConfig.DOOR_HANDLER);
             }
-            int ledControlOpen = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_MANAGER_HANDLER, 999);
+            int ledControlOpen = mDoorDeviceManager.ledControl(Plat.PlatConfig.DOOR_HANDLER, 999);
             Log.e(TAG, "green lamp Open: " + (ledControlOpen == 0));
         } catch (RemoteException e) {
             e.printStackTrace();

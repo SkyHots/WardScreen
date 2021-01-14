@@ -65,21 +65,26 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
             setCallType(holder, callHelpType);
         }
         holder.itemContainer.setBackgroundColor(Color.parseColor("#0086CD"));
-        holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getBedNo()));
-        holder.alert_del.setOnClickListener(view -> {
-//            ((ManagerAdapter) manageAdapter).remove(entity);
-            //大屏取消显示
-            CallEventHeaderEntity header = entity.getHeader();
-            header.setActionType(2);
-            header.setMessageType(4);
-            entity.setHeader(header);
+        if (Plat.PlatConfig.DOOR) {
+            holder.itemAlert.setText(holder.getResources().getString(R.string.alert_call_content, body.getBedNo()));
+            holder.alert_del.setVisibility(View.VISIBLE);
+            holder.alert_del.setOnClickListener(view -> {
+                //            ((ManagerAdapter) manageAdapter).remove(entity);
+                //大屏取消显示
+                CallEventHeaderEntity header = entity.getHeader();
+                header.setActionType(1);
+                header.setMessageType(4);
+                entity.setHeader(header);
 
-            Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
-            String routingKey = "CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
-            Log.e(TAG, "routingKey: " + routingKey);
-            RabbitMQManager.getInstance().publish(entity, routingKey);
-        });
-
+                Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
+                String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
+                Log.e(TAG, "routingKey: " + routingKey);
+                RabbitMQManager.getInstance().publish(entity, routingKey);
+            });
+        } else {
+            holder.alert_del.setVisibility(View.GONE);
+            holder.itemAlert.setText(holder.getResources().getString(R.string.alert_calling));
+        }
     }
 
     private void setCallType(ViewHolder holder, CallHelpTypeCons callHelpType) {

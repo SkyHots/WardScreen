@@ -258,6 +258,18 @@ public class RCRequest {
             this.RECORD_TIME = RECORD_TIME;
         }
 
+        public PostWifiBean(String OFFICE_ID, String DEVICE_TYPE, String DEVICE_ID, String LOG_TYPE, String LOG_LEVEL,
+                            String LOG_MESSAGE, String RECORD_TIME) {
+            super(Plat.OFFICEID);
+            this.OFFICE_ID = OFFICE_ID;
+            this.DEVICE_TYPE = DEVICE_TYPE;
+            this.DEVICE_ID = DEVICE_ID;
+            this.LOG_TYPE = LOG_TYPE;
+            this.LOG_LEVEL = LOG_LEVEL;
+            this.LOG_MESSAGE = LOG_MESSAGE;
+            this.RECORD_TIME = RECORD_TIME;
+        }
+
         @Override
         public String toString() {
             return "PostWifiBean{" +

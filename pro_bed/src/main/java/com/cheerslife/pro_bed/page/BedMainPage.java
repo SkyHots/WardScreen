@@ -33,8 +33,8 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.ServerTimePoji;
 import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
 import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
@@ -48,24 +48,18 @@ import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
-import org.apache.commons.net.ftp.FTP;
-import org.apache.commons.net.ftp.FTPClient;
-import org.apache.commons.net.ftp.FTPFile;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.math.BigInteger;
-import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import butterknife.ButterKnife;
@@ -86,11 +80,12 @@ public class BedMainPage extends BaseFragment {
 
     private PopupWindow mPopupWindow;
     private Disposable mUpdateQRCodeSubscribe;
-    private boolean flag;
     PatientBedInfo patientBedInfo;
     private ViewPager mViewPager;
     private ImageView mFab;
     private long mServerTime = System.currentTimeMillis();
+    private SimpleDateFormat mFormat;
+    private Bitmap mQRCodeBitmap;
 
     @Override
     public void onDestroyView() {
@@ -114,18 +109,15 @@ public class BedMainPage extends BaseFragment {
     public void onEvent(Event.MinuteTimeEvent event) {
         info_bed_date = layout.findViewById(R.id.info_bed_date);
         info_bed_time = layout.findViewById(R.id.info_bed_time);
-        update();
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // : 2020/1/8 重新创建界面 数据源置空 否则可能有问题
         clearData();
     }
 
     private void clearData() {
-        flag = false;
         mPopupWindow = null;
         mUpdateQRCodeSubscribe = null;
         patientBedInfo = null;
@@ -138,43 +130,6 @@ public class BedMainPage extends BaseFragment {
             mUpdateQRCodeSubscribe.dispose();
             mUpdateQRCodeSubscribe = null;
         }
-    }
-
-    public void update() {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                FTPClient ftpClient = new FTPClient();
-                ftpClient.connect(InetAddress.getByName(Plat.DEFAULT_HOST));
-                boolean login = ftpClient.login("123", "123456");
-                Log.e(TAG, "status: " + ftpClient.getStatus());
-                ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
-                ftpClient.enterLocalPassiveMode();
-                Log.e(TAG, "login: " + login);
-
-                FTPFile[] ftpFiles = ftpClient.listFiles();
-                for (FTPFile ftpFile : ftpFiles) {
-                    String name = ftpFile.getName();
-                    if (name.endsWith(".apk") && name.contains("bed")) {
-                        if (!flag) {
-                            int ver = name.indexOf("Ver");
-                            String result = name.substring(ver + 3, /*name.indexOf(".apk")*/ver + 10);
-                            String versionName = AppUtils.getVersionName(getActivity());
-                            Log.e("Door", "result: " + result + " versionName: " + versionName);
-                            if (!result.equals(versionName)) {
-                                Log.e("Tag", "update: 开始更新软件");
-                                flag = true;
-                                DownloadUtils downloadUtils = new DownloadUtils(getActivity());
-                                String url = "http://" + Plat.DEFAULT_HOST + ":8090/app/" + name;
-                                downloadUtils.downloadAPK(url, name);
-                            }
-                        }
-                        return;
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
     }
 
     LinearLayout layout;
@@ -269,7 +224,13 @@ public class BedMainPage extends BaseFragment {
 
         info_bed_no = layout.findViewById(R.id.info_bed_no);
         ivQRcode = layout.findViewById(R.id.ivQRcode);
-        ivQRcode.setImageBitmap(generateCode());
+        String config = P_FindOfficeConfig.getBedQRCodeConfig();
+        if (config.equals("否")) {
+            ivQRcode.setVisibility(View.GONE);
+        } else {
+            ivQRcode.setVisibility(View.VISIBLE);
+            ivQRcode.setImageBitmap(generateCode());
+        }
         info_bed_name = layout.findViewById(R.id.info_bed_name);
         info_birthday = layout.findViewById(R.id.info_birthday);
         info_agesex = layout.findViewById(R.id.info_agesex);
@@ -312,14 +273,37 @@ public class BedMainPage extends BaseFragment {
     ImageView ivQRcode;
     IconTextView info_bed_state, info_bed_speed;
 
+    private boolean isResume;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        isResume = true;
+        Plat.IsResume = true;
+        HttpRestCloudService.ModelHttp.refresh();
+        Log.e(TAG, "onResume: ");
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        isResume = false;
+        Plat.IsResume = false;
+        Log.e(TAG, "onPause: ");
+    }
+
     private Bitmap generateCode() {
-        SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
-        String dynamicTimeString = format.format(new Date(mServerTime));
+        if (mFormat == null)
+            mFormat = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
+        String dynamicTimeString = mFormat.format(new Date(mServerTime));
         //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
         VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
         String content = Plat.BEDNO + "|" + dynamicTimeString;
-        return CodeCreator.createQRCode(content, 400, 400, null);
+        if (mQRCodeBitmap != null)
+            mQRCodeBitmap.recycle();
+        mQRCodeBitmap = CodeCreator.createQRCode(content, 400, 400, null);
+        return mQRCodeBitmap;
     }
 
     private void refreshView() {
@@ -329,9 +313,6 @@ public class BedMainPage extends BaseFragment {
         info_bed_no.setText("");
         if (patientBedInfo.patient != null) {
             String bedNo = patientBedInfo.patient.getBedNO();
-            // SpannableString spannableString = new SpannableString(bedNo /*+ "床"*/);
-            // int length = bedNo.length();
-            // spannableString.setSpan(new ForegroundColorSpan(Color.WHITE), 0, length, Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             info_bed_no.setTextColor(Color.WHITE);
             info_bed_no.setText(bedNo);
 
@@ -342,7 +323,15 @@ public class BedMainPage extends BaseFragment {
                         .subscribeOn(Schedulers.io())
                         .observeOn(AndroidSchedulers.mainThread())
                         .subscribe(aLong -> {
-                            ivQRcode.setImageBitmap(generateCode());
+                            if (isResume) {
+                                String config = P_FindOfficeConfig.getBedQRCodeConfig();
+                                if (config.equals("否")) {
+                                    ivQRcode.setVisibility(View.GONE);
+                                } else {
+                                    ivQRcode.setVisibility(View.VISIBLE);
+                                    ivQRcode.setImageBitmap(generateCode());
+                                }
+                            }
                         }, throwable -> {
                             ToastUtils.show(throwable.getMessage(), Toast.LENGTH_SHORT);
                         });
@@ -352,13 +341,6 @@ public class BedMainPage extends BaseFragment {
         if (patientBedInfo.isInfoValid()) {
             info_bed_name.setText(patientBedInfo.patient.getPatientInfo().getPatientName());
         }
-        //info_birthday.setText("");
-        //if (patientBedInfo.isInfoValid()) {
-        //    try {
-        //        info_birthday.setText(TimeUtils.SDF_DATE.format(patientBedInfo.patient.getPatientInfo().getBirthday()));
-        //    } catch (Exception e) {
-        //    }
-        //}
 
         info_agesex.setText("");
         if (patientBedInfo.isInfoValid()) {
@@ -369,11 +351,6 @@ public class BedMainPage extends BaseFragment {
         if (patientBedInfo.isInfoValid()) {
             info_bed_id.setText(patientBedInfo.patient.getPatientInfo().getInHosID());
         }
-        // info_bed_diagnosis.setText("");
-        //if (patientBedInfo.isInfoValid()) {
-        //    String dia = patientBedInfo.patient.getPatientInfo().getDiagnosis();
-        //   info_bed_diagnosis.setText(StringUtils.isBlank(dia) ? "诊断暂无" : dia);
-        // }
         info_bed_nurse.setText("护:");
         if (patientBedInfo.patient != null && patientBedInfo.patient.getNurse() != null) {
             SpannableString spannableString = new SpannableString("护:" + patientBedInfo.patient.getNurse().getMedicalName());
@@ -424,13 +401,11 @@ public class BedMainPage extends BaseFragment {
                         null, false);
                 int width = getResources().getDimensionPixelSize(R.dimen.dimen_120_px);
                 int height = DisplayUtils.dip2px(getActivity(), 165) + 2;
-                //                if (mPopupWindow == null) {
                 mPopupWindow = new PopupWindow(layout, width, height, false);
                 mPopupWindow.setFocusable(false);
                 mPopupWindow.setBackgroundDrawable(new BitmapDrawable());
                 mPopupWindow.setOutsideTouchable(true);
                 mPopupWindow.setTouchable(true);
-                //                }
                 if (!mPopupWindow.isShowing()) {
                     mPopupWindow.showAsDropDown(info_bed_state, 0, 0);
                 }
