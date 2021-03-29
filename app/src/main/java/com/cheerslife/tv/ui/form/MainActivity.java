@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
@@ -15,6 +14,8 @@ import android.os.PowerManager;
 import android.os.RemoteException;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
@@ -52,6 +53,7 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -302,17 +304,9 @@ public class MainActivity extends BaseActivity {
                     RCRespone.ServerTime body = response.body();
                     mCurrentTime = body.DATA.ServerTime * 1000;
                     List<SystemConfig> list = MMKVUtils.readSystemConfigList();
-                    String time2 = "";
-                    for (SystemConfig config : list) {
-                        if (Plat.PlatConfig.DOOR && "门口屏休眠时间".equals(config.ConfigName)) {
-                            time2 = config.ConfigValue;
-                            break;
-                        } else if (!Plat.PlatConfig.DOOR && "床头屏休眠时间".equals(config.ConfigName)) {
-                            time2 = config.ConfigValue;
-                            break;
-                        }
-                    }
-                    if (time2 != null && mCurrentTime != 0) {
+
+                    String time2 = getScreenOffTime(list);
+                    if (!TextUtils.isEmpty(time2) && mCurrentTime != 0) {
                         Log.e(TAG, "息屏时间段: " + time2);
                         String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
                         String begin = time2.substring(0, 5);
@@ -320,7 +314,7 @@ public class MainActivity extends BaseActivity {
                         boolean flag = belongCalendar(current, begin, end);
                         if (flag) {
                             Settings.System.putInt(getContentResolver(),
-                                    Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
+                                    Settings.System.SCREEN_OFF_TIMEOUT, 10 * 1000);
                         } else {
                             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                             @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
@@ -348,6 +342,47 @@ public class MainActivity extends BaseActivity {
                 }
             }
         });
+    }
+
+    @Nullable
+    private String getScreenOffTime(List<SystemConfig> list) {
+        String testScreenOffTime = null;
+        for (SystemConfig config : list) {
+            if ("床头屏临时测试休眠时间".equals(config.ConfigName)) {
+                testScreenOffTime = config.ConfigValue;
+            }
+        }
+        String time2 = null;
+        boolean isDoor = Plat.PlatConfig.DOOR;
+        for (SystemConfig config : list) {
+            String value = config.ConfigValue;
+            if (isDoor) {
+                if ("门口屏休眠时间".equals(config.ConfigName)) {
+                    time2 = value;
+                    break;
+                }
+            } else {
+                if ("床头屏休眠时间".equals(config.ConfigName)) {
+                    time2 = value;
+                }
+                //临时测试休眠对象   床头屏临时测试休眠时间
+                if (config.ConfigName.equals("临时测试休眠对象")) {
+                    if (!TextUtils.isEmpty(value)) {
+                        String[] split = value.split(";");
+                        String officeID = split[0];
+                        List<String> bedList = (List<String>) Arrays.asList(split[1].split(","));
+                        if (Plat.OFFICEID.equals(officeID)) {
+                            if (bedList.contains(Plat.BEDNO)) {
+                                if (!TextUtils.isEmpty(testScreenOffTime)) {
+                                    time2 = testScreenOffTime;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return time2;
     }
 
     private void saveDisconnectInfo() {
@@ -436,7 +471,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        /*if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (Settings.System.canWrite(this)) {
                 Settings.System.putInt(getContentResolver(),
                         Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
@@ -444,7 +479,7 @@ public class MainActivity extends BaseActivity {
         } else {
             Settings.System.putInt(getContentResolver(),
                     Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-        }
+        }*/
         DisplayUtils.hideBottomNav(getWindow());
     }
 

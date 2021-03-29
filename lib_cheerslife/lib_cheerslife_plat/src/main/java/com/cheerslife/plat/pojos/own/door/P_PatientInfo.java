@@ -57,7 +57,7 @@ public class P_PatientInfo implements Serializable {
     @JsonProperty
     private String Diagnosis;
     @JsonProperty
-    private int InHosDate;
+    private long InHosDate;
     @JsonProperty
     private int PatientCondition;
     @JsonProperty
@@ -113,9 +113,9 @@ public class P_PatientInfo implements Serializable {
 
     public void setDiagnosis(String Diagnosis) { this.Diagnosis = Diagnosis;}
 
-    public int getInHosDate() { return InHosDate;}
+    public long getInHosDate() { return InHosDate;}
 
-    public void setInHosDate(int InHosDate) { this.InHosDate = InHosDate;}
+    public void setInHosDate(long InHosDate) { this.InHosDate = InHosDate;}
 
     public int getPatientCondition() { return PatientCondition;}
 

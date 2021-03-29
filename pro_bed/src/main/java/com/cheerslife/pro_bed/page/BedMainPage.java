@@ -1,5 +1,6 @@
 package com.cheerslife.pro_bed.page;
 
+import android.annotation.SuppressLint;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -306,6 +307,7 @@ public class BedMainPage extends BaseFragment {
         return mQRCodeBitmap;
     }
 
+    @SuppressLint("SetTextI18n")
     private void refreshView() {
         // TODO: 2020/1/15 更新病人事件
         upDateEventList();
@@ -340,6 +342,7 @@ public class BedMainPage extends BaseFragment {
         info_bed_name.setText("");
         if (patientBedInfo.isInfoValid()) {
             info_bed_name.setText(patientBedInfo.patient.getPatientInfo().getPatientName());
+            info_birthday.setText(TimeUtils.SDF_DATE.format(new Date(patientBedInfo.patient.getPatientInfo().getInHosDate() * 1000)));
         }
 
         info_agesex.setText("");

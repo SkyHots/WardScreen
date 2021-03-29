@@ -8,6 +8,7 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.support.annotation.IdRes;
 import android.support.annotation.NonNull;
@@ -202,7 +203,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         ((TextView) findViewById(R.id.versionName)).setText(getString(R.string.app_version_name) + versionName);
 
         //服务器ip修改
-        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new MyTextWatcher(){
+        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new MyTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 welRunnable.getHospitalView().clear();
@@ -218,7 +219,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             }
         });
         //服务器端口修改
-        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new MyTextWatcher(){
+        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new MyTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 welRunnable.getHospitalView().clear();
@@ -438,8 +439,12 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         mDisposable = Observable.interval(60, 60, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(aLong -> checkNet(),
+                        throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
+        Disposable subscribe = Observable.interval(30, 30, TimeUnit.SECONDS)
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(aLong -> {
-                            checkNet();
                             if (mCanLogin && mIsResume) {
                                 // : 2020/9/22 尝试去重新登录
                                 String time = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(new Date());
@@ -450,7 +455,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                                 HttpRestCloudService.ModelHttp.refresh();
                             }
                         },
-                        throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
+                        throwable -> Log.e(TAG, "accept: 尝试自动登录失败"));
     }
 
     private Disposable mDisposable;
@@ -548,6 +553,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        screenOn("onActivityResult");
         mCanLogin = false;
         mFromPage = "\t 进入方式:从主界面点击时间返回的";
         if (resultCode == RESULT_CANCELED && requestCode == REQUEST_MAINACTIVITY) {
@@ -556,6 +562,34 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 initRegister();
             }
         }
+    }
+
+    //亮屏
+    private void screenOn(String text) {
+        new Handler().postDelayed(() -> {
+            FileUtils.writeFile(CrashLogService.PATH + File.separator + "screen_on_" + System.currentTimeMillis() + ".txt",
+                    text);
+            PowerManager pm = (PowerManager) Plat.app.getSystemService(Context.POWER_SERVICE);
+            @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
+                    pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                            TAG);
+            mWakeLock.acquire(1000);
+            Settings.System.putInt(Plat.app.getContentResolver(),
+                    Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+            initRegister();
+        }, 1000);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        screenOn("onNewIntent");
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        screenOn("onRestoreInstanceState");
     }
 
     @Override
@@ -592,6 +626,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onStart() {
         super.onStart();
         EventUtils.regist(this);
+        screenOn("onStart");
     }
 
     @Override
