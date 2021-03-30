@@ -1,2 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.cheerslife.pro_bed" />
+    package="com.cheerslife.pro_bed" >
+
+    <application>
+        <receiver android:name=".page.ScreenProtectPage$PullFaceReceiver" />
+    </application>
+</manifest>

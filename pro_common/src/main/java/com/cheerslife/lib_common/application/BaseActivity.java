@@ -158,7 +158,7 @@ public abstract class BaseActivity extends BaseSkinActivity {
                 Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                 intent.setData(Uri.parse("package:" + activity.getPackageName()));
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                    Plat.app.startActivity(intent);
+                    Plat.app.startActivity(intent);
             }
         }
         Plat.ISPERMISSION = true;

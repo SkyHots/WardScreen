@@ -16,6 +16,11 @@
       "clazz": "com.cheerslife.pro_door.page.DoorMainPage"
     },
     {
+      "id": "ScreenProtectPage",
+      "name": "息屏屏保",
+      "clazz": "com.cheerslife.pro_bed.page.ScreenProtectPage"
+    },
+    {
       "id": "DoorIntro",
       "name": "门口屏介绍",
       "clazz": "com.cheerslife.pro_door.page.DoorIntroPage"

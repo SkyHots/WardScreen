@@ -8,4 +8,6 @@
     <string name="door_office_introduce">科室简介</string>
     <string name="door_keep_quiet">保持安静</string>
     <string name="door_hos_navigation">院内导航</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

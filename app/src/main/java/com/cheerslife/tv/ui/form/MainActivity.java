@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Bundle;
@@ -28,6 +29,7 @@ import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.lib_common.utils.LogFile;
+import com.cheerslife.lib_common.utils.ScreenHelper;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
@@ -37,6 +39,8 @@ import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
+import com.cheerslife.pro_bed.BedPageKey;
+import com.cheerslife.pro_bed.page.ScreenProtectPage;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
@@ -145,6 +149,17 @@ public class MainActivity extends BaseActivity {
         } else {
             initBedDeviceManager();
         }
+        ScreenHelper.setScreenMode(this, 0);
+        setNoVolume();
+    }
+
+    private void setNoVolume() {
+        AudioManager mAudioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        mAudioManager.setStreamVolume(AudioManager.STREAM_SYSTEM, 0, 0);
+        mAudioManager.setStreamVolume(AudioManager.STREAM_RING, 0, 0);
+        mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0);
+        mAudioManager.setStreamVolume(AudioManager.STREAM_ALARM, 0, 0);
+        mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0);
     }
 
     @Subscribe
@@ -303,18 +318,21 @@ public class MainActivity extends BaseActivity {
                 try {
                     RCRespone.ServerTime body = response.body();
                     mCurrentTime = body.DATA.ServerTime * 1000;
+                    Plat.SERVER_TIME = mCurrentTime;
                     List<SystemConfig> list = MMKVUtils.readSystemConfigList();
 
-                    String time2 = getScreenOffTime(list);
+                    String time2 = (String) getScreenOffTime(list)[0];
+                    boolean isTest = (boolean) getScreenOffTime(list)[1];
                     if (!TextUtils.isEmpty(time2) && mCurrentTime != 0) {
                         Log.e(TAG, "息屏时间段: " + time2);
-                        String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
+                        String current = TimeUtils.SDF_HOUR_MINITES.format(new Date(mCurrentTime));
                         String begin = time2.substring(0, 5);
                         String end = time2.substring(6);
                         boolean flag = belongCalendar(current, begin, end);
                         if (flag) {
-                            Settings.System.putInt(getContentResolver(),
-                                    Settings.System.SCREEN_OFF_TIMEOUT, 10 * 1000);
+                            Bundle bundle = new Bundle();
+                            bundle.putBoolean(ScreenProtectPage.IS_TEST, isTest);
+                            UIService.getInstance().postPage(BedPageKey.ScreenProtectPage, bundle);
                         } else {
                             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                             @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
@@ -322,8 +340,9 @@ public class MainActivity extends BaseActivity {
                                             TAG);
                             mWakeLock.acquire(1000);
                             mWakeLock.release();
-                            Settings.System.putInt(getContentResolver(),
-                                    Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+                            Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+                            UIService.getInstance().returnHome();
+                            ScreenHelper.saveScreenBrightness(MainActivity.this, 255);
                         }
                     }
                 } catch (Exception e) {
@@ -345,7 +364,7 @@ public class MainActivity extends BaseActivity {
     }
 
     @Nullable
-    private String getScreenOffTime(List<SystemConfig> list) {
+    private Object[] getScreenOffTime(List<SystemConfig> list) {
         String testScreenOffTime = null;
         for (SystemConfig config : list) {
             if ("床头屏临时测试休眠时间".equals(config.ConfigName)) {
@@ -353,17 +372,20 @@ public class MainActivity extends BaseActivity {
             }
         }
         String time2 = null;
+        boolean isTest = false;
         boolean isDoor = Plat.PlatConfig.DOOR;
         for (SystemConfig config : list) {
             String value = config.ConfigValue;
             if (isDoor) {
                 if ("门口屏休眠时间".equals(config.ConfigName)) {
                     time2 = value;
+                    isTest = false;
                     break;
                 }
             } else {
                 if ("床头屏休眠时间".equals(config.ConfigName)) {
                     time2 = value;
+                    isTest = false;
                 }
                 //临时测试休眠对象   床头屏临时测试休眠时间
                 if (config.ConfigName.equals("临时测试休眠对象")) {
@@ -375,6 +397,7 @@ public class MainActivity extends BaseActivity {
                             if (bedList.contains(Plat.BEDNO)) {
                                 if (!TextUtils.isEmpty(testScreenOffTime)) {
                                     time2 = testScreenOffTime;
+                                    isTest = true;
                                 }
                             }
                         }
@@ -382,7 +405,7 @@ public class MainActivity extends BaseActivity {
                 }
             }
         }
-        return time2;
+        return new Object[]{time2, isTest};
     }
 
     private void saveDisconnectInfo() {
@@ -416,8 +439,8 @@ public class MainActivity extends BaseActivity {
     private void postDisconnectInfo() {
         if (mNetBean != null) {
             //上次断网的信息还未发送  这里只需要发送上次生成的信息即可
-            mNetBean.LOG_MESSAGE += "网络恢复时间：" + TimeUtils.SDF_DATE_3.format(mCurrentTime != 0 ? mCurrentTime
-                    : System.currentTimeMillis());
+            mNetBean.LOG_MESSAGE += "网络恢复时间：" + TimeUtils.SDF_DATE_3.format(mCurrentTime != 0 ? new Date(mCurrentTime)
+                    : new Date(System.currentTimeMillis()));
             Log.e(TAG, "send disconnect info! ");
             Call<RCRespone.LogResponse> call = HttpRestCloudService.getInstance().AddDeviceLogRecord(mNetBean);
             call.enqueue(new Callback<RCRespone.LogResponse>() {
@@ -471,15 +494,6 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        /*if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (Settings.System.canWrite(this)) {
-                Settings.System.putInt(getContentResolver(),
-                        Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-            }
-        } else {
-            Settings.System.putInt(getContentResolver(),
-                    Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-        }*/
         DisplayUtils.hideBottomNav(getWindow());
     }
 
@@ -539,4 +553,5 @@ public class MainActivity extends BaseActivity {
             e.printStackTrace();
         }
     }
+
 }

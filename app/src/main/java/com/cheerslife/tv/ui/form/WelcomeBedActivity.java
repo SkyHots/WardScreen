@@ -447,7 +447,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 .subscribe(aLong -> {
                             if (mCanLogin && mIsResume) {
                                 // : 2020/9/22 尝试去重新登录
-                                String time = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault()).format(new Date());
+                                String time = getTime();
                                 FileUtils.writeFile(CrashLogService.PATH + File.separator + "relogin-" + time + ".txt",
                                         time + mFromPage);
                                 BaseApplication.initRabbit();
@@ -553,7 +553,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        screenOn("onActivityResult");
         mCanLogin = false;
         mFromPage = "\t 进入方式:从主界面点击时间返回的";
         if (resultCode == RESULT_CANCELED && requestCode == REQUEST_MAINACTIVITY) {
@@ -566,30 +565,28 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
     //亮屏
     private void screenOn(String text) {
-        new Handler().postDelayed(() -> {
-            FileUtils.writeFile(CrashLogService.PATH + File.separator + "screen_on_" + System.currentTimeMillis() + ".txt",
-                    text);
-            PowerManager pm = (PowerManager) Plat.app.getSystemService(Context.POWER_SERVICE);
-            @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
-                    pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                            TAG);
-            mWakeLock.acquire(1000);
-            Settings.System.putInt(Plat.app.getContentResolver(),
-                    Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
-            initRegister();
-        }, 1000);
+        String time = getTime();
+        FileUtils.writeFile(CrashLogService.PATH + File.separator + "screen_on_" + time + ".txt", text);
+        PowerManager pm = (PowerManager) Plat.app.getSystemService(Context.POWER_SERVICE);
+        @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
+                pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                        TAG);
+        mWakeLock.acquire(1000);
+        Settings.System.putInt(Plat.app.getContentResolver(),
+                Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+        initRegister();
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        screenOn("onNewIntent");
+    private String getTime() {
+        return new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.CHINA)
+                .format(new Date(Plat.SERVER_TIME == 0 ? System.currentTimeMillis() : Plat.SERVER_TIME));
     }
+
 
     @Override
     protected void onRestoreInstanceState(Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
-        screenOn("onRestoreInstanceState");
+        screenOn(getTime() + "\n onRestoreInstanceState方法执行了");
     }
 
     @Override
@@ -608,6 +605,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onResume() {
         mIsResume = true;
         super.onResume();
+        test();
     }
 
     @Override
@@ -626,7 +624,13 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onStart() {
         super.onStart();
         EventUtils.regist(this);
-        screenOn("onStart");
+    }
+
+    private void test() {
+        /*int screenMode = ScreenHelper.getScreenMode(this);
+        ScreenHelper.setScreenMode(this,0);
+        int screenBrightness = ScreenHelper.getScreenBrightness(this);
+        Log.e(TAG, "test: " );*/
     }
 
     @Override

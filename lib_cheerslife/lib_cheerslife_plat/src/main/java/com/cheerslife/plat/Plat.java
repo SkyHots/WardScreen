@@ -50,6 +50,7 @@ public abstract class Plat extends RootPlat {
     public static boolean IsResume = false;//是否亮屏
     public static boolean IsContextInit = false;
     public static long INIT_TIME;//APP首次启动时间
+    public static long SERVER_TIME;//服务时间
     public static boolean SYNC_TIME = false;//同步时间OK？
     public static boolean ISPERMISSION = false;
     public static int VERSION_CODE;
@@ -67,6 +68,9 @@ public abstract class Plat extends RootPlat {
         public final static short AFTERTOUCHTIME = 10 * 1000;//是否已经超过10秒没触摸
         public final static String LOGFILE_PATH = Environment.getExternalStorageDirectory()
                 .getPath().concat(File.separator).concat("_LOGV")
+                .concat(File.separator);
+        public final static String LOGFILE_PATH1 = Environment.getExternalStorageDirectory()
+                .getPath().concat(File.separator).concat("_ScreenOff")
                 .concat(File.separator);
         public final static boolean DOOR = false;
         public static int DOOR_HANDLER = 100;
