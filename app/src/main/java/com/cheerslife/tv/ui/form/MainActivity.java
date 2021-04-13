@@ -328,7 +328,7 @@ public class MainActivity extends BaseActivity {
                         String current = TimeUtils.SDF_HOUR_MINITES.format(new Date(mCurrentTime));
                         String begin = time2.substring(0, 5);
                         String end = time2.substring(6);
-                        boolean flag = belongCalendar(current, begin, end);
+                        boolean flag = ScreenHelper.belongCalendar(current, begin, end);
                         if (flag) {
                             Bundle bundle = new Bundle();
                             bundle.putBoolean(ScreenProtectPage.IS_TEST, isTest);
@@ -481,6 +481,7 @@ public class MainActivity extends BaseActivity {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
+        ScreenHelper.reboot(this);
         if (Plat.IsContextInit) {
             super.onEvent(event);
             if (!Plat.PlatConfig.DOOR) {
@@ -497,16 +498,6 @@ public class MainActivity extends BaseActivity {
         DisplayUtils.hideBottomNav(getWindow());
     }
 
-    public static boolean belongCalendar(String nowTime, String beginTime, String endTime) {
-        int set = Integer.parseInt(nowTime.replaceAll(":", ""));
-        int begin = Integer.parseInt(beginTime.replaceAll(":", ""));
-        int end = Integer.parseInt(endTime.replaceAll(":", ""));
-        if (begin > end) {
-            return set < end || set > begin;
-        } else {
-            return set > begin && set < end;
-        }
-    }
 
     @Subscribe
     public void onEvent(Event.GreenLampEvent event) {

@@ -27,6 +27,16 @@ public class MMKVUtils {
 
     }
 
+    public static void writeLastRebootTime(String time) {
+        MMKV mmkv = MMKV.defaultMMKV();
+        mmkv.encode("LastRebootTime", time);
+    }
+
+    public static String readLastRebootTime() {
+        MMKV mmkv = MMKV.defaultMMKV();
+        return mmkv.decodeString("LastRebootTime");
+    }
+
     public static void writeSystemConfigList(String json) {
         MMKV mmkv = MMKV.defaultMMKV();
         boolean b = mmkv.encode("SystemConfig", json);

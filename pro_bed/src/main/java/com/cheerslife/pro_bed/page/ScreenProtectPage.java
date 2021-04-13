@@ -91,7 +91,7 @@ public class ScreenProtectPage extends BaseFragment {
     }
 
     private static void saveLog(String content) {
-        String path = Plat.PlatConfig.LOGFILE_PATH1 + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + ".txt";
+        String path = Plat.PlatConfig.LOGFILE_PATH_SCREEN_OFF + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + ".txt";
         String date = TimeUtils.getNowTimeToString(TimeUtils.SDF_DEFAULT);
         String TAG = "\r\n" + date + "----->" + content + "\r\n";
         FileUtils.writeFile(path, TAG, true);

@@ -2,13 +2,23 @@ package com.cheerslife.lib_common.utils;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.SystemClock;
 import android.provider.Settings;
+import android.support.annotation.Nullable;
+import android.text.TextUtils;
 import android.util.Log;
 
-import java.io.BufferedReader;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import com.cheerslife.BuildConfig;
+import com.cheerslife.plat.MMKVUtils;
+import com.cheerslife.plat.Plat;
+import com.cheerslife.plat.pojos.own.SystemConfig;
+import com.cheerslife.utils.FileUtils;
+import com.cheerslife.utils.api.TimeUtils;
+
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
 
 public class ScreenHelper {
 
@@ -79,62 +89,117 @@ public class ScreenHelper {
         Log.e(TAG, "setScreenBrightness: layoutparam");
     }*/
 
-    public static void reboot(Context c) {
-        Intent intent2 = new Intent(Intent.ACTION_REBOOT);
-        intent2.putExtra("nowait", 1);
-        intent2.putExtra("interval", 1);
-        intent2.putExtra("window", 0);
-        c.sendBroadcast(intent2);
-        Log.e(TAG, "reboot: ");
-    }
-
-    public static String rebootExec(String command) {
-
-        Process process = null;
-        BufferedReader reader = null;
-        InputStreamReader is = null;
-        DataOutputStream os = null;
-
-        try {
-            process = Runtime.getRuntime().exec("su");
-            is = new InputStreamReader(process.getInputStream());
-            reader = new BufferedReader(is);
-            os = new DataOutputStream(process.getOutputStream());
-            os.writeBytes(command + "\n");
-            os.writeBytes("exit\n");
-            os.flush();
-            int read;
-            char[] buffer = new char[4096];
-            StringBuilder output = new StringBuilder();
-            while ((read = reader.read(buffer)) > 0) {
-                output.append(buffer, 0, read);
+    public static void reboot(Context context) {
+        long minutes = SystemClock.elapsedRealtime() / 1000 / 60;
+        List<SystemConfig> list = MMKVUtils.readSystemConfigList();
+        boolean isTest = isTest(list);
+        if (BuildConfig.DEBUG)
+            Log.e(TAG,
+                    "CurrentTime=" + TimeUtils.getNowFormatTime(TimeUtils.SDF_DEFAULT) + ",TurnOnTime=" + minutes + ",IsTest=" + isTest);
+        if (isTest && !Plat.PlatConfig.DOOR) {
+            String dayOfMonths = "";
+            for (SystemConfig config : list) {
+                if ("床头屏每月重启日期".equals(config.ConfigName)) {
+                    dayOfMonths = config.ConfigValue;
+                    break;
+                }
             }
-            process.waitFor();
-            return output.toString();
-        } catch (IOException | InterruptedException e) {
-            throw new RuntimeException(e);
-        } finally {
-            try {
-                if (os != null) {
-                    os.close();
+            if (!TextUtils.isEmpty(dayOfMonths)) {
+                String[] split = dayOfMonths.split(",");
+                List<String> dayOfMonthsList = Arrays.asList(split);
+                Calendar calendar = Calendar.getInstance();
+                String day = calendar.get(Calendar.DAY_OF_MONTH) + "";
+                if (dayOfMonthsList.contains(day)) {
+                    String time = "";
+                    for (SystemConfig config : list) {
+                        if ("床头屏重启时间".equals(config.ConfigName)) {
+                            time = config.ConfigValue;
+                            break;
+                        }
+                    }
+                    String current = TimeUtils.SDF_HOUR_MINITES.format(new Date());
+                    String begin = time.substring(0, 5);
+                    String end = time.substring(6);
+                    boolean flag = belongCalendar(current, begin, end);
+                    if (flag) {
+                        if (BuildConfig.DEBUG)
+                            Log.e(TAG, "LastRebootTime: " + MMKVUtils.readLastRebootTime());
+                        if (!time.equals(MMKVUtils.readLastRebootTime())) {
+                            reboot(context, time);
+                        } else {
+                            if (minutes > 24 * 60) {
+                                reboot(context, time);
+                            }
+                        }
+                    }
                 }
-
-                if (is != null) {
-                    is.close();
-                }
-
-                if (reader != null) {
-                    reader.close();
-                }
-
-                if (process != null) {
-                    process.destroy();
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
             }
         }
     }
 
+    @Nullable
+    private static boolean isTest(List<SystemConfig> list) {
+        boolean isTest = false;
+        boolean isDoor = Plat.PlatConfig.DOOR;
+        for (SystemConfig config : list) {
+            String value = config.ConfigValue;
+            if (isDoor) {
+                if ("门口屏休眠时间".equals(config.ConfigName)) {
+                    isTest = false;
+                    break;
+                }
+            } else {
+                if ("床头屏休眠时间".equals(config.ConfigName)) {
+                    isTest = false;
+                }
+                if (config.ConfigName.equals("临时测试休眠对象")) {
+                    if (!TextUtils.isEmpty(value)) {
+                        String[] split = value.split(";");
+                        String officeID = split[0];
+                        List<String> bedList = (List<String>) Arrays.asList(split[1].split(","));
+                        if (Plat.OFFICEID.equals(officeID)) {
+                            if (bedList.contains(Plat.BEDNO)) {
+                                isTest = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return isTest;
+    }
+
+
+    public static boolean belongCalendar(String nowTime, String beginTime, String endTime) {
+        int set = Integer.parseInt(nowTime.replaceAll(":", ""));
+        int begin = Integer.parseInt(beginTime.replaceAll(":", ""));
+        int end = Integer.parseInt(endTime.replaceAll(":", ""));
+        if (begin > end) {
+            return set < end || set > begin;
+        } else {
+            return set > begin && set < end;
+        }
+    }
+
+    public static void reboot(Context c, String time) {
+        try {
+            MMKVUtils.writeLastRebootTime(time);
+            Intent intent2 = new Intent(Intent.ACTION_REBOOT);
+            intent2.putExtra("nowait", 1);
+            intent2.putExtra("interval", 1);
+            intent2.putExtra("window", 0);
+            c.sendBroadcast(intent2);
+            saveLog("reboot!!!");
+        } catch (Exception e) {
+            saveLog("reboot fail !!!");
+        }
+    }
+
+    private static void saveLog(String content) {
+        String path = Plat.PlatConfig.LOGFILE_PATH_REBOOT + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + ".txt";
+        String date = TimeUtils.getNowTimeToString(TimeUtils.SDF_DEFAULT);
+        String TAG = "\r\n" + date + "----->" + content + "\r\n";
+        FileUtils.writeFile(path, TAG, true);
+    }
 
 }

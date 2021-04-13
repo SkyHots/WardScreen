@@ -605,7 +605,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onResume() {
         mIsResume = true;
         super.onResume();
-        test();
     }
 
     @Override
@@ -624,13 +623,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onStart() {
         super.onStart();
         EventUtils.regist(this);
-    }
-
-    private void test() {
-        /*int screenMode = ScreenHelper.getScreenMode(this);
-        ScreenHelper.setScreenMode(this,0);
-        int screenBrightness = ScreenHelper.getScreenBrightness(this);
-        Log.e(TAG, "test: " );*/
     }
 
     @Override
