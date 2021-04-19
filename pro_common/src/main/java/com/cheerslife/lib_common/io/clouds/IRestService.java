@@ -124,4 +124,12 @@ public interface IRestService {
     @POST(api_iotCenter + "/DeviceLog/AddDeviceLogRecord")
     Call<RCRespone.LogResponse> AddDeviceLogRecord(@Body RCRequest.PostWifiBean bean);
 
+    //根据mac地址获取配置信息
+    @GET(api_iotCenter + "/ClientInfo/GetClientInfoByMAC")
+    Call<RCRespone.ScreenConfigResponse> GetClientInfoByMAC(@Query("MAC") String mac);
+
+    //同步客户端信息
+    @POST(api_iotCenter + "/ClientInfo/SyncClientInfo")
+    Call<RCRespone.ClientInfoResponse> SyncClientInfo(@Body RCRequest.ScreenConfig config);
+
 }

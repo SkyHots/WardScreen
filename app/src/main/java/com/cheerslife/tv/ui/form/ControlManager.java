@@ -1,17 +1,31 @@
 package com.cheerslife.tv.ui.form;
 
+import android.annotation.SuppressLint;
 import android.app.ActivityManager;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.util.Log;
 import android.util.Xml;
 
+import com.cheerslife.BuildConfig;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.lib_common.rabbit.RabbitMQManager;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.dictionary.ServerOpt;
 import com.cheerslife.utils.StringUtils;
@@ -27,13 +41,19 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
 
 import retrofit2.Call;
+import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
@@ -56,7 +76,56 @@ public class ControlManager {
     private static String BEDNO;
     private static String HISBEDNO;
 
-    private static String getMac() {
+    public static String getMac() {
+        String strMacAddr = "";
+        try {
+            ConnectivityManager manager = (ConnectivityManager) Plat.app.getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkInfo info = manager.getActiveNetworkInfo();
+            if (info != null) {
+                // 判断网络是wifi还是
+                NetworkInfo wifi = manager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+                if (wifi != null && wifi.isConnected()) {
+                    strMacAddr = getWlanMac();
+                } else {
+                    strMacAddr = getWireMac();
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            strMacAddr = getWireMac();
+        }
+        if (BuildConfig.DEBUG)
+            Log.e(TAG, "getMac= " + strMacAddr);
+        return strMacAddr;
+    }
+
+    /**
+     * 获取设备本地IP
+     */
+    protected static String getLocalIP() {
+        String ip = null;
+        try {
+            ConnectivityManager manager = (ConnectivityManager) Plat.app.getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkInfo info = manager.getActiveNetworkInfo();
+            if (info != null) {
+                // 判断网络是wifi还是
+                NetworkInfo wifi = manager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+                if (wifi != null && wifi.isConnected()) {
+                    ip = getWifiIp();
+                } else {
+                    ip = getLocaleIp();
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            ip = getLocaleIp();
+        }
+        if (BuildConfig.DEBUG)
+            Log.e(TAG, "getLocalIP=" + ip);
+        return ip;
+    }
+
+    private static String getWlanMac() {
         String macAddress = null;
         String str = "";
         try {
@@ -77,6 +146,71 @@ public class ControlManager {
             macAddress = null;
         }
         return macAddress;
+    }
+
+    //得到有线网卡的MAC地址
+    public static String getWireMac() {
+        String strMacAddress = null;
+        try {
+            byte[] b = NetworkInterface.getByName("eth0")
+                    .getHardwareAddress();
+            StringBuffer buffer = new StringBuffer();
+            for (int i = 0; i < b.length; i++) {
+                if (i != 0) {
+                    buffer.append(':');
+                }
+                System.out.println("b:" + (b[i] & 0xFF));
+                String str = Integer.toHexString(b[i] & 0xFF);
+                buffer.append(str.length() == 1 ? 0 + str : str);
+            }
+            strMacAddress = buffer.toString().toUpperCase();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return strMacAddress;
+    }
+
+    private static String getDeviceID() {
+        @SuppressLint("HardwareIds") String id = Settings.Secure.getString(Plat.app.getContentResolver(),
+                Settings.Secure.ANDROID_ID);
+        return id == null ? "" : id;
+    }
+
+    public static String getLocaleIp() {
+        try {
+            for (Enumeration<NetworkInterface> en = NetworkInterface.getNetworkInterfaces(); en.hasMoreElements(); ) {
+                NetworkInterface intf = en.nextElement();
+                if (!intf.getDisplayName().equals("eth0"))
+                    continue;
+                for (Enumeration<InetAddress> enumIpAddr = intf.getInetAddresses(); enumIpAddr.hasMoreElements(); ) {
+                    InetAddress inetAddress = enumIpAddr.nextElement();
+                    if (!inetAddress.isLoopbackAddress() && inetAddress instanceof Inet4Address) {
+                        return inetAddress.getHostAddress().toString();
+                    }
+                }
+            }
+        } catch (SocketException ex) {
+        }
+        return null;
+    }
+
+    public static String getWifiIp() {
+        //获取wifi服务
+        WifiManager wifiManager = (WifiManager) Plat.app.getSystemService(Context.WIFI_SERVICE);
+        //判断wifi是否开启
+        if (!wifiManager.isWifiEnabled()) {
+            wifiManager.setWifiEnabled(true);
+        }
+        WifiInfo wifiInfo = wifiManager.getConnectionInfo();
+        int ipAddress = wifiInfo.getIpAddress();
+        return intToIp(ipAddress);
+    }
+
+    private static String intToIp(int i) {
+        return (i & 0xFF) + "." +
+                ((i >> 8) & 0xFF) + "." +
+                ((i >> 16) & 0xFF) + "." +
+                (i >> 24 & 0xFF);
     }
 
     public static void getLocaleConfig(File file) throws IOException {
@@ -280,22 +414,114 @@ public class ControlManager {
     }
 
     //根据mac地址从服务器拉取配置信息
-    public static void getConfigServe(CallBackConfig callBackConfig) {
+    public static void getConfigServe(CallBackConfigInterface callBack) {
         String mac = getMac();
         // TODO: 2021/1/12 请求接口获取网络配置信息
-        HttpRestCloudService.changeRestfulApi();
-        if (callBackConfig != null) {
-            callBackConfig.onFail(new Throwable("没有获取配置信息的接口"));
+        HttpRestCloudService.getInstance().GetClientInfoByMAC(mac)
+                .enqueue(new Callback<RCRespone.ScreenConfigResponse>() {
+                    @Override
+                    public void onResponse(@NonNull Call<RCRespone.ScreenConfigResponse> call,
+                                           @NonNull Response<RCRespone.ScreenConfigResponse> response) {
+                        if (response.body() != null && response.isSuccessful()) {
+                            RCRequest.ScreenConfig data = response.body().DATA;
+                            if (data != null)
+                                callBack.onSuccess(data);
+                            else
+                                callBack.onFail(new Throwable("data is null!"));
+                        } else {
+                            callBack.onFail(new Throwable("onResponseFail!" + response.message()));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<RCRespone.ScreenConfigResponse> call, @NonNull Throwable t) {
+                        callBack.onFail(t);
+                    }
+                });
+    }
+
+    /**
+     * @param type 程序类型  wardscreenbed wardscreendoor corridor
+     */
+    public static void changeConfig(String type, ChangeClientConfigInterface callBack) {
+        RCRequest.ScreenConfig config = new RCRequest.ScreenConfig();
+        config.setDEVICE_ID(getDeviceID());
+        config.setMAC(getMac());
+        config.setBED_NO(Plat.BEDNO);
+        config.setCLIENT_IP(getLocalIP());
+        config.setLAST_RESTART_TIME(MMKVUtils.readLastRebootTime());
+        config.setOFFICE_ID(Plat.OFFICEID);
+        config.setOFFICE_NAME(Plat.OFFICENAME);
+        config.setSERVER_IP(Plat.DEFAULT_HOST);
+        config.setSERVER_PORT(Plat.DEFAULT_PORT + "");
+        config.setVERSION(AppUtils.getVersionName(Plat.app));
+        config.setWARD_ID(Plat.WARDID);
+        config.setWARD_NAME(Plat.WARDNAME);
+        config.setSTATE(1);
+        config.setPROGRAM_TYPE(type);
+        config.setMODIFY_SOURCE(0);
+        config.setLAST_CHECK_TIME(null);
+
+        // TODO: 2021/4/19 同步客户端信息到数据库
+        HttpRestCloudService.getInstance().SyncClientInfo(config)
+                .enqueue(new Callback<RCRespone.ClientInfoResponse>() {
+                    @Override
+                    public void onResponse(@NonNull Call<RCRespone.ClientInfoResponse> call,
+                                           @NonNull Response<RCRespone.ClientInfoResponse> response) {
+                        if (response.body() != null && response.isSuccessful()) {
+                            callBack.onSuccess("success");
+                        } else {
+                            callBack.onFail(new Throwable("onResponseFail"));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<RCRespone.ClientInfoResponse> call, @NonNull Throwable t) {
+                        callBack.onFail(new Throwable("onResponseFail"));
+                    }
+                });
+    }
+
+    private static AlarmManager mManager;
+    private static PendingIntent mPendingIntent;
+
+    // TODO: 2021/4/22 检查程序的运行状态
+    public static void runPolling() {
+        mManager = (AlarmManager) Plat.app.getSystemService(Service.ALARM_SERVICE);
+        Intent intent = new Intent(Plat.app, PollingReceiver.class);
+        intent.setAction("polling");
+        mPendingIntent = PendingIntent.getBroadcast(Plat.app, 0, intent, 0);
+        long triggerAtTime = SystemClock.elapsedRealtime();
+        long interval = 3 * 60000;
+        mManager.setRepeating(AlarmManager.ELAPSED_REALTIME, triggerAtTime, interval, mPendingIntent);
+    }
+
+    public static class PollingReceiver extends BroadcastReceiver {
+
+        public PollingReceiver() {
         }
+
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if ("polling".equals(intent.getAction())) {
+                if (BuildConfig.DEBUG)
+                    Log.e(TAG, "Polling Running !!! ");
+                String routingKey = "Cheerslife.ClientHealthCheck";
+                RabbitMQManager.getInstance().publish(getDeviceID(), routingKey);
+            }
+        }
+    }
+
+    public static void cancelPolling() {
+        if (mManager != null && mPendingIntent != null)
+            mManager.cancel(mPendingIntent);
     }
 
     /**
      * 启动自动更新服务
-     *
-     * @param context
      */
-    public static void startUpdateService(Context context) {
-        PackageManager packageManager = context.getPackageManager();
+    public static void startUpdateService() {
+        PackageManager packageManager = Plat.app.getPackageManager();
         List<PackageInfo> packageInfos = packageManager.getInstalledPackages(0);
         List<String> packageNames = new ArrayList<>();
         for (int i = 0; i < packageInfos.size(); i++) {
@@ -305,11 +531,11 @@ public class ControlManager {
         boolean isInstall = packageNames.contains("com.cheerslife.updateservice");
 
         if (isInstall) {
-            if (!updateServerIsRun(context)) {
+            if (!updateServerIsRun(Plat.app)) {
                 Intent service = new Intent();
                 service.setAction("com.cheerslife.updateservice.updateservice.ApkService");
                 service.setPackage("com.cheerslife.updateservice");
-                context.startService(service);
+                Plat.app.startService(service);
                 Log.e(TAG, "启动自动更新服务成功。");
             } else {
                 Log.e(TAG, "自动更新服务已经启动。");
@@ -335,33 +561,27 @@ public class ControlManager {
     }
 
     //拉取配置信息回调
-    public interface CallBackConfig {
+    public interface CallBackConfigInterface {
         //拉取配置信息成功  检测ip是否有变化  无变化（则更新本地缓存并登录）有变化（检测ip是否可用   ip可用则刷新本地缓存数据   ip不可用使用接口告知服务器，并使用以前的ip，修改本地缓存数据之后再登录。）
-        void onSuccess(ServerConfig serverConfig);
+        void onSuccess(RCRequest.ScreenConfig serverConfig);
 
         //拉取配置信息失败  直接使用登录输入的配置信息或者使用本地缓存的配置信息登录
         void onFail(Throwable throwable);
     }
 
-    public static class ServerConfig {
+    //修改配置信息回调
+    public interface ChangeClientConfigInterface {
+        //修改配置信息成功
+        void onSuccess(String msg);
 
-        public String host;
-        public String port;
-        public String officeID;
-        public String officeName;
-        public String wardID;
-        public String wardName;
-        public String bedNo;
-        public String hisBedNo;
-        public String InHosID;
-        public String InHosTimes;
-
+        //修改配置信息失败
+        void onFail(Throwable throwable);
     }
 
     /**
      * @param dType   1.床头屏 2.门口屏 3.走廊屏
      * @param logType 1.登录失败 2.启动升级服务失败
-     * @param msg 失败原因
+     * @param msg     失败原因
      */
     public static void postAppVersion(int dType, String logType, String msg) {
         String deviceID = getMac();

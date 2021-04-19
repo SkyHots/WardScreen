@@ -23,7 +23,6 @@ import com.cheerslife.plat.pojos.own.patient.P_PatientTask;
 import com.cheerslife.pro_bed.R;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
-import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.ToastUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
@@ -108,12 +107,10 @@ public class PatientTaskPage extends BaseFragment {
                 });*/
     }
 
-    // TODO: 2019/11/29 显示点击项的二维码
+    // : 2019/11/29 显示点击项的二维码
     private Bitmap generateCode() {
         SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
         String dynamicTimeString = format.format(new Date());
-        //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
-        VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
         String content = Plat.BEDNO + "|" + dynamicTimeString;
         return CodeCreator.createQRCode(content, 400, 400, null);

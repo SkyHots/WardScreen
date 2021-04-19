@@ -137,4 +137,14 @@ public class RCRespone implements IJsonPojo {
         @JsonProperty
         public boolean DATA;
     }
+
+    public static class ScreenConfigResponse extends RCRespone {
+        @JsonProperty
+        public RCRequest.ScreenConfig DATA;
+    }
+
+    public static class ClientInfoResponse extends RCRespone {
+        @JsonProperty
+        public boolean DATA;
+    }
 }

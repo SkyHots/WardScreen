@@ -16,7 +16,7 @@ public class SenderService implements IMQService {
     private static final String TAG = "SenderService";
     private ShutdownListener mConnectionListener = cause -> {
         Log.w(TAG, "SenderService: mConnection has shutdown");
-//        reconnect();
+        //        reconnect();
     };
 
     private Connection connection;
@@ -36,8 +36,13 @@ public class SenderService implements IMQService {
         try {
             Channel channel = connection.createChannel();
             channel.exchangeDeclare(exchange, type, true);
-            String body = gson.toJson(message);
-            Log.i(TAG, "send: " + body);
+            String body = null;
+            if (message instanceof String) {
+                body = (String) message;
+            } else {
+                body = gson.toJson(message);
+            }
+            Log.e(TAG, "send: " + body);
             channel.basicPublish(exchange, routingKey, null, body.getBytes());
             channel.abort();
             channel.close();

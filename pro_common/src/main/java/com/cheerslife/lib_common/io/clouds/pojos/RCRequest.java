@@ -1,10 +1,13 @@
 package com.cheerslife.lib_common.io.clouds.pojos;
 
+import android.text.TextUtils;
+
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.nurse.P_RemindData;
 import com.cheerslife.plat.pojos.own.other.P_BedExchange;
 import com.cheerslife.plat.pojos.own.other.P_Note;
 import com.cheerslife.utils.api.TimeUtils;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Date;
@@ -209,7 +212,6 @@ public class RCRequest {
         public String RECORD_TIME;
 
         /**
-         *
          * @param OFFICE_ID
          * @param WARD_ID
          * @param HIS_BED_NO
@@ -220,8 +222,8 @@ public class RCRequest {
          * @param LOG_MESSAGE
          * @param RECORD_TIME
          */
-        public PostWifiBean( String OFFICE_ID, String WARD_ID, String HIS_BED_NO, String DEVICE_TYPE,
-                             String DEVICE_ID, String LOG_TYPE, String LOG_LEVEL, String LOG_MESSAGE, String RECORD_TIME) {
+        public PostWifiBean(String OFFICE_ID, String WARD_ID, String HIS_BED_NO, String DEVICE_TYPE,
+                            String DEVICE_ID, String LOG_TYPE, String LOG_LEVEL, String LOG_MESSAGE, String RECORD_TIME) {
             super(Plat.OFFICEID);
             this.OFFICE_ID = OFFICE_ID;
             this.WARD_ID = WARD_ID;
@@ -235,7 +237,6 @@ public class RCRequest {
         }
 
         /**
-         *
          * @param OFFICE_ID
          * @param WARD_ID
          * @param DEVICE_TYPE
@@ -245,8 +246,8 @@ public class RCRequest {
          * @param LOG_MESSAGE
          * @param RECORD_TIME
          */
-        public PostWifiBean( String OFFICE_ID, String WARD_ID, String DEVICE_TYPE, String DEVICE_ID,
-                             String LOG_TYPE, String LOG_LEVEL, String LOG_MESSAGE, String RECORD_TIME) {
+        public PostWifiBean(String OFFICE_ID, String WARD_ID, String DEVICE_TYPE, String DEVICE_ID,
+                            String LOG_TYPE, String LOG_LEVEL, String LOG_MESSAGE, String RECORD_TIME) {
             super(Plat.OFFICEID);
             this.OFFICE_ID = OFFICE_ID;
             this.WARD_ID = WARD_ID;
@@ -285,4 +286,136 @@ public class RCRequest {
                     '}';
         }
     }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class ScreenConfig extends RCRequest {
+
+        public ScreenConfig() {
+            super(Plat.OFFICEID);
+        }
+
+        // 客户端ID
+        @JsonProperty
+        public String DEVICE_ID;
+        // 客户端MAC地址
+        @JsonProperty
+        public String MAC;
+        // 程序类型
+        @JsonProperty
+        public String PROGRAM_TYPE;
+        // 程序版本号
+        @JsonProperty
+        public String VERSION;
+        // 科室号
+        @JsonProperty
+        public String OFFICE_ID;
+        @JsonProperty
+        public String OFFICE_NAME;
+        // 病房ID
+        @JsonProperty
+        public String WARD_ID;
+        @JsonProperty
+        public String WARD_NAME;
+        // 科床号
+        @JsonProperty
+        public String BED_NO;
+        // 客户端状态-0-离线；1-在线
+        @JsonProperty
+        public int STATE;
+        // 客户端IP地址
+        @JsonProperty
+        public String CLIENT_IP;
+        // 客户端本地配置服务端IP
+        @JsonProperty
+        public String SERVER_IP;
+        // 客户端本地配置服务端口号
+        @JsonProperty
+        public String SERVER_PORT;
+        // 最后一次配置修改来源 0-客户端  1-后台
+        @JsonProperty
+        public int MODIFY_SOURCE;
+        // 最后一次健康监测时间
+        @JsonProperty
+        public String LAST_CHECK_TIME;
+        // 上一次重启时间
+        @JsonProperty
+        public String LAST_RESTART_TIME;
+
+        public void setDEVICE_ID(String DEVICE_ID) {
+            this.DEVICE_ID = DEVICE_ID;
+        }
+
+        public void setMAC(String MAC) {
+            this.MAC = MAC;
+        }
+
+        public void setPROGRAM_TYPE(String PROGRAM_TYPE) {
+            this.PROGRAM_TYPE = PROGRAM_TYPE;
+        }
+
+        public void setVERSION(String VERSION) {
+            this.VERSION = VERSION;
+        }
+
+        public void setOFFICE_ID(String OFFICE_ID) {
+            this.OFFICE_ID = OFFICE_ID;
+        }
+
+        public void setOFFICE_NAME(String OFFICE_NAME) {
+            this.OFFICE_NAME = OFFICE_NAME;
+        }
+
+        public void setWARD_ID(String WARD_ID) {
+            this.WARD_ID = WARD_ID;
+        }
+
+        public void setWARD_NAME(String WARD_NAME) {
+            this.WARD_NAME = WARD_NAME;
+        }
+
+        public void setBED_NO(String BED_NO) {
+            this.BED_NO = BED_NO;
+        }
+
+        public void setSTATE(int STATE) {
+            this.STATE = STATE;
+        }
+
+        public void setCLIENT_IP(String CLIENT_IP) {
+            this.CLIENT_IP = CLIENT_IP;
+        }
+
+        public void setSERVER_IP(String SERVER_IP) {
+            this.SERVER_IP = SERVER_IP;
+        }
+
+        public void setSERVER_PORT(String SERVER_PORT) {
+            this.SERVER_PORT = SERVER_PORT;
+        }
+
+        public void setMODIFY_SOURCE(int MODIFY_SOURCE) {
+            this.MODIFY_SOURCE = MODIFY_SOURCE;
+        }
+
+        public void setLAST_CHECK_TIME(String LAST_CHECK_TIME) {
+            this.LAST_CHECK_TIME = LAST_CHECK_TIME;
+        }
+
+        public void setLAST_RESTART_TIME(String LAST_RESTART_TIME) {
+            this.LAST_RESTART_TIME = LAST_RESTART_TIME;
+        }
+
+        public boolean isBedConfigRight() {
+            return !TextUtils.isEmpty(OFFICE_ID) && !TextUtils.isEmpty(SERVER_IP)
+                    && !TextUtils.isEmpty(SERVER_PORT) && !TextUtils.isEmpty(WARD_ID) && !TextUtils.isEmpty(BED_NO) && !TextUtils.isEmpty(MAC)
+                    && !TextUtils.isEmpty(DEVICE_ID);
+        }
+
+        public boolean isDoorConfigRight() {
+            return !TextUtils.isEmpty(OFFICE_ID) && !TextUtils.isEmpty(SERVER_IP) && !TextUtils.isEmpty(SERVER_PORT)
+                    && !TextUtils.isEmpty(WARD_ID) && !TextUtils.isEmpty(MAC) && !TextUtils.isEmpty(DEVICE_ID);
+        }
+
+    }
+
 }

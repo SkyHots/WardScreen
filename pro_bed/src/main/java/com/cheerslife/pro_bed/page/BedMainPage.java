@@ -48,7 +48,6 @@ import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
-import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
@@ -282,7 +281,6 @@ public class BedMainPage extends BaseFragment {
         isResume = true;
         Plat.IsResume = true;
         HttpRestCloudService.ModelHttp.refresh();
-        Log.e(TAG, "onResume: ");
     }
 
     @Override
@@ -297,8 +295,6 @@ public class BedMainPage extends BaseFragment {
         if (mFormat == null)
             mFormat = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
         String dynamicTimeString = mFormat.format(new Date(mServerTime));
-        //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
-        VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
         String content = Plat.BEDNO + "|" + dynamicTimeString;
         if (mQRCodeBitmap != null)

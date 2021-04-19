@@ -97,18 +97,18 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         try {
-            if (Plat.PlatConfig.DOOR) {
-                int door = mDoorDeviceManager != null ? mDoorDeviceManager.deviceDisConnect(Plat.PlatConfig.DOOR_HANDLER) : 0;
-            } else {
-                int bed = mBedDeviceManager != null ? mBedDeviceManager.deviceDisConnect(mBedDeviceConnect) : 0;
+            if (Plat.PlatConfig.DOOR && mDoorDeviceManager != null) {
+                mDoorDeviceManager.deviceDisConnect(Plat.PlatConfig.DOOR_HANDLER);
+            } else if (!Plat.PlatConfig.DOOR && mBedDeviceManager != null) {
+                mBedDeviceManager.deviceDisConnect(mBedDeviceConnect);
             }
             unbindService(mConn);
         } catch (Exception e) {
             e.printStackTrace();
         }
-        EventUtils.unregist(this);
         dispose();
         mHandlerReturnHome.removeCallbacksAndMessages(null);
+        ControlManager.cancelPolling();
         super.onDestroy();
     }
 
@@ -144,16 +144,16 @@ public class MainActivity extends BaseActivity {
         //                .subscribe(aLong -> ControlManager.startUpdateService(MainActivity.this),
         //                                        throwable -> Log.e(TAG, "轮训启动升级服务失败, " + throwable.getMessage()));
 
-        if (Plat.PlatConfig.DOOR) {
+        if (Plat.PlatConfig.DOOR)
             initDoorDeviceManager();
-        } else {
+        else
             initBedDeviceManager();
-        }
         ScreenHelper.setScreenMode(this, 0);
-        setNoVolume();
+        setNoSound();
+        ControlManager.runPolling();
     }
 
-    private void setNoVolume() {
+    private void setNoSound() {
         AudioManager mAudioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mAudioManager.setStreamVolume(AudioManager.STREAM_SYSTEM, 0, 0);
         mAudioManager.setStreamVolume(AudioManager.STREAM_RING, 0, 0);
@@ -311,7 +311,6 @@ public class MainActivity extends BaseActivity {
                     onFailure(null, null);
                     return;
                 }
-                Log.e(TAG, "checkNet: true");
                 postDisconnectInfo();
                 mDisconnectCount = 0;
                 //更新息屏时间
@@ -352,7 +351,6 @@ public class MainActivity extends BaseActivity {
 
             @Override
             public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
-                Log.e(TAG, "checkNet: false");
                 mDisconnectCount++;
                 if (mDisconnectCount == P_FindOfficeConfig.FindWifiReconnectConfig()) {
                     mDisconnectCount = 0;
@@ -392,7 +390,7 @@ public class MainActivity extends BaseActivity {
                     if (!TextUtils.isEmpty(value)) {
                         String[] split = value.split(";");
                         String officeID = split[0];
-                        List<String> bedList = (List<String>) Arrays.asList(split[1].split(","));
+                        List<String> bedList = Arrays.asList(split[1].split(","));
                         if (Plat.OFFICEID.equals(officeID)) {
                             if (bedList.contains(Plat.BEDNO)) {
                                 if (!TextUtils.isEmpty(testScreenOffTime)) {

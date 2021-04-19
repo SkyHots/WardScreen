@@ -46,7 +46,6 @@ public class RabbitMQManager {
     }
 
     private void onDispatchMessage(String message) {
-        Log.e(TAG, "onDispatchMessage: " + message);
         formatMessage(message);
     }
 

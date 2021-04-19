@@ -32,11 +32,13 @@ import com.cheerslife.lib_common.application.BaseActivity;
 import com.cheerslife.lib_common.application.BaseApplication;
 import com.cheerslife.lib_common.application.RegisterWelcomeActivity;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
+import com.cheerslife.lib_common.io.clouds.pojos.RCRequest;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
 import com.cheerslife.mobhelp.R;
 import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
+import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
 import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.CrashLogService;
@@ -61,23 +63,19 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
+import java.util.Timer;
+import java.util.TimerTask;
 
-import io.reactivex.Observable;
-import io.reactivex.android.schedulers.AndroidSchedulers;
-import io.reactivex.disposables.Disposable;
-import io.reactivex.schedulers.Schedulers;
 import retrofit2.Call;
 import retrofit2.Response;
 
 
 public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
-    private SelectOfficeView mSelectOfficeView;
-    private String mFromPage = "\t 进入方式:从启动界面进来的";
-
     private static final String TAG = "WelcomeBedActivity";
+    private SelectOfficeView mSelectOfficeView;
     private Handler mHandler = new Handler();
+    private Timer mTimer;
 
     class WelRunnable implements Runnable {
         private String[] input;
@@ -106,13 +104,14 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             HttpRestCloudService.getInstance().FindOfficeNames().enqueue(new retrofit2.Callback<RCRespone.OfficeNamesInfoRes>() {
                 @Override
                 public void onResponse(Call<RCRespone.OfficeNamesInfoRes> call, Response<RCRespone.OfficeNamesInfoRes> response) {
+                    Throwable throwable = new Throwable("未找到病区");
                     if (response.body() == null) {
-                        onFailure(null, new Throwable("未找到病区"));
+                        onFailure(null, throwable);
                         return;
                     }
                     List<P_Hospital> p_hospitals = response.body().DATA;
                     if (p_hospitals == null || p_hospitals.size() == 0) {
-                        onFailure(null, new Throwable("未找到病区"));
+                        onFailure(null, throwable);
                         return;
                     }
                     hospitals.clear();
@@ -133,15 +132,12 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
                         dismiss();
                     });
-                    Log.e(TAG, "selectOfficeView.getHeight(): " + mSelectOfficeView.getHeight());
                     showPopWindow(R.id.register_office_input_layout, mSelectOfficeView);
                 }
 
                 @Override
                 public void onFailure(Call<RCRespone.OfficeNamesInfoRes> call, Throwable t) {
-
                     ToastUtils.showShort(t.getMessage());
-                    VLog.e(TAG, "onFailure: " + t.getMessage());
                 }
             });
         }
@@ -386,7 +382,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                             }
                             P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
                             if (doorBed != null) {
-                                // TODO: 2021/1/12 从服务器获取配置信息判断是否更新本地缓存之后登录
                                 HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                                 HttpRestCloudService.ModelHttp.refresh();
                             }
@@ -433,55 +428,42 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         wifiManager.setWifiEnabled(true);
         DisplayUtils.hideBottomNav(getWindow());
-        dispose();
 
         Plat.init(getApplication());
-        mDisposable = Observable.interval(60, 60, TimeUnit.SECONDS)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(aLong -> checkNet(),
-                        throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
-        Disposable subscribe = Observable.interval(30, 30, TimeUnit.SECONDS)
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(aLong -> {
-                            if (mCanLogin && mIsResume) {
-                                // : 2020/9/22 尝试去重新登录
-                                String time = getTime();
-                                FileUtils.writeFile(CrashLogService.PATH + File.separator + "relogin-" + time + ".txt",
-                                        time + mFromPage);
-                                BaseApplication.initRabbit();
-                                HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
-                                HttpRestCloudService.ModelHttp.refresh();
-                            }
-                        },
-                        throwable -> Log.e(TAG, "accept: 尝试自动登录失败"));
+        mTimer = new Timer();
+        mTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                checkNet();
+            }
+        }, 60 * 1000, 60 * 1000);
+        mTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                if (mCanLogin && mIsResume) {
+                    autoLogin();
+                }
+            }
+        }, 30 * 1000, 30 * 1000);
     }
 
-    private Disposable mDisposable;
     private boolean mIsResume;
     private int mDisconnectCount;
-
-    private void dispose() {
-        if (mDisposable != null && !mDisposable.isDisposed()) {
-            mDisposable.dispose();
-            mDisposable = null;
-        }
-    }
 
     private void checkNet() {
         if (mIsResume)
             HttpRestCloudService.getInstance().GetServerTime().enqueue(new retrofit2.Callback<RCRespone.ServerTime>() {
                 @Override
-                public void onResponse(Call<RCRespone.ServerTime> call, Response<RCRespone.ServerTime> response) {
+                public void onResponse(@NonNull Call<RCRespone.ServerTime> call,
+                                       @NonNull Response<RCRespone.ServerTime> response) {
                     if (response.isSuccessful())
                         mDisconnectCount = 0;
                     else
-                        onFailure(null, null);
+                        onFailure(call, new Throwable("fail"));
                 }
 
                 @Override
-                public void onFailure(Call<RCRespone.ServerTime> call, Throwable t) {
+                public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
                     mDisconnectCount++;
                     if (mDisconnectCount == 3) {
                         mDisconnectCount = 0;
@@ -495,17 +477,73 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     public void onEvent(Event.AppInitEvent event) {
         VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
         if (Manage.isAutoLogin()) {
-            HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
-            HttpRestCloudService.ModelHttp.refresh();
+            autoLogin();
         } else {
             initRegister();
         }
+    }
+
+    private void autoLogin() {
+        ControlManager.getConfigServe(new ControlManager.CallBackConfigInterface() {
+            @Override
+            public void onSuccess(@NonNull RCRequest.ScreenConfig c) {
+                Log.e(TAG, "远程获取配置信息成功");
+                if (!c.isBedConfigRight()) {
+                    onFail(new Throwable("配置信息不完善"));
+                } else {
+                    Manage.requestAndSave(c.OFFICE_ID, c.BED_NO, new Callback<P_DoorBed>() {
+                        @Override
+                        public void onSuccess(P_DoorBed bed) {
+                            try {
+                                P_PatientInfo patientInfo = bed.getPatientInfo();
+                                Manage.refreshConfig(c.SERVER_IP, c.SERVER_PORT, c.OFFICE_ID,
+                                        c.OFFICE_NAME, c.WARD_ID, c.WARD_NAME, c.BED_NO, c.BED_NO, patientInfo == null ? "" :
+                                                patientInfo.getInHosID(), patientInfo == null ? "" :
+                                                String.valueOf(patientInfo.getInHosTimes()));
+                                MMKVUtils.writeP_DoorBed(new Gson().toJson(bed));
+                                BaseApplication.initRabbit();
+                            } catch (IOException ignored) {
+                            }
+                            P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
+                            if (doorBed != null) {
+                                HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
+                                HttpRestCloudService.ModelHttp.refresh();
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(Throwable t) {
+                            ToastUtils.showLong("服务返回失败");
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void onFail(Throwable throwable) {
+                Log.e(TAG, "远程获取配置信息失败," + throwable.getMessage());
+                BaseApplication.initRabbit();
+                HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
+                HttpRestCloudService.ModelHttp.refresh();
+            }
+        });
     }
 
     @Subscribe()
     public void onEvent(Event.AppHttpDataInitErrorEvent event) {
         if (event.isSuccess) {
             WifiHelper.postAppVersion();
+            ControlManager.changeConfig("BedsideScreen", new ControlManager.ChangeClientConfigInterface() {
+                @Override
+                public void onSuccess(String msg) {
+                    ToastUtils.showShort("保存配置成功," + msg);
+                }
+
+                @Override
+                public void onFail(Throwable throwable) {
+                    ToastUtils.showShort("保存配置失败，" + throwable.getMessage());
+                }
+            });
             endViewCover(MainActivity.class);
         } else {
             initRegister();
@@ -554,7 +592,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         mCanLogin = false;
-        mFromPage = "\t 进入方式:从主界面点击时间返回的";
         if (resultCode == RESULT_CANCELED && requestCode == REQUEST_MAINACTIVITY) {
             ViewStub viewStub = findViewById(R.id.welcome_register_viewstub);
             if (viewStub != null && viewStub.getParent() != null) {
@@ -581,7 +618,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         return new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.CHINA)
                 .format(new Date(Plat.SERVER_TIME == 0 ? System.currentTimeMillis() : Plat.SERVER_TIME));
     }
-
 
     @Override
     protected void onRestoreInstanceState(Bundle savedInstanceState) {
@@ -615,7 +651,8 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
     @Override
     protected void onDestroy() {
-        dispose();
+        if (mTimer != null)
+            mTimer.cancel();
         super.onDestroy();
     }
 

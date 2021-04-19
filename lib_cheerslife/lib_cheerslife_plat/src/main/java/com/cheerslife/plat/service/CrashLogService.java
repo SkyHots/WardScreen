@@ -35,58 +35,48 @@ public class CrashLogService extends AbsService {
         void onCrashed(String log);
     }
 
-    public static final  String PATH = Environment.getExternalStorageDirectory()
-            .getPath().concat(File.separator).concat("_crash")
-            .concat(File.separator);
+    public static final String PATH = Environment.getExternalStorageDirectory()
+            .getPath().concat(File.separator).concat("_crash").concat(File.separator);
 
-    private static DateFormat formatter = new SimpleDateFormat(
-            "yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
+    private static DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
     private static CrashLogService instance = new CrashLogService();
 
     synchronized public static CrashLogService getInstance() {
         return instance;
     }
 
-    UncaughtExceptionHandler mDefaultHandler = Thread
-            .getDefaultUncaughtExceptionHandler();
+    UncaughtExceptionHandler mDefaultHandler = Thread.getDefaultUncaughtExceptionHandler();
     Map<String, String> infos = Maps.newHashMap();
     OnCrashedListener listener;
 
     private CrashLogService() {
+        // 收集错误信息 发送错误报告
+        // 如果用户没有处理则让系统默认的异常处理器来处理
+        UncaughtExceptionHandler errorHandler = (thread, ex) -> {
+            // 收集错误信息 发送错误报告
+            handleException(ex);
+            // 如果用户没有处理则让系统默认的异常处理器来处理
+            mDefaultHandler.uncaughtException(thread, ex);
+        };
         Thread.setDefaultUncaughtExceptionHandler(errorHandler);
-    }
-
-    /**
-     * 测试crashLog
-     */
-    @SuppressWarnings("null")
-    public void test() {
-        String a = null;
-        a.concat(null);
     }
 
     public void setOnCrashedListener(OnCrashedListener l) {
         listener = l;
     }
 
-    private boolean handleException(Throwable ex) {
+    private void handleException(Throwable ex) {
         if (ex == null) {
-            return false;
+            return;
         }
-
         if (AppUtils.isDebug(cx)) {
             ToastUtils.showLong(ex.getMessage());
         }
-
         // 收集设备参数信息
         collectDeviceInfo(cx);
-
         // 保存日志文件
         String log = saveCrashInfo2File(ex);
-
         onCrashLog(log);
-
-        return true;
     }
 
     private void collectDeviceInfo(Context ctx) {
@@ -160,25 +150,4 @@ public class CrashLogService extends AbsService {
         }
     }
 
-    private UncaughtExceptionHandler errorHandler = new UncaughtExceptionHandler() {
-
-        @Override
-        public void uncaughtException(Thread thread, Throwable ex) {
-
-            // 收集错误信息 发送错误报告
-            handleException(ex);
-
-            // 如果用户没有处理则让系统默认的异常处理器来处理
-            mDefaultHandler.uncaughtException(thread, ex);
-
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException e) {
-            }
-
-            // 退出程序
-            android.os.Process.killProcess(android.os.Process.myPid());
-            System.exit(1);
-        }
-    };
 }

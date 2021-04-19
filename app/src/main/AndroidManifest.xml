@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.cheerslife.mobhelp"
-    android:sharedUserId="android.uid.system">
+    package="com.cheerslife.mobhelp">
+    <!--android:sharedUserId="android.uid.system"-->
 
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -16,6 +16,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
     <uses-permission
         android:name="android.permission.REBOOT"
         tools:ignore="ProtectedPermissions" />
@@ -38,7 +39,7 @@
         android:name="com.cheerslife.tv.TVApp"
         android:allowBackup="true"
         android:icon="@drawable/ic_bed_door_screen"
-        android:label="@string/app_name_bed"
+        android:label="@string/app_name_door"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/FullScreen"
@@ -53,6 +54,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <receiver android:name="com.cheerslife.tv.ui.form.ControlManager$PollingReceiver" />
 
         <provider
             android:name="android.support.v4.content.FileProvider"
@@ -66,8 +68,8 @@
         </provider>
 
         <activity
-            android:name="com.cheerslife.tv.ui.form.WelcomeBedActivity"
-            android:screenOrientation="landscape">
+            android:name="com.cheerslife.tv.ui.form.WelcomeDoorActivity"
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -77,7 +79,7 @@
         <activity
             android:name="com.cheerslife.tv.ui.form.MainActivity"
             android:launchMode="singleTask"
-            android:screenOrientation="landscape"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="stateUnspecified|stateHidden" />
 
     </application>

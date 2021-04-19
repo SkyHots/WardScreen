@@ -93,9 +93,9 @@ public class ScreenHelper {
         long minutes = SystemClock.elapsedRealtime() / 1000 / 60;
         List<SystemConfig> list = MMKVUtils.readSystemConfigList();
         boolean isTest = isTest(list);
-        if (BuildConfig.DEBUG)
+        /*if (BuildConfig.DEBUG)
             Log.e(TAG,
-                    "CurrentTime=" + TimeUtils.getNowFormatTime(TimeUtils.SDF_DEFAULT) + ",TurnOnTime=" + minutes + ",IsTest=" + isTest);
+                    "CurrentTime=" + TimeUtils.getNowFormatTime(TimeUtils.SDF_DEFAULT) + ",TurnOnTime=" + minutes + ",IsTest=" + isTest);*/
         if (isTest && !Plat.PlatConfig.DOOR) {
             String dayOfMonths = "";
             for (SystemConfig config : list) {

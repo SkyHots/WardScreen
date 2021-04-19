@@ -50,8 +50,6 @@ import java.util.concurrent.TimeUnit;
 import io.reactivex.Observable;
 import io.reactivex.disposables.Disposable;
 import io.reactivex.functions.Consumer;
-import okhttp3.MediaType;
-import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Response;
 
@@ -92,13 +90,11 @@ public class HttpRestCloudService extends AbsService {
                     }
                     Log.e("HttpRestCloudService", "Success");
                 } catch (Exception e) {
-                    Log.e("HttpRestCloudService", e.getMessage());
                 }
             }
 
             @Override
             public void onFailure(Call<RCRespone.ServerTime> call, Throwable e) {
-                Log.e("HttpRestCloudService", e.getMessage());
             }
         });
         return iClouder;
@@ -276,7 +272,6 @@ public class HttpRestCloudService extends AbsService {
 
         Call<RCRespone.BedMatterListInfoRes> call = iClouder.GetPatientMatters(Plat.OFFICEID,
                 InHosID, InHosTimes);
-        Log.e("aa", "GetPatientMatters: " + Plat.OFFICEID + "|" + InHosID + "|" + InHosTimes);
         call.enqueue(new RCRetrofitCallback<RCRespone.BedMatterListInfoRes>(callback) {
             @Override
             protected void afterSuccessInTransaction(RCRespone.BedMatterListInfoRes result) {
@@ -408,8 +403,6 @@ public class HttpRestCloudService extends AbsService {
 
             @Override
             public void onFailure(Call<RCRespone.GetOfficeConfigRes> call, Throwable t) {
-                Log.e("a", "onFailure: ");
-                Log.e("zz", "onFailure: ");
             }
         });
         return call;

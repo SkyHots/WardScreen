@@ -560,7 +560,6 @@ public class DoorMainPage extends BaseFragment {
         isResume = true;
         Plat.IsResume = true;
         HttpRestCloudService.ModelHttp.refresh();
-        Log.e(TAG, "onResume: ");
     }
 
     @Override
@@ -577,8 +576,6 @@ public class DoorMainPage extends BaseFragment {
         if (mFormat == null)
             mFormat = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
         String dynamicTimeString = mFormat.format(new Date(mServerTime));
-        //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
-        VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
         String content = Plat.WARDNAME + "|" + dynamicTimeString;
         if (mQRCodeBitmap != null)
