@@ -232,6 +232,7 @@ public class BedMainPage extends BaseFragment {
             ivQRcode.setImageBitmap(generateCode());
         }
         info_bed_name = layout.findViewById(R.id.info_bed_name);
+        info_operation_state = layout.findViewById(R.id.info_operation_state);
         info_birthday = layout.findViewById(R.id.info_birthday);
         info_agesex = layout.findViewById(R.id.info_agesex);
         info_bed_id = layout.findViewById(R.id.info_bed_id);
@@ -268,7 +269,7 @@ public class BedMainPage extends BaseFragment {
     }
 
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
-            info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
+            info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time, info_operation_state;
 
     ImageView ivQRcode;
     IconTextView info_bed_state, info_bed_speed;
@@ -340,6 +341,9 @@ public class BedMainPage extends BaseFragment {
             info_bed_name.setText(patientBedInfo.patient.getPatientInfo().getPatientName());
             info_birthday.setText(TimeUtils.SDF_DATE.format(new Date(patientBedInfo.patient.getPatientInfo().getInHosDate() * 1000)));
         }
+        // TODO: 2021/6/1 显示手术状态
+        info_operation_state.setText("今日手术");
+        info_operation_state.setVisibility(View.INVISIBLE);
 
         info_agesex.setText("");
         if (patientBedInfo.isInfoValid()) {

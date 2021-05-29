@@ -1,7 +1,6 @@
 package com.cheerslife.pro_alert.subscriber;
 
 import android.os.Handler;
-import android.util.Log;
 
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.rabbit.IDelegateSubscriber;
@@ -16,16 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity> {
-    private static final String TAG = "CallEventSubscriber";
 
-    private List<CallEventEntity> mCurrentCalling = new ArrayList<>();
+    private static final String TAG = "CallEventSubscriber";
+    private List<CallEventEntity> mCallEventEntities = new ArrayList<>();
     private Handler mHandler = new Handler();
+    private ICallEventListener iCallEventListener;
 
     public void setCallEventListener(ICallEventListener callEventListener) {
         this.iCallEventListener = callEventListener;
     }
-
-    private ICallEventListener iCallEventListener;
 
     @Override
     public boolean isAvailable(String message) {
@@ -48,24 +46,16 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
 
     @Override
     public void dispatch(CallEventEntity entities) {
-        Log.e(TAG, "dispatch: " + entities);
-        if (entities == null) {
-            Log.e(TAG, "dispatch: the CallEventEntity is null.");
-            return;
-        }
-        if (iCallEventListener == null) {
-            Log.e(TAG, "dispatch: the event listener is null");
+        if (entities == null || iCallEventListener == null) {
             return;
         }
         CallEventHeaderEntity header = entities.getHeader();
-        if (header == null) {
-            Log.e(TAG, "dispatch: the header is null");
-            return;
-        }
-        if (isNormal(header)) {
-            onNormalCallEvent(entities, header);
-        } else if (isSOS(header)) {
-            onSOSEvent(entities, header);
+        if (header != null) {
+            if (isNormal(header)) {
+                onNormalCallEvent(entities, header);
+            } else if (isSOS(header)) {
+                onSOSEvent(entities, header);
+            }
         }
     }
 
@@ -87,12 +77,16 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
 
     private void onCallCancel(CallEventEntity entities) {
         if (!Plat.PlatConfig.DOOR) {
-            if (!isAutoHungUp)
+            if (!isAutoHungUp && Plat.BEDNO.equals(entities.getBody().getBedNo()))
                 EventUtils.postEvent(new Event.HungUpEvent());
         }
-        if (mCurrentCalling.contains(entities)) {
-            Log.e(TAG, "onCallCancel: ");
-            mCurrentCalling.remove(entities);
+        if (mCallEventEntities.contains(entities)) {
+            /*if (!Plat.PlatConfig.DOOR) {
+                if (isAutoHungUp) {//20秒之后自动挂断的，不取消显示床头屏上的呼叫中弹框
+                    return;
+                }
+            }*/
+            mCallEventEntities.remove(entities);
             iCallEventListener.onCallCancel(entities);
         }
     }
@@ -135,45 +129,41 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
         }
 
         if (Plat.PlatConfig.DOOR) {
-            if (mCurrentCalling.contains(entities)) {
-                Log.e(TAG, "onCallRepeat: ");
+            EventUtils.postEvent(new Event.GreenLampEvent(true));
+            if (mCallEventEntities.contains(entities)) {
                 iCallEventListener.onCallRepeat(entities);
                 updateCallType(entities);
             } else {
-                Log.e(TAG, "onNewCallEnter: ");
-                mCurrentCalling.add(entities);
+                mCallEventEntities.add(entities);
                 iCallEventListener.onNewCallEnter(entities);
             }
         } else {
             if (body.getBedNo().equals(Plat.BEDNO)) {
-                if (mCurrentCalling.contains(entities)) {
-                    Log.e(TAG, "onCallRepeat: ");
+                if (mCallEventEntities.contains(entities)) {
                     iCallEventListener.onCallRepeat(entities);
                     updateCallType(entities);
                 } else {
-                    Log.e(TAG, "onNewCallEnter: ");
-                    mCurrentCalling.add(entities);
+                    mCallEventEntities.add(entities);
                     iCallEventListener.onNewCallEnter(entities);
                 }
             }
         }
-
-        EventUtils.postEvent(new Event.GreenLampEvent(true));
         // : 2020/6/1 自动取消呼叫显示 解决呼叫之后网络断开收不到mq消息导致呼叫一直显示的问题
         mHandler.removeCallbacksAndMessages(null);
         mHandler.postDelayed(() -> {
             isAutoHungUp = true;
             onCallCancel(entities);
             isAutoHungUp = false;
-            EventUtils.postEvent(new Event.GreenLampEvent(false));
-        }, 20000);
+            if (Plat.PlatConfig.DOOR)
+                EventUtils.postEvent(new Event.GreenLampEvent(false));
+        }, 180000);
     }
 
     private boolean isAutoHungUp = false;
 
     private void updateCallType(CallEventEntity entities) {
-        int index = mCurrentCalling.indexOf(entities);
-        CallEventEntity callEventEntity = mCurrentCalling.get(index);
+        int index = mCallEventEntities.indexOf(entities);
+        CallEventEntity callEventEntity = mCallEventEntities.get(index);
         if (callEventEntity.getBody().getCallHelpType() != entities.getBody().getCallHelpType()
                 || callEventEntity.getHeader().getMessageType() != entities.getHeader().getMessageType()) {
             iCallEventListener.onCallTypeChanged(entities);

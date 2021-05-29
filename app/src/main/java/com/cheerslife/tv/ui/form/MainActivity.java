@@ -210,6 +210,7 @@ public class MainActivity extends BaseActivity {
 
                         @Override
                         public void onCallFinished() {
+                            Log.e(TAG, "onCallFinished: ");
                             long currentTime = System.currentTimeMillis();
                             long deltaTime = currentTime - mFinishTime;
                             if (deltaTime > time * 1000) {
