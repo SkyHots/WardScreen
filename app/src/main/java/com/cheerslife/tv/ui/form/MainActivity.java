@@ -478,9 +478,10 @@ public class MainActivity extends BaseActivity {
         AlertWindowManager.getInstance().init(RootPlat.app, this, findViewById(R.id.alert_list));
     }
 
+    // TODO: 2021/6/21 重启
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
-        ScreenHelper.reboot(this);
+        //        ScreenHelper.reboot(this);
         if (Plat.IsContextInit) {
             super.onEvent(event);
             if (!Plat.PlatConfig.DOOR) {

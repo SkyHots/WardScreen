@@ -1,7 +1,5 @@
 package com.cheerslife.lib_common.rabbit;
 
-import android.util.Log;
-
 import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
 import com.rabbitmq.client.ConnectionFactory;
 
@@ -34,7 +32,8 @@ public class RabbitMQManager {
     }
 
     public void publish(Object message, String routingKey) {
-        mSenderService.sendMessage(message, routingKey);
+        if (mSenderService != null)
+            mSenderService.sendMessage(message, routingKey);
     }
 
     private static class Holder {

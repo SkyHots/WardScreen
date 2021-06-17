@@ -132,4 +132,8 @@ public interface IRestService {
     @POST(api_iotCenter + "/ClientInfo/SyncClientInfo")
     Call<RCRespone.ClientInfoResponse> SyncClientInfo(@Body RCRequest.ScreenConfig config);
 
+    //手术状态
+    @GET(api_iotCenter + "/Operation/GetOperationStatus")
+    Call<RCRespone.OperationStatusResponse> GetOperationStatus(@Query("inhosID") String inhosID);
+
 }

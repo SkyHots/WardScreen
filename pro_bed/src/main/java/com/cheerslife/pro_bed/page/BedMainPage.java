@@ -34,6 +34,7 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
+import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
 import com.cheerslife.plat.pojos.own.ServerTimePoji;
@@ -306,7 +307,7 @@ public class BedMainPage extends BaseFragment {
 
     @SuppressLint("SetTextI18n")
     private void refreshView() {
-        // TODO: 2020/1/15 更新病人事件
+        // : 2020/1/15 更新病人事件
         upDateEventList();
 
         info_bed_no.setText("");
@@ -342,8 +343,8 @@ public class BedMainPage extends BaseFragment {
             info_birthday.setText(TimeUtils.SDF_DATE.format(new Date(patientBedInfo.patient.getPatientInfo().getInHosDate() * 1000)));
         }
         // TODO: 2021/6/1 显示手术状态
-        info_operation_state.setText("今日手术");
-        info_operation_state.setVisibility(View.INVISIBLE);
+        info_operation_state.setText(MMKVUtils.readOperationStatus());
+        info_operation_state.setVisibility(View.VISIBLE);
 
         info_agesex.setText("");
         if (patientBedInfo.isInfoValid()) {

@@ -147,4 +147,9 @@ public class RCRespone implements IJsonPojo {
         @JsonProperty
         public boolean DATA;
     }
+
+    public static class OperationStatusResponse extends RCRespone {
+        @JsonProperty
+        public String DATA;
+    }
 }

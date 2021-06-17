@@ -422,6 +422,57 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
+    static public Call<RCRespone.OperationStatusResponse> GetOperationStatus(Callback<RCRespone.OperationStatusResponse> callback) {
+        String InHosID = null;
+        int InHosTimes = 0;
+        P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
+        if (doorBed != null && doorBed.getPatientInfo() != null) {
+            InHosID = doorBed.getPatientInfo().getInHosID();
+            InHosTimes = (short) doorBed.getPatientInfo().getInHosTimes();
+        } else {
+            File file = new File(Environment.getExternalStorageDirectory()
+                    .getPath().concat(File.separator) + "cheers_config.xml");
+            FileInputStream fis = null;
+            try {
+                fis = new FileInputStream(file);
+                XmlPullParser xpp = Xml.newPullParser();
+                xpp.setInput(fis, "UTF-8");
+                int eventType = xpp.getEventType();
+                while (eventType != XmlPullParser.END_DOCUMENT) {
+                    if (eventType == XmlPullParser.START_TAG) {
+                        String tag = xpp.getName();
+                        if ("InHosID".equals(tag)) {
+                            InHosID = xpp.nextText();
+                        }
+                        if ("InHosTimes".equals(tag)) {
+                            InHosTimes = Integer.parseInt(xpp.nextText());
+                        }
+                    }
+                    eventType = xpp.next();
+                }
+            } catch (XmlPullParserException | IOException e) {
+                e.printStackTrace();
+            } finally {
+                if (fis != null) {
+                    try {
+                        fis.close();
+                    } catch (IOException ignored) {
+                    }
+                }
+            }
+        }
+        Call<RCRespone.OperationStatusResponse> call = iClouder.GetOperationStatus(InHosID);
+        call.enqueue(new RCRetrofitCallback<RCRespone.OperationStatusResponse>(callback) {
+            @Override
+            public void afterSuccessInTransaction(RCRespone.OperationStatusResponse itemRes) {
+                // : 2020/2/20 这里需要缓存界面的url
+                MMKVUtils.writeOperationStatus(itemRes.DATA);
+                requestSuccess(call);
+            }
+        });
+        return call;
+    }
+
     static public Call<RCRespone.GetOfficeNavigationRes> GetOfficeNavigation(String officeID) {
         Call<RCRespone.GetOfficeNavigationRes> call = iClouder.GetOfficeNavigation(officeID);
         return call;
@@ -488,7 +539,7 @@ public class HttpRestCloudService extends AbsService {
     }
 
     public static int HTTP_REQUEST_TIMES = Integer.MIN_VALUE;//请求次数
-    static int MIN = 6;
+    static int MIN = 7;
     static int MAX = MIN + 1;
 
     private static boolean flagPost = false;
@@ -553,6 +604,7 @@ public class HttpRestCloudService extends AbsService {
                     HttpRestCloudService.GetDisplayUrl("Doorway", "3", null);
                     HttpRestCloudService.GetDisplayUrl("Doorway", "4", null);
                 } else {
+                    HttpRestCloudService.GetOperationStatus(null);
                     HttpRestCloudService.GetBedInfo(null);
                     HttpRestCloudService.GetPatientMatters(null);
                     HttpRestCloudService.GetPatientStatus(null);
