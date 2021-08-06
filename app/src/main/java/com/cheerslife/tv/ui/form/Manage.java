@@ -77,7 +77,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                         String res_url = xpp.nextText();
                         if (StringUtils.isNotBlank(res_url)) {
                             if (res_url.startsWith("/")) {
-                                res_url = res_url.substring(1, res_url.length());
+                                res_url = res_url.substring(1);
                             }
                             if (res_url.endsWith("/")) {
                                 res_url = res_url.substring(0, res_url.length() - 1);
@@ -173,7 +173,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                         String res_url = xpp.nextText();
                         if (StringUtils.isNotBlank(res_url)) {
                             if (res_url.startsWith("/")) {
-                                res_url = res_url.substring(1, res_url.length());
+                                res_url = res_url.substring(1);
                             }
                             if (res_url.endsWith("/")) {
                                 res_url = res_url.substring(0, res_url.length() - 1);

@@ -2,11 +2,14 @@ package com.cheerslife.tv.ui.form;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
+import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Message;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
@@ -31,19 +34,30 @@ import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.ui.service.UIService;
+import com.cheerslife.utils.DeviceIdUtil;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
+import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.google.gson.Gson;
+import com.softwinner.ApiRequest;
+import com.softwinner.CallManager;
 import com.softwinner.Gpio;
+import com.softwinner.LinePhoneService;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
+import org.json.JSONObject;
+import org.linphone.core.Core;
+import org.linphone.core.CoreListenerStub;
 
+import java.lang.ref.WeakReference;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import io.reactivex.Observable;
@@ -73,12 +87,15 @@ public class MainActivity extends BaseActivity {
     private Disposable mDisposable;
 
     private int mDisconnectCount;
+    private static String sParentSipNumber;//呼叫主机的账号
 
     @Override
     protected void onDestroy() {
         EventUtils.unregist(this);
         dispose();
         mHandlerReturnHome.removeCallbacksAndMessages(null);
+        Settings.System.putInt(getContentResolver(),
+                Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
         super.onDestroy();
     }
 
@@ -99,8 +116,11 @@ public class MainActivity extends BaseActivity {
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
 
-        Gpio.setMulSel(Gpio3Grou, Gpio3Num, 1);
-        Gpio.writeGpio(Gpio3Grou, Gpio3Num, 0);
+        if (Plat.PlatConfig.DOOR) {
+            Gpio.setMulSel(Gpio3Grou, Gpio3Num, 1);
+            Gpio.writeGpio(Gpio3Grou, Gpio3Num, 0);
+        }
+        startYLServer();
 
         mHandlerReturnHome = new Handler();
         dispose();
@@ -111,26 +131,11 @@ public class MainActivity extends BaseActivity {
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
     }
 
-    private long mFinishTime = 0;
-
-    private boolean isCalling;
-
-    @Subscribe
-    public void onHungUp(Event.HungUpEvent event) {
-        isCalling = false;
-    }
-
     private void bedCall() {
-        isCalling = !isCalling;
-        int time = P_FindOfficeConfig.FindCallTimeConfig();
-        long currentTime = System.currentTimeMillis();
-        long deltaTime = currentTime - mFinishTime;
-        //        if (deltaTime > time * 1000) {
-        mFinishTime = currentTime;
         CallEventEntity entity = new CallEventEntity();
         CallEventHeaderEntity header1 = new CallEventHeaderEntity();
         header1.setActionType(1);
-        header1.setMessageType(isCalling ? 1 : 4);
+        header1.setMessageType(1);
         header1.setSender("Server");
         entity.setHeader(header1);
         CallEventBodyEntity body = new CallEventBodyEntity();
@@ -143,22 +148,38 @@ public class MainActivity extends BaseActivity {
 
         Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
         String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
-        Log.e(TAG, "routingKey: " + routingKey);
         RabbitMQManager.getInstance().publish(entity, routingKey);
-        //        } else {
-        //            Log.e(TAG, "无效挂断");
-        //        }
     }
+
+    private static boolean flag;
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        Log.e(TAG, "onKeyDown: " + event.toString());
-        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {//手柄
             if (!Plat.PlatConfig.DOOR) {
-                int scanCode = event.getScanCode();
-                if (scanCode == 2 || scanCode == 115) {
+                if (event.getScanCode() == 115) {
+                    flag = true;
+                    callNum();
                     bedCall();
                     return true;
+                }
+            }
+        } else if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {//面板
+            if (!Plat.PlatConfig.DOOR) {
+                if (!flag) {//没有呼叫
+                    if (event.getScanCode() == 2) {
+                        flag = true;
+                        callNum();
+                        bedCall();
+                        return true;
+                    }
+                    flag = true;
+                } else {//在呼叫
+                    if (event.getScanCode() == 2) {
+                        handUp();
+                        callEnd();
+                        return true;
+                    }
                 }
             }
         } else if (keyCode == KeyEvent.KEYCODE_BACK) {
@@ -176,7 +197,6 @@ public class MainActivity extends BaseActivity {
                     onFailure(null, null);
                     return;
                 }
-                Log.e(TAG, "checkNet: true");
                 postDisconnectInfo();
                 mDisconnectCount = 0;
                 //更新息屏时间
@@ -317,7 +337,7 @@ public class MainActivity extends BaseActivity {
                     Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
         }
     }
-    
+
     public static boolean belongCalendar(String nowTime, String beginTime, String endTime) {
         int set = Integer.parseInt(nowTime.replaceAll(":", ""));
         int begin = Integer.parseInt(beginTime.replaceAll(":", ""));
@@ -349,5 +369,151 @@ public class MainActivity extends BaseActivity {
 
     private void openLamp() {
         Gpio.writeGpio(Gpio3Grou, Gpio3Num, 1);
+    }
+
+
+    private void startYLServer() {
+        myHandler = new MyHandler(MainActivity.this);
+        startService(new Intent(this, LinePhoneService.class));
+    }
+
+    private static MyHandler myHandler;
+
+
+    private static void acceptCall() {
+        AudioManager am = (AudioManager) Plat.app.getSystemService(Context.AUDIO_SERVICE);
+        am.setMode(AudioManager.MODE_IN_COMMUNICATION);
+        am.setSpeakerphoneOn(true);
+        CallManager.getInstance().acceptCall();
+    }
+
+    public void handUp() {
+        CallManager.getInstance().handUp();
+    }
+
+    public void callNum() {
+        if (sParentSipNumber != null) {
+            AudioManager am = (AudioManager) this.getSystemService(Context.AUDIO_SERVICE);
+            am.setMode(AudioManager.MODE_IN_COMMUNICATION);
+            am.setSpeakerphoneOn(true);
+            CallManager.getInstance().callPhone(sParentSipNumber);
+        } else {
+            Log.e(TAG, "sParentSipNumber = null");
+        }
+    }
+
+    public static Handler getMyHandle() {
+        return myHandler;
+    }
+
+    private static class MyHandler extends Handler {
+        private final WeakReference<MainActivity> mAct;
+
+        public MyHandler(MainActivity mainActivity) {
+            mAct = new WeakReference<>(mainActivity);
+        }
+
+        @Override
+        public void handleMessage(Message msg) {
+            MainActivity mainAct = mAct.get();
+            super.handleMessage(msg);
+
+            if (mainAct != null) {
+                switch (msg.what) {
+                    case 1:
+                        acceptCall();
+                        Log.e(TAG, "收到来电...");
+                        break;
+                    case 2:
+                        Log.e(TAG, "呼叫中...");
+                        break;
+                    case 6:
+                        Log.e(TAG, "通话中...");
+                        break;
+                    case 13:
+                        Log.e(TAG, "通话结束...");
+                        AudioManager am = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
+                        am.setMode(AudioManager.MODE_NORMAL);
+                        am.setSpeakerphoneOn(false);
+                        callEnd();
+                        break;
+                    case 102:
+                        Log.e(TAG, "sip注册成功...");
+                        Core core = LinePhoneService.getCore();
+                        if (core != null)
+                            core.addListener(new CoreListenerStub() {
+                                @Override
+                                public void onCallStateChanged(Core core, org.linphone.core.Call call,
+                                                               org.linphone.core.Call.State state, String
+                                                                       message) {
+                                    Log.d(TAG, "onCallStateChanged: " + state);
+                                    Message msg = myHandler.obtainMessage();
+                                    msg.obj = call.getRemoteAddress().getUsername();
+                                    msg.what = state.toInt();
+                                    myHandler.sendMessage(msg);
+                                }
+                            });
+                        break;
+                    case -3://注册sip通话
+                        registerSipCall();
+                        break;
+                    case 7:
+                    case 18:
+                        Log.e("STATE", "handleMessageState: " + msg.what);
+                        Log.e(TAG, "通话结束...");
+                        AudioManager am1 = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
+                        am1.setMode(AudioManager.MODE_NORMAL);
+                        am1.setSpeakerphoneOn(false);
+                        callEnd();
+                        break;
+                    default:
+                        Log.e("STATE", "handleMessageState: " + msg.what);
+                        break;
+                }
+            }
+        }
+    }
+
+    public static void callEnd() {
+        flag = false;
+        CallEventEntity entity = new CallEventEntity();
+        CallEventHeaderEntity header1 = new CallEventHeaderEntity();
+        header1.setActionType(1);
+        header1.setMessageType(4);
+        header1.setSender("Server");
+        entity.setHeader(header1);
+        CallEventBodyEntity body = new CallEventBodyEntity();
+        body.setBedNo(Plat.BEDNO);
+        body.setWardID(Plat.WARDID);
+        body.setWardName(Plat.WARDNAME);
+        body.setHisBedNo(Plat.HISBEDNO);
+        body.setOfficeID(Plat.OFFICEID);
+        entity.setBody(body);
+        String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
+        RabbitMQManager.getInstance().publish(entity, routingKey);
+    }
+
+    private static void registerSipCall() {
+        Map<String, Object> param = new HashMap<>();
+        param.put("deviceCode", DeviceIdUtil.getSERIAL());
+        ApiRequest.get("nurse.station.getDiviceSipNumber", param, data -> {
+            Log.e("=============", data);
+            try {
+                JSONObject obj = new JSONObject(data);
+                String code = obj.getString("code");
+                if ("200".equals(code)) {
+                    JSONObject result = obj.getJSONObject("result");
+                    String sipNumber = result.getString("sipNumber");
+                    String sipPassword = result.getString("sipPassword");
+                    String gateway = result.getString("gateway");
+                    sParentSipNumber = result.getString("parentSipNumber");
+                    CallManager.getInstance().registerUser(gateway, sipNumber, sipPassword);
+                } else {
+                    ToastUtils.showShort("获取sip注册信息失败，code=" + code);
+                }
+            } catch (Exception e) {
+                ToastUtils.showShort(e.getMessage());
+            }
+        });
     }
 }

@@ -74,7 +74,9 @@ public class FTPUtil {
             e.printStackTrace();
         } finally {
             try {
-                outputStream.close();
+                if (outputStream != null) {
+                    outputStream.close();
+                }
                 ftpClient.disconnect();
             } catch (Exception e) {
                 e.printStackTrace();

@@ -9,8 +9,8 @@ import java.util.concurrent.Executors;
  * des:
  */
 public class PlatExecutorService {
-    static ExecutorService singleThreadExecutor;
 
+    private static ExecutorService singleThreadExecutor;
 
     public static ExecutorService newSingleThreadExecutor() {
         if (singleThreadExecutor == null) {

@@ -28,8 +28,6 @@ public class Manage {
      */
     public static void doSetLocalTime(Context mContext, long time) {
         boolean is24Hour = DateFormat.is24HourFormat(mContext);
-        if (LogLevel.LOG1)
-            Log.i(SYNC_TIME_TAG, "is24Hour " + is24Hour);
         if (!is24Hour) {
             android.provider.Settings.System.putString(mContext.getContentResolver(),
                     android.provider.Settings.System.TIME_12_24, "24");
@@ -44,22 +42,16 @@ public class Manage {
             if (isAUTO_TIME_ZONE) {
                 android.provider.Settings.Global.putInt(mContext.getContentResolver(),
                         android.provider.Settings.Global.AUTO_TIME_ZONE, 0);
-                if (LogLevel.LOG1)
-                    Log.i(SYNC_TIME_TAG, "设置 TimeZone");
             }
-        } catch (Settings.SettingNotFoundException e) {
+        } catch (Settings.SettingNotFoundException ignored) {
         }
 
         try {
             boolean AUTO_TIME = android.provider.Settings.Global.getInt(mContext.getContentResolver(),
                     android.provider.Settings.Global.AUTO_TIME) > 0;
-            if (LogLevel.LOG1)
-                Log.i(SYNC_TIME_TAG, "AUTO_TIME " + AUTO_TIME);
             if (AUTO_TIME) {
                 android.provider.Settings.Global.putInt(mContext.getContentResolver(),
                         android.provider.Settings.Global.AUTO_TIME, 0);
-                if (LogLevel.LOG1)
-                    Log.i(SYNC_TIME_TAG, "设置 AUTO_TIME ");
             }
         } catch (Settings.SettingNotFoundException e) {
             e.printStackTrace();
@@ -70,14 +62,11 @@ public class Manage {
                 Log.i(SYNC_TIME_TAG, "time is " + time);
             ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTimeZone("GMT+08:00");
             ((AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE)).setTime(time);
-//            SystemClock.setCurrentTimeMillis(time);
-            if (LogLevel.LOG1)
-                Log.i(SYNC_TIME_TAG, "time is sync ");
             Plat.SYNC_TIME = true;
         }
     }
 
-    static short Old_Minute = -1;
+    private static short Old_Minute = -1;
 
     //定时轮询刷新数据
     public static void refreshData(long[] lastTimes) {
@@ -95,7 +84,6 @@ public class Manage {
                 RestfulService.Init_Request_Url.clear();
             }
             Old_Minute = (short) minute;
-            // TODO: 2020/2/22 打开定时轮询数据
             HttpRestCloudService.ModelHttp.refresh();
         }
     }

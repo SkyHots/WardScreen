@@ -1,5 +1,6 @@
 package com.cheerslife.utils.api;
 
+import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.ActivityManager.RunningAppProcessInfo;
 import android.app.ActivityManager.RunningTaskInfo;
@@ -12,6 +13,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Point;
 import android.graphics.drawable.Drawable;
+import android.telephony.TelephonyManager;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Display;
@@ -228,9 +230,23 @@ public class AppUtils {
         return isDebug;
     }
 
+    // TODO: 2021/8/2  这里获取的imei是空的
+    public static String getIMEI(Context context) {
+        try {
+            TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+            @SuppressLint("MissingPermission") String imei = telephonyManager.getDeviceId();
+            if (imei == null) {
+                imei = "AA";
+            }
+            return imei;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "AA";
+        }
+    }
+
     /**
-     *
-     * @return  获取MacAddress
+     * @return 获取MacAddress
      */
     public static String getMacAddress() {
         String macAddress = null;
@@ -241,7 +257,7 @@ public class AppUtils {
             InputStreamReader ir = new InputStreamReader(pp.getInputStream());
             LineNumberReader input = new LineNumberReader(ir);
 
-            for (; null != str;) {
+            for (; null != str; ) {
                 str = input.readLine();
                 if (str != null) {
                     macAddress = str.trim();// 去空格

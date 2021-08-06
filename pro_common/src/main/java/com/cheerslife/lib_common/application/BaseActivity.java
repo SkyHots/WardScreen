@@ -3,14 +3,12 @@ package com.cheerslife.lib_common.application;
 import android.app.Activity;
 import android.arch.lifecycle.ViewModelProviders;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.Settings;
 import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
@@ -31,8 +29,6 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 import butterknife.ButterKnife;
 
@@ -75,7 +71,9 @@ public abstract class BaseActivity extends BaseSkinActivity {
     }
 
     long[] lastTimes = new long[1];
+
     protected abstract void onCreateInit();
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.DateTimeEvent event) {
         if (Plat.IsContextInit)
@@ -141,47 +139,30 @@ public abstract class BaseActivity extends BaseSkinActivity {
         return false;
     }
 
-
-    public static boolean initPermission(String[] permissions, Activity activity) {
+    public static void initPermission(String[] permissions, Activity activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            List<String> permissionList = new ArrayList<>();
-            for (int i = 0; i < permissions.length; i++) {
-                if (ContextCompat.checkSelfPermission(activity, permissions[i]) != PackageManager.PERMISSION_GRANTED) {  //未授权就进行授权
-                    permissionList.add(permissions[i]);
-                }
-            }
-            if (!permissionList.isEmpty()) {
-                startRequestPermission(permissionList, activity);
-                return false;
-            }
+            startRequestPermission(permissions, activity);
             if (!Settings.System.canWrite(activity)) {
                 Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                 intent.setData(Uri.parse("package:" + activity.getPackageName()));
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//                    Plat.app.startActivity(intent);
+                Plat.app.startActivity(intent);
             }
         }
         Plat.ISPERMISSION = true;
         try {
             Plat.pullConfigXml();
-        } catch (IOException e) {
+        } catch (IOException ignored) {
         }
-        return true;
     }
 
-
     // 开始提交请求权限
-    private static void startRequestPermission(List<String> permissionList, Activity activity) {
-        if (!permissionList.isEmpty()) {
-            String[] permissions = permissionList.toArray(new String[permissionList.size()]);
-            for (String permisson : permissions) {
-                ActivityCompat.shouldShowRequestPermissionRationale(
-                        activity, permisson);
-            }
-            ActivityCompat.requestPermissions(activity, permissions, permissionsRequestCode);
-        } else {
-
+    private static void startRequestPermission(String[] permissionList, Activity activity) {
+        for (String permisson : permissionList) {
+            ActivityCompat.shouldShowRequestPermissionRationale(
+                    activity, permisson);
         }
+        ActivityCompat.requestPermissions(activity, permissionList, permissionsRequestCode);
     }
 
     final static public int permissionsRequestCode = 100;

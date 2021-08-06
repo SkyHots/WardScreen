@@ -23,27 +23,20 @@ import java.util.concurrent.ExecutorService;
  */
 public class DevicePollingReceiver extends BroadcastReceiver {
 
-    static public Intent getIntent(Context cx) {
+    public static Intent getIntent(Context cx) {
         Intent intent = new Intent(cx, DevicePollingReceiver.class);
         intent.setAction(DevicePollingReceiver.class.getName());
         return intent;
     }
 
-    //     head_page_titlebar.updateRightFrameDate(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES),
-//            TimeUtils.getNowWeek(), TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE_2));
-
     @Override
     public void onReceive(Context cx, Intent i) {
         ExecutorService singleThreadPool = PlatExecutorService.newSingleThreadExecutor();
-
         StringBuilder stringBuffer = new StringBuilder();
         stringBuffer.append(TimeUtils.getNowFormatTime(TimeUtils.SDF_HOUR_MINITES) + ",")
                 .append(TimeUtils.getNowWeek() + ",")
                 .append(TimeUtils.getNowFormatTime(TimeUtils.SDF_DATE_2));
-//        mTimeLD.setValue(stringBuffer.toString());
-        singleThreadPool.execute(() -> {
-            EventUtils.postEvent(new Event.DateTimeEvent(stringBuffer.toString()));
-        });
+        singleThreadPool.execute(() -> EventUtils.postEvent(new Event.DateTimeEvent(stringBuffer.toString())));
         if (LogLevel.LOG3)
             Log.i("polling", stringBuffer.toString());
         if (Build.VERSION.SDK_INT >= 19) {

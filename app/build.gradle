@@ -38,7 +38,7 @@ android {
     //修改apk名字
     android.applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "cheerslife.wardscreendoor-Ver${defaultConfig.versionName}.apk"
+            outputFileName = "cheerslife.wardscreenbed-Ver${defaultConfig.versionName}.apk"
         }
     }
 
@@ -50,7 +50,14 @@ android {
         abortOnError false
     }
 }
-
+allprojects {
+    repositories {
+        jcenter()
+        flatDir {
+            dirs 'libs'
+        }
+    }
+}
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     testImplementation 'junit:junit:4.12'
@@ -59,4 +66,5 @@ dependencies {
     implementation project(':pro_alert')
     implementation project(':pro_door')
     implementation project(':pro_bed')
+    implementation(name: 'linphone-sdk-android-4.2-39-g6b4efc8', ext: 'aar')
 }

@@ -14,8 +14,6 @@ import android.os.Handler;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -40,6 +38,7 @@ import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.CrashLogService;
 import com.cheerslife.plat.service.RestfulService;
+import com.cheerslife.tv.ui.view.MyTextWatcher;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.FileUtils;
@@ -171,12 +170,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         welRunnable.setInput(input);
 
         //服务器修改
-        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-            }
-
+        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new MyTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 welRunnable.getHospitalView().clear();
@@ -187,20 +181,10 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                 input[0] = s.toString();
                 mHandler.removeCallbacksAndMessages(null);
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-
-            }
         });
 
         //服务器端口修改
-        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-            }
-
+        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new MyTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 welRunnable.getHospitalView().clear();
@@ -210,11 +194,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_ward_input)).setText("请选择病房号");
                 input[1] = s.toString();
                 mHandler.removeCallbacksAndMessages(null);
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-
             }
         });
 

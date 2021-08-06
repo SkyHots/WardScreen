@@ -68,15 +68,15 @@ public class HttpRestCloudService extends AbsService {
         super.dispose();
     }
 
-    static private IRestService iClouder;
+    private static IRestService iClouder;
 
     static public IRestService getInstance() {
         return iClouder == null ? Plat.restfulService.createApi(IRestService.class) : iClouder;
     }
 
-    static public IRestService initRestfulApi() {
+    public static void initRestfulApi() {
         if (iClouder != null)
-            return iClouder;
+            return;
         iClouder = Plat.restfulService.createApi(IRestService.class);
         RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), "");
         Call<RCRespone.ServerTimeRes> call = iClouder.GetLargeScreenBaseConfig(body);
@@ -95,16 +95,13 @@ public class HttpRestCloudService extends AbsService {
                 return super.afterSuccess(result);
             }
         });
-
-        return iClouder;
     }
 
-    static public IRestService changeRestfulApi() {
+    public static void changeRestfulApi() {
         iClouder = Plat.restfulService.createApi(IRestService.class);
-        return iClouder;
     }
 
-    synchronized static public Call<RCRespone.WardNamesInfoRes> FindWardNames(String officeID, Callback<List<P_Ward>> callback) {//?
+    public static synchronized Call<RCRespone.WardNamesInfoRes> FindWardNames(String officeID, Callback<List<P_Ward>> callback) {//?
         Call<RCRespone.WardNamesInfoRes> call = iClouder.FindWardNames(officeID);
         call.enqueue(new retrofit2.Callback<RCRespone.WardNamesInfoRes>() {
             @Override
@@ -130,7 +127,7 @@ public class HttpRestCloudService extends AbsService {
         return call;
     }
 
-    synchronized static public Call<RCRespone.UpdatePatientStateRespone> AddOrUpdatePatientStatus(String inHosId, short inHosTimes
+    public static synchronized Call<RCRespone.UpdatePatientStateRespone> AddOrUpdatePatientStatus(String inHosId, short inHosTimes
             , short status, Callback callback) {
         RCRequest.PatientStatusData data = new RCRequest.PatientStatusData(inHosId, inHosTimes, status);
         Call<RCRespone.UpdatePatientStateRespone> call = iClouder.AddOrUpdatePatientStatus(data);
@@ -179,10 +176,7 @@ public class HttpRestCloudService extends AbsService {
     private static void requestSuccess(Call call) {
         String url = call.request().url().toString();
         RestfulService.Init_Request_Url.put(url, true);
-        if (LogLevel.LOG2)
-            VLog.i("20200223", url + "-------------------");
     }
-
 
     static Call<RCRespone.DoorWayBedNoListInfoRes> FindDoorwayScreenBedNoList(Callback<List<P_DoorBed>> callback) {
         Call<RCRespone.DoorWayBedNoListInfoRes> call = iClouder.FindDoorwayScreenBedNoList(Plat.OFFICEID, Plat.WARDID);
@@ -195,7 +189,6 @@ public class HttpRestCloudService extends AbsService {
         });
         return call;
     }
-
 
     static Call<RCRespone.DoorWayBedNoInfoRes> GetBedInfo(Callback<List<P_DoorBed>> callback) {
         Call<RCRespone.DoorWayBedNoInfoRes> call = iClouder.GetBedInfo(Plat.OFFICEID, Plat.HISBEDNO);
@@ -223,9 +216,7 @@ public class HttpRestCloudService extends AbsService {
         } else {
             File file = new File(Environment.getExternalStorageDirectory()
                     .getPath().concat(File.separator) + "cheers_config.xml");
-            FileInputStream fis = null;
-            try {
-                fis = new FileInputStream(file);
+            try (FileInputStream fis = new FileInputStream(file)) {
                 XmlPullParser xpp = Xml.newPullParser();
                 xpp.setInput(fis, "UTF-8");
                 int eventType = xpp.getEventType();
@@ -241,30 +232,17 @@ public class HttpRestCloudService extends AbsService {
                     }
                     eventType = xpp.next();
                 }
-            } catch (XmlPullParserException e) {
+            } catch (XmlPullParserException | IOException e) {
                 e.printStackTrace();
-            } catch (IOException e) {
-                e.printStackTrace();
-            } finally {
-                if (fis != null) {
-                    try {
-                        fis.close();
-                    } catch (IOException e) {
-                    }
-                }
             }
         }
-
-        Call<RCRespone.BedMatterListInfoRes> call = iClouder.GetPatientMatters(Plat.OFFICEID,
-                InHosID, InHosTimes);
-        Log.e("aa", "GetPatientMatters: " + Plat.OFFICEID + "|" + InHosID + "|" + InHosTimes);
+        Call<RCRespone.BedMatterListInfoRes> call = iClouder.GetPatientMatters(Plat.OFFICEID, InHosID, InHosTimes);
         call.enqueue(new RCRetrofitCallback<RCRespone.BedMatterListInfoRes>(callback) {
             @Override
             protected void afterSuccessInTransaction(RCRespone.BedMatterListInfoRes result) {
                 MMKVUtils.writeP_PatientMatter(new Gson().toJson(result.DATA));
                 requestSuccess(call);
             }
-
         });
         return call;
     }
@@ -378,19 +356,11 @@ public class HttpRestCloudService extends AbsService {
 
     public static Call<RCRespone.GetOfficeConfigRes> FindOffice_ConfigByOfficeID(Callback<List<P_FindOfficeConfig>> callback) {
         Call<RCRespone.GetOfficeConfigRes> call = iClouder.FindOffice_ConfigByOfficeID(Plat.OFFICEID);
-        call.enqueue(new retrofit2.Callback<RCRespone.GetOfficeConfigRes>() {
+        call.enqueue(new RCRetrofitCallback<RCRespone.GetOfficeConfigRes>(callback) {
             @Override
-            public void onResponse(Call<RCRespone.GetOfficeConfigRes> call, Response<RCRespone.GetOfficeConfigRes> response) {
-                if (response.body() != null) {
-                    MMKVUtils.writeP_FindOfficeConfigList(new Gson().toJson(response.body().DATA));
-                    requestSuccess(call);
-                }
-            }
-
-            @Override
-            public void onFailure(Call<RCRespone.GetOfficeConfigRes> call, Throwable t) {
-                Log.e("a", "onFailure: ");
-                Log.e("zz", "onFailure: ");
+            protected void afterSuccessInTransaction(RCRespone.GetOfficeConfigRes result) {
+                MMKVUtils.writeP_FindOfficeConfigList(new Gson().toJson(result.DATA));
+                requestSuccess(call);
             }
         });
         return call;
@@ -402,7 +372,6 @@ public class HttpRestCloudService extends AbsService {
         call.enqueue(new RCRetrofitCallback<RCRespone.GetIntroInfoRes>(callback) {
             @Override
             public void afterSuccessInTransaction(RCRespone.GetIntroInfoRes itemRes) {
-                // : 2020/2/20 这里需要缓存界面的url
                 MMKVUtils.writeP_DoorIntroList(displayType, new Gson().toJson(itemRes.DATA));
                 requestSuccess(call);
             }
@@ -454,23 +423,13 @@ public class HttpRestCloudService extends AbsService {
                 }
             }
         }
-        Call<RCRespone.PatientStateRespone> call = iClouder.GetPatientStatus(Plat.OFFICEID,
-                InHosID,
-                InHosTimes);
-        String finalInHosId = InHosID;
-        int finalInHosTime = InHosTimes;
+        Call<RCRespone.PatientStateRespone> call = iClouder.GetPatientStatus(Plat.OFFICEID, InHosID, InHosTimes);
         call.enqueue(new RCRetrofitCallback<RCRespone.PatientStateRespone>(callback) {
             @Override
             protected void afterSuccessInTransaction(RCRespone.PatientStateRespone result) {
-                P_PatientStat patientStat = result.DATA;
-                if (patientStat == null || !finalInHosId.equals(patientStat.getInHosID())
-                        || finalInHosTime != patientStat.getInHosTimes()) {
-                    patientStat = new P_PatientStat();
-                }
                 MMKVUtils.writeP_PatientStat(new Gson().toJson(result.DATA));
                 requestSuccess(call);
             }
-
         });
         return call;
     }
@@ -609,12 +568,7 @@ public class HttpRestCloudService extends AbsService {
                             }
                         }
                     }
-                }, new Consumer<Throwable>() {
-                    @Override
-                    public void accept(Throwable throwable) {
-                        LogFile.saveLog(throwable.getMessage(), false);
-                    }
-                });
+                }, throwable -> LogFile.saveLog(throwable.getMessage(), false));
 
 
             }

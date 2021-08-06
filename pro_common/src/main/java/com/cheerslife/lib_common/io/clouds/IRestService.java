@@ -17,6 +17,7 @@ import retrofit2.http.Query;
  * des:
  */
 public interface IRestService {
+
     String api_visualCenter = "/api/visualCenter";
     String api_iotCenter = "/api/iotCenter";
     String api_centerManage = "/api/centerManager";

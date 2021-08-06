@@ -4,9 +4,7 @@ package com.cheerslife.lib_common.application;
 import android.app.Application;
 import android.content.Context;
 import android.text.TextUtils;
-import android.util.Log;
 
-import com.cheerslife.LogLevel;
 import com.cheerslife.lib_common.rabbit.RabbitMQManager;
 import com.cheerslife.lib_common.rabbit.SubscriberManager;
 import com.cheerslife.lib_common.rabbit.config.RabbitConfig;
@@ -29,6 +27,7 @@ import java.util.ArrayList;
  */
 
 public abstract class BaseApplication extends Application {
+
     private CrashLogService.OnCrashedListener crashedListener = log -> android.os.Process.killProcess(android.os.Process.myPid());
 
     @Override
@@ -37,44 +36,23 @@ public abstract class BaseApplication extends Application {
         VLog.i(Plat.PlatConfig.INIT_TAG, "BaseApplication  onCreate");
         Plat.app = this;
         Plat.INIT_TIME = TimeUtils.getNowTime();
-        Log.i(Plat.PlatConfig.INIT_TAG, "TVApp onCreate");
         CrashLogService.getInstance().setOnCrashedListener(crashedListener);
     }
 
-    @Override
-    public void onTerminate() {
-        super.onTerminate();
-        if (LogLevel.LOG1)
-            VLog.i("onTerminate ");
-    }
-
     public void initThrid() {
-        //        initTbsX5();
         initRabbit();
         initBugly();
     }
 
     private void initBugly() {
         Context context = getApplicationContext();
-        // 获取当前包名
         String packageName = context.getPackageName();
-        // 获取当前进程名
         String processName = getProcessName(android.os.Process.myPid());
-        // 设置是否为上报进程
         CrashReport.UserStrategy strategy = new CrashReport.UserStrategy(context);
         strategy.setUploadProcess(processName == null || processName.equals(packageName));
-        // 初始化Bugly
         CrashReport.initCrashReport(context, "e1b433262f", true, strategy);
-        // 如果通过“AndroidManifest.xml”来配置APP信息，初始化方法如下
-        // CrashReport.initCrashReport(context, strategy);
     }
 
-    /**
-     * 获取进程号对应的进程名
-     *
-     * @param pid 进程号
-     * @return 进程名
-     */
     private static String getProcessName(int pid) {
         BufferedReader reader = null;
         try {
@@ -99,10 +77,7 @@ public abstract class BaseApplication extends Application {
     }
 
     public static void initRabbit() {
-        /*if (!Plat.PlatConfig.DOOR)
-            return;*/
         ArrayList<String> routKey = new ArrayList<>();
-        routKey.add("CallControl." + Plat.OFFICEID + "." + Plat.WARDID + ".#");
         routKey.add("CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#");
         RabbitConfig config = new RabbitConfig.Builder()
                 .host(Plat.DEFAULT_HOST)
@@ -116,7 +91,6 @@ public abstract class BaseApplication extends Application {
                 .build();
         RabbitMQManager.getInstance().init(config);
         RabbitMQManager.getInstance().connectMQ();
-
     }
 
     public void startUI() {

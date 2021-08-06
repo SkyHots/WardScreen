@@ -25,7 +25,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 
-
 /**
  * Author:rent
  * date:2018/11/5
@@ -34,10 +33,10 @@ import java.io.IOException;
 public abstract class Plat extends RootPlat {
     //写入系统参数项
     public static Handler handler = null;
-    static public RestfulService restfulService;
-    static public String HOSNAME;//医院名称
-    static public String OFFICEID;//科室ID
-    static public String OFFICENAME;//科室名称
+    public static RestfulService restfulService;
+    public static String HOSNAME;//医院名称
+    public static String OFFICEID;//科室ID
+    public static String OFFICENAME;//科室名称
     public static String DEFAULT_HOST;//科室IP
     public static String WARDNAME;//病房名称
     public static String WARDID;//病房ID
@@ -49,26 +48,18 @@ public abstract class Plat extends RootPlat {
     public static boolean IsSecondPage = false;//是否二级页面
     public static boolean IsContextInit = false;
     public static long INIT_TIME;//APP首次启动时间
-    public static boolean SYNC_TIME = false;//同步时间OK？
+    public static boolean SYNC_TIME = false;
     public static boolean ISPERMISSION = false;
     public static int VERSION_CODE;
-    /***护手助手***/
-    static public String ACCOUNT;//账号
-    static public String PASSWORD;//密码
-    static public String TOKEN;
-    public static final long START_TIME = System.currentTimeMillis();
 
     public static class PlatConfig {//系统读取配置参数项
         public final static String INIT_TAG = "INIT_TAG";//启动tag标志
-        public final static int HTTP_TIMEOUT = 10 * 1000;//http超时 40s
-        public final static int SCREEN_LOCK = 30 * 60 * 1000;//锁屏时间30分钟
-        public final static short POLLING = 2 * 1000;//2秒心跳
+        public final static short POLLING = 10 * 1000;//2秒心跳
         public final static short AFTERTOUCHTIME = 10 * 1000;//是否已经超过10秒没触摸
         public final static String LOGFILE_PATH = Environment.getExternalStorageDirectory()
                 .getPath().concat(File.separator).concat("_LOGV")
                 .concat(File.separator);
-        public final static boolean DOOR = true;
-        public static int DOOR_HANDLER = 100;
+        public final static boolean DOOR = false;
     }
 
     static public void init(Application app) {
@@ -84,8 +75,6 @@ public abstract class Plat extends RootPlat {
             handler = new Handler(Looper.getMainLooper());
         iconTypeFace = Typeface.createFromAsset(app.getAssets(), "fonts/icomoon.ttf");
         ContextIniter.init(app);
-
-//        ServerOpt.set(DEFAULT_HOST, DEFAULT_PORT);
         RestfulService.getInstance().setDefaultHost(
                 ServerOpt.getRestfulBaseUrl());
         Plat.restfulService = RestfulService.getInstance();

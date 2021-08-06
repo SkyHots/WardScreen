@@ -28,7 +28,6 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.P_FindOfficeConfig;
@@ -44,24 +43,18 @@ import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
-import org.apache.commons.net.ftp.FTP;
-import org.apache.commons.net.ftp.FTPClient;
-import org.apache.commons.net.ftp.FTPFile;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import butterknife.ButterKnife;
@@ -103,12 +96,10 @@ public class DoorMainPage extends BaseFragment {
         }
     }
 
-    // : 2019/8/9 请求查看是否有更新
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Event.MinuteTimeEvent event) {
-        main_time = mRootView.findViewById(R.id.main_time);
+        mMainTime = mRootView.findViewById(R.id.main_time);
         updateTime();
-        updateApp();
     }
 
     private void updateTime() {
@@ -118,9 +109,9 @@ public class DoorMainPage extends BaseFragment {
                 try {
                     ServerTimePoji data = response.body().DATA;
                     mServerTime = data.ServerTime * 1000;
-                    main_time.setText(SDF_HOUR_MINITES.format(new Date(mServerTime)));
+                    mMainTime.setText(SDF_HOUR_MINITES.format(new Date(mServerTime)));
                 } catch (Exception e) {
-                    main_time.setText(SDF_HOUR_MINITES.format(new Date()));
+                    mMainTime.setText(SDF_HOUR_MINITES.format(new Date()));
                 }
             }
 
@@ -131,70 +122,18 @@ public class DoorMainPage extends BaseFragment {
         });
     }
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        mDetector = new GestureDetector(mActivity, new GestureImpl());
-        clearData();
-    }
-
-    private boolean flag;
-
-    private void clearData() {
-        flag = false;
-        mUpdateQRCodeSubscribe = null;
-    }
-
-    public void updateApp() {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                FTPClient ftpClient = new FTPClient();
-                ftpClient.connect(InetAddress.getByName(Plat.DEFAULT_HOST));
-                boolean login = ftpClient.login("123", "123456");
-                Log.e(TAG, "status: " + ftpClient.getStatus());
-                ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
-                ftpClient.enterLocalPassiveMode();
-                Log.e(TAG, "login: " + login);
-
-                FTPFile[] ftpFiles = ftpClient.listFiles();
-                for (FTPFile ftpFile : ftpFiles) {
-                    String name = ftpFile.getName();
-                    if (name.endsWith(".apk") && name.contains("door")) {
-                        if (!flag) {
-                            int ver = name.indexOf("Ver");
-                            String result = name.substring(ver + 3, /*name.indexOf(".apk")*/ver + 10);
-                            String versionName = AppUtils.getVersionName(mActivity);
-                            Log.e("Door", "result: " + result + " versionName: " + versionName);
-                            if (!result.equals(versionName)) {
-                                Log.e("Tag", "update: 开始更新软件");
-                                flag = true;
-                                DownloadUtils downloadUtils = new DownloadUtils(mActivity);
-                                String url = "http://" + Plat.DEFAULT_HOST + ":8090/app/" + name;
-                                downloadUtils.downloadAPK(url, name);
-                            }
-                        }
-                        return;
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
-    }
-
-    private TextView main_time;
-    private LinearLayout main_layout_content;
+    private TextView mMainTime;
+    private LinearLayout mMainLayoutContent;
     private MyScrollView mNestedScrollView;
-    private LinearLayout main_layout_content_five;
-    private LinearLayout main_layout_bom;
-    private FrameLayout main_layout_noti;
-
+    private LinearLayout mMainLayoutContentFive;
+    private LinearLayout mMainLayoutBom;
+    private FrameLayout mMainLayoutNoti;
     private GestureDetector mDetector;
 
     @SuppressLint("ClickableViewAccessibility")
     @Override
     protected void initWidget() {
-        VLog.e(TAG, "initWidget" + mUpdateQRCodeSubscribe);
+        mDetector = new GestureDetector(mActivity, new GestureImpl());
         if (!mRootView.isInEditMode()) {
             mBinder = ButterKnife.bind(DoorMainPage.this, mRootView);
         }
@@ -206,23 +145,22 @@ public class DoorMainPage extends BaseFragment {
         mZingCode.setImageBitmap(generateCode());
         TextView officeNo = mRootView.findViewById(R.id.door_main_office_num);
         TextView main_wardname = mRootView.findViewById(R.id.main_wardname);
-        main_time = mRootView.findViewById(R.id.main_time);
+        mMainTime = mRootView.findViewById(R.id.main_time);
         updateTime();
-        main_time.setOnClickListener(v -> {
+        mMainTime.setOnClickListener(v -> {
             if (ButtonUtils.isButtonClickTimes(v, (short) 10, 5 * 1000)) {
-                clearData();
                 mActivity.finish();
             }
         });
-        main_layout_bom = mRootView.findViewById(R.id.main_layout_bom);
-        main_layout_noti = mRootView.findViewById(R.id.main_layout_noti);
+        mMainLayoutBom = mRootView.findViewById(R.id.main_layout_bom);
+        mMainLayoutNoti = mRootView.findViewById(R.id.main_layout_noti);
         main_wardname.setText(Plat.OFFICENAME);
         String wardName = Plat.WARDNAME == null ? "" : Plat.WARDNAME;
         SpannableString spannableString = new SpannableString(wardName);
         //        spannableString.setSpan(new RelativeSizeSpan(4f), 0, wardName.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
         officeNo.setText(spannableString);
-        main_layout_content = mRootView.findViewById(R.id.main_layout_content);
-        main_layout_content_five = mRootView.findViewById(R.id.main_layout_content_five);
+        mMainLayoutContent = mRootView.findViewById(R.id.main_layout_content);
+        mMainLayoutContentFive = mRootView.findViewById(R.id.main_layout_content_five);
         mNestedScrollView = mRootView.findViewById(R.id.nestedScrollView);
 
         // : 2020/2/20 直接从mmkv获取缓存的床位列表
@@ -233,14 +171,14 @@ public class DoorMainPage extends BaseFragment {
     @NonNull
     private List<P_DoorBed> getP_doorBeds() {
         List<P_DoorBed> p_doorBeds = MMKVUtils.readP_DoorBed2();
-        main_layout_content.removeAllViews();
-        main_layout_content_five.removeAllViews();
+        mMainLayoutContent.removeAllViews();
+        mMainLayoutContentFive.removeAllViews();
         if (p_doorBeds.size() < 5) {
             mNestedScrollView.setVisibility(View.GONE);
-            main_layout_content.setVisibility(View.VISIBLE);
+            mMainLayoutContent.setVisibility(View.VISIBLE);
         } else {
             mNestedScrollView.setVisibility(View.VISIBLE);
-            main_layout_content.setVisibility(View.GONE);
+            mMainLayoutContent.setVisibility(View.GONE);
         }
         return p_doorBeds;
     }
@@ -265,12 +203,12 @@ public class DoorMainPage extends BaseFragment {
         if (beds.size() >= 5) {
             addChildView(beds, R.layout.door_item_three);
         } else if (beds.size() > 3) {
-            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) main_layout_bom.getLayoutParams();
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) mMainLayoutBom.getLayoutParams();
             params.weight = (float) 0.18;
-            main_layout_bom.setLayoutParams(params);
-            LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) main_layout_noti.getLayoutParams();
+            mMainLayoutBom.setLayoutParams(params);
+            LinearLayout.LayoutParams params1 = (LinearLayout.LayoutParams) mMainLayoutNoti.getLayoutParams();
             params1.height = DisplayUtils.dip2px(mActivity, getResources().getDimension(R.dimen.dimen_140_px));
-            main_layout_noti.setLayoutParams(params1);
+            mMainLayoutNoti.setLayoutParams(params1);
             addItemView2(beds, R.layout.door_item_threeormore);
         } else if (beds.size() == 3) {
             addItemView2(beds, R.layout.door_item_threeormore);
@@ -341,15 +279,15 @@ public class DoorMainPage extends BaseFragment {
             } else {
                 childView.findViewById(R.id.icon_dang_hui2).setVisibility(View.GONE);
             }
-            main_layout_content_five.addView(childView);
+            mMainLayoutContentFive.addView(childView);
         }
     }
 
     // : 2019/10/25 获取工作照
     private void addItemView2(List<P_DoorBed> beds, int view) {
         for (P_DoorBed bed : beds) {
-            LayoutInflater.from(getContext()).inflate(view, main_layout_content);
-            LinearLayout layout = (LinearLayout) main_layout_content.getChildAt(main_layout_content.getChildCount() - 1);
+            LayoutInflater.from(getContext()).inflate(view, mMainLayoutContent);
+            LinearLayout layout = (LinearLayout) mMainLayoutContent.getChildAt(mMainLayoutContent.getChildCount() - 1);
             TextView textView = layout.findViewById(R.id.item_bedno);
             String bedContent = bed.getBedNO();
             SpannableString string = new SpannableString(bedContent);
@@ -583,9 +521,7 @@ public class DoorMainPage extends BaseFragment {
             }
         });
 
-        if (mUpdateQRCodeSubscribe != null && !mUpdateQRCodeSubscribe.isDisposed()) {
-            //            mUpdateQRCodeSubscribe.dispose();
-        } else {
+        if (mUpdateQRCodeSubscribe == null) {
             mUpdateQRCodeSubscribe = Observable.interval(0, 300, TimeUnit.SECONDS)
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())

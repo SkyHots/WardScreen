@@ -33,7 +33,6 @@ import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.application.BaseFragment;
 import com.cheerslife.lib_common.io.clouds.HttpRestCloudService;
 import com.cheerslife.lib_common.io.clouds.pojos.RCRespone;
-import com.cheerslife.lib_common.utils.DownloadUtils;
 import com.cheerslife.plat.Plat;
 import com.cheerslife.plat.pojos.own.ServerTimePoji;
 import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
@@ -48,24 +47,18 @@ import com.cheerslife.ui.view.IconTextView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
-import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
-import org.apache.commons.net.ftp.FTP;
-import org.apache.commons.net.ftp.FTPClient;
-import org.apache.commons.net.ftp.FTPFile;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.math.BigInteger;
-import java.net.InetAddress;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import butterknife.ButterKnife;
@@ -114,7 +107,6 @@ public class BedMainPage extends BaseFragment {
     public void onEvent(Event.MinuteTimeEvent event) {
         info_bed_date = layout.findViewById(R.id.info_bed_date);
         info_bed_time = layout.findViewById(R.id.info_bed_time);
-        update();
     }
 
     @Override
@@ -138,43 +130,6 @@ public class BedMainPage extends BaseFragment {
             mUpdateQRCodeSubscribe.dispose();
             mUpdateQRCodeSubscribe = null;
         }
-    }
-
-    public void update() {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                FTPClient ftpClient = new FTPClient();
-                ftpClient.connect(InetAddress.getByName(Plat.DEFAULT_HOST));
-                boolean login = ftpClient.login("123", "123456");
-                Log.e(TAG, "status: " + ftpClient.getStatus());
-                ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
-                ftpClient.enterLocalPassiveMode();
-                Log.e(TAG, "login: " + login);
-
-                FTPFile[] ftpFiles = ftpClient.listFiles();
-                for (FTPFile ftpFile : ftpFiles) {
-                    String name = ftpFile.getName();
-                    if (name.endsWith(".apk") && name.contains("bed")) {
-                        if (!flag) {
-                            int ver = name.indexOf("Ver");
-                            String result = name.substring(ver + 3, /*name.indexOf(".apk")*/ver + 10);
-                            String versionName = AppUtils.getVersionName(getActivity());
-                            Log.e("Door", "result: " + result + " versionName: " + versionName);
-                            if (!result.equals(versionName)) {
-                                Log.e("Tag", "update: 开始更新软件");
-                                flag = true;
-                                DownloadUtils downloadUtils = new DownloadUtils(getActivity());
-                                String url = "http://" + Plat.DEFAULT_HOST + ":8090/app/" + name;
-                                downloadUtils.downloadAPK(url, name);
-                            }
-                        }
-                        return;
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
     }
 
     LinearLayout layout;

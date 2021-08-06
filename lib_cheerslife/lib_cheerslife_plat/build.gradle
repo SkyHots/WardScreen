@@ -1,9 +1,6 @@
 apply plugin: 'com.android.library'
 android {
     compileSdkVersion build_versions.targetSdk
-
-
-
     defaultConfig {
         minSdkVersion 19
         targetSdkVersion build_versions.targetSdk
@@ -12,10 +9,9 @@ android {
         buildConfigField("String", "hostname", "\"澈蓝医院\"")
         buildConfigField("String", "officename", "\"外I科病区\"")
         buildConfigField("String", "officeid", "\"O000000001\"")
-        buildConfigField("String","default_host","\"172.16.0.72\"")
+        buildConfigField("String","default_host","\"47.100.7.146\"")
         buildConfigField("String","default_port","\"900\"")
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
-
     }
 
     buildTypes {
@@ -35,8 +31,6 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-
-
     api 'com.squareup.retrofit2:retrofit:2.4.0'
     api 'com.squareup.okhttp3:logging-interceptor:3.9.1'
     api 'io.reactivex.rxjava2:rxjava:2.2.2'
@@ -44,5 +38,4 @@ dependencies {
     api 'com.squareup.retrofit2:adapter-rxjava2:2.4.0'
     implementation project(path: ':lib_cheerslife')
     implementation 'com.squareup.retrofit2:converter-jackson:2.4.0'
-
 }

@@ -64,7 +64,7 @@ public class TitleDateViewModel extends AbsAndroidViewModel {
     @Subscribe()
     public void onEvent(Event.DateTimeEvent event) {
         if (event != null && !StringUtils.isNullOrEmpty(event.time)) {
-            if (date == null || !event.time.equals(date)) {
+            if (!event.time.equals(date)) {
                 getmYearLD().setValue(event.time);
                 date = event.time;
             }

@@ -15,9 +15,7 @@ import android.support.annotation.IdRes;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
 import android.support.annotation.RequiresApi;
-import android.text.Editable;
 import android.text.TextUtils;
-import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -44,6 +42,7 @@ import com.cheerslife.plat.pojos.own.place.P_Hospital;
 import com.cheerslife.plat.pojos.own.place.P_Ward;
 import com.cheerslife.plat.service.CrashLogService;
 import com.cheerslife.plat.service.RestfulService;
+import com.cheerslife.tv.ui.view.MyTextWatcher;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.FileUtils;
@@ -74,7 +73,6 @@ import retrofit2.Response;
 
 
 public class WelcomeBedActivity extends RegisterWelcomeActivity {
-
 
     private SelectOfficeView mSelectOfficeView;
     private String mFromPage = "\t 进入方式:从启动界面进来的";
@@ -136,13 +134,11 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         ((TextView) findViewById(R.id.register_bed_input)).setText("请选择病床号");
                         dismiss();
                     });
-                    Log.e(TAG, "selectOfficeView.getHeight(): " + mSelectOfficeView.getHeight());
                     showPopWindow(R.id.register_office_input_layout, mSelectOfficeView);
                 }
 
                 @Override
                 public void onFailure(Call<RCRespone.OfficeNamesInfoRes> call, Throwable t) {
-
                     ToastUtils.showShort(t.getMessage());
                     VLog.e(TAG, "onFailure: " + t.getMessage());
                 }
@@ -204,12 +200,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         welRunnable.setInput(input);
 
         //服务器ip修改
-        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-            }
-
+        ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new MyTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 welRunnable.getHospitalView().clear();
@@ -223,20 +214,10 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 input[0] = s.toString();
                 mHandler.removeCallbacksAndMessages(null);
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-
-            }
         });
 
         //服务器端口修改
-        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
-            }
-
+        ((EditText) findViewById(R.id.register_port_input)).addTextChangedListener(new MyTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 welRunnable.getHospitalView().clear();
@@ -249,11 +230,6 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                 ((TextView) findViewById(R.id.register_bed_input)).setText("请选择床号");
                 input[1] = s.toString();
                 mHandler.removeCallbacks(welRunnable);
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-
             }
         });
 
@@ -562,7 +538,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                                     Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
                                     intent.setData(Uri.parse("package:" + WelcomeBedActivity.this.getPackageName()));
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                    //                                    BaseActivity.this.startActivity(intent);
+                                    startActivity(intent);
                                 }
                                 Plat.ISPERMISSION = true;
                                 break;
