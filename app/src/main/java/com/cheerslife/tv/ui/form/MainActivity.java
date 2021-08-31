@@ -40,7 +40,6 @@ import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
 import com.cheerslife.pro_bed.BedPageKey;
-import com.cheerslife.pro_bed.page.ScreenProtectPage;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.api.AppUtils;
 import com.cheerslife.utils.api.DisplayUtils;
@@ -196,6 +195,7 @@ public class MainActivity extends BaseActivity {
         new Handler().postDelayed(() -> {
             try {
                 if (mBedDeviceManager != null) {
+                    Log.e(TAG, "initBedDeviceManager: != null");
                     int time = P_FindOfficeConfig.FindCallTimeConfig();
                     mBedDeviceConnect = mBedDeviceManager.deviceConnect(new CallStateChange.Stub() {
                         @Override
@@ -268,16 +268,29 @@ public class MainActivity extends BaseActivity {
                                 Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
                                 String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
                                 RabbitMQManager.getInstance().publish(entity, routingKey);
+                                screenOn();
                             } else {
                                 Log.e(TAG, getString(R.string.clickInvaliable));
                             }
                         }
                     });
+                } else {
+                    Log.e(TAG, "initBedDeviceManager: == null");
                 }
             } catch (RemoteException e) {
                 e.printStackTrace();
             }
         }, 2000);
+    }
+
+    private void screenOn() {
+        PowerManager pm = (PowerManager) Plat.app.getSystemService(Context.POWER_SERVICE);
+        @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
+                pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, TAG);
+        mWakeLock.acquire(1000);
+        mWakeLock.release();
+        Settings.System.putInt(Plat.app.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+        UIService.getInstance().popBack();
     }
 
     public static DoorDeviceManager mDoorDeviceManager;
@@ -330,9 +343,12 @@ public class MainActivity extends BaseActivity {
                         String end = time2.substring(6);
                         boolean flag = ScreenHelper.belongCalendar(current, begin, end);
                         if (flag) {
-                            Bundle bundle = new Bundle();
-                            bundle.putBoolean(ScreenProtectPage.IS_TEST, isTest);
-                            UIService.getInstance().postPage(BedPageKey.ScreenProtectPage, bundle);
+                            // 2021/10/11 呼叫之后等x分钟之后才可以息屏
+                            int time = P_FindOfficeConfig.getCallScreenOnTime();
+                            if (System.currentTimeMillis() - Plat.LAST_CALL_TIME >= time * 60 * 1000) {
+                                UIService.getInstance().popBack();
+                                UIService.getInstance().postPage(BedPageKey.ScreenProtectPage);
+                            }
                         } else {
                             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                             @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
@@ -408,7 +424,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void saveDisconnectInfo() {
-        String deviceID = AppUtils.getMacAddress();
+        String deviceID = AppUtils.getAndroidID();
         String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏" + AppUtils.getVersionName(this);
         String officeID = Plat.OFFICEID;
         String wardID = Plat.WARDID;

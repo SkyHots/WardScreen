@@ -82,6 +82,7 @@ public class CallEventAdapter extends AbsDelegateAdapter<CallEventEntity, CallEv
                 RabbitMQManager.getInstance().publish(entity, routingKey);
             });
         } else {
+            Plat.LAST_CALL_TIME = System.currentTimeMillis();
             holder.alert_del.setVisibility(View.GONE);
             holder.itemAlert.setText(holder.getResources().getString(R.string.alert_calling));
         }

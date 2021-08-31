@@ -205,6 +205,26 @@ public class P_FindOfficeConfig implements Serializable {
         }
     }
 
+    public static int getCallScreenOnTime() {
+        int time = 5;
+        try {
+            P_FindOfficeConfig officeConfig = null;
+            List<P_FindOfficeConfig> list = MMKVUtils.readP_FindOfficeConfigList();
+            for (P_FindOfficeConfig config : list) {
+                if ("床头屏呼叫之后延迟息屏时间(分钟)".equals(config.CONFIG_NAME.trim())) {
+                    officeConfig = config;
+                    break;
+                }
+            }
+            if (officeConfig != null) {
+                time = Integer.parseInt(officeConfig.OfficeConfigValue);
+            }
+        } catch (Exception e) {
+            return time;
+        }
+        return time;
+    }
+
     public static int FindWifiReconnectConfig() {
         try {
             P_FindOfficeConfig officeConfig = null;

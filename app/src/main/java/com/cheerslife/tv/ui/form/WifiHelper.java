@@ -106,8 +106,7 @@ public class WifiHelper {
     }
 
     public static void postAppVersion() {
-        String macAddress = AppUtils.getMacAddress();
-        String deviceID = macAddress == null ? "mac is null" : macAddress;
+        String deviceID = AppUtils.getAndroidID();
         String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
         String officeID = Plat.OFFICEID;
         String wardID = Plat.WARDID;

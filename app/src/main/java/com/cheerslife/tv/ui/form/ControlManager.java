@@ -1,15 +1,12 @@
 package com.cheerslife.tv.ui.form;
 
 import android.annotation.SuppressLint;
-import android.app.ActivityManager;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.wifi.WifiInfo;
@@ -46,10 +43,8 @@ import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.Enumeration;
-import java.util.List;
 import java.util.Locale;
 
 import retrofit2.Call;
@@ -100,7 +95,7 @@ public class ControlManager {
     }
 
     /**
-     * 获取设备本地IP
+     * 获取设备的IP地址
      */
     protected static String getLocalIP() {
         String ip = null;
@@ -125,11 +120,12 @@ public class ControlManager {
         return ip;
     }
 
+
+    //查询无线网卡mac地址
     private static String getWlanMac() {
         String macAddress = null;
         String str = "";
         try {
-            //linux下查询网卡mac地址的命令
             Process pp = Runtime.getRuntime().exec("cat /sys/class/net/wlan0/address");
             InputStreamReader ir = new InputStreamReader(pp.getInputStream());
             LineNumberReader input = new LineNumberReader(ir);
@@ -148,7 +144,7 @@ public class ControlManager {
         return macAddress;
     }
 
-    //得到有线网卡的MAC地址
+    //查询设备的物理地址
     public static String getWireMac() {
         String strMacAddress = null;
         try {
@@ -185,19 +181,17 @@ public class ControlManager {
                 for (Enumeration<InetAddress> enumIpAddr = intf.getInetAddresses(); enumIpAddr.hasMoreElements(); ) {
                     InetAddress inetAddress = enumIpAddr.nextElement();
                     if (!inetAddress.isLoopbackAddress() && inetAddress instanceof Inet4Address) {
-                        return inetAddress.getHostAddress().toString();
+                        return inetAddress.getHostAddress();
                     }
                 }
             }
-        } catch (SocketException ex) {
+        } catch (SocketException ignored) {
         }
         return null;
     }
 
     public static String getWifiIp() {
-        //获取wifi服务
         WifiManager wifiManager = (WifiManager) Plat.app.getSystemService(Context.WIFI_SERVICE);
-        //判断wifi是否开启
         if (!wifiManager.isWifiEnabled()) {
             wifiManager.setWifiEnabled(true);
         }
@@ -413,11 +407,10 @@ public class ControlManager {
         }
     }
 
-    //根据mac地址从服务器拉取配置信息
+    //根据ANDROID_ID从服务器拉取配置信息
     public static void getConfigServe(CallBackConfigInterface callBack) {
-        String mac = getMac();
-        // TODO: 2021/1/12 请求接口获取网络配置信息
-        HttpRestCloudService.getInstance().GetClientInfoByMAC(mac)
+        String deviceID = getDeviceID();
+        HttpRestCloudService.getInstance().GetClientInfoByMAC(deviceID)
                 .enqueue(new Callback<RCRespone.ScreenConfigResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<RCRespone.ScreenConfigResponse> call,
@@ -505,7 +498,7 @@ public class ControlManager {
         public void onReceive(Context context, Intent intent) {
             if ("polling".equals(intent.getAction())) {
                 if (BuildConfig.DEBUG)
-                    Log.e(TAG, "Polling Running !!! ");
+                    Log.e(TAG, "Polling Running !!!  ,DeviceID：" + getDeviceID());
                 String routingKey = "Cheerslife.ClientHealthCheck";
                 RabbitMQManager.getInstance().publish(getDeviceID(), routingKey);
             }
@@ -517,52 +510,9 @@ public class ControlManager {
             mManager.cancel(mPendingIntent);
     }
 
-    /**
-     * 启动自动更新服务
-     */
-    public static void startUpdateService() {
-        PackageManager packageManager = Plat.app.getPackageManager();
-        List<PackageInfo> packageInfos = packageManager.getInstalledPackages(0);
-        List<String> packageNames = new ArrayList<>();
-        for (int i = 0; i < packageInfos.size(); i++) {
-            String packName = packageInfos.get(i).packageName;
-            packageNames.add(packName);
-        }
-        boolean isInstall = packageNames.contains("com.cheerslife.updateservice");
-
-        if (isInstall) {
-            if (!updateServerIsRun(Plat.app)) {
-                Intent service = new Intent();
-                service.setAction("com.cheerslife.updateservice.updateservice.ApkService");
-                service.setPackage("com.cheerslife.updateservice");
-                Plat.app.startService(service);
-                Log.e(TAG, "启动自动更新服务成功。");
-            } else {
-                Log.e(TAG, "自动更新服务已经启动。");
-            }
-        } else {
-            // TODO: 2021/1/12 启动自动更新服务失败，原因是设备没有安装自动更新服务
-            Log.e(TAG, "启动自动更新服务失败，原因是设备没有安装自动更新服务。");
-        }
-    }
-
-    private static boolean updateServerIsRun(Context context) {
-        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-        List<ActivityManager.RunningServiceInfo> list = am.getRunningServices(100);
-        boolean isAppRunning = false;
-        String MY_PKG_NAME = "com.cheerslife.updateservice";
-        for (ActivityManager.RunningServiceInfo info : list) {
-            if (info.service.getPackageName().equals(MY_PKG_NAME)) {
-                isAppRunning = true;
-                break;
-            }
-        }
-        return isAppRunning;
-    }
-
     //拉取配置信息回调
     public interface CallBackConfigInterface {
-        //拉取配置信息成功  检测ip是否有变化  无变化（则更新本地缓存并登录）有变化（检测ip是否可用   ip可用则刷新本地缓存数据   ip不可用使用接口告知服务器，并使用以前的ip，修改本地缓存数据之后再登录。）
+        //拉取配置信息成功  检测服务器ip是否有变化  无变化（则更新本地缓存并登录）有变化（检测ip是否可用   ip可用则刷新本地缓存数据   ip不可用使用接口告知服务器，并使用以前的ip，修改本地缓存数据之后再登录。）
         void onSuccess(RCRequest.ScreenConfig serverConfig);
 
         //拉取配置信息失败  直接使用登录输入的配置信息或者使用本地缓存的配置信息登录
@@ -580,17 +530,16 @@ public class ControlManager {
 
     /**
      * @param dType   1.床头屏 2.门口屏 3.走廊屏
-     * @param logType 1.登录失败 2.启动升级服务失败
-     * @param msg     失败原因
+     * @param logType 1.登录失败 2.启动升级服务失败 3.检测新IP不可用
+     * @param msg     失败原因：新服务器ip不可用
      */
-    public static void postAppVersion(int dType, String logType, String msg) {
-        String deviceID = getMac();
+    public static void postLog(int dType, String logType, String msg) {
+        String deviceID = getDeviceID();
         String deviceType = Plat.PlatConfig.DOOR ? "门口屏" : "床头屏";
         String officeID = Plat.OFFICEID;
         String wardID = Plat.WARDID;
         String bedNo = Plat.BEDNO;
 
-        //当前断网设备的数据
         String logLevel = "INFO";
 
         String logMsg = "Version: " + AppUtils.getVersionName(Plat.app) + ", " + msg;
@@ -618,4 +567,47 @@ public class ControlManager {
             }
         });
     }
+
+    /**
+     * 启动自动更新服务
+     */
+    /*public static void startUpdateService() {
+        PackageManager packageManager = Plat.app.getPackageManager();
+        List<PackageInfo> packageInfos = packageManager.getInstalledPackages(0);
+        List<String> packageNames = new ArrayList<>();
+        for (int i = 0; i < packageInfos.size(); i++) {
+            String packName = packageInfos.get(i).packageName;
+            packageNames.add(packName);
+        }
+        boolean isInstall = packageNames.contains("com.cheerslife.updateservice");
+
+        if (isInstall) {
+            if (!updateServerIsRun(Plat.app)) {
+                Intent service = new Intent();
+                service.setAction("com.cheerslife.updateservice.updateservice.ApkService");
+                service.setPackage("com.cheerslife.updateservice");
+                Plat.app.startService(service);
+                Log.e(TAG, "启动自动更新服务成功。");
+            } else {
+                Log.e(TAG, "自动更新服务已经启动。");
+            }
+        } else {
+            // TODO: 2021/1/12 启动自动更新服务失败，原因是设备没有安装自动更新服务
+            Log.e(TAG, "启动自动更新服务失败，原因是设备没有安装自动更新服务。");
+        }
+    }*/
+
+    /*private static boolean updateServerIsRun(Context context) {
+        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        List<ActivityManager.RunningServiceInfo> list = am.getRunningServices(100);
+        boolean isAppRunning = false;
+        String MY_PKG_NAME = "com.cheerslife.updateservice";
+        for (ActivityManager.RunningServiceInfo info : list) {
+            if (info.service.getPackageName().equals(MY_PKG_NAME)) {
+                isAppRunning = true;
+                break;
+            }
+        }
+        return isAppRunning;
+    }*/
 }

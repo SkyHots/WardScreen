@@ -133,8 +133,10 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
             }
         }
         if (requestCode == BaseActivity.action_manage_overlay_permission) {
-            if (!Settings.canDrawOverlays(this)) {
-                ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (!Settings.canDrawOverlays(this)) {
+                    ToastUtils.show("申请系统弹框失败，呼叫等功能无法使用", Toast.LENGTH_SHORT);
+                }
             }
         }
     }

@@ -378,12 +378,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                                         welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
                                         welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));
                                 MMKVUtils.writeP_DoorBed(new Gson().toJson(bed));
-                            } catch (IOException ignored) {
-                            }
-                            P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
-                            if (doorBed != null) {
                                 HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                                 HttpRestCloudService.ModelHttp.refresh();
+                            } catch (IOException ignored) {
                             }
                         }
 
@@ -502,12 +499,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                                                 String.valueOf(patientInfo.getInHosTimes()));
                                 MMKVUtils.writeP_DoorBed(new Gson().toJson(bed));
                                 BaseApplication.initRabbit();
-                            } catch (IOException ignored) {
-                            }
-                            P_DoorBed doorBed = MMKVUtils.readP_DoorBed();
-                            if (doorBed != null) {
                                 HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                                 HttpRestCloudService.ModelHttp.refresh();
+                            } catch (IOException ignored) {
                             }
                         }
 
@@ -521,6 +515,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
             @Override
             public void onFail(Throwable throwable) {
+                ToastUtils.showShort("远程获取配置信息失败");
                 Log.e(TAG, "远程获取配置信息失败," + throwable.getMessage());
                 BaseApplication.initRabbit();
                 HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
@@ -548,6 +543,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         } else {
             initRegister();
             ToastUtils.showShort("获取服务失败，请检查网络");
+            ControlManager.postLog(1, "登录失败", "接口请求失败。");
         }
     }
 

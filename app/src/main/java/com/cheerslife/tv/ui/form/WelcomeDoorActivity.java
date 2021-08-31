@@ -42,7 +42,6 @@ import com.cheerslife.plat.service.RestfulService;
 import com.cheerslife.tv.ui.view.SelectOfficeView;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
-import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
@@ -395,7 +394,6 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
 
     @Subscribe()
     public void onEvent(Event.AppInitEvent event) {
-        VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
         if (Manage.isAutoLogin()) {
             autoLogin();
         } else {
@@ -416,9 +414,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                         BaseApplication.initRabbit();
                         HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
                         HttpRestCloudService.ModelHttp.refresh();
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                        onFail(new Throwable("配置信息不完善"));
+                    } catch (IOException ignored) {
                     }
                 }
             }
@@ -451,6 +447,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
         } else {
             initRegister();
             ToastUtils.showShort("获取服务失败，请检查网络");
+            ControlManager.postLog(2, "登录失败", "接口请求失败。");
         }
     }
 

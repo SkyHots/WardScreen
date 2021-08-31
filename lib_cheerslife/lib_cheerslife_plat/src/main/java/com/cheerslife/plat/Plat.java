@@ -50,6 +50,7 @@ public abstract class Plat extends RootPlat {
     public static boolean IsResume = false;//是否亮屏
     public static boolean IsContextInit = false;
     public static long INIT_TIME;//APP首次启动时间
+    public static long LAST_CALL_TIME;//APP首次启动时间
     public static long SERVER_TIME;//服务时间
     public static boolean SYNC_TIME = false;//同步时间OK？
     public static boolean ISPERMISSION = false;

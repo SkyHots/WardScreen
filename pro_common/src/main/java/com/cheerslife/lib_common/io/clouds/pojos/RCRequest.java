@@ -197,6 +197,10 @@ public class RCRequest {
         @JsonProperty
         public String WARD_ID;
         @JsonProperty
+        public String OFFICE_NAME;
+        @JsonProperty
+        public String WARD_NAME;
+        @JsonProperty
         public String HIS_BED_NO;
         @JsonProperty
         public String DEVICE_TYPE;
@@ -250,7 +254,9 @@ public class RCRequest {
                             String LOG_TYPE, String LOG_LEVEL, String LOG_MESSAGE, String RECORD_TIME) {
             super(Plat.OFFICEID);
             this.OFFICE_ID = OFFICE_ID;
+            this.OFFICE_NAME = Plat.OFFICENAME;
             this.WARD_ID = WARD_ID;
+            this.WARD_NAME = Plat.WARDNAME;
             this.DEVICE_TYPE = DEVICE_TYPE;
             this.DEVICE_ID = DEVICE_ID;
             this.LOG_TYPE = LOG_TYPE;
@@ -263,6 +269,7 @@ public class RCRequest {
                             String LOG_MESSAGE, String RECORD_TIME) {
             super(Plat.OFFICEID);
             this.OFFICE_ID = OFFICE_ID;
+            this.OFFICE_NAME = Plat.OFFICENAME;
             this.DEVICE_TYPE = DEVICE_TYPE;
             this.DEVICE_ID = DEVICE_ID;
             this.LOG_TYPE = LOG_TYPE;

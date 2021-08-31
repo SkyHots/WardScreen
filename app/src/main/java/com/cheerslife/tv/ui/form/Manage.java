@@ -1,6 +1,7 @@
 package com.cheerslife.tv.ui.form;
 
 import android.os.Environment;
+import android.support.annotation.NonNull;
 import android.util.Xml;
 
 import com.cheerslife.interfaces.Callback;
@@ -213,11 +214,12 @@ public class Manage extends com.cheerslife.lib_common.Manage {
         }
     }
 
-    public static void requestAndSave(String officeID, String hisBedNo, Callback callback) {
+    public static void requestAndSave(String officeID, String hisBedNo, Callback<P_DoorBed> callback) {
         Call<RCRespone.DoorWayBedNoInfoRes> call = HttpRestCloudService.getInstance().GetBedInfo(officeID, hisBedNo);
         call.enqueue(new retrofit2.Callback<RCRespone.DoorWayBedNoInfoRes>() {
             @Override
-            public void onResponse(Call<RCRespone.DoorWayBedNoInfoRes> call, Response<RCRespone.DoorWayBedNoInfoRes> response) {
+            public void onResponse(@NonNull Call<RCRespone.DoorWayBedNoInfoRes> call,
+                                   @NonNull Response<RCRespone.DoorWayBedNoInfoRes> response) {
                 RCRespone.DoorWayBedNoInfoRes result = response.body();
                 if (result != null) {
                     P_DoorBed doorBed = result.DATA;
@@ -228,7 +230,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
             }
 
             @Override
-            public void onFailure(Call<RCRespone.DoorWayBedNoInfoRes> call, Throwable t) {
+            public void onFailure(@NonNull Call<RCRespone.DoorWayBedNoInfoRes> call, @NonNull Throwable t) {
                 callback.onFailure(t);
             }
         });

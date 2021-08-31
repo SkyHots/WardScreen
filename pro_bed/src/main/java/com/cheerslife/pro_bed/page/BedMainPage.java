@@ -14,12 +14,14 @@ import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.view.PagerAdapter;
 import android.support.v4.view.ViewPager;
+import android.support.v7.widget.GridLayoutManager;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -245,7 +247,7 @@ public class BedMainPage extends BaseFragment {
         info_bed_date = layout.findViewById(R.id.info_bed_date);
         info_bed_time = layout.findViewById(R.id.info_bed_time);
         fragment_home_recyc = layout.findViewById(R.id.fragment_home_recyc);
-        LinearLayoutManager manager = new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false);
+        GridLayoutManager manager = new GridLayoutManager(getContext(), 6, LinearLayoutManager.VERTICAL, false);
         fragment_home_recyc.setLayoutManager(manager);
         linearLayoutAdapter = new LinearLayoutAdapter();
         fragment_home_recyc.setAdapter(linearLayoutAdapter);
@@ -254,7 +256,8 @@ public class BedMainPage extends BaseFragment {
             public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent,
                                        @NonNull RecyclerView.State state) {
                 super.getItemOffsets(outRect, view, parent, state);
-                outRect.right = getContext().getResources().getDimensionPixelSize(R.dimen.dimen_7_px);
+                outRect.right = getContext().getResources().getDimensionPixelSize(R.dimen.dimen_9_px);
+                outRect.bottom = getContext().getResources().getDimensionPixelSize(R.dimen.dimen_9_px);
             }
         });
         PatientViewModel patientViewModel = ViewModelProviders.of(getActivity()).get(PatientViewModel.class);
@@ -342,7 +345,7 @@ public class BedMainPage extends BaseFragment {
             info_bed_name.setText(patientBedInfo.patient.getPatientInfo().getPatientName());
             info_birthday.setText(TimeUtils.SDF_DATE.format(new Date(patientBedInfo.patient.getPatientInfo().getInHosDate() * 1000)));
         }
-        // TODO: 2021/6/1 显示手术状态
+        // 2021/6/1 显示手术状态
         info_operation_state.setText(MMKVUtils.readOperationStatus());
         info_operation_state.setVisibility(View.VISIBLE);
 
@@ -506,18 +509,26 @@ public class BedMainPage extends BaseFragment {
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int nj) {
+            boolean isMoreSixData = patientBedInfo.patientEventList.size() > 6;
             P_PatientMatter matter = patientBedInfo.patientEventList.get(nj);
             GradientDrawable gradientDrawable = new GradientDrawable();
             float px = getContext().getResources().getDimension(R.dimen.dimen_25_px);
             gradientDrawable.setCornerRadii(new float[]{px, px, 0, 0, px, px, 0, 0});
             String color = matter.getBackgroundColor();
             if (!StringUtils.isNullOrEmpty(color))
-                gradientDrawable.setColor(Color.parseColor(matter.getBackgroundColor()));
+                gradientDrawable.setColor(Color.parseColor(color.trim()));
             else
                 gradientDrawable.setColor(getContext().getResources().getColor(R.color.libui_109));
 
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
             layout.setBackground(gradientDrawable);
+            if (isMoreSixData) {
+                layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        (DisplayUtils.getScreenHeightPixels(mActivity) - DisplayUtils.dip2px(mActivity, 24)) / 2));
+            } else {
+                layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT));
+            }
             IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
 
             String string = matter.getIconPath();
@@ -532,10 +543,10 @@ public class BedMainPage extends BaseFragment {
             int gent2 = 128;
             if (ten <= 3) {
                 gent2 = ten * 16 + unit + 128;
-            } else if (ten >= 4 && ten < 8) {
+            } else if (ten < 8) {
                 gent1++;
                 gent2 = (ten - 4) * 16 + unit + 128;
-            } else if (ten >= 8 && ten < 12) {
+            } else if (ten < 12) {
                 gent1 = gent1 + 2;
                 gent2 = (ten - 8) * 16 + unit + 128;
             }
@@ -545,8 +556,10 @@ public class BedMainPage extends BaseFragment {
             bytes[2] = (byte) gent2;
             iconTextView.setText(new String(bytes));
 
-
-            iconTextView.setTextColor(Color.parseColor(matter.getBackgroundColor()));
+            if (!StringUtils.isNullOrEmpty(color))
+                iconTextView.setTextColor(Color.parseColor(color.trim()));
+            else
+                iconTextView.setTextColor(getContext().getResources().getColor(R.color.libui_109));
             TextView iconTextView1 = layout.findViewById(R.id.main_item_text);
             String text = matter.getMatterName();
             if ("".equals(text) || text == null || text.length() == 0) {
@@ -555,9 +568,17 @@ public class BedMainPage extends BaseFragment {
             int m = text.length();
             StringBuffer sb = new StringBuffer();
             for (int i = 0; i < m; i++) {
-                CharSequence index = text.subSequence(i, i + 1);
-                sb.append(index).append("\n");
+                Character index = text.charAt(i);
+                if (patientBedInfo.patientEventList.size() > 6) {
+                    if (i % 2 == 1)
+                        sb.append(index).append("\n");
+                    else
+                        sb.append(index);
+                } else {
+                    sb.append(index).append("\n");
+                }
             }
+            iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMoreSixData ? 41 : 65);
             iconTextView1.setText(sb);
         }
 

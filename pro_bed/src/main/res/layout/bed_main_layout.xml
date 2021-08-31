@@ -220,6 +220,6 @@
         android:layout_weight="0.9"
         android:background="@color/libui_White"
         android:overScrollMode="never"
-        android:paddingStart="@dimen/dimen_10_px" />
+        android:padding="8dp" />
 
 </LinearLayout>

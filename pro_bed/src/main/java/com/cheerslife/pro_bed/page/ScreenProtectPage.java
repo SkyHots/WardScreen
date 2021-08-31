@@ -30,7 +30,6 @@ import java.util.List;
 public class ScreenProtectPage extends BaseFragment {
 
     private static final String TAG = "ScreenProtectPage";
-    public static final String IS_TEST = "IS_TEST";
     private static Handler mHandler;
     //间歇性亮屏时间段
     private static final int ON_TIME = 30000;
@@ -91,7 +90,8 @@ public class ScreenProtectPage extends BaseFragment {
     }
 
     private static void saveLog(String content) {
-        String path = Plat.PlatConfig.LOGFILE_PATH_SCREEN_OFF + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) + ".txt";
+        String path = Plat.PlatConfig.LOGFILE_PATH_SCREEN_OFF + TimeUtils.dateFormat(Plat.INIT_TIME, TimeUtils.SDF_DATE_3) +
+                ".txt";
         String date = TimeUtils.getNowTimeToString(TimeUtils.SDF_DEFAULT);
         String TAG = "\r\n" + date + "----->" + content + "\r\n";
         FileUtils.writeFile(path, TAG, true);

@@ -1,5 +1,6 @@
 package com.cheerslife.utils.api;
 
+import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.ActivityManager.RunningAppProcessInfo;
 import android.app.ActivityManager.RunningTaskInfo;
@@ -12,11 +13,13 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Point;
 import android.graphics.drawable.Drawable;
+import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Display;
 import android.view.WindowManager;
 
+import com.cheerslife.RootPlat;
 import com.cheerslife.utils.ObjectUtils;
 
 import java.io.IOException;
@@ -226,6 +229,12 @@ public class AppUtils {
     public static boolean isDebug(Context cx) {
         boolean isDebug = (0 != (cx.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE));
         return isDebug;
+    }
+
+    public static String getAndroidID() {
+        @SuppressLint("HardwareIds") String id = Settings.Secure.getString(RootPlat.app.getContentResolver(),
+                Settings.Secure.ANDROID_ID);
+        return id == null ? "" : id;
     }
 
     /**
