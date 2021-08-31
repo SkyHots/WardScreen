@@ -7,15 +7,12 @@ if (isModule.toBoolean()) {
 
 android {
     compileSdkVersion build_versions.targetSdk
-
     defaultConfig {
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
         versionCode 1
         versionName "1.0"
-
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
-
     }
 
     buildTypes {

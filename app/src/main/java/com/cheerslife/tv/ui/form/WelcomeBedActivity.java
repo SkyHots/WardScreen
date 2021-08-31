@@ -199,6 +199,13 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
         input[1] = String.valueOf(Plat.DEFAULT_PORT);
         welRunnable.setInput(input);
 
+        ((EditText) findViewById(R.id.register_yoio_ip_input)).addTextChangedListener(new MyTextWatcher() {
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                // TODO: 2021/8/31 保存尧零服务器ip
+            }
+        });
+
         //服务器ip修改
         ((EditText) findViewById(R.id.register_ip_input)).addTextChangedListener(new MyTextWatcher() {
             @Override
@@ -372,6 +379,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
             } else if ("请选择病床号".equals(((TextView) findViewById(R.id.register_bed_input)).getText().toString())) {
                 ToastUtils.showShort("请选择病床号");
                 return;
+            } else if (TextUtils.isEmpty(((TextView) findViewById(R.id.register_yoio_ip_input)).getText().toString())) {
+                ToastUtils.showShort("请输入尧零服务器地址");
+                return;
             }
             if (ButtonUtils.isButtonLock(1500)) {
                 ToastUtils.show("登录中，请稍候...", Toast.LENGTH_LONG);
@@ -385,7 +395,9 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
                         //重新连接rabbit
                         BaseApplication.initRabbit();
 
-                        Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
+                        String yIp = ((TextView) findViewById(R.id.register_yoio_ip_input)).getText().toString();
+                        Plat.YOIO_HOST = yIp;
+                        Manage.refreshConfig(yIp, input[0], input[1], welRunnable.officeID,
                                 welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, welRunnable.bedNo,
                                 welRunnable.hisbedNo, welRunnable.inhosID, String.valueOf(welRunnable.inHosTimes));
                         MMKVUtils.writeP_DoorBed(new Gson().toJson(bed));
@@ -502,8 +514,14 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
 
     @Subscribe()
     public void onEvent(Event.AppInitEvent event) {
-        VLog.i(Plat.PlatConfig.INIT_TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
-        if (Manage.isAutoLogin()) {
+        Log.e(TAG, "WelcomeActivity Event.AppInitEvent complete ,and start ready login");
+        boolean autoLogin = Manage.isAutoLogin();
+        if (autoLogin) {
+            try {
+                Manage.readConfigXML();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
             HttpRestCloudService.HTTP_REQUEST_TIMES = Integer.MIN_VALUE;
             HttpRestCloudService.ModelHttp.refresh();
         } else {
@@ -594,6 +612,7 @@ public class WelcomeBedActivity extends RegisterWelcomeActivity {
     protected void onResume() {
         mIsResume = true;
         super.onResume();
+        Log.e(TAG, "onResume: ");
     }
 
     @Override

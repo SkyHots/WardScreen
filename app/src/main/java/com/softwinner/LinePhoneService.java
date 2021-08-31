@@ -9,7 +9,6 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.support.annotation.Nullable;
 
-import com.cheerslife.mobhelp.R;
 import com.cheerslife.tv.ui.form.MainActivity;
 import com.cheerslife.utils.api.ToastUtils;
 
@@ -75,6 +74,7 @@ public class LinePhoneService extends Service {
 
     @Override
     public void onCreate() {
+        android.util.Log.e(TAG, "onCreate: ");
         super.onCreate();
         mBasePath = getExternalCacheDir().getAbsolutePath();
         // The first call to liblinphone SDK MUST BE to a Factory method
@@ -82,7 +82,7 @@ public class LinePhoneService extends Service {
         String basePath = mBasePath;
         Factory.instance().setLogCollectionPath(basePath);
         Factory.instance().enableLogCollection(LogCollectionState.Enabled);
-        Factory.instance().setDebugMode(true, getString(R.string.app_name));
+        //        Factory.instance().setDebugMode(true, getString(R.string.app_name));
         // Dump some useful information about the device we're running on
         Log.i(START_LINPHONE_LOGS);
         dumpDeviceInformation();
@@ -138,7 +138,7 @@ public class LinePhoneService extends Service {
         try {
             // Let's copy some RAW resources to the device
             // The default config file must only be installed once (the first time)
-            copyIfNotExist(R.raw.linphonerc_default, basePath + "/.linphonerc.txt");
+            //            copyIfNotExist(R.raw.linphonerc_default, basePath + "/.linphonerc.txt");
             File file = new File(basePath + "/ring.wav");
             if (!file.exists()) {
                 file.delete();
@@ -146,11 +146,13 @@ public class LinePhoneService extends Service {
             //复制assets目录铃声到SD卡
             new CopyZipFileToSD(this, "ring.wav", basePath).copy();
             // The factory config is used to override any other setting, let's copy it each time
-            copyFromPackage(R.raw.linphonerc_factory, "linphonerc");
+            //            copyFromPackage(R.raw.linphonerc_factory, "linphonerc");
             // Create the Core and add our listener
-            mCore = Factory.instance().createCore(basePath + "/.linphonerc", basePath + "/linphonerc", this);
+            mCore = Factory.instance().createCore(null, null, this);
+            //            mCore = Factory.instance().createCore(basePath + "/.linphonerc", basePath + "/linphonerc", this);
             //铃声必须16位 wav格式
             mCore.setRing(basePath + "/ring.wav");
+            //            mCore.setRing("file:///android_asset/ring.wav");
             //设置最大通话数
             mCore.setMaxCalls(1);
             //设置接听超时60s
@@ -159,7 +161,7 @@ public class LinePhoneService extends Service {
             mCore.addListener(mCoreListener);
             mCore.enableKeepAlive(true);
             // Core is ready to be configured
-            configureCore();
+            //            configureCore();
         } catch (Exception ignored) {
         }
     }

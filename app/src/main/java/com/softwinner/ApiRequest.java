@@ -2,6 +2,8 @@ package com.softwinner;
 
 import android.util.Log;
 
+import com.cheerslife.plat.Plat;
+
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
@@ -22,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 public class ApiRequest {
-    private static final String SERVER_URL = "http://172.16.0.151:8020/router";
+
     private static final String APP_KEY = "1563956902786";
     private static final String MESSAFE_FORMAT = "json";
     private static final String API_VERSION = "1.0";
@@ -36,29 +38,29 @@ public class ApiRequest {
     //NETWORK_POST_JSON表示用POST发送JSON数据
     private static final String NETWORK_POST_JSON = "NETWORK_POST_JSON";
 
-    public static Object get(String apiName, Map<String, Object> param, ApiCallBack apiCallBack){
+    public static Object get(String apiName, Map<String, Object> param, ApiCallBack apiCallBack) {
         Runnable runnable = new Runnable() {
 
             @Override
             public void run() {
-                String now=new Date().getTime()+"";
-                Map<String,String> allSignParam=new HashMap<String,String>();
-                allSignParam.put("appKey",APP_KEY);
-                allSignParam.put("messageFormat",MESSAFE_FORMAT);
-                allSignParam.put("v",API_VERSION);
-                allSignParam.put("method",apiName);
-                allSignParam.put("t",now);
-                StringBuffer sb=new StringBuffer();
+                String now = new Date().getTime() + "";
+                Map<String, String> allSignParam = new HashMap<String, String>();
+                allSignParam.put("appKey", APP_KEY);
+                allSignParam.put("messageFormat", MESSAFE_FORMAT);
+                allSignParam.put("v", API_VERSION);
+                allSignParam.put("method", apiName);
+                allSignParam.put("t", now);
+                StringBuffer sb = new StringBuffer();
 
-                sb.append("appKey="+APP_KEY+"&messageFormat="+MESSAFE_FORMAT+"&v="+API_VERSION+"&method="+apiName+"&t="+now);
-                for (Map.Entry<String,Object> entry : param.entrySet()) {
-                    sb.append("&"+entry.getKey()+"="+entry.getValue());
-                    allSignParam.put(entry.getKey(),entry.getValue().toString());
+                sb.append("appKey=" + APP_KEY + "&messageFormat=" + MESSAFE_FORMAT + "&v=" + API_VERSION + "&method=" + apiName + "&t=" + now);
+                for (Map.Entry<String, Object> entry : param.entrySet()) {
+                    sb.append("&" + entry.getKey() + "=" + entry.getValue());
+                    allSignParam.put(entry.getKey(), entry.getValue().toString());
                 }
-                String sign=sign(allSignParam,APP_SECRET);
-                sb.append("&sign="+sign);
-                Log.d("======",sign);
-                Map<String,Object> result = new HashMap<>();
+                String sign = sign(allSignParam, APP_SECRET);
+                sb.append("&sign=" + sign);
+                Log.d("======", sign);
+                Map<String, Object> result = new HashMap<>();
                 URL url = null;//请求的URL地址
                 HttpURLConnection conn = null;
                 String requestHeader = null;//请求头
@@ -66,9 +68,11 @@ public class ApiRequest {
                 String responseHeader = null;//响应头
                 byte[] responseBody = null;//响应体
                 try {
-//            if (NETWORK_GET.equals(action)) {
+                    //            if (NETWORK_GET.equals(action)) {
                     //发送GET请求
-                    url = new URL(SERVER_URL+"?"+sb.toString());
+                    String baseUrl = "http://" + Plat.YOIO_HOST + ":8020/router";
+                    Log.e("NNN", "run: " + baseUrl);
+                    url = new URL(baseUrl + "?" + sb.toString());
                     conn = (HttpURLConnection) url.openConnection();
                     //HttpURLConnection默认就是用GET发送请求，所以下面的setRequestMethod可以省略
                     conn.setRequestMethod("GET");
@@ -102,34 +106,34 @@ public class ApiRequest {
             }
         };
         new Thread(runnable).start();
-        return  null;
+        return null;
 
     }
 
 
-    public static Object post(String apiName,Map<String,Object> param,ApiCallBack apiCallBack){
+    public static Object post(String apiName, Map<String, Object> param, ApiCallBack apiCallBack) {
         Runnable runnable = new Runnable() {
 
             @Override
             public void run() {
-                String now=new Date().getTime()+"";
-                Map<String,String> allSignParam=new HashMap<String,String>();
-                allSignParam.put("appKey",APP_KEY);
-                allSignParam.put("messageFormat",MESSAFE_FORMAT);
-                allSignParam.put("v",API_VERSION);
-                allSignParam.put("method",apiName);
-                allSignParam.put("t",now);
-                StringBuffer sb=new StringBuffer();
+                String now = new Date().getTime() + "";
+                Map<String, String> allSignParam = new HashMap<String, String>();
+                allSignParam.put("appKey", APP_KEY);
+                allSignParam.put("messageFormat", MESSAFE_FORMAT);
+                allSignParam.put("v", API_VERSION);
+                allSignParam.put("method", apiName);
+                allSignParam.put("t", now);
+                StringBuffer sb = new StringBuffer();
 
-                sb.append("appKey="+APP_KEY+"&messageFormat="+MESSAFE_FORMAT+"&v="+API_VERSION+"&method="+apiName+"&t="+now);
-                for (Map.Entry<String,Object> entry : param.entrySet()) {
-                    sb.append("&"+entry.getKey()+"="+entry.getValue());
-                    allSignParam.put(entry.getKey(),entry.getValue().toString());
+                sb.append("appKey=" + APP_KEY + "&messageFormat=" + MESSAFE_FORMAT + "&v=" + API_VERSION + "&method=" + apiName + "&t=" + now);
+                for (Map.Entry<String, Object> entry : param.entrySet()) {
+                    sb.append("&" + entry.getKey() + "=" + entry.getValue());
+                    allSignParam.put(entry.getKey(), entry.getValue().toString());
                 }
-                String sign=sign(allSignParam,APP_SECRET);
-                sb.append("&sign="+sign);
-                Log.d("======",sign);
-                Map<String,Object> result = new HashMap<>();
+                String sign = sign(allSignParam, APP_SECRET);
+                sb.append("&sign=" + sign);
+                Log.d("======", sign);
+                Map<String, Object> result = new HashMap<>();
                 URL url = null;//请求的URL地址
                 HttpURLConnection conn = null;
                 String requestHeader = null;//请求头
@@ -138,34 +142,35 @@ public class ApiRequest {
                 byte[] responseBody = null;//响应体
 
                 try {
-                //用POST发送键值对数据
-                url = new URL(SERVER_URL);
-                conn = (HttpURLConnection) url.openConnection();
-                //通过setRequestMethod将conn设置成POST方法
-                conn.setRequestMethod("POST");
-                //调用conn.setDoOutput()方法以显式开启请求体
-                conn.setDoOutput(true);
-                //用setRequestProperty方法设置一个自定义的请求头:action，由于后端判断
-                conn.setRequestProperty("action", NETWORK_POST_KEY_VALUE);
-                //获取请求头
-                requestHeader = getReqeustHeader(conn);
-                //获取conn的输出流
-                OutputStream os = conn.getOutputStream();
-                //获取两个键值对name=孙群和age=27的字节数组，将该字节数组作为请求体
-                requestBody = new String(sb.toString()).getBytes("UTF-8");
-                //将请求体写入到conn的输出流中
-                os.write(requestBody);
-                //记得调用输出流的flush方法
-                os.flush();
-                //关闭输出流
-                os.close();
-                //当调用getInputStream方法时才真正将请求体数据上传至服务器
-                InputStream is = conn.getInputStream();
-                //获得响应体的字节数组
-                responseBody = getBytesByInputStream(is);
-                apiCallBack.onCallBack(new String(responseBody,"utf8"));
-                //获得响应头
-                responseHeader = getResponseHeader(conn);
+                    //用POST发送键值对数据
+                    String baseUrl = "http://" + Plat.YOIO_HOST + ":8020/router";
+                    url = new URL(baseUrl);
+                    conn = (HttpURLConnection) url.openConnection();
+                    //通过setRequestMethod将conn设置成POST方法
+                    conn.setRequestMethod("POST");
+                    //调用conn.setDoOutput()方法以显式开启请求体
+                    conn.setDoOutput(true);
+                    //用setRequestProperty方法设置一个自定义的请求头:action，由于后端判断
+                    conn.setRequestProperty("action", NETWORK_POST_KEY_VALUE);
+                    //获取请求头
+                    requestHeader = getReqeustHeader(conn);
+                    //获取conn的输出流
+                    OutputStream os = conn.getOutputStream();
+                    //获取两个键值对name=孙群和age=27的字节数组，将该字节数组作为请求体
+                    requestBody = new String(sb.toString()).getBytes("UTF-8");
+                    //将请求体写入到conn的输出流中
+                    os.write(requestBody);
+                    //记得调用输出流的flush方法
+                    os.flush();
+                    //关闭输出流
+                    os.close();
+                    //当调用getInputStream方法时才真正将请求体数据上传至服务器
+                    InputStream is = conn.getInputStream();
+                    //获得响应体的字节数组
+                    responseBody = getBytesByInputStream(is);
+                    apiCallBack.onCallBack(new String(responseBody, "utf8"));
+                    //获得响应头
+                    responseHeader = getResponseHeader(conn);
                 } catch (Exception e) {
                     e.printStackTrace();
                 } finally {
@@ -184,13 +189,14 @@ public class ApiRequest {
             }
         };
         new Thread(runnable).start();
-        return  null;
+        return null;
 
     }
 
     //读取请求头
     private static String getReqeustHeader(HttpURLConnection conn) {
-        //https://github.com/square/okhttp/blob/master/okhttp-urlconnection/src/main/java/okhttp3/internal/huc/HttpURLConnectionImpl.java#L236
+        //https://github.com/square/okhttp/blob/master/okhttp-urlconnection/src/main/java/okhttp3/internal/huc
+        // /HttpURLConnectionImpl.java#L236
         Map<String, List<String>> requestHeaderMap = conn.getRequestProperties();
         Iterator<String> requestHeaderIterator = requestHeaderMap.keySet().iterator();
         StringBuilder sbRequestHeader = new StringBuilder();
@@ -210,7 +216,7 @@ public class ApiRequest {
         Map<String, List<String>> responseHeaderMap = conn.getHeaderFields();
         int size = responseHeaderMap.size();
         StringBuilder sbResponseHeader = new StringBuilder();
-        for(int i = 0; i < size; i++){
+        for (int i = 0; i < size; i++) {
             String responseHeaderKey = conn.getHeaderFieldKey(i);
             String responseHeaderValue = conn.getHeaderField(i);
             sbResponseHeader.append(responseHeaderKey);
@@ -267,6 +273,7 @@ public class ApiRequest {
 
     /**
      * 对paramValues进行签名，其中ignoreParamNames这些参数不参与签名
+     *
      * @param paramValues
      * @param secret
      * @return

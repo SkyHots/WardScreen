@@ -119,8 +119,9 @@ public class MainActivity extends BaseActivity {
         if (Plat.PlatConfig.DOOR) {
             Gpio.setMulSel(Gpio3Grou, Gpio3Num, 1);
             Gpio.writeGpio(Gpio3Grou, Gpio3Num, 0);
+        } else {
+            startYLServer();
         }
-        startYLServer();
 
         mHandlerReturnHome = new Handler();
         dispose();
@@ -158,20 +159,24 @@ public class MainActivity extends BaseActivity {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {//手柄
             if (!Plat.PlatConfig.DOOR) {
                 if (event.getScanCode() == 115) {
-                    flag = true;
-                    callNum();
-                    bedCall();
-                    return true;
+                    if (!isConnected) {
+                        flag = true;
+                        callNum();
+                        bedCall();
+                        return true;
+                    }
                 }
             }
         } else if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {//面板
             if (!Plat.PlatConfig.DOOR) {
                 if (!flag) {//没有呼叫
                     if (event.getScanCode() == 2) {
-                        flag = true;
-                        callNum();
-                        bedCall();
-                        return true;
+                        if (!isConnected) {
+                            flag = true;
+                            callNum();
+                            bedCall();
+                            return true;
+                        }
                     }
                     flag = true;
                 } else {//在呼叫
@@ -406,6 +411,8 @@ public class MainActivity extends BaseActivity {
         return myHandler;
     }
 
+    private static boolean isConnected;//通话中
+
     private static class MyHandler extends Handler {
         private final WeakReference<MainActivity> mAct;
 
@@ -429,6 +436,7 @@ public class MainActivity extends BaseActivity {
                         break;
                     case 6:
                         Log.e(TAG, "通话中...");
+                        isConnected = true;
                         break;
                     case 13:
                         Log.e(TAG, "通话结束...");
@@ -457,7 +465,6 @@ public class MainActivity extends BaseActivity {
                     case -3://注册sip通话
                         registerSipCall();
                         break;
-                    case 7:
                     case 18:
                         Log.e("STATE", "handleMessageState: " + msg.what);
                         Log.e(TAG, "通话结束...");
@@ -476,6 +483,7 @@ public class MainActivity extends BaseActivity {
 
     public static void callEnd() {
         flag = false;
+        isConnected = false;
         CallEventEntity entity = new CallEventEntity();
         CallEventHeaderEntity header1 = new CallEventHeaderEntity();
         header1.setActionType(1);

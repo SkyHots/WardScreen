@@ -56,7 +56,7 @@ public class Manage extends com.cheerslife.lib_common.Manage {
         return false;
     }
 
-    public static void refreshConfig(String host, String port, String officeid,
+    public static void refreshConfig(String yIp,String host, String port, String officeid,
                                      String officename, String wardid, String wardname,
                                      String bed, String hisBedNo, String InHosID, String InHosTimes) throws IOException {
         int ver = 0;
@@ -107,6 +107,9 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                 xs.startDocument("UTF-8", true);
                 xs.startTag(null, "config");
                 xs.attribute(null, "ver", String.valueOf(ver));
+                xs.startTag(null, "yoio_host");
+                xs.text(yIp);
+                xs.endTag(null, "yoio_host");
                 xs.startTag(null, "default_host");
                 xs.text(host);
                 xs.endTag(null, "default_host");
@@ -151,11 +154,11 @@ public class Manage extends com.cheerslife.lib_common.Manage {
                     fos.close();
             }
         }
-        readConfigXML(mFile);
+        readConfigXML();
     }
 
-    private static void readConfigXML(File file) throws IOException {
-        FileInputStream fis = new FileInputStream(file);
+    public static void readConfigXML() throws IOException {
+        FileInputStream fis = new FileInputStream(mFile);
         XmlPullParser xpp = Xml.newPullParser();
         try {
             xpp.setInput(fis, "UTF-8");
@@ -163,6 +166,9 @@ public class Manage extends com.cheerslife.lib_common.Manage {
             while (eventType != XmlPullParser.END_DOCUMENT) {
                 if (eventType == XmlPullParser.START_TAG) {
                     String tag = xpp.getName();
+                    if ("yoio_host".equals(tag)) {
+                        Plat.YOIO_HOST = xpp.nextText();
+                    }
                     if ("default_host".equals(tag)) {
                         Plat.DEFAULT_HOST = xpp.nextText();
                     }

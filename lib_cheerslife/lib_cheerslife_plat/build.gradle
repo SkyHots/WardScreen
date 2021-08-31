@@ -2,7 +2,7 @@ apply plugin: 'com.android.library'
 android {
     compileSdkVersion build_versions.targetSdk
     defaultConfig {
-        minSdkVersion 19
+        minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
         versionCode 1
         versionName "1.0"

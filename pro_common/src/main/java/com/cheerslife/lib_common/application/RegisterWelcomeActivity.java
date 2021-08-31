@@ -70,7 +70,7 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
                     app.startUI();
                     EventUtils.postEvent(new Event.AppInitEvent());
                 }
-            }, 2000);
+            }, 5000);
         }
     };
 

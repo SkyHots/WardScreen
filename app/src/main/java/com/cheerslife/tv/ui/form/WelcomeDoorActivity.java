@@ -272,7 +272,7 @@ public class WelcomeDoorActivity extends RegisterWelcomeActivity {
                 Plat.WARDID = welRunnable.wardID;
                 BaseApplication.initRabbit();
 
-                Manage.refreshConfig(input[0], input[1], welRunnable.officeID,
+                Manage.refreshConfig(input[0], input[0], input[1], welRunnable.officeID,
                         welRunnable.officeNmae, welRunnable.wardID, welRunnable.wardName, "", "", "", "");
             } catch (IOException ignored) {
             }

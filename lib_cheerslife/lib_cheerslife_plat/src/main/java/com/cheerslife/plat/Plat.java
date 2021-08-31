@@ -38,6 +38,7 @@ public abstract class Plat extends RootPlat {
     public static String OFFICEID;//科室ID
     public static String OFFICENAME;//科室名称
     public static String DEFAULT_HOST;//科室IP
+    public static String YOIO_HOST;//科室IP
     public static String WARDNAME;//病房名称
     public static String WARDID;//病房ID
     public static String BEDNO;//病床号
