@@ -4,6 +4,7 @@ import android.util.Log;
 
 import org.linphone.core.AccountCreator;
 import org.linphone.core.Address;
+import org.linphone.core.AudioDevice;
 import org.linphone.core.AuthInfo;
 import org.linphone.core.Call;
 import org.linphone.core.CallListener;
@@ -42,12 +43,22 @@ public class CallManager {
         }
 
         @Override
+        public void onAudioDeviceChanged(Call call, AudioDevice audioDevice) {
+
+        }
+
+        @Override
         public void onInfoMessageReceived(Call call, InfoMessage infoMessage) {
 
         }
 
         @Override
         public void onEncryptionChanged(Call call, boolean b, String s) {
+
+        }
+
+        @Override
+        public void onCameraNotWorking(Call call, String cameraName) {
 
         }
 

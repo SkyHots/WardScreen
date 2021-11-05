@@ -6,8 +6,8 @@ android {
         applicationId "com.cheerslife.mobhelp"
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
-        versionCode 1032
-        versionName "1.0.2.12"
+        versionCode 1033
+        versionName "1.0.2.13"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
     }
@@ -52,10 +52,10 @@ android {
 }
 allprojects {
     repositories {
+        mavenLocal()
+        maven{ url 'http://maven.aliyun.com/nexus/content/groups/public/'}
+        maven {url "https://linphone.org/maven_repository"}
         jcenter()
-        flatDir {
-            dirs 'libs'
-        }
     }
 }
 dependencies {
@@ -66,5 +66,5 @@ dependencies {
     implementation project(':pro_alert')
     implementation project(':pro_door')
     implementation project(':pro_bed')
-    implementation(name: 'linphone-sdk-android-4.2-39-g6b4efc8', ext: 'aar')
+    implementation 'org.linphone.no-video:linphone-sdk-android:5.0.10'
 }

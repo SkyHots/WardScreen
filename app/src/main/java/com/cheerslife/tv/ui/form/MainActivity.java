@@ -259,7 +259,7 @@ public class MainActivity extends BaseActivity {
         String logLevel = "WARN";
 
         ConnectivityManager connManager = (ConnectivityManager) Plat.app.getSystemService(Context.CONNECTIVITY_SERVICE);
-        NetworkInfo wifiInfo = connManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+        @SuppressLint("MissingPermission") NetworkInfo wifiInfo = connManager.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
         NetworkInfo.DetailedState detailedState = wifiInfo.getDetailedState();
         String logMsg = Plat.PlatConfig.DOOR ? "门口屏wifi断开连接" : "床头屏wifi断开连接" + wifiInfo.toString();
         String disconnectTime = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date(mCurrentTime != 0 ?
@@ -384,23 +384,12 @@ public class MainActivity extends BaseActivity {
 
     private static MyHandler myHandler;
 
-
-    private static void acceptCall() {
-        AudioManager am = (AudioManager) Plat.app.getSystemService(Context.AUDIO_SERVICE);
-        am.setMode(AudioManager.MODE_IN_COMMUNICATION);
-        am.setSpeakerphoneOn(true);
-        CallManager.getInstance().acceptCall();
-    }
-
     public void handUp() {
         CallManager.getInstance().handUp();
     }
 
     public void callNum() {
         if (sParentSipNumber != null) {
-            AudioManager am = (AudioManager) this.getSystemService(Context.AUDIO_SERVICE);
-            am.setMode(AudioManager.MODE_IN_COMMUNICATION);
-            am.setSpeakerphoneOn(true);
             CallManager.getInstance().callPhone(sParentSipNumber);
         } else {
             Log.e(TAG, "sParentSipNumber = null");
@@ -412,9 +401,11 @@ public class MainActivity extends BaseActivity {
     }
 
     private static boolean isConnected;//通话中
+    private int currVolume;
 
     private static class MyHandler extends Handler {
         private final WeakReference<MainActivity> mAct;
+        private AudioManager mAm;
 
         public MyHandler(MainActivity mainActivity) {
             mAct = new WeakReference<>(mainActivity);
@@ -428,21 +419,30 @@ public class MainActivity extends BaseActivity {
             if (mainAct != null) {
                 switch (msg.what) {
                     case 1:
-                        acceptCall();
                         Log.e(TAG, "收到来电...");
+                        CallManager.getInstance().acceptCall();
                         break;
                     case 2:
                         Log.e(TAG, "呼叫中...");
                         break;
-                    case 6:
+                    case 7:
                         Log.e(TAG, "通话中...");
                         isConnected = true;
+                        if (mAm == null)
+                            mAm = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
+                        mAm.setMode(AudioManager.MODE_IN_COMMUNICATION);
+                        mainAct.currVolume = mAm.getStreamVolume(AudioManager.STREAM_VOICE_CALL);
+                        mAm.setSpeakerphoneOn(true);
+                        int maxVolume = mAm.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL);
+                        mAm.setStreamVolume(AudioManager.STREAM_VOICE_CALL, maxVolume, AudioManager.STREAM_VOICE_CALL);
                         break;
                     case 13:
                         Log.e(TAG, "通话结束...");
-                        AudioManager am = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
-                        am.setMode(AudioManager.MODE_NORMAL);
-                        am.setSpeakerphoneOn(false);
+                        if (mAm == null)
+                            mAm = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
+                        mAm.setMode(AudioManager.MODE_NORMAL);
+                        mAm.setSpeakerphoneOn(false);
+                        mAm.setStreamVolume(AudioManager.STREAM_VOICE_CALL, mainAct.currVolume, AudioManager.STREAM_VOICE_CALL);
                         callEnd();
                         break;
                     case 102:
@@ -454,28 +454,36 @@ public class MainActivity extends BaseActivity {
                                 public void onCallStateChanged(Core core, org.linphone.core.Call call,
                                                                org.linphone.core.Call.State state, String
                                                                        message) {
-                                    Log.d(TAG, "onCallStateChanged: " + state);
-                                    Message msg = myHandler.obtainMessage();
-                                    msg.obj = call.getRemoteAddress().getUsername();
-                                    msg.what = state.toInt();
-                                    myHandler.sendMessage(msg);
+                                    int stateInt = 0;
+                                    if (state == org.linphone.core.Call.State.IncomingReceived) {
+                                        stateInt = 1;
+                                    } else if (state == org.linphone.core.Call.State.OutgoingInit) {
+                                        stateInt = 2;
+                                    } else if (state == org.linphone.core.Call.State.StreamsRunning) {
+                                        stateInt = 7;
+                                    } else if (state == org.linphone.core.Call.State.Released) {
+                                        stateInt = 13;
+                                    }
+                                    if (stateInt > 0) {
+                                        Message msg = myHandler.obtainMessage();
+                                        msg.obj = call.getRemoteAddress().getUsername();
+                                        msg.what = stateInt;
+                                        myHandler.sendMessage(msg);
+                                    }
                                 }
                             });
                         break;
                     case -3://注册sip通话
                         registerSipCall();
                         break;
-                    case 18:
+                    /*case 18:
                         Log.e("STATE", "handleMessageState: " + msg.what);
                         Log.e(TAG, "通话结束...");
                         AudioManager am1 = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
                         am1.setMode(AudioManager.MODE_NORMAL);
                         am1.setSpeakerphoneOn(false);
                         callEnd();
-                        break;
-                    default:
-                        Log.e("STATE", "handleMessageState: " + msg.what);
-                        break;
+                        break;*/
                 }
             }
         }
