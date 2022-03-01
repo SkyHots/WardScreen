@@ -124,6 +124,11 @@ public class MainActivity extends BaseActivity {
     }
 
     @Override
+    public void onBackPressed() {
+
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
@@ -346,10 +351,11 @@ public class MainActivity extends BaseActivity {
                             // 2021/10/11 呼叫之后等x分钟之后才可以息屏
                             int time = P_FindOfficeConfig.getCallScreenOnTime();
                             if (System.currentTimeMillis() - Plat.LAST_CALL_TIME >= time * 60 * 1000) {
-                                UIService.getInstance().popBack();
+                                //                                UIService.getInstance().popBack();
                                 UIService.getInstance().postPage(BedPageKey.ScreenProtectPage);
                             }
                         } else {
+                            Log.e(TAG, "onResponse: 亮屏------------------------------------------------");
                             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                             @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
                                     pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,

@@ -1,6 +1,7 @@
 package com.cheerslife.pro_bed.page;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -19,6 +20,7 @@ import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.text.Spannable;
 import android.text.SpannableString;
+import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.util.TypedValue;
@@ -54,6 +56,10 @@ import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
+import com.xujiaji.happybubble.Auto;
+import com.xujiaji.happybubble.BubbleDialog;
+import com.xujiaji.happybubble.BubbleLayout;
+import com.xujiaji.happybubble.Util;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -521,10 +527,39 @@ public class BedMainPage extends BaseFragment {
                 gradientDrawable.setColor(getContext().getResources().getColor(R.color.libui_109));
 
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
+            final Activity context = mActivity;
+            String content = matter.getOrderContent();
+            layout.setOnClickListener(v -> {
+                if (TextUtils.isEmpty(content))
+                    return;
+                String[] split = content.split(" ");
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < split.length; i++) {
+                    if (i > 2)
+                        sb.append(split[i]);
+                }
+                if (TextUtils.isEmpty(sb.toString()))
+                    return;
+                BubbleLayout bl = new BubbleLayout(context);
+                bl.setBubbleColor(Color.BLACK);
+                bl.setLookLength(Util.dpToPx(context, 10));
+                bl.setLookWidth(Util.dpToPx(context, 13));
+                bl.setBubbleRadius(Util.dpToPx(context, 5));
+                View root = LayoutInflater.from(context).inflate(R.layout.bed_matter_pop, null);
+                TextView text = root.findViewById(R.id.tvMatterDetail);
+                text.setText(sb.toString());
+                new BubbleDialog(context)
+                        .addContentView(root)
+                        .setClickedView(v)
+                        .setTransParentBackground()
+                        .autoPosition(Auto.LEFT_AND_RIGHT)
+                        .setBubbleLayout(bl)
+                        .show();
+            });
             layout.setBackground(gradientDrawable);
             if (isMoreSixData) {
                 layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        (DisplayUtils.getScreenHeightPixels(mActivity) - DisplayUtils.dip2px(mActivity, 24)) / 2));
+                        (DisplayUtils.getScreenHeightPixels(context) - DisplayUtils.dip2px(context, 24)) / 2));
             } else {
                 layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT));
@@ -566,7 +601,7 @@ public class BedMainPage extends BaseFragment {
                 return;
             }
             int m = text.length();
-            StringBuffer sb = new StringBuffer();
+            StringBuilder sb = new StringBuilder();
             for (int i = 0; i < m; i++) {
                 Character index = text.charAt(i);
                 if (patientBedInfo.patientEventList.size() > 6) {
@@ -578,8 +613,10 @@ public class BedMainPage extends BaseFragment {
                     sb.append(index).append("\n");
                 }
             }
-            iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMoreSixData ? 41 : 65);
-            iconTextView1.setText(sb);
+            if (!TextUtils.isEmpty(content) && content.split(" ").length > 3)
+                sb.append("...");
+            iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMoreSixData ? 41 : 60);
+            iconTextView1.setText(sb.toString());
         }
 
         @Override
