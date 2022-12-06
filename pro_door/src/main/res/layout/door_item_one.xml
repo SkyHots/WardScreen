@@ -26,6 +26,7 @@
 
             <TextView
                 android:id="@+id/item_bedno"
+                android:singleLine="true"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/dimen_25_px"
@@ -35,6 +36,7 @@
 
             <TextView
                 android:id="@+id/item_name"
+                android:singleLine="true"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/dimen_15_px"

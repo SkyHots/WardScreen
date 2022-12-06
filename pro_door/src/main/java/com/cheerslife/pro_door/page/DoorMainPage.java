@@ -291,12 +291,14 @@ public class DoorMainPage extends BaseFragment {
             TextView textView = layout.findViewById(R.id.item_bedno);
             String bedContent = bed.getBedNO();
             SpannableString string = new SpannableString(bedContent);
-            if (bedContent.contains("加")) {
-                if (bedContent.length() > 2) {
-                    string.setSpan(new RelativeSizeSpan(4.5f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                } else {
-                    string.setSpan(new RelativeSizeSpan(5.0f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                }
+            if (bedContent.length() > 5) {
+                string.setSpan(new RelativeSizeSpan(3f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            } else if (bedContent.length() > 4) {
+                string.setSpan(new RelativeSizeSpan(4.0f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            } else if (bedContent.length() > 3) {
+                string.setSpan(new RelativeSizeSpan(4.5f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            } else if (bedContent.length() > 2) {
+                string.setSpan(new RelativeSizeSpan(5.0f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             } else {
                 string.setSpan(new RelativeSizeSpan(5.5f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             }
