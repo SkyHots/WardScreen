@@ -224,16 +224,18 @@ public class DoorMainPage extends BaseFragment {
             P_DoorBed bed = beds.get(i);
             View childView = LayoutInflater.from(mActivity).inflate(door_item_three, null);
             TextView textView = childView.findViewById(R.id.item_bedno);
-            String bedNO = bed.getBedNO();
+            String bedNO = bed.getBedNO() == null ? "" : bed.getBedNO();
             SpannableString string = new SpannableString(bedNO);
-            if (bedNO.contains("加")) {
-                if (bedNO.length() > 2) {
-                    string.setSpan(new RelativeSizeSpan(4.2f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                } else {
-                    string.setSpan(new RelativeSizeSpan(4.7f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-                }
+            if (bedNO.length() > 5) {
+                string.setSpan(new RelativeSizeSpan(3f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            } else if (bedNO.length() > 4) {
+                string.setSpan(new RelativeSizeSpan(3.5f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            } else if (bedNO.length() > 3) {
+                string.setSpan(new RelativeSizeSpan(4.5f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+            } else if (bedNO.length() > 2) {
+                string.setSpan(new RelativeSizeSpan(5.0f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             } else {
-                string.setSpan(new RelativeSizeSpan(5.2f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                string.setSpan(new RelativeSizeSpan(5.5f), 0, bedNO.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             }
             if (bed.getLevelColor() != null)
                 string.setSpan(new ForegroundColorSpan(Color.parseColor(bed.getLevelColor())),
@@ -294,7 +296,7 @@ public class DoorMainPage extends BaseFragment {
             if (bedContent.length() > 5) {
                 string.setSpan(new RelativeSizeSpan(3f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             } else if (bedContent.length() > 4) {
-                string.setSpan(new RelativeSizeSpan(4.0f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
+                string.setSpan(new RelativeSizeSpan(3.5f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             } else if (bedContent.length() > 3) {
                 string.setSpan(new RelativeSizeSpan(4.5f), 0, bedContent.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
             } else if (bedContent.length() > 2) {

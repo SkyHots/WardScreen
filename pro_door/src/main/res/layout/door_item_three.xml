@@ -20,6 +20,7 @@
         android:paddingBottom="@dimen/dimen_5_px">
 
         <TextView
+            android:singleLine="true"
             android:id="@+id/item_bedno"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -30,6 +31,7 @@
             android:textSize="@dimen/dimen_for_sp_30_px" />
 
         <TextView
+            android:singleLine="true"
             android:id="@+id/item_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
