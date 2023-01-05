@@ -136,8 +136,6 @@ public abstract class RegisterWelcomeActivity extends AppCompatActivity implemen
 
     @Override
     protected void onDestroy() {
-        Settings.System.putInt(getContentResolver(), android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
         super.onDestroy();
-
     }
 }

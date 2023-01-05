@@ -10,7 +10,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
-import android.os.PowerManager;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.util.Log;
@@ -33,6 +32,7 @@ import com.cheerslife.pro_alert.AlertWindowManager;
 import com.cheerslife.pro_alert.entity.CallEventBodyEntity;
 import com.cheerslife.pro_alert.entity.CallEventEntity;
 import com.cheerslife.pro_alert.entity.CallEventHeaderEntity;
+import com.cheerslife.tv.utils.ShellUtils;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.utils.DeviceIdUtil;
 import com.cheerslife.utils.api.AppUtils;
@@ -40,7 +40,6 @@ import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
 import com.cheerslife.utils.third.EventUtils;
-import com.google.gson.Gson;
 import com.softwinner.ApiRequest;
 import com.softwinner.CallManager;
 import com.softwinner.Gpio;
@@ -79,6 +78,7 @@ public class MainActivity extends BaseActivity {
     private static final String TAG = "MainActivity";
     View mView;
     private Handler mHandlerReturnHome;
+    private Handler mHandlerScreenOff;
 
     private RCRequest.PostWifiBean mNetBean;
     private long mCurrentTime;
@@ -91,9 +91,11 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        screenOn();
         EventUtils.unregist(this);
         dispose();
         mHandlerReturnHome.removeCallbacksAndMessages(null);
+        mHandlerScreenOff.removeCallbacksAndMessages(null);
         Settings.System.putInt(getContentResolver(),
                 Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
         super.onDestroy();
@@ -101,7 +103,9 @@ public class MainActivity extends BaseActivity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        screenOn();
         mHandlerReturnHome.removeCallbacksAndMessages(null);
+        mHandlerScreenOff.removeCallbacksAndMessages(null);
         mHandlerReturnHome.postDelayed(() -> {
             boolean doorComing = UIService.getInstance().isCurrentPage("DoorComing");
             if (!doorComing) {
@@ -124,6 +128,7 @@ public class MainActivity extends BaseActivity {
         }
 
         mHandlerReturnHome = new Handler();
+        mHandlerScreenOff = new Handler();
         dispose();
         mDisposable = Observable.interval(0, 60, TimeUnit.SECONDS)
                 .subscribeOn(Schedulers.newThread())
@@ -147,7 +152,6 @@ public class MainActivity extends BaseActivity {
         body.setOfficeID(Plat.OFFICEID);
         entity.setBody(body);
 
-        Log.e(TAG, "sendEntity: " + new Gson().toJson(entity));
         String routingKey = "CallEvent." + Plat.OFFICEID + "." + Plat.WARDID + ".#";
         RabbitMQManager.getInstance().publish(entity, routingKey);
     }
@@ -163,6 +167,7 @@ public class MainActivity extends BaseActivity {
                         flag = true;
                         callNum();
                         bedCall();
+                        screenOn();
                         return true;
                     }
                 }
@@ -175,10 +180,10 @@ public class MainActivity extends BaseActivity {
                             flag = true;
                             callNum();
                             bedCall();
+                            screenOn();
                             return true;
                         }
                     }
-                    flag = true;
                 } else {//在呼叫
                     if (event.getScanCode() == 2) {
                         handUp();
@@ -191,6 +196,16 @@ public class MainActivity extends BaseActivity {
             return false;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    private void screenOn() {
+        ShellUtils.execAutoRoot("echo 130 > /sys/class/gpio_sw/PD21/data");
+    }
+
+    private void screenOff() {
+        mHandlerScreenOff.postDelayed(() -> {
+            ShellUtils.execAutoRoot("echo 140 > /sys/class/gpio_sw/PD21/data");
+        }, 3 * 60 * 1000);
     }
 
     private void checkNet() {
@@ -210,33 +225,22 @@ public class MainActivity extends BaseActivity {
                     mCurrentTime = body.DATA.ServerTime * 1000;
                     String time2 = body.DATA.DormancyConfig;
                     if (time2 != null && mCurrentTime != 0) {
-                        Log.e(TAG, "息屏时间段: " + time2);
                         String current = TimeUtils.SDF_HOUR_MINITES.format(mCurrentTime);
                         String begin = time2.substring(0, 5);
                         String end = time2.substring(6);
                         boolean flag = belongCalendar(current, begin, end);
                         if (flag) {
-                            Settings.System.putInt(getContentResolver(),
-                                    Settings.System.SCREEN_OFF_TIMEOUT, 3 * 60 * 1000);
+                            screenOff();
                         } else {
-                            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-                            @SuppressLint("InvalidWakeLockTag") PowerManager.WakeLock mWakeLock =
-                                    pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                                            TAG);
-                            mWakeLock.acquire(1000);
-                            mWakeLock.release();
-                            Settings.System.putInt(getContentResolver(),
-                                    Settings.System.SCREEN_OFF_TIMEOUT, Integer.MAX_VALUE);
+                            screenOn();
                         }
                     }
-                } catch (Exception e) {
-                    Log.e(TAG, "onResponse: " + e.getMessage());
+                } catch (Exception ignored) {
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<RCRespone.ServerTime> call, @NonNull Throwable t) {
-                Log.e(TAG, "checkNet: false");
                 mDisconnectCount++;
                 if (mDisconnectCount == P_FindOfficeConfig.FindWifiReconnectConfig()) {
                     mDisconnectCount = 0;
@@ -332,6 +336,7 @@ public class MainActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        screenOn();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (Settings.System.canWrite(this)) {
                 Settings.System.putInt(getContentResolver(),
@@ -401,7 +406,6 @@ public class MainActivity extends BaseActivity {
     }
 
     private static boolean isConnected;//通话中
-    private int currVolume;
 
     private static class MyHandler extends Handler {
         private final WeakReference<MainActivity> mAct;
@@ -414,39 +418,37 @@ public class MainActivity extends BaseActivity {
         @Override
         public void handleMessage(Message msg) {
             MainActivity mainAct = mAct.get();
-            super.handleMessage(msg);
-
+            if (mAm == null)
+                mAm = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
             if (mainAct != null) {
                 switch (msg.what) {
-                    case 1:
-                        Log.e(TAG, "收到来电...");
+                    case 1://收到来电...
+                        mAm.requestAudioFocus(null, AudioManager.STREAM_RING, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE);
+                        mAm.setMode(AudioManager.MODE_RINGTONE);
                         CallManager.getInstance().acceptCall();
                         break;
-                    case 2:
-                        Log.e(TAG, "呼叫中...");
+                    case 2://呼叫中...
+                        if (mAm.getMode() != AudioManager.MODE_IN_COMMUNICATION) {
+                            mAm.setMode(AudioManager.MODE_IN_COMMUNICATION);
+                        }
+                        mAm.requestAudioFocus(null, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE);
                         break;
-                    case 7:
-                        Log.e(TAG, "通话中...");
+                    case 7://来电通话中...
                         isConnected = true;
-                        if (mAm == null)
-                            mAm = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
-                        mAm.setMode(AudioManager.MODE_IN_COMMUNICATION);
-                        mainAct.currVolume = mAm.getStreamVolume(AudioManager.STREAM_VOICE_CALL);
-                        mAm.setSpeakerphoneOn(true);
-                        int maxVolume = mAm.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL);
-                        mAm.setStreamVolume(AudioManager.STREAM_VOICE_CALL, maxVolume, AudioManager.STREAM_VOICE_CALL);
+                        if (mAm.getMode() != AudioManager.MODE_IN_COMMUNICATION) {
+                            mAm.setMode(AudioManager.MODE_IN_COMMUNICATION);
+                        }
+                        mAm.requestAudioFocus(null, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE);
                         break;
-                    case 13:
-                        Log.e(TAG, "通话结束...");
-                        if (mAm == null)
-                            mAm = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
+                    case 8://去电通话中...
+                        isConnected = true;
+                        break;
+                    case 13://通话结束...
+                        mAm.abandonAudioFocus(null);
                         mAm.setMode(AudioManager.MODE_NORMAL);
-                        mAm.setSpeakerphoneOn(false);
-                        mAm.setStreamVolume(AudioManager.STREAM_VOICE_CALL, mainAct.currVolume, AudioManager.STREAM_VOICE_CALL);
                         callEnd();
                         break;
-                    case 102:
-                        Log.e(TAG, "sip注册成功...");
+                    case 102://sip注册成功...
                         Core core = LinePhoneService.getCore();
                         if (core != null)
                             core.addListener(new CoreListenerStub() {
@@ -461,6 +463,8 @@ public class MainActivity extends BaseActivity {
                                         stateInt = 2;
                                     } else if (state == org.linphone.core.Call.State.StreamsRunning) {
                                         stateInt = 7;
+                                    } else if (state == org.linphone.core.Call.State.Pausing) {
+                                        stateInt = 8;
                                     } else if (state == org.linphone.core.Call.State.Released) {
                                         stateInt = 13;
                                     }
@@ -476,14 +480,6 @@ public class MainActivity extends BaseActivity {
                     case -3://注册sip通话
                         registerSipCall();
                         break;
-                    /*case 18:
-                        Log.e("STATE", "handleMessageState: " + msg.what);
-                        Log.e(TAG, "通话结束...");
-                        AudioManager am1 = (AudioManager) mainAct.getSystemService(Context.AUDIO_SERVICE);
-                        am1.setMode(AudioManager.MODE_NORMAL);
-                        am1.setSpeakerphoneOn(false);
-                        callEnd();
-                        break;*/
                 }
             }
         }
@@ -513,7 +509,6 @@ public class MainActivity extends BaseActivity {
         Map<String, Object> param = new HashMap<>();
         param.put("deviceCode", DeviceIdUtil.getSERIAL());
         ApiRequest.get("nurse.station.getDiviceSipNumber", param, data -> {
-            Log.e("=============", data);
             try {
                 JSONObject obj = new JSONObject(data);
                 String code = obj.getString("code");

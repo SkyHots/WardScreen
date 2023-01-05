@@ -7,10 +7,11 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Message;
 import android.support.annotation.Nullable;
 
+import com.cheerslife.mobhelp.R;
 import com.cheerslife.tv.ui.form.MainActivity;
-import com.cheerslife.utils.api.ToastUtils;
 
 import org.linphone.core.Call;
 import org.linphone.core.Core;
@@ -30,6 +31,8 @@ import java.io.InputStream;
 import java.util.Timer;
 import java.util.TimerTask;
 
+
+
 public class LinePhoneService extends Service {
     private static final String START_LINPHONE_LOGS = " ==== Device information dump ====";
     // Keep a static reference to the Service so we can access it from anywhere in the app
@@ -42,15 +45,12 @@ public class LinePhoneService extends Service {
 
     private Core mCore;
     private CoreListenerStub mCoreListener;
-    private CallRegister callRegister;
 
-    public interface CallRegister {
-        void isRegister(boolean isOk);
-    }
+//    public interface CallRegister {
+//        void isRegister(boolean isOk);
+//    }
 
-    public void setRegisterCallBack(CallRegister callRegister) {
-        this.callRegister = callRegister;
-    }
+
 
     public static boolean isReady() {
         return sInstance != null;
@@ -61,10 +61,10 @@ public class LinePhoneService extends Service {
     }
 
     public static Core getCore() {
-        if (isReady())
-            return sInstance.mCore;
+        if (isReady()) return sInstance.mCore;
         return null;
     }
+
 
     @Nullable
     @Override
@@ -74,71 +74,86 @@ public class LinePhoneService extends Service {
 
     @Override
     public void onCreate() {
-        android.util.Log.e(TAG, "onCreate: ");
         super.onCreate();
         mBasePath = getExternalCacheDir().getAbsolutePath();
         // The first call to liblinphone SDK MUST BE to a Factory method
         // So let's enable the library debug logs & log collection
         String basePath = mBasePath;
-        Factory.instance().setLogCollectionPath(basePath);
-        Factory.instance().enableLogCollection(LogCollectionState.Enabled);
-        //        Factory.instance().setDebugMode(true, getString(R.string.app_name));
+//        Factory.instance().setLogCollectionPath(basePath);
+//        Factory.instance().enableLogCollection(LogCollectionState.Enabled);
+        Factory.instance().setDebugMode(false, getString(R.string.app_name));
         // Dump some useful information about the device we're running on
         Log.i(START_LINPHONE_LOGS);
         dumpDeviceInformation();
         dumpInstalledLinphoneInformation();
+
         mHandler = new Handler();
         // This will be our main Core listener, it will change activities depending on events
         mCoreListener = new CoreListenerStub() {
 
             @Override
-            public void onGlobalStateChanged(Core lc, GlobalState gstate, String message) {
-                Log.e("onGlobalStateChanged==================: " + gstate.name());
-                if ("On".equals(gstate.name())) {
+            public void onGlobalStateChanged(Core lc, GlobalState gstate, String message){
+                Log.e("onGlobalStateChanged==================: " +gstate.name());
+                if(gstate.name()=="On"){
                     MainActivity.getMyHandle().sendEmptyMessage(-3);
                 }
-            }
-
+             }
             @Override
             public void onRegistrationStateChanged(Core core, ProxyConfig cfg, RegistrationState cstate, String message) {
                 super.onRegistrationStateChanged(core, cfg, cstate, message);
                 Log.d("onRegistrationStateChanged: " + cstate);
-                if (callRegister != null) {
-                    callRegister.isRegister(cstate == RegistrationState.Ok);
-                }
+//                if (callRegister != null) {
+//                    callRegister.isRegister(cstate == RegistrationState.Ok);
+//                }
+
                 try {
                     android.util.Log.d(TAG, "onRegistrationStateChanged: " + cfg.findAuthInfo().getUsername() + cfg.getState());
                     boolean defaultAccountConnected =
                             (core != null
                                     && core.getDefaultProxyConfig() != null
                                     && core.getDefaultProxyConfig().getState() == RegistrationState.Ok);
-                    ToastUtils.showShort(defaultAccountConnected ? "通话服务注册成功" : "通话服务注册失败");
-                    MainActivity.getMyHandle().sendEmptyMessage(cstate.toInt() + 100);
+//                    MainActivity.showShort(defaultAccountConnected ? "通话服务注册成功" : "通话服务注册失败");
+                    if(cstate==RegistrationState.Ok){
+                        MainActivity.getMyHandle().sendEmptyMessage(102);
+//                        mCore.removeListener(mCoreListener);
+//                        mCore.addListener(mCallCoreListener);
+                    }else if(cstate==RegistrationState.Failed){
+                        MainActivity.getMyHandle().sendEmptyMessage(104);
+                    }
+
                 } catch (Exception e) {
                     Log.e(e);
                 }
             }
-
             @Override
             public void onCallStateChanged(Core core, Call call, Call.State state, String message) {
-                if (state == Call.State.IncomingReceived) {
-                    if (call != null) {
-                        String userName = call.getRemoteAddress().getUsername();
-                        String toAddress = call.getToAddress().getUsername();
-                        //                        Toast.makeText(getBaseContext(),userName+"来电",Toast.LENGTH_SHORT).show();
-                    }
-                } else if (state == Call.State.End || state == Call.State.Released) {
-                    // Once call is finished (end state), terminate the activity
-                    // We also check for released state (called a few seconds later) just in case
-                    // we missed the first one
+                android.util.Log.e(TAG, "onCallStateChanged===========: "+state);
+                int stateInt=0;
+                if(state==Call.State.IncomingReceived){
+                    stateInt=1;
+                }else if(state==Call.State.OutgoingInit){
+                    stateInt=2;
+                }else if(state==Call.State.Connected && call.getDir() == Call.Dir.Incoming){
+                    stateInt=7;
+                }else if(state==Call.State.Connected){
+                    stateInt=8;
+                }else if(state==Call.State.End || state==Call.State.Error){
+                    stateInt=13;
                 }
+                if(stateInt>0){
+                    Message msg=MainActivity.getMyHandle().obtainMessage();
+                    msg.obj=call.getRemoteAddress().getUsername();
+                    msg.what=stateInt;
+                    MainActivity.getMyHandle().sendMessage(msg);
+                }
+
             }
         };
 
         try {
             // Let's copy some RAW resources to the device
             // The default config file must only be installed once (the first time)
-            //            copyIfNotExist(R.raw.linphonerc_default, basePath + "/.linphonerc.txt");
+//            copyIfNotExist(R.raw.linphonerc_default, basePath + "/.linphonerc.txt");
             File file = new File(basePath + "/ring.wav");
             if (!file.exists()) {
                 file.delete();
@@ -146,37 +161,70 @@ public class LinePhoneService extends Service {
             //复制assets目录铃声到SD卡
             new CopyZipFileToSD(this, "ring.wav", basePath).copy();
             // The factory config is used to override any other setting, let's copy it each time
-            //            copyFromPackage(R.raw.linphonerc_factory, "linphonerc");
+//            copyFromPackage(R.raw.linphonerc_factory, "linphonerc");
             // Create the Core and add our listener
             mCore = Factory.instance().createCore(null, null, this);
-            //            mCore = Factory.instance().createCore(basePath + "/.linphonerc", basePath + "/linphonerc", this);
+//            mCore = Factory.instance().createCore(basePath + "/.linphonerc", basePath + "/linphonerc", this);
             //铃声必须16位 wav格式
             mCore.setRing(basePath + "/ring.wav");
-            //            mCore.setRing("file:///android_asset/ring.wav");
+//            mCore.setRing("file:///android_asset/ring.wav");
             //设置最大通话数
             mCore.setMaxCalls(1);
             //设置接听超时60s
             mCore.setIncTimeout(60);
             //监听
             mCore.addListener(mCoreListener);
+//            PayloadType[] list=mCore.getAudioPayloadTypes();
+//            for (int i = 0; i < list.length; i++) {
+//                android.util.Log.e(list[i].getMimeType()+"=====",list[i].getClockRate()+"---"+list[i].enabled());
+//                if(list[i].getMimeType().equals("G722")){
+//                    list[i].enable(true);
+////                    list[i].setNormalBitrate(16000);
+//
+//                }else{
+//                    list[i].enable(false);
+//                }
+//            }
+
+            mCore.enableVideoCapture(false);
+            mCore.enableQrcodeVideoPreview(false);
+            mCore.enableVideoAdaptiveJittcomp(false);
+            mCore.enableVideoDisplay(false);
+            mCore.enableVideoPreview(false);
+
+            mCore.setAudioJittcomp(20);
+
+            mCore.enableLogCollection(LogCollectionState.Disabled);
+
+            android.util.Log.e("========sdf:",mCore.getDownloadPtime()+"");
+            mCore.enableWifiOnly(true);
+            mCore.enableIpv6(false);
+            mCore.enableAudioAdaptiveJittcomp(false);
+            mCore.enableEchoCancellation(true);
+            mCore.enableEchoLimiter(false);
             mCore.enableKeepAlive(true);
             // Core is ready to be configured
-            //            configureCore();
-        } catch (Exception ignored) {
+//            configureCore();
+        } catch (Exception exp) {
+
         }
+
     }
 
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         super.onStartCommand(intent, flags, startId);
+
         // If our Service is already running, no need to continue
         if (sInstance != null) {
             return START_NOT_STICKY;
         }
+
         // Our Service has been started, we can keep our reference on it
         // From now one the Launcher will be able to call onServiceReady()
         sInstance = this;
+
         // Core must be started after being created and configured
         mCore.start();
         // We also MUST call the iterate() method of the Core on a regular basis
@@ -203,6 +251,7 @@ public class LinePhoneService extends Service {
     @Override
     public void onDestroy() {
         mCore.removeListener(mCoreListener);
+//        mCore.removeListener(mCallCoreListener);
         mTimer.cancel();
         // A stopped Core can be started again
         mCore.stop();
@@ -210,6 +259,7 @@ public class LinePhoneService extends Service {
         mCore = null;
         // Don't forget to free the singleton as well
         sInstance = null;
+
         super.onDestroy();
     }
 
@@ -217,6 +267,7 @@ public class LinePhoneService extends Service {
     public void onTaskRemoved(Intent rootIntent) {
         // For this sample we will kill the Service at the same time we kill the app
         stopSelf();
+
         super.onTaskRemoved(rootIntent);
     }
 
@@ -254,6 +305,7 @@ public class LinePhoneService extends Service {
         } catch (PackageManager.NameNotFoundException nnfe) {
             Log.e(nnfe);
         }
+
         if (info != null) {
             Log.i(
                     "[Service] Linphone version is ",

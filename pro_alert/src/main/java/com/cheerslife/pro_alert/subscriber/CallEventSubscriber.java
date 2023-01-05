@@ -86,8 +86,15 @@ public class CallEventSubscriber implements IDelegateSubscriber<CallEventEntity>
                     return;
                 }
             }*/
-            mCallEventEntities.remove(entities);
-            iCallEventListener.onCallCancel(entities);
+            if (!Plat.PlatConfig.DOOR) {
+                if (!isAutoHungUp) {
+                    mCallEventEntities.remove(entities);
+                    iCallEventListener.onCallCancel(entities);
+                }
+            } else {
+                mCallEventEntities.remove(entities);
+                iCallEventListener.onCallCancel(entities);
+            }
         }
     }
 

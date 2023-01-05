@@ -6,8 +6,8 @@ android {
         applicationId "com.cheerslife.mobhelp"
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
-        versionCode 1035
-        versionName "1.0.2.15"
+        versionCode 1038
+        versionName "1.0.2.18"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
     }
@@ -38,7 +38,7 @@ android {
     //修改apk名字
     android.applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "cheerslife.wardscreendoor-Ver${defaultConfig.versionName}.apk"
+            outputFileName = "cheerslife.wardscreenbed-Ver${defaultConfig.versionName}.apk"
         }
     }
 
@@ -56,6 +56,9 @@ allprojects {
         maven{ url 'http://maven.aliyun.com/nexus/content/groups/public/'}
         maven {url "https://linphone.org/maven_repository"}
         jcenter()
+        flatDir {
+            dirs 'libs'
+        }
     }
 }
 dependencies {
@@ -66,5 +69,6 @@ dependencies {
     implementation project(':pro_alert')
     implementation project(':pro_door')
     implementation project(':pro_bed')
-    implementation 'org.linphone.no-video:linphone-sdk-android:5.0.10'
+//    implementation 'org.linphone.no-video:linphone-sdk-android:5.0.10'
+    implementation(name:'linphone-sdk-android-release',ext:'aar')
 }

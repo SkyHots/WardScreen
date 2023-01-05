@@ -4,16 +4,10 @@ import android.util.Log;
 
 import org.linphone.core.AccountCreator;
 import org.linphone.core.Address;
-import org.linphone.core.AudioDevice;
 import org.linphone.core.AuthInfo;
 import org.linphone.core.Call;
-import org.linphone.core.CallListener;
 import org.linphone.core.CallParams;
-import org.linphone.core.CallStats;
 import org.linphone.core.Core;
-import org.linphone.core.Headers;
-import org.linphone.core.InfoMessage;
-import org.linphone.core.MediaDirection;
 import org.linphone.core.ProxyConfig;
 import org.linphone.core.TransportType;
 
@@ -21,69 +15,6 @@ public class CallManager {
 
     private static final String TAG = "CallManager";
     private volatile static CallManager singleton;
-    CallListener callListener = new CallListener() {
-        @Override
-        public void onSnapshotTaken(Call call, String s) {
-
-        }
-
-        @Override
-        public void onStateChanged(Call call, Call.State state, String s) {
-
-        }
-
-        @Override
-        public void onTransferStateChanged(Call call, Call.State state) {
-
-        }
-
-        @Override
-        public void onTmmbrReceived(Call call, int i, int i1) {
-
-        }
-
-        @Override
-        public void onAudioDeviceChanged(Call call, AudioDevice audioDevice) {
-
-        }
-
-        @Override
-        public void onInfoMessageReceived(Call call, InfoMessage infoMessage) {
-
-        }
-
-        @Override
-        public void onEncryptionChanged(Call call, boolean b, String s) {
-
-        }
-
-        @Override
-        public void onCameraNotWorking(Call call, String cameraName) {
-
-        }
-
-        @Override
-        public void onAckProcessing(Call call, Headers headers, boolean b) {
-            Log.d(TAG, "onAckProcessing: " + headers.toString());
-
-        }
-
-        @Override
-        public void onDtmfReceived(Call call, int i) {
-
-        }
-
-        @Override
-        public void onNextVideoFrameDecoded(Call call) {
-            Log.d(TAG, "onNextVideoFrameDecoded: 视频解码");
-
-        }
-
-        @Override
-        public void onStatsUpdated(Call call, CallStats callStats) {
-
-        }
-    };
 
     private CallManager() {
 
@@ -185,9 +116,6 @@ public class CallManager {
         if (core == null) return;
         Address addressToCall = core.interpretUrl(num);
         CallParams params = core.createCallParams(null);
-//        params.setVideoDirection(MediaDirection.Invalid);
-//        params.enableVideoMulticast(false);
-//        params.enableVideo(false);
         if (addressToCall != null) {
             core.inviteAddressWithParams(addressToCall, params);
         }
@@ -208,28 +136,6 @@ public class CallManager {
         return false;
     }
 
-    /**
-     * 接听视频电话
-     */
-    public boolean acceptVideoCall() {
-        Call call = getCurrentCall();
-        if (call == null) return false;
-        Core core = LinePhoneService.getCore();
-        CallParams params = core.createCallParams(call);
-        params.enableVideo(true);
-        params.setVideoDirection(MediaDirection.RecvOnly);
-        //通话文件录制
-        // params.setRecordFile(App.getInstance().getPath() + "/" + call.getRemoteAddressAsString() + "_" + System.currentTimeMillis() + ".mkv");
-        // Log.d(TAG, "acceptVideoCall: " + params.getRecordFile());
-        if (params != null) {
-            call.acceptWithParams(params);
-            //开始录制
-            //call.startRecording();
-            call.addListener(callListener);
-            return true;
-        }
-        return false;
-    }
 
 
     /**
@@ -246,7 +152,6 @@ public class CallManager {
                     call = core.getCalls()[0];
                 }
                 if (call == null) return;
-                call.removeListener(callListener);
                 call.terminate();
             }
         } catch (Exception e) {
