@@ -30,6 +30,12 @@ public class P_PatientMatter implements Serializable {
     private String IconPath;
     @JsonProperty
     private int ShowOrder;
+    @JsonProperty
+    private String OrderContent="";
+
+    public String getOrderContent() {
+        return OrderContent;
+    }
 
     public String getBedNO() {
         return BedNO;

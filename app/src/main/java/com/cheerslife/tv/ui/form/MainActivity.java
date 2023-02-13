@@ -229,7 +229,7 @@ public class MainActivity extends BaseActivity {
                         String begin = time2.substring(0, 5);
                         String end = time2.substring(6);
                         boolean flag = belongCalendar(current, begin, end);
-                        if (flag) {
+                        if (flag && !Plat.PlatConfig.DOOR) {
                             screenOff();
                         } else {
                             screenOn();
@@ -391,6 +391,11 @@ public class MainActivity extends BaseActivity {
 
     public void handUp() {
         CallManager.getInstance().handUp();
+    }
+
+    @Subscribe
+    public void onEvent(Event.HungUpEvent event) {
+        handUp();
     }
 
     public void callNum() {
