@@ -199,13 +199,17 @@ public class MainActivity extends BaseActivity {
     }
 
     private void screenOn() {
-        ShellUtils.execAutoRoot("echo 130 > /sys/class/gpio_sw/PD21/data");
+        if (!Plat.PlatConfig.DOOR) {
+            ShellUtils.execAutoRoot("echo 130 > /sys/class/gpio_sw/PD21/data");
+        }
     }
 
     private void screenOff() {
-        mHandlerScreenOff.postDelayed(() -> {
-            ShellUtils.execAutoRoot("echo 140 > /sys/class/gpio_sw/PD21/data");
-        }, 3 * 60 * 1000);
+        if (!Plat.PlatConfig.DOOR) {
+            mHandlerScreenOff.postDelayed(() -> {
+                ShellUtils.execAutoRoot("echo 140 > /sys/class/gpio_sw/PD21/data");
+            }, 3 * 60 * 1000);
+        }
     }
 
     private void checkNet() {
