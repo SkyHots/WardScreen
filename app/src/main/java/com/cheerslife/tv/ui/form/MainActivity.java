@@ -79,6 +79,8 @@ public class MainActivity extends BaseActivity {
     View mView;
     private Handler mHandlerReturnHome;
     private Handler mHandlerScreenOff;
+    private long mLastCallUpTime;
+    private long mLastHungUpTime;
 
     private RCRequest.PostWifiBean mNetBean;
     private long mCurrentTime;
@@ -137,7 +139,7 @@ public class MainActivity extends BaseActivity {
                         throwable -> Log.e(TAG, "accept: 轮询获取网络状态异常"));
     }
 
-    private void bedCall() {
+    private void bedPublishCallUpMq() {
         CallEventEntity entity = new CallEventEntity();
         CallEventHeaderEntity header1 = new CallEventHeaderEntity();
         header1.setActionType(1);
@@ -156,46 +158,63 @@ public class MainActivity extends BaseActivity {
         RabbitMQManager.getInstance().publish(entity, routingKey);
     }
 
-    private static boolean flag;
+    private static boolean isCallFlag;
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {//手柄
+        int scanCode = event.getScanCode();
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             if (!Plat.PlatConfig.DOOR) {
-                if (event.getScanCode() == 115) {
-                    if (!isConnected) {
-                        flag = true;
-                        callNum();
-                        bedCall();
-                        screenOn();
-                        return true;
-                    }
+                if (isCallFlag && scanCode == 11) {//在呼叫 面板上的取消
+                    handleHungUpNow();
+                    return true;
                 }
             }
-        } else if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {//面板
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
             if (!Plat.PlatConfig.DOOR) {
-                if (!flag) {//没有呼叫
-                    if (event.getScanCode() == 2) {
-                        if (!isConnected) {
-                            flag = true;
-                            callNum();
-                            bedCall();
-                            screenOn();
-                            return true;
-                        }
+                if (!isCallFlag) {//没有呼叫
+                    if ((scanCode == 2 || scanCode == 3) && !isConnected) {//手柄或者面板呼叫
+                        handleCallUp();
+                        return true;
                     }
                 } else {//在呼叫
-                    if (event.getScanCode() == 2) {
-                        handUp();
-                        callEnd();
+                    if (scanCode == 2) {//手柄取消
+                        handleHungUp();
                         return true;
                     }
                 }
             }
+            return true;
         } else if (keyCode == KeyEvent.KEYCODE_BACK) {
             return false;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    private void handleCallUp() {
+        long timeMillis = System.currentTimeMillis();
+        if (timeMillis - mLastHungUpTime > 2000) {
+            mLastCallUpTime = timeMillis;
+            isCallFlag = true;
+            callNum();
+            bedPublishCallUpMq();
+            screenOn();
+        }
+    }
+
+    private void handleHungUpNow() {
+        handUp();
+        bedPublishHungUpMq();
+    }
+
+    private void handleHungUp() {
+        long timeMillis = System.currentTimeMillis();
+        if (timeMillis - mLastCallUpTime > 20000) {
+            mLastHungUpTime = timeMillis;
+            handUp();
+            bedPublishHungUpMq();
+        }
     }
 
     private void screenOn() {
@@ -365,26 +384,17 @@ public class MainActivity extends BaseActivity {
 
     @Subscribe
     public void onEvent(Event.GreenLampEvent event) {
-        if (Plat.PlatConfig.DOOR) {
-            if (event.isOpen) {
-                openLamp();
-            } else {
-                closeLamp();
-            }
-        }
+        controlLamp(event.isOpen);
     }
 
     char Gpio3Grou = 'D';
     int Gpio3Num = 21;//IO2
 
-    private void closeLamp() {
-        Gpio.writeGpio(Gpio3Grou, Gpio3Num, 0);
+    private void controlLamp(boolean isOpen) {
+        if (Plat.PlatConfig.DOOR) {
+            Gpio.writeGpio(Gpio3Grou, Gpio3Num, isOpen ? 1 : 0);
+        }
     }
-
-    private void openLamp() {
-        Gpio.writeGpio(Gpio3Grou, Gpio3Num, 1);
-    }
-
 
     private void startYLServer() {
         myHandler = new MyHandler(MainActivity.this);
@@ -455,7 +465,7 @@ public class MainActivity extends BaseActivity {
                     case 13://通话结束...
                         mAm.abandonAudioFocus(null);
                         mAm.setMode(AudioManager.MODE_NORMAL);
-                        callEnd();
+                        bedPublishHungUpMq();
                         break;
                     case 102://sip注册成功...
                         Core core = LinePhoneService.getCore();
@@ -494,8 +504,8 @@ public class MainActivity extends BaseActivity {
         }
     }
 
-    public static void callEnd() {
-        flag = false;
+    public static void bedPublishHungUpMq() {
+        isCallFlag = false;
         isConnected = false;
         CallEventEntity entity = new CallEventEntity();
         CallEventHeaderEntity header1 = new CallEventHeaderEntity();
