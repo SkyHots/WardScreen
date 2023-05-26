@@ -75,6 +75,7 @@ import retrofit2.Response;
  */
 public class MainActivity extends BaseActivity {
 
+    private static final boolean IS_YOIO = true;
     private static final String TAG = "MainActivity";
     View mView;
     private Handler mHandlerReturnHome;
@@ -121,8 +122,7 @@ public class MainActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         DisplayUtils.hideBottomNav(getWindow());
         super.onCreate(savedInstanceState);
-
-        if (Plat.PlatConfig.DOOR) {
+        if (Plat.PlatConfig.DOOR && IS_YOIO) {
             Gpio.setMulSel(Gpio3Grou, Gpio3Num, 1);
             Gpio.writeGpio(Gpio3Grou, Gpio3Num, 0);
         } else {
@@ -391,7 +391,7 @@ public class MainActivity extends BaseActivity {
     int Gpio3Num = 21;//IO2
 
     private void controlLamp(boolean isOpen) {
-        if (Plat.PlatConfig.DOOR) {
+        if (Plat.PlatConfig.DOOR && IS_YOIO) {
             Gpio.writeGpio(Gpio3Grou, Gpio3Num, isOpen ? 1 : 0);
         }
     }

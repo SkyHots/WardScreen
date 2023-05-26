@@ -254,14 +254,15 @@ public class DoorMainPage extends BaseFragment {
                 childView.findViewById(R.id.icon_dang_hui).setVisibility(bed.getNurse().isPartyMember() ? View.VISIBLE :
                         View.GONE);
                 String url = baseUrl + bed.getNurse().getWorkPhotoUrl();
-                Log.e(TAG, "nurseWorkPhotoUrl: " + url);
                 ImageView nurseIcon = childView.findViewById(R.id.item_nurse_img);
                 Glide.with(mActivity).load(url)
                         .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default)
                                 .error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nurseIcon);
-                ((TextView) childView.findViewById(R.id.item_nurse_name)).setText(bed.getNurse().getMedicalName());
-                nurseIcon.setOnClickListener(v -> loadWebView(3, bed));
+                String medicalName = bed.getNurse().getMedicalName();
+                String position = bed.getNurse().getPosition()==null?"":"("+bed.getNurse().getPosition()+")";
+                ((TextView) childView.findViewById(R.id.item_nurse_name)).setText(medicalName+position);
+//                nurseIcon.setOnClickListener(v -> loadWebView(3, bed));
             } else {
                 childView.findViewById(R.id.icon_dang_hui).setVisibility(View.GONE);
             }
@@ -270,13 +271,12 @@ public class DoorMainPage extends BaseFragment {
                 childView.findViewById(R.id.icon_dang_hui2).setVisibility(bed.getDoctor().isPartyMember() ? View.VISIBLE :
                         View.GONE);
                 String url = baseUrl + bed.getDoctor().getWorkPhotoUrl();
-                Log.e(TAG, "doctorWorkPhotoUrl: " + url);
                 ImageView doctorIcon = childView.findViewById(R.id.item_doctor_img);
                 Glide.with(mActivity).load(url)
                         .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_man_default)
                                 .error(com.cheerslife.lib_common.R.mipmap.lib_com_man_default))
                         .into(doctorIcon);
-                doctorIcon.setOnClickListener(v -> loadWebView(2, bed));
+//                doctorIcon.setOnClickListener(v -> loadWebView(2, bed));
                 ((TextView) childView.findViewById(R.id.item_doc_name)).setText(bed.getDoctor().getMedicalName());
             } else {
                 childView.findViewById(R.id.icon_dang_hui2).setVisibility(View.GONE);
@@ -350,16 +350,17 @@ public class DoorMainPage extends BaseFragment {
                 layout.findViewById(R.id.icon_dang_hui).setVisibility(bed.getNurse().isPartyMember() ? View.VISIBLE :
                         View.GONE);
                 String url = baseUrl + bed.getNurse().getWorkPhotoUrl();
-                Log.e(TAG, "nurseWorkPhotoUrl: " + url);
                 ImageView nurseIcon = (ImageView) layout.findViewById(R.id.item_nurse_img);
                 Glide.with(this).load(url)
                         .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default)
                                 .error(com.cheerslife.lib_common.R.mipmap.lib_com_mandoctor_default))
                         .into(nurseIcon);
-                ((TextView) layout.findViewById(R.id.item_nurse_name)).setText(bed.getNurse().getMedicalName());
-                nurseIcon.setOnClickListener(v -> {
-                    loadWebView(3, bed);
-                });
+                String medicalName = bed.getNurse().getMedicalName();
+                String position = bed.getNurse().getPosition()==null?"":"("+bed.getNurse().getPosition()+")";
+                ((TextView) layout.findViewById(R.id.item_nurse_name)).setText(medicalName+position);
+//                nurseIcon.setOnClickListener(v -> {
+//                    loadWebView(3, bed);
+//                });
             } else {
                 layout.findViewById(R.id.icon_dang_hui).setVisibility(View.GONE);
             }
@@ -368,18 +369,17 @@ public class DoorMainPage extends BaseFragment {
                 layout.findViewById(R.id.icon_dang_hui2).setVisibility(bed.getDoctor().isPartyMember() ? View.VISIBLE :
                         View.GONE);
                 String url = baseUrl + bed.getDoctor().getWorkPhotoUrl();
-                Log.e(TAG, "doctorWorkPhotoUrl: " + url);
                 ImageView doctorIcon = (ImageView) layout.findViewById(R.id.item_doctor_img);
                 Glide.with(this).load(url)
                         .apply(new RequestOptions().placeholder(com.cheerslife.lib_common.R.mipmap.lib_com_man_default)
                                 .error(com.cheerslife.lib_common.R.mipmap.lib_com_man_default))
                         .into(doctorIcon);
-                doctorIcon.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        loadWebView(2, bed);
-                    }
-                });
+//                doctorIcon.setOnClickListener(new View.OnClickListener() {
+//                    @Override
+//                    public void onClick(View v) {
+//                        loadWebView(2, bed);
+//                    }
+//                });
                 ((TextView) layout.findViewById(R.id.item_doc_name)).setText(bed.getDoctor().getMedicalName());
             } else {
                 layout.findViewById(R.id.icon_dang_hui2).setVisibility(View.GONE);

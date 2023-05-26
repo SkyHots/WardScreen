@@ -1,5 +1,6 @@
 package com.cheerslife.pro_bed.page;
 
+import android.annotation.SuppressLint;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -12,7 +13,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.view.PagerAdapter;
-import android.support.v4.view.ViewPager;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.text.Spannable;
@@ -44,6 +44,7 @@ import com.cheerslife.pro_bed.R;
 import com.cheerslife.pro_bed.view.BedMainView;
 import com.cheerslife.ui.service.UIService;
 import com.cheerslife.ui.view.IconTextView;
+import com.cheerslife.ui.view.NoScrollViewPager;
 import com.cheerslife.utils.ButtonUtils;
 import com.cheerslife.utils.StringUtils;
 import com.cheerslife.utils.VLog;
@@ -81,7 +82,7 @@ public class BedMainPage extends BaseFragment {
     private Disposable mUpdateQRCodeSubscribe;
     private boolean flag;
     PatientBedInfo patientBedInfo;
-    private ViewPager mViewPager;
+    private NoScrollViewPager mViewPager;
     private ImageView mFab;
     private long mServerTime = System.currentTimeMillis();
 
@@ -135,6 +136,7 @@ public class BedMainPage extends BaseFragment {
     LinearLayout layout;
     ViewGroup layout_append;
 
+    @SuppressLint("ClickableViewAccessibility")
     @Override
     protected void initWidget() {
         if (!mRootView.isInEditMode()) {

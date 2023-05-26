@@ -115,7 +115,7 @@ public class P_FindOfficeConfig implements Serializable {
         public static String FIRSTPAGEPOPUE = "诊断首页过滤";
         public static String PATIENTLISTPAGE = "诊断关键字过滤";
         public static String PATIENTDETAIPAGE = "诊断医嘱过滤";
-        public static String NAMEDISPLAYED = "大屏病患中心姓名过滤";
+        public static String NAMEDISPLAYED = "门口屏首页姓名过滤";
     }
 
     /**
@@ -228,6 +228,8 @@ public class P_FindOfficeConfig implements Serializable {
                     names[1] = '*';
                 }
                 return Arrays.toString(names);
+            } else if ("不显示".equals(officeConfig.OfficeConfigValue)){
+                return "";
             }
             return name;
         } catch (Exception e) {
