@@ -10,207 +10,244 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="0.7"
-        android:background="#302F41"
-        android:orientation="vertical">
+        android:background="@color/libui_White"
+        android:orientation="vertical"
+        android:padding="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="4.78"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_bed_no"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1.3"
+                    android:background="@drawable/bed_bg_bed_no"
+                    android:gravity="center"
+                    android:padding="3dp"
+                    android:singleLine="true"
+                    android:textColor="@color/libui_White"
+                    app:autoSizeTextType="uniform"
+                    tools:text="加22" />
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_sex"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:padding="3dp"
+                    android:textColor="@color/libui_text_color_gray"
+                    android:textSize="@dimen/dimen_for_sp_42_px"
+                    app:autoSizeTextType="uniform"
+                    tools:text="男" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="6dp"
+                android:layout_weight="2"
+                android:orientation="vertical">
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_bed_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1.3"
+                    android:background="@drawable/bed_bg_patient_name"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:padding="3dp"
+                    android:textColor="@color/libui_White"
+                    app:autoSizeTextType="uniform"
+                    tools:text="张三" />
+
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_birthday"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:padding="3dp"
+                    android:textColor="@color/libui_text_color_gray"
+                    android:textSize="@dimen/dimen_for_sp_25_px"
+                    app:autoSizeTextType="uniform"
+                    tools:text="1990-06-05" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="6dp"
+                android:layout_weight="2.3"
+                android:orientation="vertical">
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_nurse_level"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1.3"
+                    android:background="@drawable/bed_bg_nursing"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:padding="3dp"
+                    android:textColor="@color/libui_White"
+                    android:textStyle="bold"
+                    app:autoSizeTextType="uniform"
+                    tools:text="一级护理" />
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_eat"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bed_bg_eat"
+                    android:gravity="center"
+                    android:padding="3dp"
+                    android:textColor="@color/libui_text_color_gray"
+                    android:textSize="@dimen/dimen_for_sp_25_px"
+                    app:autoSizeTextType="uniform"
+                    tools:text="半流食" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="5dp"
+            android:layout_weight="0.8"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/ivQRcode"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:layout_marginRight="2dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="2"
+                android:orientation="vertical">
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_bed_time"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bed_bg_border_normal"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:padding="2dp"
+                    android:textColor="@color/libui_text_color_gray"
+                    app:autoSizeTextType="uniform"
+                    tools:text="2023-03-17 05:30" />
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_bed_id"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginTop="5dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bed_bg_border_normal"
+                    android:gravity="center"
+                    android:padding="2dp"
+                    android:textColor="@color/libui_text_color_gray"
+                    android:textSize="@dimen/dimen_for_sp_35_px"
+                    app:autoSizeTextType="uniform"
+                    tools:text="5656454875454" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="5dp"
+            android:layout_weight="1.3"
             android:orientation="vertical">
 
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="289"
-                android:paddingStart="@dimen/dimen_15_px">
-
-                <ImageView
-                    android:id="@+id/ivQRcode"
-                    android:layout_width="120dp"
-                    android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_marginLeft="2dp"
-                    android:layout_marginRight="2dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_toRightOf="@id/ivQRcode"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:id="@+id/l1"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="236"
-                        android:orientation="vertical">
-
-                        <android.support.v7.widget.AppCompatTextView
-                            android:id="@+id/info_bed_no"
-                            android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_weight="2"
-                            android:singleLine="true"
-                            android:textColor="@color/libui_text004"
-                            app:autoSizeTextType="uniform"
-                            tools:text="加22" />
-
-
-                        <android.support.v7.widget.AppCompatTextView
-                            android:id="@+id/info_bed_name"
-                            android:layout_width="match_parent"
-                            android:layout_height="0dp"
-                            android:layout_weight="2"
-                            android:gravity="start|center_vertical"
-                            android:maxLines="1"
-                            android:textColor="@color/libui_White"
-                            app:autoSizeTextType="uniform"
-                            tools:text="张三" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="33"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/info_birthday"
-                            android:visibility="gone"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="end|center_vertical"
-                            android:textColor="@color/libui_text004"
-                            android:textSize="@dimen/dimen_for_sp_25_px" />
-
-                        <TextView
-                            android:id="@+id/info_agesex"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="center_vertical"
-                            android:textColor="@color/libui_text004"
-                            android:textSize="@dimen/dimen_for_sp_42_px" />
-                    </LinearLayout>
-                </LinearLayout>
-            </RelativeLayout>
-
-            <LinearLayout
-                android:visibility="gone"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="52"
-                android:paddingStart="@dimen/dimen_15_px">
-
-                <TextView
-                    android:id="@+id/info_bed_diagnosis"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:ellipsize="end"
-                    android:lines="1"
-                    android:textColor="@color/libui_White"
-                    android:textSize="@dimen/dimen_for_sp_35_px" />
-
-            </LinearLayout>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="35"
-                android:paddingStart="@dimen/dimen_15_px">
+                android:layout_weight="1"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/info_bed_id"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:textColor="@color/libui_text004"
-                    android:textSize="@dimen/dimen_for_sp_35_px" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
-
-                <TextView
-                    android:id="@+id/info_bed_nurse"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:textColor="@color/libui_text004"
-                    android:textSize="@dimen/dimen_for_sp_35_px" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1" />
-
-                <TextView
+                <android.support.v7.widget.AppCompatTextView
                     android:id="@+id/info_bed_doctor"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:textColor="@color/libui_text004"
-                    android:textSize="@dimen/dimen_for_sp_35_px" />
-
-                <View
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="1" />
+                    android:layout_weight="1"
+                    android:background="@drawable/bed_bg_border_normal"
+                    android:gravity="center"
+                    android:textColor="@color/libui_text_color_gray"
+                    android:textSize="@dimen/dimen_for_sp_35_px"
+                    app:autoSizeTextType="uniform"
+                    tools:text="黄霞美" />
+
+                <android.support.v7.widget.AppCompatTextView
+                    android:id="@+id/info_bed_nurse"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="15dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bed_bg_border_normal"
+                    android:gravity="center"
+                    android:textColor="@color/libui_text_color_gray"
+                    android:textSize="@dimen/dimen_for_sp_35_px"
+                    app:autoSizeTextType="uniform"
+                    tools:text="周小芳" />
+
             </LinearLayout>
 
+            <android.support.v7.widget.AppCompatTextView
+                android:id="@+id/info_allergy"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="5dp"
+                android:layout_weight="1.2"
+                android:background="@drawable/bed_bg_nursing"
+                android:gravity="center"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_for_sp_35_px"
+                app:autoSizeTextType="uniform"
+                tools:text="奶茶，花粉，海鲜" />
+
+            <android.support.v7.widget.AppCompatTextView
+                android:id="@+id/info_segregation"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="5dp"
+                android:layout_weight="1.2"
+                android:background="@drawable/bed_bg_segregation"
+                android:gravity="center"
+                android:textColor="@color/libui_White"
+                android:textSize="@dimen/dimen_for_sp_35_px"
+                app:autoSizeTextType="uniform"
+                tools:text="空气隔离，接触隔离" />
+
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginStart="@dimen/dimen_3_px"
-            android:layout_marginEnd="@dimen/dimen_6_px"
-            android:layout_marginBottom="@dimen/dimen_3_px"
-            android:layout_weight="0.8"
-            android:background="@drawable/bed_main_botom_action">
-
-            <com.cheerslife.ui.view.IconTextView
-                android:id="@+id/info_bed_state"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/libui_patient_bed"
-                android:textColor="@color/libui_bg201"
-                android:textSize="@dimen/dimen_for_sp_70_px" />
-
-            <com.cheerslife.ui.view.IconTextView
-                android:id="@+id/info_bed_speed"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:text="@string/libui_broad"
-                android:textColor="@color/libui_bg201"
-                android:textSize="@dimen/dimen_for_sp_65_px" />
-
-            <TextView
-                android:id="@+id/info_bed_date"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1.05"
-                android:gravity="center"
-                android:textColor="@color/libui_bg201"
-                android:textSize="@dimen/dimen_for_sp_40_px" />
-
-            <TextView
-                android:id="@+id/info_bed_time"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1.65"
-                android:gravity="center_vertical|start"
-                android:textColor="@color/libui_bg201"
-                android:textSize="@dimen/dimen_for_sp_55_px" />
-        </LinearLayout>
     </LinearLayout>
 
     <android.support.v7.widget.RecyclerView
@@ -218,7 +255,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="0.9"
-        android:background="@color/libui_White"
+        android:background="#EAEAEA"
         android:overScrollMode="never"
         android:paddingStart="@dimen/dimen_10_px" />
 

@@ -1,6 +1,7 @@
 package com.cheerslife.plat.pojos.own.door;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.google.gson.annotations.Expose;
 
 import java.io.Serializable;
 import java.util.List;
@@ -40,12 +41,15 @@ public class P_PatientInfo implements Serializable {
      * "IsArrears":true}
      */
 
+    @Expose
     @JsonProperty
     private String InHosID;
     @JsonProperty
     private int InHosTimes;
+    @Expose
     @JsonProperty
     private String PatientName;
+    @Expose
     @JsonProperty
     private String Gender;
     @JsonProperty
@@ -56,6 +60,7 @@ public class P_PatientInfo implements Serializable {
     private int NurseLevel;
     @JsonProperty
     private String Diagnosis;
+    @Expose
     @JsonProperty
     private int InHosDate;
     @JsonProperty
@@ -106,6 +111,28 @@ public class P_PatientInfo implements Serializable {
     public void setNation(String Nation) { this.Nation = Nation;}
 
     public int getNurseLevel() { return NurseLevel;}
+
+    public String getNurseLevelString() {
+        String level;
+        switch (NurseLevel) {
+            case 1:
+                level = "一级护理";
+                break;
+            case 2:
+                level = "二级护理";
+                break;
+            case 3:
+                level = "三级护理";
+                break;
+            case 4:
+                level = "特级护理";
+                break;
+            default:
+                level = "其他护理";
+                break;
+        }
+        return level;
+    }
 
     public void setNurseLevel(int NurseLevel) { this.NurseLevel = NurseLevel;}
 

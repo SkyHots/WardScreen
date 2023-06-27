@@ -4,26 +4,25 @@ import android.app.Application;
 import android.arch.lifecycle.MutableLiveData;
 import android.content.Context;
 import android.support.annotation.NonNull;
-import android.util.Log;
 
 import com.cheerslife.APPTAG;
 import com.cheerslife.lib_common.Event;
 import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
-import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
-import com.cheerslife.plat.pojos.own.door.P_PatientStat;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
+
 /**
  * Author:rent
  * date:2018/11/24
  * des:
  */
 public class PatientViewModel extends AbsAndroidViewModel {
+
     private static final String TAG = APPTAG.ROOTTAG + "PatientViewModel";
 
     public PatientViewModel(@NonNull Application application) {
@@ -32,17 +31,12 @@ public class PatientViewModel extends AbsAndroidViewModel {
 
     @Override
     public void dispose() {
-        //        EventUtils.unregist(this);
     }
 
     @Override
     public void init(Context cx, Object... params) {
-        //        EventUtils.regist(this);
     }
 
-    /***
-     * 病床信息
-     * */
     public MutableLiveData<PatientBedInfo> getPatientBedInfo() {
         return mPatientBedInfo;
     }
@@ -67,17 +61,13 @@ public class PatientViewModel extends AbsAndroidViewModel {
         }
 
         private PatientBedInfo getData() {
-            Log.i("EventDataObserver", " getData  getData  getData ---------------");
             PatientBedInfo patientBedInfo = new PatientBedInfo();
             P_DoorBed patient = MMKVUtils.readP_DoorBed();
-
             patientBedInfo.patient = patient;
             if (patient == null || patient.getPatientInfo() == null)
                 return patientBedInfo;
             patientBedInfo.patientEventList = MMKVUtils.readP_PatientMatter();
-            P_PatientInfo patientInfo = patient.getPatientInfo();
-            P_PatientStat patientStat = MMKVUtils.readP_PatientStat();
-            patientBedInfo.patientStat = patientStat;
+            patientBedInfo.patientStat = MMKVUtils.readP_PatientStat();
             return patientBedInfo;
         }
 

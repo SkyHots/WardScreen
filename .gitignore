@@ -21,7 +21,7 @@ build/
 */build/
 
 # Local configuration file (sdk path, etc)
-.idea
+.idea/
 local.properties
 ant.properties
 build.xml

@@ -136,6 +136,10 @@ public class MainActivity extends BaseActivity {
         }
     }
 
+    @Override
+    public void onBackPressed() {
+    }
+
     public static DoorDeviceManager mDoorDeviceManager;
     public static BedDeviceManager mBedDeviceManager;
 

@@ -9,6 +9,12 @@
     <color name="libui_108">#ffc682fa</color>
     <color name="libui_109">#fffda659</color>
 
+    <!--    背景颜色-->
+    <color name="libui_bed_info">#6E6F81</color>
+    <color name="libui_patient_name">#6E6F81</color>
+    <color name="libui_nursing">#FE252D</color>
+    <color name="libui_segregation">#A70103</color>
+    <color name="libui_text_color_gray">#ff404040</color>
 
     <!--护理整体字体颜色-->
     <color name="libui_text001">#ff262626</color>
