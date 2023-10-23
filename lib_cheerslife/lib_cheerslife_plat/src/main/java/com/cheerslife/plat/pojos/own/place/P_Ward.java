@@ -24,6 +24,12 @@ public class P_Ward implements Serializable {
     private String WardType;//病房类型
     @JsonProperty
     private short ShowOrder;//显示顺序
+    @JsonProperty
+    private String OrderContent;
+
+    public String getOrderContent() {
+        return OrderContent;
+    }
 
     public String getWardID() {
         return WardID;

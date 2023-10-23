@@ -1,5 +1,6 @@
 package com.cheerslife.pro_bed.page;
 
+import android.app.Activity;
 import android.arch.lifecycle.ViewModelProviders;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -17,6 +18,7 @@ import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.text.Spannable;
 import android.text.SpannableString;
+import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -50,6 +52,10 @@ import com.cheerslife.utils.VLog;
 import com.cheerslife.utils.api.DisplayUtils;
 import com.cheerslife.utils.api.TimeUtils;
 import com.cheerslife.utils.api.ToastUtils;
+import com.xujiaji.happybubble.Auto;
+import com.xujiaji.happybubble.BubbleDialog;
+import com.xujiaji.happybubble.BubbleLayout;
+import com.xujiaji.happybubble.Util;
 import com.yzq.zxinglibrary.encode.CodeCreator;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -493,6 +499,35 @@ public class BedMainPage extends BaseFragment {
                 gradientDrawable.setColor(getContext().getResources().getColor(R.color.libui_109));
 
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
+            final Activity context = mActivity;
+            String content = matter.getOrderContent();
+            layout.setOnClickListener(v -> {
+                if (TextUtils.isEmpty(content))
+                    return;
+                String[] split = content.split(" ");
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < split.length; i++) {
+                    if (i > 2)
+                        sb.append(split[i]);
+                }
+                if (TextUtils.isEmpty(sb.toString()))
+                    return;
+                BubbleLayout bl = new BubbleLayout(context);
+                bl.setBubbleColor(Color.BLACK);
+                bl.setLookLength(Util.dpToPx(context, 10));
+                bl.setLookWidth(Util.dpToPx(context, 13));
+                bl.setBubbleRadius(Util.dpToPx(context, 5));
+                View root = LayoutInflater.from(context).inflate(R.layout.bed_matter_pop, null);
+                TextView text = root.findViewById(R.id.tvMatterDetail);
+                text.setText(sb.toString());
+                new BubbleDialog(context)
+                        .addContentView(root)
+                        .setClickedView(v)
+                        .setTransParentBackground()
+                        .autoPosition(Auto.LEFT_AND_RIGHT)
+                        .setBubbleLayout(bl)
+                        .show();
+            });
             layout.setBackground(gradientDrawable);
             IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
 
