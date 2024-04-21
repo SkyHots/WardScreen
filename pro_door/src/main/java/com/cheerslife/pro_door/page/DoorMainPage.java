@@ -127,7 +127,7 @@ public class DoorMainPage extends BaseFragment {
     private MyScrollView mNestedScrollView;
     private LinearLayout mMainLayoutContentFive;
     private LinearLayout mMainLayoutBom;
-    private FrameLayout mMainLayoutNoti;
+    private RelativeLayout mMainLayoutNoti;
     private GestureDetector mDetector;
 
     @SuppressLint("ClickableViewAccessibility")

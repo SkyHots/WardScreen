@@ -2,8 +2,8 @@
 <com.cheerslife.pro_door.view.MyLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
     android:id="@+id/ll_door"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/basemo_home_pannel_bg"
     android:orientation="vertical">
@@ -20,29 +20,21 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/dimen_15_px"
-            android:layout_weight="1"
+            android:layout_weight="1.6"
             android:gravity="center_vertical"
             android:maxLines="1"
-            app:autoSizeStepGranularity="5dp"
-            app:autoSizeMaxTextSize="500sp"
             android:singleLine="true"
             android:textColor="@color/libui_White"
             android:textSize="@dimen/dimen_for_sp_50_px"
+            app:autoSizeMaxTextSize="500sp"
+            app:autoSizeStepGranularity="5dp"
             app:autoSizeTextType="uniform" />
-
-        <ImageView
-            android:id="@+id/iv_zing_code"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.5"
-            android:padding="15dp"
-            tools:ignore="ContentDescription" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="@dimen/dimen_15_px"
-            android:layout_weight="0.5"
+            android:layout_weight="0.4"
             android:orientation="vertical">
 
             <TextView
@@ -54,16 +46,13 @@
                 android:textColor="@color/libui_White"
                 android:textSize="@dimen/dimen_for_sp_45_px" />
 
-            <View
-                android:layout_width="5px"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
             <TextView
                 android:id="@+id/main_wardname"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
                 android:layout_marginBottom="@dimen/dimen_20_px"
+                android:layout_weight="1"
+                android:gravity="bottom"
                 android:textColor="@color/libui_White"
                 android:textSize="@dimen/dimen_for_sp_45_px"
                 tools:text="呼吸内科" />
@@ -227,18 +216,30 @@
     </LinearLayout>
 
     <!--提醒通知-->
-    <FrameLayout
+    <RelativeLayout
         android:id="@+id/main_layout_noti"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dimen_175_px"
+        android:layout_height="155dp"
         android:background="@color/libui_102">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
             android:layout_gravity="center"
             android:text="@string/door_keep_quiet"
             android:textColor="@color/libui_White"
             android:textSize="@dimen/dimen_80_px" />
-    </FrameLayout>
+
+        <ImageView
+            android:id="@+id/iv_zing_code"
+            android:layout_width="135dp"
+            android:layout_height="135dp"
+            android:layout_alignParentRight="true"
+            android:layout_centerVertical="true"
+            android:layout_marginTop="10dp"
+            android:layout_marginRight="10dp"
+            android:layout_marginBottom="10dp"
+            tools:ignore="ContentDescription" />
+    </RelativeLayout>
 </com.cheerslife.pro_door.view.MyLinearLayout>
