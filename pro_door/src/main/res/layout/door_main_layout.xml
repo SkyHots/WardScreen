@@ -2,8 +2,8 @@
 <com.cheerslife.pro_door.view.MyLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
     android:id="@+id/ll_door"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/basemo_home_pannel_bg"
     android:orientation="vertical">
@@ -20,29 +20,21 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/dimen_15_px"
-            android:layout_weight="1"
+            android:layout_weight="1.25"
             android:gravity="center_vertical"
             android:maxLines="1"
-            app:autoSizeStepGranularity="5dp"
-            app:autoSizeMaxTextSize="500sp"
             android:singleLine="true"
             android:textColor="@color/libui_White"
             android:textSize="@dimen/dimen_for_sp_50_px"
+            app:autoSizeMaxTextSize="500sp"
+            app:autoSizeStepGranularity="5dp"
             app:autoSizeTextType="uniform" />
-
-        <ImageView
-            android:id="@+id/iv_zing_code"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.5"
-            android:padding="15dp"
-            tools:ignore="ContentDescription" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="@dimen/dimen_15_px"
-            android:layout_weight="0.5"
+            android:layout_weight="0.75"
             android:orientation="vertical">
 
             <TextView
@@ -240,5 +232,15 @@
             android:text="@string/door_keep_quiet"
             android:textColor="@color/libui_White"
             android:textSize="@dimen/dimen_80_px" />
+
+        <ImageView
+            android:id="@+id/iv_zing_code"
+            android:layout_width="@dimen/dimen_100_px"
+            android:layout_height="@dimen/dimen_100_px"
+            android:layout_gravity="center_vertical|right"
+            android:layout_marginRight="10dp"
+            android:padding="15dp"
+            android:src="@mipmap/hospital_info"
+            tools:ignore="ContentDescription" />
     </FrameLayout>
 </com.cheerslife.pro_door.view.MyLinearLayout>
