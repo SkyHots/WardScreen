@@ -20,7 +20,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/dimen_15_px"
-            android:layout_weight="1.25"
+            android:layout_weight="1.6"
             android:gravity="center_vertical"
             android:maxLines="1"
             android:singleLine="true"
@@ -34,7 +34,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="@dimen/dimen_15_px"
-            android:layout_weight="0.75"
+            android:layout_weight="0.4"
             android:orientation="vertical">
 
             <TextView
@@ -46,16 +46,13 @@
                 android:textColor="@color/libui_White"
                 android:textSize="@dimen/dimen_for_sp_45_px" />
 
-            <View
-                android:layout_width="5px"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
             <TextView
                 android:id="@+id/main_wardname"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
                 android:layout_marginBottom="@dimen/dimen_20_px"
+                android:layout_weight="1"
+                android:gravity="bottom"
                 android:textColor="@color/libui_White"
                 android:textSize="@dimen/dimen_for_sp_45_px"
                 tools:text="呼吸内科" />
@@ -222,7 +219,7 @@
     <FrameLayout
         android:id="@+id/main_layout_noti"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dimen_175_px"
+        android:layout_height="155dp"
         android:background="@color/libui_102">
 
         <TextView
@@ -235,12 +232,10 @@
 
         <ImageView
             android:id="@+id/iv_zing_code"
-            android:layout_width="@dimen/dimen_100_px"
-            android:layout_height="@dimen/dimen_100_px"
+            android:layout_width="135dp"
+            android:layout_height="135dp"
             android:layout_gravity="center_vertical|right"
             android:layout_marginRight="10dp"
-            android:padding="15dp"
-            android:src="@mipmap/hospital_info"
             tools:ignore="ContentDescription" />
     </FrameLayout>
 </com.cheerslife.pro_door.view.MyLinearLayout>
