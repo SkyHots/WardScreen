@@ -518,7 +518,8 @@ public class DoorMainPage extends BaseFragment {
                     } else if (x2 - x1 > 100) {
                         //向右滑
                     } else {
-                        UIService.getInstance().postPage(DoorPageKey.DoorQRCode);
+                        // 2024/7/10 不显示患者自评的二维码
+                        /*UIService.getInstance().postPage(DoorPageKey.DoorQRCode);*/
                     }
                 }
                 return true;
