@@ -232,6 +232,7 @@ public class BedMainPage extends BaseFragment {
         ivQRcode = layout.findViewById(R.id.ivQRcode);
         ivQRcode.setImageBitmap(generateCode());
         info_bed_name = layout.findViewById(R.id.info_bed_name);
+        sex = layout.findViewById(R.id.sex);
         info_birthday = layout.findViewById(R.id.info_birthday);
         info_agesex = layout.findViewById(R.id.info_agesex);
         info_bed_id = layout.findViewById(R.id.info_bed_id);
@@ -270,7 +271,7 @@ public class BedMainPage extends BaseFragment {
     TextView info_bed_no, info_bed_name, info_birthday, info_agesex, info_bed_id, info_bed_diagnosis,
             info_bed_nurse, info_bed_doctor, info_bed_date, info_bed_time;
 
-    ImageView ivQRcode;
+    ImageView ivQRcode, sex;
     IconTextView info_bed_state, info_bed_speed;
 
     private Bitmap generateCode() {
@@ -312,6 +313,16 @@ public class BedMainPage extends BaseFragment {
         info_bed_name.setText("");
         if (patientBedInfo.isInfoValid()) {
             info_bed_name.setText(patientBedInfo.patient.getPatientInfo().getPatientName());
+        }
+
+        sex.setVisibility(View.INVISIBLE);
+        if (patientBedInfo.isInfoValid()) {
+            sex.setVisibility(View.VISIBLE);
+            if ("男".equals(patientBedInfo.patient.getPatientInfo().getGender())) {
+                sex.setImageResource(R.drawable.man);
+            } else {
+                sex.setImageResource(R.drawable.woman);
+            }
         }
         //info_birthday.setText("");
         //if (patientBedInfo.isInfoValid()) {
