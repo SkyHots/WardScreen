@@ -158,7 +158,7 @@ public class DoorMainPage extends BaseFragment {
         String wardName = Plat.WARDNAME == null ? "" : Plat.WARDNAME;
         SpannableString spannableString = new SpannableString(wardName);
         //        spannableString.setSpan(new RelativeSizeSpan(4f), 0, wardName.length(), Spannable.SPAN_INCLUSIVE_EXCLUSIVE);
-        officeNo.setText(spannableString);
+        officeNo.setText(/*spannableString*/Plat.OFFICENAME);
         mMainLayoutContent = mRootView.findViewById(R.id.main_layout_content);
         mMainLayoutContentFive = mRootView.findViewById(R.id.main_layout_content_five);
         mNestedScrollView = mRootView.findViewById(R.id.nestedScrollView);

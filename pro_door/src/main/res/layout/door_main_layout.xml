@@ -47,6 +47,7 @@
                 android:textSize="@dimen/dimen_for_sp_45_px" />
 
             <TextView
+                android:visibility="gone"
                 android:id="@+id/main_wardname"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
