@@ -6,8 +6,8 @@ android {
         applicationId "com.cheerslife.mobhelp"
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
-        versionCode 1052
-        versionName "1.0.2.32"
+        versionCode 1053
+        versionName "1.0.2.33"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
     }
@@ -38,7 +38,7 @@ android {
     //修改apk名字
     android.applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "cheerslife.wardscreenbed-Ver${defaultConfig.versionName}.apk"
+            outputFileName = "cheerslife.wardscreendoor-Ver${defaultConfig.versionName}.apk"
         }
     }
 
