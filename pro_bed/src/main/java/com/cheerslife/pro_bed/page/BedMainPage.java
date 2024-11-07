@@ -67,7 +67,10 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.math.BigInteger;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
@@ -469,7 +472,10 @@ public class BedMainPage extends BaseFragment {
                 public void onResponse(Call<RCRespone.BedMatterListInfoRes> call,
                                        Response<RCRespone.BedMatterListInfoRes> response) {
                     try {
-                        patientBedInfo.patientEventList = response.body().DATA;
+                        List<P_PatientMatter> data = response.body().DATA;
+                        Collections.sort(data, (matter, matter1) -> Integer.compare(matter.getShowOrder(),
+                                matter1.getShowOrder()));
+                        patientBedInfo.patientEventList = data;
                         linearLayoutAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
                         e.printStackTrace();

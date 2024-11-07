@@ -12,12 +12,18 @@ import com.cheerslife.lib_common.viewmodel.AbsAndroidViewModel;
 import com.cheerslife.plat.MMKVUtils;
 import com.cheerslife.plat.pojos.own.door.P_DoorBed;
 import com.cheerslife.plat.pojos.own.door.P_PatientInfo;
+import com.cheerslife.plat.pojos.own.door.P_PatientMatter;
 import com.cheerslife.plat.pojos.own.door.P_PatientStat;
 import com.cheerslife.pro_basemodel.viewmodel.pojos.PatientBedInfo;
 import com.cheerslife.utils.third.EventUtils;
 
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 /**
  * Author:rent
  * date:2018/11/24
@@ -74,7 +80,11 @@ public class PatientViewModel extends AbsAndroidViewModel {
             patientBedInfo.patient = patient;
             if (patient == null || patient.getPatientInfo() == null)
                 return patientBedInfo;
-            patientBedInfo.patientEventList = MMKVUtils.readP_PatientMatter();
+            List<P_PatientMatter> pPatientMatters = MMKVUtils.readP_PatientMatter();
+            List<P_PatientMatter> data = pPatientMatters == null ? new ArrayList<>() : pPatientMatters;
+            Collections.sort(data, (matter, matter1) -> Integer.compare(matter.getShowOrder(),
+                    matter1.getShowOrder()));
+            patientBedInfo.patientEventList = data;
             P_PatientInfo patientInfo = patient.getPatientInfo();
             P_PatientStat patientStat = MMKVUtils.readP_PatientStat();
             patientBedInfo.patientStat = patientStat;
