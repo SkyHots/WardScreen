@@ -593,17 +593,25 @@ public class BedMainPage extends BaseFragment {
                     sb.append(index).append("\n");
                 }
             }
-            int length = sb.length();
-            if (length <= 4) {
-                iconTextView1.setTextSize(60);
-            } else if (length <= 8) {
-                iconTextView1.setTextSize(40);
-            } else if (length <= 12) {
-                iconTextView1.setTextSize(20);
-            } else if (length <= 16) {
-                iconTextView1.setTextSize(15);
-            }
+            int length = text.length();
             iconTextView1.setText(sb);
+            if (matter.isSecondMenu()) {
+                if (length <= 6) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 60);
+                }
+                if (length > 6 && length <= 12) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 45);
+                }
+                if (length > 12 && length <= 18) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 35);
+                }
+                if (length > 18 && length <= 24) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
+                }
+                if (length > 24) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+                }
+            }
         }
 
         @Override
