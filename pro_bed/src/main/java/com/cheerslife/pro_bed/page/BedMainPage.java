@@ -21,6 +21,7 @@ import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -63,7 +64,9 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.math.BigInteger;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
@@ -442,7 +445,27 @@ public class BedMainPage extends BaseFragment {
                 public void onResponse(Call<RCRespone.BedMatterListInfoRes> call,
                                        Response<RCRespone.BedMatterListInfoRes> response) {
                     try {
-                        patientBedInfo.patientEventList = response.body().DATA;
+                        List<P_PatientMatter> data = response.body().DATA;
+                        ArrayList<P_PatientMatter> pPatientMatters = new ArrayList<>();
+                        for (P_PatientMatter pPatientMatter : data) {
+                            pPatientMatters.add(pPatientMatter);
+                            String orderContent = pPatientMatter.getOrderContent();
+                            String[] split = orderContent.split(" ");
+                            if (split.length > 3) {
+                                P_PatientMatter matter = new P_PatientMatter();
+                                matter.setSecondMenu(true);
+                                matter.setBackgroundColor(pPatientMatter.getBackgroundColor());
+                                StringBuilder sb = new StringBuilder();
+                                for (int i = 0; i < split.length; i++) {
+                                    if (i > 2)
+                                        sb.append(split[i]);
+                                }
+                                matter.setIconPath(pPatientMatter.getIconPath());
+                                matter.setMatterName(sb.toString());
+                                pPatientMatters.add(matter);
+                            }
+                        }
+                        patientBedInfo.patientEventList = pPatientMatters;
                         linearLayoutAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
                         e.printStackTrace();
@@ -501,7 +524,7 @@ public class BedMainPage extends BaseFragment {
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
             final Activity context = mActivity;
             String content = matter.getOrderContent();
-            layout.setOnClickListener(v -> {
+            /*layout.setOnClickListener(v -> {
                 if (TextUtils.isEmpty(content))
                     return;
                 String[] split = content.split(" ");
@@ -527,10 +550,10 @@ public class BedMainPage extends BaseFragment {
                         .autoPosition(Auto.LEFT_AND_RIGHT)
                         .setBubbleLayout(bl)
                         .show();
-            });
+            });*/
             layout.setBackground(gradientDrawable);
-            IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
 
+            IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
             String string = matter.getIconPath();
             char[] strings = string.toCharArray();
             String[] strings1 = new String[2];
@@ -555,9 +578,8 @@ public class BedMainPage extends BaseFragment {
             bytes[1] = (byte) gent1;
             bytes[2] = (byte) gent2;
             iconTextView.setText(new String(bytes));
-
-
             iconTextView.setTextColor(Color.parseColor(matter.getBackgroundColor()));
+
             TextView iconTextView1 = layout.findViewById(R.id.main_item_text);
             String text = matter.getMatterName();
             if ("".equals(text) || text == null || text.length() == 0) {
@@ -567,7 +589,19 @@ public class BedMainPage extends BaseFragment {
             StringBuffer sb = new StringBuffer();
             for (int i = 0; i < m; i++) {
                 CharSequence index = text.subSequence(i, i + 1);
-                sb.append(index).append("\n");
+                if (!index.equals("(") && !index.equals(")")) {
+                    sb.append(index).append("\n");
+                }
+            }
+            int length = sb.length();
+            if (length <= 4) {
+                iconTextView1.setTextSize(60);
+            } else if (length <= 8) {
+                iconTextView1.setTextSize(40);
+            } else if (length <= 12) {
+                iconTextView1.setTextSize(20);
+            } else if (length <= 16) {
+                iconTextView1.setTextSize(15);
             }
             iconTextView1.setText(sb);
         }
