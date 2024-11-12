@@ -67,8 +67,7 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.math.BigInteger;
 import java.text.SimpleDateFormat;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -472,10 +471,27 @@ public class BedMainPage extends BaseFragment {
                 public void onResponse(Call<RCRespone.BedMatterListInfoRes> call,
                                        Response<RCRespone.BedMatterListInfoRes> response) {
                     try {
-                        List<P_PatientMatter> data = response.body().DATA;
-                        Collections.sort(data, (matter, matter1) -> Integer.compare(matter.getShowOrder(),
-                                matter1.getShowOrder()));
-                        patientBedInfo.patientEventList = data;
+                        List<P_PatientMatter> patientEventList = response.body().DATA;
+                        ArrayList<P_PatientMatter> pPatientMatters = new ArrayList<>();
+                        for (P_PatientMatter pPatientMatter : patientEventList) {
+                            pPatientMatters.add(pPatientMatter);
+                            String orderContent = pPatientMatter.getOrderContent();
+                            String[] split = orderContent.split(" ");
+                            if (split.length > 3) {
+                                P_PatientMatter matter = new P_PatientMatter();
+                                matter.setBackgroundColor(pPatientMatter.getBackgroundColor());
+                                StringBuilder sb = new StringBuilder();
+                                for (int i = 0; i < split.length; i++) {
+                                    if (i > 2)
+                                        sb.append(split[i]);
+                                }
+                                matter.setIconPath(pPatientMatter.getIconPath());
+                                matter.setMatterName(sb.toString());
+                                matter.setSecondMenu(true);
+                                pPatientMatters.add(matter);
+                            }
+                        }
+                        patientBedInfo.patientEventList = pPatientMatters;
                         linearLayoutAdapter.notifyDataSetChanged();
                     } catch (Exception e) {
                         e.printStackTrace();
@@ -534,7 +550,7 @@ public class BedMainPage extends BaseFragment {
 
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
             final Activity context = mActivity;
-            String content = matter.getOrderContent();
+            /*String content = matter.getOrderContent();
             layout.setOnClickListener(v -> {
                 if (TextUtils.isEmpty(content))
                     return;
@@ -561,15 +577,15 @@ public class BedMainPage extends BaseFragment {
                         .autoPosition(Auto.LEFT_AND_RIGHT)
                         .setBubbleLayout(bl)
                         .show();
-            });
+            });*/
             layout.setBackground(gradientDrawable);
-            if (isMoreSixData) {
+            /*if (isMoreSixData) {
                 layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         (DisplayUtils.getScreenHeightPixels(context) - DisplayUtils.dip2px(context, 24)) / 2));
-            } else {
+            } else {*/
                 layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT));
-            }
+            /*}*/
             IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
 
             String string = matter.getIconPath();
@@ -606,7 +622,7 @@ public class BedMainPage extends BaseFragment {
             if ("".equals(text) || text == null || text.length() == 0) {
                 return;
             }
-            int m = text.length();
+            /*int m = text.length();
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < m; i++) {
                 Character index = text.charAt(i);
@@ -618,11 +634,37 @@ public class BedMainPage extends BaseFragment {
                 } else {
                     sb.append(index).append("\n");
                 }
+            }*/
+            /*if (!TextUtils.isEmpty(content) && content.split(" ").length > 3)
+                sb.append("...");*/
+            int m = text.length();
+            StringBuffer sb = new StringBuffer();
+            for (int i = 0; i < m; i++) {
+                CharSequence index = text.subSequence(i, i + 1);
+                if (!index.equals("(") && !index.equals(")")) {
+                    sb.append(index).append("\n");
+                }
             }
-            if (!TextUtils.isEmpty(content) && content.split(" ").length > 3)
-                sb.append("...");
-            iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMoreSixData ? 41 : 60);
-            iconTextView1.setText(sb.toString());
+            int length = text.length();
+            iconTextView1.setText(sb);
+            if (matter.isSecondMenu()) {
+                if (length <= 6) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 60);
+                }
+                if (length > 6 && length <= 12) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 45);
+                }
+                if (length > 12 && length <= 18) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 35);
+                }
+                if (length > 18 && length <= 24) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
+                }
+                if (length > 24) {
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+                }
+            }
+            /*iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMoreSixData ? 41 : 60);*/
         }
 
         @Override

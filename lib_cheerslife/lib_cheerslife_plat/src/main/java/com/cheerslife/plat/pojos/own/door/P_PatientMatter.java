@@ -31,7 +31,29 @@ public class P_PatientMatter implements Serializable {
     @JsonProperty
     private int ShowOrder;
     @JsonProperty
-    private String OrderContent;
+    private String OrderContent = "";
+    @JsonProperty
+    private boolean isSecondMenu = false;
+
+    public boolean isSecondMenu() {
+        return isSecondMenu;
+    }
+
+    public void setMatterName(String matterName) {
+        MatterName = matterName;
+    }
+
+    public void setSecondMenu(boolean secondMenu) {
+        isSecondMenu = secondMenu;
+    }
+
+    public void setBackgroundColor(String backgroundColor) {
+        BackgroundColor = backgroundColor;
+    }
+
+    public void setIconPath(String iconPath) {
+        IconPath = iconPath;
+    }
 
     public String getOrderContent() {
         return OrderContent;

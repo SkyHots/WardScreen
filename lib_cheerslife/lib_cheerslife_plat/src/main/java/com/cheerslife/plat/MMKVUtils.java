@@ -121,7 +121,7 @@ public class MMKVUtils {
         String json = mmkv.decodeString("P_PatientMatter");
         List<P_PatientMatter> list = new Gson().fromJson(json, new TypeToken<List<P_PatientMatter>>() {
         }.getType());
-        return list;
+        return list == null ? new ArrayList<>() : list;
     }
 
     public static void writeP_PatientStat(String json) {

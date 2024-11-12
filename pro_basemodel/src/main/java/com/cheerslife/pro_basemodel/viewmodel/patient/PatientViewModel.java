@@ -21,7 +21,6 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -80,11 +79,28 @@ public class PatientViewModel extends AbsAndroidViewModel {
             patientBedInfo.patient = patient;
             if (patient == null || patient.getPatientInfo() == null)
                 return patientBedInfo;
-            List<P_PatientMatter> pPatientMatters = MMKVUtils.readP_PatientMatter();
-            List<P_PatientMatter> data = pPatientMatters == null ? new ArrayList<>() : pPatientMatters;
-            Collections.sort(data, (matter, matter1) -> Integer.compare(matter.getShowOrder(),
-                    matter1.getShowOrder()));
-            patientBedInfo.patientEventList = data;
+
+            List<P_PatientMatter> patientEventList = MMKVUtils.readP_PatientMatter();
+            ArrayList<P_PatientMatter> pPatientMatters = new ArrayList<>();
+            for (P_PatientMatter pPatientMatter : patientEventList) {
+                pPatientMatters.add(pPatientMatter);
+                String orderContent = pPatientMatter.getOrderContent();
+                String[] split = orderContent.split(" ");
+                if (split.length > 3) {
+                    P_PatientMatter matter = new P_PatientMatter();
+                    matter.setBackgroundColor(pPatientMatter.getBackgroundColor());
+                    StringBuilder sb = new StringBuilder();
+                    for (int i = 0; i < split.length; i++) {
+                        if (i > 2)
+                            sb.append(split[i]);
+                    }
+                    matter.setIconPath(pPatientMatter.getIconPath());
+                    matter.setMatterName(sb.toString());
+                    matter.setSecondMenu(true);
+                    pPatientMatters.add(matter);
+                }
+            }
+            patientBedInfo.patientEventList = pPatientMatters;
             P_PatientInfo patientInfo = patient.getPatientInfo();
             P_PatientStat patientStat = MMKVUtils.readP_PatientStat();
             patientBedInfo.patientStat = patientStat;
