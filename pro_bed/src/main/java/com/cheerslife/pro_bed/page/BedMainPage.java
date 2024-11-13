@@ -582,14 +582,14 @@ public class BedMainPage extends BaseFragment {
 
             TextView iconTextView1 = layout.findViewById(R.id.main_item_text);
             String text = matter.getMatterName();
-            if ("".equals(text) || text == null || text.length() == 0) {
+            if (text == null || text.isEmpty()) {
                 return;
             }
             int m = text.length();
             StringBuffer sb = new StringBuffer();
             for (int i = 0; i < m; i++) {
-                CharSequence index = text.subSequence(i, i + 1);
-                if (!index.equals("(") && !index.equals(")")) {
+                char index = text.charAt(i);
+                if (index != '(' && index != ')') {
                     sb.append(index).append("\n");
                 }
             }
