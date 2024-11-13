@@ -537,7 +537,6 @@ public class BedMainPage extends BaseFragment {
 
         @Override
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder viewHolder, int nj) {
-            boolean isMoreSixData = patientBedInfo.patientEventList.size() > 6;
             P_PatientMatter matter = patientBedInfo.patientEventList.get(nj);
             GradientDrawable gradientDrawable = new GradientDrawable();
             float px = getContext().getResources().getDimension(R.dimen.dimen_25_px);
@@ -549,43 +548,9 @@ public class BedMainPage extends BaseFragment {
                 gradientDrawable.setColor(getContext().getResources().getColor(R.color.libui_109));
 
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
-            final Activity context = mActivity;
-            /*String content = matter.getOrderContent();
-            layout.setOnClickListener(v -> {
-                if (TextUtils.isEmpty(content))
-                    return;
-                String[] split = content.split(" ");
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < split.length; i++) {
-                    if (i > 2)
-                        sb.append(split[i]);
-                }
-                if (TextUtils.isEmpty(sb.toString()))
-                    return;
-                BubbleLayout bl = new BubbleLayout(context);
-                bl.setBubbleColor(Color.BLACK);
-                bl.setLookLength(Util.dpToPx(context, 10));
-                bl.setLookWidth(Util.dpToPx(context, 13));
-                bl.setBubbleRadius(Util.dpToPx(context, 5));
-                View root = LayoutInflater.from(context).inflate(R.layout.bed_matter_pop, null);
-                TextView text = root.findViewById(R.id.tvMatterDetail);
-                text.setText(sb.toString());
-                new BubbleDialog(context)
-                        .addContentView(root)
-                        .setClickedView(v)
-                        .setTransParentBackground()
-                        .autoPosition(Auto.LEFT_AND_RIGHT)
-                        .setBubbleLayout(bl)
-                        .show();
-            });*/
             layout.setBackground(gradientDrawable);
-            /*if (isMoreSixData) {
-                layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        (DisplayUtils.getScreenHeightPixels(context) - DisplayUtils.dip2px(context, 24)) / 2));
-            } else {*/
-                layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT));
-            /*}*/
+            layout.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT));
             IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
 
             String string = matter.getIconPath();
@@ -618,53 +583,86 @@ public class BedMainPage extends BaseFragment {
             else
                 iconTextView.setTextColor(getContext().getResources().getColor(R.color.libui_109));
             TextView iconTextView1 = layout.findViewById(R.id.main_item_text);
-            String text = matter.getMatterName();
-            if ("".equals(text) || text == null || text.length() == 0) {
+            String matterName = matter.getMatterName();
+            if (matterName == null || matterName.isEmpty()) {
                 return;
             }
-            /*int m = text.length();
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < m; i++) {
-                Character index = text.charAt(i);
-                if (patientBedInfo.patientEventList.size() > 6) {
-                    if (i % 2 == 1)
-                        sb.append(index).append("\n");
-                    else
-                        sb.append(index);
-                } else {
-                    sb.append(index).append("\n");
-                }
-            }*/
-            /*if (!TextUtils.isEmpty(content) && content.split(" ").length > 3)
-                sb.append("...");*/
-            int m = text.length();
-            StringBuffer sb = new StringBuffer();
-            for (int i = 0; i < m; i++) {
-                CharSequence index = text.subSequence(i, i + 1);
-                if (!index.equals("(") && !index.equals(")")) {
-                    sb.append(index).append("\n");
-                }
-            }
-            int length = text.length();
-            iconTextView1.setText(sb);
+            int m = matterName.length();
             if (matter.isSecondMenu()) {
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < m; i++) {
+                    char index = matterName.charAt(i);
+                    if (index != '(' && index != ')') {
+                        builder.append(index);
+                    }
+                }
+                String sbString = builder.toString();
+                int length = sbString.length();
                 if (length <= 6) {
+                    StringBuffer sb = new StringBuffer();
+                    for (int i = 0; i < m; i++) {
+                        char index = sbString.charAt(i);
+                        sb.append(index).append("\n");
+                    }
+                    iconTextView1.setText(sb);
                     iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 60);
                 }
                 if (length > 6 && length <= 12) {
-                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 45);
+                    StringBuffer sb = new StringBuffer();
+                    for (int i = 0; i < m; i++) {
+                        char index = sbString.charAt(i);
+                        sb.append(index).append("\n");
+                    }
+                    iconTextView1.setText(sb);
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
                 }
                 if (length > 12 && length <= 18) {
-                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 35);
+                    StringBuilder stringBuilder = new StringBuilder();
+                    for (int i = 0; i < length; i++) {
+                        char index = sbString.charAt(i);
+                        if (i % 2 == 1) {
+                            stringBuilder.append(index);
+                        } else {
+                            stringBuilder.append(index);
+                        }
+                    }
+                    iconTextView1.setText(stringBuilder);
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
                 }
                 if (length > 18 && length <= 24) {
-                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25);
+                    StringBuilder stringBuilder = new StringBuilder();
+                    for (int i = 0; i < length; i++) {
+                        char index = sbString.charAt(i);
+                        if (i % 2 == 1) {
+                            stringBuilder.append(index);
+                        } else {
+                            stringBuilder.append(index);
+                        }
+                    }
+                    iconTextView1.setText(stringBuilder);
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
                 }
                 if (length > 24) {
-                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+                    StringBuilder stringBuilder = new StringBuilder();
+                    for (int i = 0; i < length; i++) {
+                        char index = sbString.charAt(i);
+                        if (i % 2 == 1) {
+                            stringBuilder.append(index);
+                        } else {
+                            stringBuilder.append(index);
+                        }
+                    }
+                    iconTextView1.setText(stringBuilder);
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
                 }
+            } else {
+                StringBuffer stringBuffer = new StringBuffer();
+                for (int i = 0; i < m; i++) {
+                    char index = matterName.charAt(i);
+                    stringBuffer.append(index).append("\n");
+                }
+                iconTextView1.setText(stringBuffer);
             }
-            /*iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, isMoreSixData ? 41 : 60);*/
         }
 
         @Override
