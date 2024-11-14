@@ -586,80 +586,55 @@ public class BedMainPage extends BaseFragment {
             String matterName = matter.getMatterName();
             if (matterName == null || matterName.isEmpty()) {
                 return;
+            } else {
+                matterName = matterName.replace("(", "").replace(")", "");
             }
-            int m = matterName.length();
+            int length = matterName.length();
             if (matter.isSecondMenu()) {
-                StringBuilder builder = new StringBuilder();
-                for (int i = 0; i < m; i++) {
-                    char index = matterName.charAt(i);
-                    if (index != '(' && index != ')') {
-                        builder.append(index);
-                    }
-                }
-                String sbString = builder.toString();
-                int length = sbString.length();
                 if (length <= 6) {
                     StringBuffer sb = new StringBuffer();
-                    for (int i = 0; i < m; i++) {
-                        char index = sbString.charAt(i);
-                        sb.append(index).append("\n");
+                    for (int i = 0; i < length; i++) {
+                        try {
+                            char index = matterName.charAt(i);
+                            sb.append(index).append("\n");
+                        } catch (Exception e) {
+                        }
                     }
                     iconTextView1.setText(sb);
                     iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 60);
                 }
                 if (length > 6 && length <= 12) {
                     StringBuffer sb = new StringBuffer();
-                    for (int i = 0; i < m; i++) {
-                        char index = sbString.charAt(i);
-                        sb.append(index).append("\n");
+                    for (int i = 0; i < length; i++) {
+                        try {
+                            char index = matterName.charAt(i);
+                            sb.append(index).append("\n");
+                        } catch (Exception e) {
+                        }
                     }
                     iconTextView1.setText(sb);
                     iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
                 }
                 if (length > 12 && length <= 18) {
-                    StringBuilder stringBuilder = new StringBuilder();
-                    for (int i = 0; i < length; i++) {
-                        char index = sbString.charAt(i);
-                        if (i % 2 == 1) {
-                            stringBuilder.append(index);
-                        } else {
-                            stringBuilder.append(index);
-                        }
-                    }
-                    iconTextView1.setText(stringBuilder);
+                    iconTextView1.setText(matterName);
                     iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
                 }
                 if (length > 18 && length <= 24) {
-                    StringBuilder stringBuilder = new StringBuilder();
-                    for (int i = 0; i < length; i++) {
-                        char index = sbString.charAt(i);
-                        if (i % 2 == 1) {
-                            stringBuilder.append(index);
-                        } else {
-                            stringBuilder.append(index);
-                        }
-                    }
-                    iconTextView1.setText(stringBuilder);
+                    iconTextView1.setText(matterName);
                     iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
                 }
                 if (length > 24) {
-                    StringBuilder stringBuilder = new StringBuilder();
-                    for (int i = 0; i < length; i++) {
-                        char index = sbString.charAt(i);
-                        if (i % 2 == 1) {
-                            stringBuilder.append(index);
-                        } else {
-                            stringBuilder.append(index);
-                        }
-                    }
-                    iconTextView1.setText(stringBuilder);
+                    iconTextView1.setText(matterName);
                     iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
                 }
             } else {
                 StringBuffer stringBuffer = new StringBuffer();
-                for (int i = 0; i < m; i++) {
-                    char index = matterName.charAt(i);
-                    stringBuffer.append(index).append("\n");
+                for (int i = 0; i < length; i++) {
+                    try {
+                        char index = matterName.charAt(i);
+                        stringBuffer.append(index).append("\n");
+                    } catch (Exception e) {
+                    }
                 }
                 iconTextView1.setText(stringBuffer);
             }

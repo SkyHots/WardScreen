@@ -23,7 +23,7 @@ public class P_PatientMatter implements Serializable {
     @JsonProperty
     private String MatterConfigID;
     @JsonProperty
-    private String MatterName;
+    private String MatterName = "";
     @JsonProperty
     private String BackgroundColor;
     @JsonProperty
