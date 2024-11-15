@@ -522,35 +522,6 @@ public class BedMainPage extends BaseFragment {
                 gradientDrawable.setColor(getContext().getResources().getColor(R.color.libui_109));
 
             LinearLayout layout = (LinearLayout) viewHolder.itemView;
-            final Activity context = mActivity;
-            String content = matter.getOrderContent();
-            /*layout.setOnClickListener(v -> {
-                if (TextUtils.isEmpty(content))
-                    return;
-                String[] split = content.split(" ");
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < split.length; i++) {
-                    if (i > 2)
-                        sb.append(split[i]);
-                }
-                if (TextUtils.isEmpty(sb.toString()))
-                    return;
-                BubbleLayout bl = new BubbleLayout(context);
-                bl.setBubbleColor(Color.BLACK);
-                bl.setLookLength(Util.dpToPx(context, 10));
-                bl.setLookWidth(Util.dpToPx(context, 13));
-                bl.setBubbleRadius(Util.dpToPx(context, 5));
-                View root = LayoutInflater.from(context).inflate(R.layout.bed_matter_pop, null);
-                TextView text = root.findViewById(R.id.tvMatterDetail);
-                text.setText(sb.toString());
-                new BubbleDialog(context)
-                        .addContentView(root)
-                        .setClickedView(v)
-                        .setTransParentBackground()
-                        .autoPosition(Auto.LEFT_AND_RIGHT)
-                        .setBubbleLayout(bl)
-                        .show();
-            });*/
             layout.setBackground(gradientDrawable);
 
             IconTextView iconTextView = layout.findViewById(R.id.main_item_icon);
@@ -611,6 +582,8 @@ public class BedMainPage extends BaseFragment {
                 if (length > 24) {
                     iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
                 }
+            } else {
+                iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 60);
             }
         }
 
