@@ -601,7 +601,7 @@ public class BedMainPage extends BaseFragment {
                         }
                     }
                     iconTextView1.setText(sb);
-                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 60);
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
                 }
                 if (length > 6 && length <= 12) {
                     StringBuffer sb = new StringBuffer();
@@ -613,7 +613,7 @@ public class BedMainPage extends BaseFragment {
                         }
                     }
                     iconTextView1.setText(sb);
-                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
+                    iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
                 }
                 if (length > 12 && length <= 18) {
                     iconTextView1.setText(matterName);
@@ -637,6 +637,7 @@ public class BedMainPage extends BaseFragment {
                     }
                 }
                 iconTextView1.setText(stringBuffer);
+                iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
             }
         }
 
