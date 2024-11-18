@@ -637,7 +637,7 @@ public class BedMainPage extends BaseFragment {
                     }
                 }
                 iconTextView1.setText(stringBuffer);
-                iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40);
+                iconTextView1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 55);
             }
         }
 
