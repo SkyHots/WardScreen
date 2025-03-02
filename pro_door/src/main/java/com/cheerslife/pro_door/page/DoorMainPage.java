@@ -519,7 +519,7 @@ public class DoorMainPage extends BaseFragment {
                         //向右滑
                     } else {
                         // 2024/7/10 不显示患者自评的二维码
-                        /*UIService.getInstance().postPage(DoorPageKey.DoorQRCode);*/
+                        UIService.getInstance().postPage(DoorPageKey.DoorQRCode);
                     }
                 }
                 return true;
