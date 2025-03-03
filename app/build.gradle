@@ -6,8 +6,8 @@ android {
         applicationId "com.cheerslife.mobhelp"
         minSdkVersion build_versions.minSdk
         targetSdkVersion build_versions.targetSdk
-        versionCode 1055
-        versionName "1.0.2.35"
+        versionCode 1056
+        versionName "1.0.2.36"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         multiDexEnabled true
     }
