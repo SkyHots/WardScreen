@@ -543,7 +543,7 @@ public class DoorMainPage extends BaseFragment {
         String dynamicTimeString = format.format(new Date(mServerTime));
         VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
-        String content = "##" + Plat.OFFICENAME + "-" + Plat.WARDNAME;
+        String content = "##018 -" + Plat.WARDNAME;
         return CodeCreator.createQRCode(content, 400, 400, null);
     }
 
