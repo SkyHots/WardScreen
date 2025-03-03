@@ -541,10 +541,9 @@ public class DoorMainPage extends BaseFragment {
     private Bitmap generateCode() {
         SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.CHINA);
         String dynamicTimeString = format.format(new Date(mServerTime));
-        //        ToastUtils.show(dynamicTimeString, Toast.LENGTH_SHORT);
         VLog.e("更新了二维码: " + dynamicTimeString);
         //设置二维码内容
-        String content = Plat.WARDNAME + "|" + dynamicTimeString;
+        String content = "##" + Plat.OFFICEID + "-" + Plat.WARDID;
         return CodeCreator.createQRCode(content, 400, 400, null);
     }
 
